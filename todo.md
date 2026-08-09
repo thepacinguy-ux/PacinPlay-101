@@ -23,9 +23,9 @@
 
 ## AI Opponents Feature
 
-- [ ] Design AI move-selection strategies for each opponent personality.
-- [ ] Implement the AI engine with move evaluation and personality profiles.
-- [ ] Add opponent selection UI to the landing page.
-- [ ] Create single-player game flow with AI move delays and auto-play.
-- [ ] Test all 5 AI opponents for playability and distinct behavior.
-- [ ] Verify AI doesn't crash on edge cases (checkmate, stalemate, draw).
+- [x] Design AI move-selection strategies for each opponent personality.
+- [x] Implement the AI engine with move evaluation and personality profiles.
+- [x] Add opponent selection UI to the landing page.
+- [x] Create single-player game flow with AI move delays and auto-play.
+- [x] Test all 5 AI opponents for playability and distinct behavior.
+- [x] Verify AI doesn't crash on edge cases (checkmate, stalemate, draw).

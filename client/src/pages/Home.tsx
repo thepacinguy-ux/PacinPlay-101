@@ -8,6 +8,21 @@ const accessStorageKey = (code: string) => `pacinguy:${code}:seat`;
 
 export default function Home() {
   const [, navigate] = useLocation();
+  const [selectedOpponent, setSelectedOpponent] = useState<string | null>(null);
+  const [playerColor, setPlayerColor] = useState<"white" | "black">("white");
+  const opponents = trpc.ai.opponents.useQuery();
+  const createAIGame = trpc.ai.create.useMutation({
+    onSuccess: (game) => {
+      localStorage.setItem(`pacinguy:ai:${game.code}:seat`, game.accessToken);
+      window.location.href = `/ai/${game.code}`;
+    },
+    onError: (error) => toast.error(error.message),
+  });
+
+  const handlePlayAI = (opponentId: string) => {
+    createAIGame.mutate({ opponent: opponentId as any, playerColor });
+  };
+
   const createGame = trpc.game.create.useMutation({
     onSuccess: (game) => {
       localStorage.setItem(accessStorageKey(game.code), game.accessToken);
@@ -76,17 +91,3 @@ export default function Home() {
     </main>
   );
 }
-  const [selectedOpponent, setSelectedOpponent] = useState<string | null>(null);
-  const [playerColor, setPlayerColor] = useState<"white" | "black">("white");
-  const opponents = trpc.ai.opponents.useQuery();
-  const createAIGame = trpc.ai.create.useMutation({
-    onSuccess: (game) => {
-      localStorage.setItem(`pacinguy:ai:${game.code}:seat`, game.accessToken);
-      window.location.href = `/ai/${game.code}`;
-    },
-    onError: (error) => toast.error(error.message),
-  });
-
-  const handlePlayAI = (opponentId: string) => {
-    createAIGame.mutate({ opponent: opponentId as any, playerColor });
-  };

@@ -38,7 +38,7 @@ function minimax(board: Chess, depth: number, maxDepth: number, isMaximizing: bo
     let best = -Infinity;
     for (const move of moves) {
       board.move(move);
-      best = Math.max(best, minimax(board, depth + 1, maxDepth, false));
+      best = Math.max(best, minimax(board, depth + 1, maxDepth, board.turn() === "b"));
       board.undo();
     }
     return best;
@@ -46,7 +46,7 @@ function minimax(board: Chess, depth: number, maxDepth: number, isMaximizing: bo
     let best = Infinity;
     for (const move of moves) {
       board.move(move);
-      best = Math.min(best, minimax(board, depth + 1, maxDepth, false));
+      best = Math.min(best, minimax(board, depth + 1, maxDepth, board.turn() === "b"));
       board.undo();
     }
     return best;
@@ -89,7 +89,7 @@ export function getAIMove(board: Chess, opponentId: OpponentId): Move {
   if (!opponent) throw new Error(`Unknown opponent: ${opponentId}`);
 
   if (opponentId === "demmy") {
-    const optimal = getOptimalMoves(board, 3);
+    const optimal = getOptimalMoves(board, 2);
     return optimal[Math.floor(Math.random() * optimal.length)];
   }
 
@@ -98,7 +98,7 @@ export function getAIMove(board: Chess, opponentId: OpponentId): Move {
   }
 
   if (opponentId === "jaygee") {
-    const optimal = getOptimalMoves(board, 5);
+    const optimal = getOptimalMoves(board, 3);
     return optimal[0];
   }
 
@@ -107,7 +107,7 @@ export function getAIMove(board: Chess, opponentId: OpponentId): Move {
   }
 
   if (opponentId === "praised") {
-    const optimal = getOptimalMoves(board, 6);
+    const optimal = getOptimalMoves(board, 4);
     return optimal[0];
   }
 

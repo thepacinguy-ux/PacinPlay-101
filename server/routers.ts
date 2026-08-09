@@ -171,6 +171,18 @@ export const appRouter = router({
       .mutation(async ({ input }) => {
         const board = new Chess();
         const seatKey = makeSeatKey();
+        let fen = board.fen();
+        let moveHistory = "[]";
+        let turn: "white" | "black" = "white";
+
+        if (input.playerColor === "black") {
+          const aiMove = getAIMove(board, input.opponent as any);
+          board.move(aiMove);
+          fen = board.fen();
+          moveHistory = JSON.stringify([makeStoredMove(aiMove, 0)]);
+          turn = "black";
+        }
+
         for (let attempts = 0; attempts < 3; attempts += 1) {
           const code = makeGameCode();
           try {
@@ -179,9 +191,9 @@ export const appRouter = router({
               playerSeat: seatKey,
               opponent: input.opponent,
               playerColor: input.playerColor,
-              fen: board.fen(),
-              moveHistory: "[]",
-              turn: "white",
+              fen,
+              moveHistory,
+              turn,
               status: "active",
             });
             return {
