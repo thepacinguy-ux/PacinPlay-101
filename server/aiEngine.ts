@@ -1,13 +1,50 @@
 import { Chess, type Move } from "chess.js";
 
-export type OpponentId = "demmy" | "whistlekid" | "jaygee" | "raygee" | "praised";
+export type OpponentId = "demmy" | "whistlekid" | "ryegee" | "jalissagee" | "jaygee" | "raygee" | "petra";
 
 export const OPPONENTS = {
-  demmy: { name: "Demmy", description: "The most balanced", difficulty: 3 },
-  whistlekid: { name: "WhistleKid", description: "The most aggressive", difficulty: 2 },
-  jaygee: { name: "Jay Gee", description: "The most intelligent", difficulty: 5 },
-  raygee: { name: "Ray Gee", description: "The risk taker", difficulty: 2 },
-  praised: { name: "Praised", description: "The best", difficulty: 5 },
+  demmy: {
+    name: "Demmy",
+    subtitle: "The Baseline Arbitrator",
+    description: "The ultimate test of your operational stability. Demmy does not overextend, panic, or take wild gambles. This AI plays a ruthlessly balanced, mathematically sound game. It simply holds the line, waits for you to bleed focus, and capitalizes on your mental sludge. If your fundamentals are weak, Demmy will slowly and methodically dismantle your perimeter.",
+    difficulty: 3,
+  },
+  whistlekid: {
+    name: "WhistleKid",
+    subtitle: "The Kinetic Striker",
+    description: "Pure, unadulterated aggression. WhistleKid does not care about a slow endgame; it wants to violently breach your defenses in the first twenty moves. This opponent deploys relentless tactical pressure and high-voltage attacks to force immediate errors. You boot up this opponent specifically to test your fight-or-flight response under heavy fire.",
+    difficulty: 2,
+  },
+  ryegee: {
+    name: "Rye Gee",
+    subtitle: "The Iron Perimeter",
+    description: "Rye Gee does not initiate the chaos; he absorbs it. This AI builds an unbreakable defensive grid, inviting you to overextend, rush your attack, and burn your cognitive capital. The exact second your kinetic momentum stalls, Rye executes a ruthless, frictionless counter-strike. You play Rye Gee to test your patience and discipline against a psychological wall.",
+    difficulty: 3,
+  },
+  jalissagee: {
+    name: "Jalissa Gee",
+    subtitle: "The Cognitive Saboteur",
+    description: "Jalissa does not play the board; she plays your mental sludge. This AI thrives on psychological friction, deploying bait tactics, phantom weaknesses, and unorthodox traps. She intentionally leaves her perimeter looking vulnerable to force you into a rushed, arrogant mistake. You play Jalissa to audit your impulse control and stop yourself from falling for cheap illusions.",
+    difficulty: 4,
+  },
+  jaygee: {
+    name: "Jay Gee",
+    subtitle: "The Macro Architect",
+    description: "The highest-IQ positional operator on the board. Jay Gee does not rely on cheap tricks or immediate strikes. This AI plays the long simulation, controlling the macro structure of the board and slowly constricting your operational space. It connects distant tactical dots to build an inescapable positional matrix. You must use lateral thinking to survive.",
+    difficulty: 5,
+  },
+  raygee: {
+    name: "Ray Gee",
+    subtitle: "The Friction Gambler",
+    description: "The absolute agent of chaos. Ray Gee thrives on breaking the traditional rules of engagement. This AI will aggressively sacrifice high-value pieces just to rip open your structure and drag you into complicated, messy skirmishes. You play Ray Gee to build heavy mental calluses against unpredictable, high-risk friction where standard logic fails.",
+    difficulty: 2,
+  },
+  petra: {
+    name: "Petra Praise",
+    subtitle: "The Sovereign Apex",
+    description: "The ultimate truth on the 64 squares. Petra synthesizes the kinetic aggression of WhistleKid, the macro architecture of Jay Gee, and the flawless balance of Demmy into a single, undeniable operating system. There are no biological weaknesses. This is the final boss.",
+    difficulty: 5,
+  },
 };
 
 type MoveScore = { move: Move; score: number };
@@ -84,6 +121,19 @@ function selectRiskyMove(board: Chess): Move {
   return moves[Math.floor(Math.random() * moves.length)];
 }
 
+function selectDefensiveMove(board: Chess): Move {
+  const moves = board.moves({ verbose: true });
+  const optimal = getOptimalMoves(board, 2);
+  return optimal[Math.floor(Math.random() * optimal.length)];
+}
+
+function selectTrapMove(board: Chess): Move {
+  const moves = board.moves({ verbose: true });
+  const nonCaptures = moves.filter((m) => !m.captured);
+  if (nonCaptures.length > 0) return nonCaptures[Math.floor(Math.random() * nonCaptures.length)];
+  return moves[Math.floor(Math.random() * moves.length)];
+}
+
 export function getAIMove(board: Chess, opponentId: OpponentId): Move {
   const opponent = OPPONENTS[opponentId];
   if (!opponent) throw new Error(`Unknown opponent: ${opponentId}`);
@@ -97,6 +147,14 @@ export function getAIMove(board: Chess, opponentId: OpponentId): Move {
     return selectAggressiveMove(board);
   }
 
+  if (opponentId === "ryegee") {
+    return selectDefensiveMove(board);
+  }
+
+  if (opponentId === "jalissagee") {
+    return selectTrapMove(board);
+  }
+
   if (opponentId === "jaygee") {
     const optimal = getOptimalMoves(board, 3);
     return optimal[0];
@@ -106,7 +164,7 @@ export function getAIMove(board: Chess, opponentId: OpponentId): Move {
     return selectRiskyMove(board);
   }
 
-  if (opponentId === "praised") {
+  if (opponentId === "petra") {
     const optimal = getOptimalMoves(board, 4);
     return optimal[0];
   }

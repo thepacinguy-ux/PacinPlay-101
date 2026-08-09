@@ -167,7 +167,7 @@ export const appRouter = router({
     opponents: publicProcedure.query(() => OPPONENTS),
 
     create: publicProcedure
-      .input(z.object({ opponent: z.enum(["demmy", "whistlekid", "jaygee", "raygee", "praised"]), playerColor: z.enum(["white", "black"]) }))
+      .input(z.object({ opponent: z.enum(["demmy", "whistlekid", "ryegee", "jalissagee", "jaygee", "raygee", "petra"]), playerColor: z.enum(["white", "black"]) }))
       .mutation(async ({ input }) => {
         const board = new Chess();
         const seatKey = makeSeatKey();
@@ -216,6 +216,7 @@ export const appRouter = router({
         const game = await getAIGameByCode(input.code);
         if (!game) throw new Error("Game not found");
         if (game.playerSeat !== input.accessToken) throw new Error("Unauthorized");
+        const opponent = OPPONENTS[game.opponent as keyof typeof OPPONENTS];
         return {
           code: game.code,
           opponent: game.opponent,
@@ -225,6 +226,9 @@ export const appRouter = router({
           turn: game.turn,
           status: game.status,
           result: game.result,
+          opponentDescription: opponent?.description ?? "",
+          opponentName: opponent?.name ?? "",
+          opponentSubtitle: opponent?.subtitle ?? "",
         };
       }),
 
@@ -265,6 +269,49 @@ export const appRouter = router({
           evaluation = evaluatePosition(transition.next, true);
         }
 
+        await saveAIGamePosition({
+          id: game.id,
+          fen: evaluation.fen,
+          moveHistory: JSON.stringify(history),
+          turn: evaluation.turn,
+          status: evaluation.status === "waiting" ? "active" : evaluation.status,
+          result: evaluation.result,
+        });
+
+        const updated = await getAIGameByCode(game.code);
+        if (!updated) throw new Error("Game not found");
+        return {
+        code: updated.code,
+        opponent: updated.opponent,
+        playerColor: updated.playerColor,
+        fen: updated.fen,
+        moveHistory: parseMoveHistory(updated.moveHistory),
+        turn: updated.turn,
+        status: updated.status,
+        result: updated.result,
+      };
+    }),
+
+    undo: publicProcedure
+      .input(z.object({ code: gameCodeSchema, accessToken: seatKeySchema }))
+      .mutation(async ({ input }) => {
+        const game = await getAIGameByCode(input.code);
+        if (!game) throw new Error("Game not found");
+        if (game.playerSeat !== input.accessToken) throw new Error("Unauthorized");
+        if (game.status !== "active") throw new Error("Cannot undo a completed game");
+
+        const history = parseMoveHistory(game.moveHistory);
+        if (history.length < 2) throw new Error("Not enough moves to undo");
+
+        const board = new Chess();
+        const undoCount = Math.min(2, history.length);
+        history.splice(-undoCount);
+
+        for (const move of history) {
+          board.move(move.san);
+        }
+
+        const evaluation = evaluatePosition(board, true);
         await saveAIGamePosition({
           id: game.id,
           fen: evaluation.fen,

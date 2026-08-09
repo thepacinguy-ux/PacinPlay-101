@@ -29,3 +29,12 @@
 - [x] Create single-player game flow with AI move delays and auto-play.
 - [x] Test all 5 AI opponents for playability and distinct behavior.
 - [x] Verify AI doesn't crash on edge cases (checkmate, stalemate, draw).
+
+
+## Game Completion & Undo Features
+
+- [x] Fix game completion detection for AI games
+- [x] Implement 3-move undo system for AI opponents
+- [x] Update all 7 AI opponents with new personality profiles and descriptions
+- [x] Test game completion flow end-to-end
+- [x] Verify undo works correctly for up to 3 moves

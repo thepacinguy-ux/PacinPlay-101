@@ -39,6 +39,15 @@ export default function AIGame() {
     onError: (error: any) => toast.error(error.message),
   });
 
+  const undoMutation = trpc.ai.undo.useMutation({
+    onSuccess: (data: any) => {
+      setSelected(null);
+      void utils.ai.get.invalidate({ code, accessToken: seatToken });
+      toast.success("Move undone!");
+    },
+    onError: (error: any) => toast.error(error.message),
+  });
+
   const game = gameQuery.data;
   const yourTurn = Boolean(game && game.turn === game.playerColor && game.status === "active");
   const statusText = useMemo(() => {
@@ -89,10 +98,17 @@ export default function AIGame() {
         <Link href="/" className="brand-mark" aria-label="PacinGuy home"><span>PP</span></Link>
         <div className="topbar-copy">
           <p className="eyebrow">Practice vs</p>
-          <strong>{game.opponent.toUpperCase()}</strong>
+          <strong>{game.opponentName}</strong>
         </div>
         <button type="button" className="icon-action" aria-label="Share game"><Send size={19} /></button>
       </section>
+
+      {game && (
+        <div style={{ padding: "0.8rem 1rem", background: "#f5f5f5", border: "2px solid #000", marginBottom: "1rem", textAlign: "center" }}>
+          <p style={{ margin: "0 0 0.3rem", fontSize: "0.7rem", fontWeight: 700, textTransform: "uppercase", color: "#ff6600" }}>{game.opponentSubtitle}</p>
+          <p style={{ margin: "0", fontSize: "0.8rem", lineHeight: 1.3, color: "#000" }}>{game.opponentDescription}</p>
+        </div>
+      )}
 
       <section className="game-layout">
         <div className="game-stage">
@@ -100,6 +116,7 @@ export default function AIGame() {
             <PlayerBadge color={game.playerColor === "black" ? "black" : "white"} active={game.turn === game.playerColor && game.status === "active"} label="You" />
             <span className="versus">VS</span>
             <PlayerBadge color={game.playerColor === "black" ? "white" : "black"} active={game.turn !== game.playerColor && game.status === "active"} label={game.opponent} />
+            <PlayerBadge color={game.playerColor === "black" ? "white" : "black"} active={game.turn !== game.playerColor && game.status === "active"} label={game.opponentName} />
           </div>
 
           <div className={`status-ribbon ${statusClass}`}>
@@ -125,6 +142,28 @@ export default function AIGame() {
                 <Link href="/" className="primary-action"><RotateCcw size={17} /> Play again</Link>
               </div>
             </div>
+          )}
+
+          {!matchComplete && game.moveHistory.length >= 2 && (
+            <button
+              type="button"
+              onClick={() => undoMutation.mutate({ code, accessToken: seatToken! })}
+              disabled={undoMutation.isPending}
+              style={{
+                width: "100%",
+                padding: "0.7rem",
+                marginTop: "0.8rem",
+                border: "2px solid #000",
+                background: "#ffa500",
+                color: "#000",
+                fontWeight: 700,
+                fontSize: "0.85rem",
+                textTransform: "uppercase",
+                cursor: "pointer",
+              }}
+            >
+              {undoMutation.isPending ? "Undoing..." : "↶ Undo Last 2 Moves"}
+            </button>
           )}
         </div>
 
