@@ -1,30 +1,71 @@
 import { trpc } from "@/lib/trpc";
-import { ArrowUpRight, Crown, Send, ShieldCheck, Sparkles, Swords } from "lucide-react";
+import { useState } from "react";
+import { ArrowUpRight, Crown, ExternalLink, LoaderCircle, Plus, RotateCcw, Send, Share2, ShieldCheck, Sparkles, Swords } from "lucide-react";
 import { useLocation } from "wouter";
 import { toast } from "sonner";
+
+const accessStorageKey = (code: string) => `pacinguy:${code}:seat`;
 
 export default function Home() {
   const [, navigate] = useLocation();
   const createGame = trpc.game.create.useMutation({
     onSuccess: (game) => {
-      localStorage.setItem(`turnchess:${game.code}:seat`, game.accessToken);
-      navigate(`/g/${game.code}`);
+      localStorage.setItem(accessStorageKey(game.code), game.accessToken);
+      window.location.href = `/g/${game.code}`;
     },
     onError: (error) => toast.error(error.message),
   });
 
+  const showOpponentSelector = selectedOpponent === null;
+
   return (
     <main className="app-shell landing-page">
       <div className="memphis-field" aria-hidden="true"><i className="shape shape-circle" /><i className="shape shape-triangle" /><i className="shape shape-lilac" /><i className="shape shape-squiggle">〰</i><i className="shape shape-lines" /><i className="shape shape-dots">•••</i></div>
-  <nav className="landing-nav"><a className="brand-lockup" href="/"><span className="brand-badge">PP</span><span>PACINGUY PRACTICE PROTOCOL</span></a><span className="nav-note">PLAY. SHARE. CHECKMATE.</span></nav>
+      <nav className="landing-nav"><a className="brand-lockup" href="/"><span className="brand-badge">PP</span><span>PACINGUY PRACTICE PROTOCOL</span></a><span className="nav-note">PLAY. SHARE. CHECKMATE.</span></nav>
       <section className="landing-hero">
         <div className="hero-copy">
           <p className="eyebrow hero-eyebrow"><Sparkles size={15} /> Chess for the group chat</p>
           <h1>YOUR NEXT <span>MOVE</span> <i>IS</i> <em>ONE LINK AWAY.</em></h1>
           <p className="hero-description">Start a board, pop it into WhatsApp, and play at your own pace. Your game stays right where you left it.</p>
           <button type="button" className="create-action" onClick={() => createGame.mutate()} disabled={createGame.isPending}><Swords size={21} /> {createGame.isPending ? "Creating board…" : "Create new game"}<ArrowUpRight size={20} /></button>
+          <button type="button" className="create-action" style={{ marginTop: "0.7rem", background: "#d9c0ff", color: "#141414" }} onClick={() => setSelectedOpponent("select")} disabled={createAIGame.isPending}><Sparkles size={21} /> {createAIGame.isPending ? "Starting practice…" : "Practice vs AI"}<ArrowUpRight size={20} /></button>
           <div className="trust-row"><span><ShieldCheck size={17} /> Your game is saved</span><span><Send size={16} /> One-tap sharing</span></div>
         </div>
+        {selectedOpponent === "select" && opponents.data && (
+          <div style={{ marginTop: "1.5rem", padding: "1rem", border: "2px solid #171717", background: "#fff8f2", boxShadow: "4px 4px 0 #171717" }}>
+            <p style={{ margin: "0 0 0.7rem", fontSize: "0.74rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.12em" }}>Choose your opponent:</p>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.5rem", marginBottom: "0.8rem" }}>
+              {Object.entries(opponents.data as any).map(([id, opp]: any) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => handlePlayAI(id)}
+                  disabled={createAIGame.isPending}
+                  style={{
+                    padding: "0.6rem",
+                    border: "2px solid #171717",
+                    background: "#b8f0d5",
+                    fontSize: "0.75rem",
+                    fontWeight: 700,
+                    cursor: "pointer",
+                    textAlign: "center",
+                  }}
+                >
+                  <div>{opp.name}</div>
+                  <div style={{ fontSize: "0.65rem", marginTop: "0.2rem" }}>{opp.description}</div>
+                </button>
+              ))}
+            </div>
+            <div style={{ display: "flex", gap: "0.5rem", marginBottom: "0.7rem" }}>
+              <label style={{ fontSize: "0.7rem", fontWeight: 700 }}>Play as: </label>
+              <select value={playerColor} onChange={(e) => setPlayerColor(e.target.value as any)} style={{ padding: "0.3rem", fontSize: "0.7rem" }}>
+                <option value="white">White</option>
+                <option value="black">Black</option>
+              </select>
+            </div>
+            <button type="button" onClick={() => setSelectedOpponent(null)} style={{ width: "100%", padding: "0.5rem", border: "2px solid #171717", background: "#fff", fontSize: "0.7rem", fontWeight: 700 }}>Cancel</button>
+          </div>
+        )}
         <div className="hero-board-art" aria-label="Decorative chess board illustration">
           <div className="art-tag tag-one">YOUR TURN!</div><div className="art-tag tag-two">CHALLENGE ON</div>
           <div className="mini-board"><span>♜</span><span>♟</span><span>♞</span><span>♟</span><span>♟</span><span>♙</span><span>♘</span><span>♙</span><span>♕</span><span>♙</span><span>♙</span><span>♔</span><span>♙</span><span>♙</span><span>♙</span><span>♙</span></div>
@@ -35,3 +76,17 @@ export default function Home() {
     </main>
   );
 }
+  const [selectedOpponent, setSelectedOpponent] = useState<string | null>(null);
+  const [playerColor, setPlayerColor] = useState<"white" | "black">("white");
+  const opponents = trpc.ai.opponents.useQuery();
+  const createAIGame = trpc.ai.create.useMutation({
+    onSuccess: (game) => {
+      localStorage.setItem(`pacinguy:ai:${game.code}:seat`, game.accessToken);
+      window.location.href = `/ai/${game.code}`;
+    },
+    onError: (error) => toast.error(error.message),
+  });
+
+  const handlePlayAI = (opponentId: string) => {
+    createAIGame.mutate({ opponent: opponentId as any, playerColor });
+  };

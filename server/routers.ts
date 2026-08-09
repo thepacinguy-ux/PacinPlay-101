@@ -5,8 +5,9 @@ import { z } from "zod";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, router } from "./_core/trpc";
+import { getAIMove, OPPONENTS } from "./aiEngine";
 import { evaluatePosition, makeStoredMove, moveFromFen, parseMoveHistory } from "./chessEngine";
-import { claimBlackSeat, createGame, getGameByCode, saveGamePosition } from "./db";
+import { claimBlackSeat, createAIGame, createGame, getAIGameByCode, getGameByCode, saveAIGamePosition, saveGamePosition } from "./db";
 
 const makeGameCode = customAlphabet("ABCDEFGHJKLMNPQRSTUVWXYZ23456789", 7);
 const makeSeatKey = customAlphabet("0123456789abcdefghijklmnopqrstuvwxyz", 32);
@@ -160,6 +161,120 @@ export const appRouter = router({
       }),
 
     rematch: publicProcedure.mutation(() => provisionGame()),
+  }),
+
+  ai: router({
+    opponents: publicProcedure.query(() => OPPONENTS),
+
+    create: publicProcedure
+      .input(z.object({ opponent: z.enum(["demmy", "whistlekid", "jaygee", "raygee", "praised"]), playerColor: z.enum(["white", "black"]) }))
+      .mutation(async ({ input }) => {
+        const board = new Chess();
+        const seatKey = makeSeatKey();
+        for (let attempts = 0; attempts < 3; attempts += 1) {
+          const code = makeGameCode();
+          try {
+            const game = await createAIGame({
+              code,
+              playerSeat: seatKey,
+              opponent: input.opponent,
+              playerColor: input.playerColor,
+              fen: board.fen(),
+              moveHistory: "[]",
+              turn: "white",
+              status: "active",
+            });
+            return {
+              code: game.code,
+              opponent: game.opponent,
+              playerColor: game.playerColor,
+              fen: game.fen,
+              accessToken: seatKey,
+            };
+          } catch (error) {
+            if (attempts === 2) throw error;
+          }
+        }
+        throw new Error("Could not create AI game");
+      }),
+
+    get: publicProcedure
+      .input(z.object({ code: gameCodeSchema, accessToken: seatKeySchema }))
+      .query(async ({ input }) => {
+        const game = await getAIGameByCode(input.code);
+        if (!game) throw new Error("Game not found");
+        if (game.playerSeat !== input.accessToken) throw new Error("Unauthorized");
+        return {
+          code: game.code,
+          opponent: game.opponent,
+          playerColor: game.playerColor,
+          fen: game.fen,
+          moveHistory: parseMoveHistory(game.moveHistory),
+          turn: game.turn,
+          status: game.status,
+          result: game.result,
+        };
+      }),
+
+    move: publicProcedure
+      .input(
+        z.object({
+          code: gameCodeSchema,
+          accessToken: seatKeySchema,
+          from: z.string().regex(/^[a-h][1-8]$/),
+          to: z.string().regex(/^[a-h][1-8]$/),
+          promotion: z.enum(["q", "r", "b", "n"]).optional(),
+        }),
+      )
+      .mutation(async ({ input }) => {
+        const game = await getAIGameByCode(input.code);
+        if (!game) throw new Error("Game not found");
+        if (game.playerSeat !== input.accessToken) throw new Error("Unauthorized");
+        if (game.status !== "active") throw new Error("This game is not accepting moves");
+
+        const playerColor = game.playerColor;
+        if (game.turn !== playerColor) throw new Error("It is not your turn");
+
+        let transition;
+        try {
+          transition = moveFromFen(game.fen, input.from, input.to, input.promotion);
+        } catch {
+          throw new Error("That move is not legal");
+        }
+
+        const history = parseMoveHistory(game.moveHistory);
+        history.push(makeStoredMove(transition.move, history.length));
+        let evaluation = evaluatePosition(transition.next, true);
+
+        if (evaluation.status === "active") {
+          const aiMove = getAIMove(transition.next, game.opponent as any);
+          transition.next.move(aiMove);
+          history.push(makeStoredMove(aiMove, history.length));
+          evaluation = evaluatePosition(transition.next, true);
+        }
+
+        await saveAIGamePosition({
+          id: game.id,
+          fen: evaluation.fen,
+          moveHistory: JSON.stringify(history),
+          turn: evaluation.turn,
+          status: evaluation.status === "waiting" ? "active" : evaluation.status,
+          result: evaluation.result,
+        });
+
+        const updated = await getAIGameByCode(game.code);
+        if (!updated) throw new Error("Game not found");
+        return {
+          code: updated.code,
+          opponent: updated.opponent,
+          playerColor: updated.playerColor,
+          fen: updated.fen,
+          moveHistory: parseMoveHistory(updated.moveHistory),
+          turn: updated.turn,
+          status: updated.status,
+          result: updated.result,
+        };
+      }),
   }),
 });
 

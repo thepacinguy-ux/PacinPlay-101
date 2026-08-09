@@ -45,3 +45,22 @@ export const games = mysqlTable("games", {
 
 export type Game = typeof games.$inferSelect;
 export type InsertGame = typeof games.$inferInsert;
+
+/** Single-player games against AI opponents. */
+export const aiGames = mysqlTable("aiGames", {
+  id: int("id").autoincrement().primaryKey(),
+  code: varchar("code", { length: 16 }).notNull().unique(),
+  playerSeat: varchar("playerSeat", { length: 64 }).notNull(),
+  opponent: varchar("opponent", { length: 32 }).notNull(),
+  playerColor: mysqlEnum("playerColor", ["white", "black"]).notNull().default("white"),
+  fen: varchar("fen", { length: 255 }).notNull(),
+  moveHistory: text("moveHistory").notNull(),
+  turn: mysqlEnum("turn", ["white", "black"]).notNull().default("white"),
+  status: mysqlEnum("status", ["active", "checkmate", "stalemate", "draw"]).notNull().default("active"),
+  result: varchar("result", { length: 100 }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type AIGame = typeof aiGames.$inferSelect;
+export type InsertAIGame = typeof aiGames.$inferInsert;

@@ -20,3 +20,12 @@
 - [x] Add focused game lifecycle tests for creation, seat claiming, and persisted move state.
 - [x] Validate the production build and desktop board layout.
 - [x] Re-run the essential create, join, and move path at Android phone dimensions.
+
+## AI Opponents Feature
+
+- [ ] Design AI move-selection strategies for each opponent personality.
+- [ ] Implement the AI engine with move evaluation and personality profiles.
+- [ ] Add opponent selection UI to the landing page.
+- [ ] Create single-player game flow with AI move delays and auto-play.
+- [ ] Test all 5 AI opponents for playability and distinct behavior.
+- [ ] Verify AI doesn't crash on edge cases (checkmate, stalemate, draw).

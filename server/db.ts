@@ -1,6 +1,6 @@
 import { and, eq, isNull } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { games, InsertGame, InsertUser, users } from "../drizzle/schema";
+import { aiGames, games, InsertAIGame, InsertGame, InsertUser, users } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -138,6 +138,45 @@ export async function saveGamePosition(input: {
       positionVersion: input.expectedVersion + 1,
     })
     .where(and(eq(games.id, input.id), eq(games.positionVersion, input.expectedVersion)));
+  const header = Array.isArray(result) ? (result[0] as { affectedRows?: number }) : result;
+  return Number((header as { affectedRows?: number }).affectedRows ?? 0) > 0;
+}
+export async function createAIGame(game: InsertAIGame) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is unavailable");
+  await db.insert(aiGames).values(game);
+  const created = await getAIGameByCode(game.code);
+  if (!created) throw new Error("Could not create AI game");
+  return created;
+}
+
+export async function getAIGameByCode(code: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is unavailable");
+  const result = await db.select().from(aiGames).where(eq(aiGames.code, code)).limit(1);
+  return result[0];
+}
+
+export async function saveAIGamePosition(input: {
+  id: number;
+  fen: string;
+  moveHistory: string;
+  turn: "white" | "black";
+  status: "active" | "checkmate" | "stalemate" | "draw";
+  result: string | null;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is unavailable");
+  const result = await db
+    .update(aiGames)
+    .set({
+      fen: input.fen,
+      moveHistory: input.moveHistory,
+      turn: input.turn,
+      status: input.status,
+      result: input.result,
+    })
+    .where(eq(aiGames.id, input.id));
   const header = Array.isArray(result) ? (result[0] as { affectedRows?: number }) : result;
   return Number((header as { affectedRows?: number }).affectedRows ?? 0) > 0;
 }
