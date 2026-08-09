@@ -25,4 +25,23 @@ export const users = mysqlTable("users", {
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 
-// TODO: Add your tables here
+/** A durable, link-addressable chess game. Seat keys stay private in player browsers. */
+export const games = mysqlTable("games", {
+  id: int("id").autoincrement().primaryKey(),
+  code: varchar("code", { length: 16 }).notNull().unique(),
+  whiteSeat: varchar("whiteSeat", { length: 64 }).notNull(),
+  blackSeat: varchar("blackSeat", { length: 64 }),
+  fen: varchar("fen", { length: 255 }).notNull(),
+  moveHistory: text("moveHistory").notNull(),
+  turn: mysqlEnum("turn", ["white", "black"]).notNull().default("white"),
+  status: mysqlEnum("status", ["waiting", "active", "checkmate", "stalemate", "draw"])
+    .notNull()
+    .default("waiting"),
+  result: varchar("result", { length: 100 }),
+  positionVersion: int("positionVersion").notNull().default(0),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Game = typeof games.$inferSelect;
+export type InsertGame = typeof games.$inferInsert;

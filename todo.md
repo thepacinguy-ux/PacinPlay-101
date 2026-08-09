@@ -1,0 +1,22 @@
+# Project TODO
+
+- [x] Add a persistent database model for shareable two-player chess matches and move state.
+- [x] Implement server-side legal move validation, turn enforcement, game status, and end conditions.
+- [x] Add game creation, room joining, state retrieval, and rematch APIs.
+- [x] Build the mobile-first Memphis-inspired landing and game experiences.
+- [x] Add a WhatsApp invitation action using the generated match link.
+- [x] Render an accessible responsive chessboard with move selection and legal-move guidance.
+- [x] Display live game status, player colors, check indicators, and a clear end-of-game result.
+- [x] Display algebraic move history with automatic updates.
+- [x] Synchronize each match rapidly through polling with refresh-safe persistence.
+- [x] Surface rematch and new shareable game options after completion.
+- [x] Add unit tests for move enforcement and game-state lifecycle.
+- [x] Verify desktop and phone layouts, build health, and core player flows.
+- [x] Add safety hardening for public match links, input handling, and client-side seat tokens.
+- [x] Improve Android browser compatibility, touch ergonomics, and mobile installation metadata.
+- [x] Validate the completed flow at Android phone dimensions.
+- [x] Correct player labels so the joining challenger is identified accurately as White or Black.
+- [x] Clarify player labels for spectators opening an already active shared game.
+- [x] Add focused game lifecycle tests for creation, seat claiming, and persisted move state.
+- [x] Validate the production build and desktop board layout.
+- [x] Re-run the essential create, join, and move path at Android phone dimensions.

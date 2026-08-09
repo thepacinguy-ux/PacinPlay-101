@@ -1,0 +1,10 @@
+{
+  "name": "TurnChess",
+  "short_name": "TurnChess",
+  "description": "A shareable turn-based chess board for friends.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fac9b2",
+  "theme_color": "#fac9b2",
+  "orientation": "portrait-primary"
+}

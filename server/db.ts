@@ -1,6 +1,6 @@
-import { eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
+import { games, InsertGame, InsertUser, users } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -89,4 +89,55 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+export async function createGame(game: InsertGame) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is unavailable");
+  await db.insert(games).values(game);
+  const created = await getGameByCode(game.code);
+  if (!created) throw new Error("Could not create game");
+  return created;
+}
+
+export async function getGameByCode(code: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is unavailable");
+  const result = await db.select().from(games).where(eq(games.code, code)).limit(1);
+  return result[0];
+}
+
+export async function claimBlackSeat(code: string, seatKey: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is unavailable");
+  const result = await db
+    .update(games)
+    .set({ blackSeat: seatKey, status: "active" })
+    .where(and(eq(games.code, code), isNull(games.blackSeat)));
+  const header = Array.isArray(result) ? (result[0] as { affectedRows?: number }) : result;
+  return Number((header as { affectedRows?: number }).affectedRows ?? 0) > 0;
+}
+
+export async function saveGamePosition(input: {
+  id: number;
+  expectedVersion: number;
+  fen: string;
+  moveHistory: string;
+  turn: "white" | "black";
+  status: "active" | "checkmate" | "stalemate" | "draw";
+  result: string | null;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is unavailable");
+  const result = await db
+    .update(games)
+    .set({
+      fen: input.fen,
+      moveHistory: input.moveHistory,
+      turn: input.turn,
+      status: input.status,
+      result: input.result,
+      positionVersion: input.expectedVersion + 1,
+    })
+    .where(and(eq(games.id, input.id), eq(games.positionVersion, input.expectedVersion)));
+  const header = Array.isArray(result) ? (result[0] as { affectedRows?: number }) : result;
+  return Number((header as { affectedRows?: number }).affectedRows ?? 0) > 0;
+}

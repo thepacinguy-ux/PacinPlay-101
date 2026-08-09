@@ -1,7 +1,67 @@
 import { COOKIE_NAME } from "@shared/const";
+import { Chess } from "chess.js";
+import { customAlphabet } from "nanoid";
+import { z } from "zod";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, router } from "./_core/trpc";
+import { evaluatePosition, makeStoredMove, moveFromFen, parseMoveHistory } from "./chessEngine";
+import { claimBlackSeat, createGame, getGameByCode, saveGamePosition } from "./db";
+
+const makeGameCode = customAlphabet("ABCDEFGHJKLMNPQRSTUVWXYZ23456789", 7);
+const makeSeatKey = customAlphabet("0123456789abcdefghijklmnopqrstuvwxyz", 32);
+const gameCodeSchema = z.string().trim().toUpperCase().regex(/^[A-Z0-9]{7}$/);
+const seatKeySchema = z.string().min(16).max(64);
+
+function seatForGame(
+  game: NonNullable<Awaited<ReturnType<typeof getGameByCode>>>,
+  seatKey?: string,
+): "white" | "black" | "spectator" {
+  if (seatKey && game.whiteSeat === seatKey) return "white";
+  if (seatKey && game.blackSeat === seatKey) return "black";
+  return "spectator";
+}
+
+function gameView(game: NonNullable<Awaited<ReturnType<typeof getGameByCode>>>, seatKey?: string) {
+  const position = new Chess(game.fen);
+  const evaluation = evaluatePosition(position, Boolean(game.blackSeat));
+  return {
+    code: game.code,
+    fen: game.fen,
+    moveHistory: parseMoveHistory(game.moveHistory),
+    turn: game.turn,
+    status: game.status,
+    result: game.result,
+    isCheck: evaluation.isCheck,
+    playerColor: seatForGame(game, seatKey),
+    opponentJoined: Boolean(game.blackSeat),
+    positionVersion: game.positionVersion,
+    updatedAt: game.updatedAt,
+  };
+}
+
+async function provisionGame() {
+  const board = new Chess();
+  const seatKey = makeSeatKey();
+  for (let attempts = 0; attempts < 3; attempts += 1) {
+    const code = makeGameCode();
+    try {
+      const game = await createGame({
+        code,
+        whiteSeat: seatKey,
+        fen: board.fen(),
+        moveHistory: "[]",
+        turn: "white",
+        status: "waiting",
+        positionVersion: 0,
+      });
+      return { ...gameView(game, seatKey), accessToken: seatKey };
+    } catch (error) {
+      if (attempts === 2) throw error;
+    }
+  }
+  throw new Error("Could not provision a game");
+}
 
 export const appRouter = router({
     // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
@@ -17,12 +77,90 @@ export const appRouter = router({
     }),
   }),
 
-  // TODO: add feature routers here, e.g.
-  // todo: router({
-  //   list: protectedProcedure.query(({ ctx }) =>
-  //     db.getUserTodos(ctx.user.id)
-  //   ),
-  // }),
+  game: router({
+    create: publicProcedure.mutation(() => provisionGame()),
+
+    get: publicProcedure
+      .input(z.object({ code: gameCodeSchema }))
+      .query(async ({ input }) => {
+        const game = await getGameByCode(input.code);
+        if (!game) throw new Error("Game not found");
+        return gameView(game);
+      }),
+
+    join: publicProcedure
+      .input(z.object({ code: gameCodeSchema, accessToken: seatKeySchema.optional() }))
+      .mutation(async ({ input }) => {
+        let game = await getGameByCode(input.code);
+        if (!game) throw new Error("Game not found");
+
+        const existingSeat = seatForGame(game, input.accessToken);
+        if (existingSeat !== "spectator") {
+          return { ...gameView(game, input.accessToken), accessToken: input.accessToken };
+        }
+
+        if (!game.blackSeat) {
+          const accessToken = makeSeatKey();
+          const claimed = await claimBlackSeat(game.code, accessToken);
+          if (claimed) {
+            game = await getGameByCode(input.code);
+            if (!game) throw new Error("Game not found");
+            return { ...gameView(game, accessToken), accessToken };
+          }
+        }
+
+        game = await getGameByCode(input.code);
+        if (!game) throw new Error("Game not found");
+        return { ...gameView(game), accessToken: null };
+      }),
+
+    move: publicProcedure
+      .input(
+        z.object({
+          code: gameCodeSchema,
+          accessToken: seatKeySchema,
+          from: z.string().regex(/^[a-h][1-8]$/),
+          to: z.string().regex(/^[a-h][1-8]$/),
+          promotion: z.enum(["q", "r", "b", "n"]).optional(),
+        }),
+      )
+      .mutation(async ({ input }) => {
+        const game = await getGameByCode(input.code);
+        if (!game) throw new Error("Game not found");
+        if (game.status !== "active") throw new Error("This game is not accepting moves");
+
+        const playerColor = seatForGame(game, input.accessToken);
+        if (playerColor === "spectator") throw new Error("Only seated players can make moves");
+        if (game.turn !== playerColor) throw new Error("It is not your turn");
+
+        let transition;
+        try {
+          transition = moveFromFen(game.fen, input.from, input.to, input.promotion);
+        } catch {
+          throw new Error("That move is not legal");
+        }
+
+        const history = parseMoveHistory(game.moveHistory);
+        history.push(makeStoredMove(transition.move, history.length));
+        const evaluation = evaluatePosition(transition.next, true);
+        const saved = await saveGamePosition({
+          id: game.id,
+          expectedVersion: game.positionVersion,
+          fen: evaluation.fen,
+          moveHistory: JSON.stringify(history),
+          turn: evaluation.turn,
+          status: evaluation.status === "waiting" ? "active" : evaluation.status,
+          result: evaluation.result,
+        });
+        if (!saved) throw new Error("The board changed. Please try again.");
+
+        const updated = await getGameByCode(game.code);
+        if (!updated) throw new Error("Game not found");
+        return gameView(updated, input.accessToken);
+      }),
+
+    rematch: publicProcedure.mutation(() => provisionGame()),
+  }),
 });
 
 export type AppRouter = typeof appRouter;
