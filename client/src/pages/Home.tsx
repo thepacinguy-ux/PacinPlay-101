@@ -16,7 +16,7 @@ export default function Home() {
   return (
     <main className="app-shell landing-page">
       <div className="memphis-field" aria-hidden="true"><i className="shape shape-circle" /><i className="shape shape-triangle" /><i className="shape shape-lilac" /><i className="shape shape-squiggle">〰</i><i className="shape shape-lines" /><i className="shape shape-dots">•••</i></div>
-      <nav className="landing-nav"><a className="brand-lockup" href="/"><span className="brand-badge">TC</span><span>TURNCHESS</span></a><span className="nav-note">PLAY. SHARE. CHECKMATE.</span></nav>
+  <nav className="landing-nav"><a className="brand-lockup" href="/"><span className="brand-badge">PP</span><span>PACINGUY PRACTICE PROTOCOL</span></a><span className="nav-note">PLAY. SHARE. CHECKMATE.</span></nav>
       <section className="landing-hero">
         <div className="hero-copy">
           <p className="eyebrow hero-eyebrow"><Sparkles size={15} /> Chess for the group chat</p>

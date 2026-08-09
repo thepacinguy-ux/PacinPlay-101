@@ -5,14 +5,14 @@ import { Link, useLocation, useRoute } from "wouter";
 import { Copy, Crown, ExternalLink, LoaderCircle, Plus, RotateCcw, Send, Share2, Swords } from "lucide-react";
 import { toast } from "sonner";
 
-const accessStorageKey = (code: string) => `turnchess:${code}:seat`;
+const accessStorageKey = (code: string) => `pacinguy:${code}:seat`;
 
 function appLink(code: string) {
   return `${window.location.origin}/g/${code}`;
 }
 
 function invitationText(code: string) {
-  return `Your move is waiting. Join my TurnChess game: ${appLink(code)}`;
+  return `Your move is waiting. Join my PacinGuy Practice Protocol game: ${appLink(code)}`;
 }
 
 export default function Game() {
