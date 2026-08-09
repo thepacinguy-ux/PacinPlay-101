@@ -37,13 +37,20 @@ export default function Home() {
     <main className="app-shell landing-page">
       <div className="memphis-field" aria-hidden="true"><i className="shape shape-circle" /><i className="shape shape-triangle" /><i className="shape shape-lilac" /><i className="shape shape-squiggle">〰</i><i className="shape shape-lines" /><i className="shape shape-dots">•••</i></div>
       <nav className="landing-nav"><a className="brand-lockup" href="/"><span className="brand-badge">PP</span><span>PACINGUY PRACTICE PROTOCOL</span></a><span className="nav-note">PLAY. SHARE. CHECKMATE.</span></nav>
+      <nav className="landing-nav" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '1rem 2rem', background: '#ffffff', borderBottom: '3px solid #ff6600' }}>
+        <a className="brand-lockup" href="/" style={{ display: 'flex', alignItems: 'center', gap: '0.8rem', textDecoration: 'none' }}>
+          <img src="https://files.manuscdn.com/user_upload_by_module/session_file/310519663881927187/JiMjKQomIJARHyxY.jpg" alt="PacinGuy Productions" style={{ height: '50px', width: 'auto' }} />
+          <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#000', textTransform: 'uppercase', letterSpacing: '0.1em' }}>Practice Protocol</span>
+        </a>
+        <span className="nav-note" style={{ color: '#ff6600', fontWeight: 700 }}>PLAY. SHARE. CHECKMATE.</span>
+      </nav>
       <section className="landing-hero">
         <div className="hero-copy">
           <p className="eyebrow hero-eyebrow"><Sparkles size={15} /> Chess for the group chat</p>
           <h1>YOUR NEXT <span>MOVE</span> <i>IS</i> <em>ONE LINK AWAY.</em></h1>
           <p className="hero-description">Start a board, pop it into WhatsApp, and play at your own pace. Your game stays right where you left it.</p>
           <button type="button" className="create-action" onClick={() => createGame.mutate()} disabled={createGame.isPending}><Swords size={21} /> {createGame.isPending ? "Creating board…" : "Create new game"}<ArrowUpRight size={20} /></button>
-          <button type="button" className="create-action" style={{ marginTop: "0.7rem", background: "#d9c0ff", color: "#141414" }} onClick={() => setSelectedOpponent("select")} disabled={createAIGame.isPending}><Sparkles size={21} /> {createAIGame.isPending ? "Starting practice…" : "Practice vs AI"}<ArrowUpRight size={20} /></button>
+          <button type="button" className="create-action" style={{ marginTop: "0.7rem", background: "#ff6600", color: "#ffffff", border: "2px solid #000" }} onClick={() => setSelectedOpponent("select")} disabled={createAIGame.isPending}><Sparkles size={21} /> {createAIGame.isPending ? "Starting practice…" : "Practice vs AI"}<ArrowUpRight size={20} /></button>
           <div className="trust-row"><span><ShieldCheck size={17} /> Your game is saved</span><span><Send size={16} /> One-tap sharing</span></div>
         </div>
         {selectedOpponent === "select" && opponents.data && (
