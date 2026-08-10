@@ -285,6 +285,7 @@ export const appRouter = router({
 
         const updated = await getAIGameByCode(game.code);
         if (!updated) throw new Error("Game not found");
+        const opponent = OPPONENTS[updated.opponent as keyof typeof OPPONENTS];
         return {
           code: updated.code,
           opponent: updated.opponent,
@@ -295,6 +296,9 @@ export const appRouter = router({
           status: updated.status,
           result: updated.result,
           aiMove: aiMoveData,
+          opponentName: opponent?.name ?? "",
+          opponentDescription: opponent?.description ?? "",
+          opponentSubtitle: opponent?.subtitle ?? "",
         };
       }),
 

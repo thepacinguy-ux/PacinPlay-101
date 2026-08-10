@@ -22,9 +22,9 @@ export const OPPONENTS = {
     difficulty: 3,
   },
   jalissagee: {
-    name: "Jalissa Gee",
+    name: "Jalisa Gee",
     subtitle: "The Cognitive Saboteur",
-    description: "Jalissa thrives on psychological friction, deploying bait tactics and unorthodox traps to exploit your overconfidence. She intentionally leaves her position looking vulnerable to lure you into rushed mistakes. You play Jalissa to audit your impulse control and resist cheap illusions.",
+    description: "Jalisa thrives on psychological friction, deploying bait tactics and unorthodox traps to exploit your overconfidence. She intentionally leaves her position looking vulnerable to lure you into rushed mistakes. You play Jalisa to audit your impulse control and resist cheap illusions.",
     difficulty: 4,
   },
   jaygee: {
