@@ -66,6 +66,15 @@ export default function AIGame() {
     return `${game.turn === "white" ? "White" : "Black"} to move`;
   }, [game]);
 
+  useEffect(() => {
+    if (game && game.status === "active" && game.turn !== game.playerColor) {
+      const timer = setTimeout(() => {
+        void utils.ai.get.invalidate({ code, accessToken: seatToken });
+      }, 1500);
+      return () => clearTimeout(timer);
+    }
+  }, [game?.moveHistory.length, game?.turn, game?.status, game?.playerColor, code, seatToken, utils]);
+
   const handleSquareClick = (square: string) => {
     if (!game || !yourTurn || moveMutation.isPending) return;
     if (!selected) {
@@ -103,15 +112,6 @@ export default function AIGame() {
 
   const matchComplete = ["checkmate", "stalemate", "draw"].includes(game.status);
   const statusClass = matchComplete ? "status-complete" : yourTurn ? "status-your-turn" : "";
-
-  useEffect(() => {
-    if (game && game.status === "active" && game.turn !== game.playerColor) {
-      const timer = setTimeout(() => {
-        void utils.ai.get.invalidate({ code, accessToken: seatToken });
-      }, 1500);
-      return () => clearTimeout(timer);
-    }
-  }, [game?.moveHistory.length, game?.turn, game?.status, game?.playerColor, code, seatToken, utils]);
 
   return (
     <main className="app-shell game-page">
