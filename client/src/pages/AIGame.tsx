@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useRoute } from "wouter";
 import { Copy, Crown, ExternalLink, LoaderCircle, Plus, RotateCcw, Send, Share2, Swords } from "lucide-react";
 import { toast } from "sonner";
+import { Chess } from "chess.js";
 
 const accessStorageKey = (code: string) => `pacinguy:ai:${code}:seat`;
 
@@ -77,7 +78,6 @@ export default function AIGame() {
 
   const board = useMemo(() => {
     if (!game) return null;
-    const { Chess } = require("chess.js");
     return new Chess(game.fen);
   }, [game?.fen]);
 
@@ -87,7 +87,7 @@ export default function AIGame() {
       setSelected(square);
       return;
     }
-    const moves = board.moves({ square: selected, verbose: true });
+    const moves = board.moves({ square: selected as any, verbose: true });
     const isLegalMove = moves.some((m: any) => m.to === square);
     if (selected === square || !isLegalMove) {
       setSelected(square);
