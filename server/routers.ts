@@ -262,8 +262,10 @@ export const appRouter = router({
         history.push(makeStoredMove(transition.move, history.length));
         let evaluation = evaluatePosition(transition.next, true);
 
+        let aiMoveData: { from: string; to: string; san: string } | null = null;
         if (evaluation.status === "active") {
           const aiMove = getAIMove(transition.next, game.opponent as any);
+          aiMoveData = { from: aiMove.from, to: aiMove.to, san: aiMove.san ?? "" };
           transition.next.move(aiMove);
           history.push(makeStoredMove(aiMove, history.length));
           evaluation = evaluatePosition(transition.next, true);
@@ -281,16 +283,17 @@ export const appRouter = router({
         const updated = await getAIGameByCode(game.code);
         if (!updated) throw new Error("Game not found");
         return {
-        code: updated.code,
-        opponent: updated.opponent,
-        playerColor: updated.playerColor,
-        fen: updated.fen,
-        moveHistory: parseMoveHistory(updated.moveHistory),
-        turn: updated.turn,
-        status: updated.status,
-        result: updated.result,
-      };
-    }),
+          code: updated.code,
+          opponent: updated.opponent,
+          playerColor: updated.playerColor,
+          fen: updated.fen,
+          moveHistory: parseMoveHistory(updated.moveHistory),
+          turn: updated.turn,
+          status: updated.status,
+          result: updated.result,
+          aiMove: aiMoveData,
+        };
+      }),
 
     undo: publicProcedure
       .input(z.object({ code: gameCodeSchema, accessToken: seatKeySchema }))

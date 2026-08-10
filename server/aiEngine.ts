@@ -6,43 +6,43 @@ export const OPPONENTS = {
   demmy: {
     name: "Demmy",
     subtitle: "The Baseline Arbitrator",
-    description: "The ultimate test of your operational stability. Demmy does not overextend, panic, or take wild gambles. This AI plays a ruthlessly balanced, mathematically sound game. It simply holds the line, waits for you to bleed focus, and capitalizes on your mental sludge. If your fundamentals are weak, Demmy will slowly and methodically dismantle your perimeter.",
+    description: "Demmy plays a ruthlessly balanced, mathematically sound game without overextending or panicking. This AI simply holds the line, waits for you to lose focus, and capitalizes on your mistakes. If your fundamentals are weak, Demmy will slowly and methodically dismantle your position.",
     difficulty: 3,
   },
   whistlekid: {
     name: "WhistleKid",
     subtitle: "The Kinetic Striker",
-    description: "Pure, unadulterated aggression. WhistleKid does not care about a slow endgame; it wants to violently breach your defenses in the first twenty moves. This opponent deploys relentless tactical pressure and high-voltage attacks to force immediate errors. You boot up this opponent specifically to test your fight-or-flight response under heavy fire.",
+    description: "WhistleKid deploys pure aggression with relentless tactical pressure in the opening and middlegame. This opponent wants to breach your defenses in the first twenty moves with high-voltage attacks. You play WhistleKid to test your ability to stay calm under heavy fire.",
     difficulty: 2,
   },
   ryegee: {
     name: "Rye Gee",
     subtitle: "The Iron Perimeter",
-    description: "Rye Gee does not initiate the chaos; he absorbs it. This AI builds an unbreakable defensive grid, inviting you to overextend, rush your attack, and burn your cognitive capital. The exact second your kinetic momentum stalls, Rye executes a ruthless, frictionless counter-strike. You play Rye Gee to test your patience and discipline against a psychological wall.",
+    description: "Rye Gee builds an unbreakable defensive grid and invites you to overextend and waste your resources. The moment your momentum stalls, Rye executes a ruthless counter-strike to capitalize on your weakness. You play Rye Gee to test your patience and discipline.",
     difficulty: 3,
   },
   jalissagee: {
     name: "Jalissa Gee",
     subtitle: "The Cognitive Saboteur",
-    description: "Jalissa does not play the board; she plays your mental sludge. This AI thrives on psychological friction, deploying bait tactics, phantom weaknesses, and unorthodox traps. She intentionally leaves her perimeter looking vulnerable to force you into a rushed, arrogant mistake. You play Jalissa to audit your impulse control and stop yourself from falling for cheap illusions.",
+    description: "Jalissa thrives on psychological friction, deploying bait tactics and unorthodox traps to exploit your overconfidence. She intentionally leaves her position looking vulnerable to lure you into rushed mistakes. You play Jalissa to audit your impulse control and resist cheap illusions.",
     difficulty: 4,
   },
   jaygee: {
     name: "Jay Gee",
     subtitle: "The Macro Architect",
-    description: "The highest-IQ positional operator on the board. Jay Gee does not rely on cheap tricks or immediate strikes. This AI plays the long simulation, controlling the macro structure of the board and slowly constricting your operational space. It connects distant tactical dots to build an inescapable positional matrix. You must use lateral thinking to survive.",
+    description: "Jay Gee plays the long game with supreme positional control, slowly constricting your operational space. This AI connects distant tactical dots to build an inescapable positional matrix without relying on cheap tricks. You must use lateral thinking and deep calculation to survive.",
     difficulty: 5,
   },
   raygee: {
     name: "Ray Gee",
     subtitle: "The Friction Gambler",
-    description: "The absolute agent of chaos. Ray Gee thrives on breaking the traditional rules of engagement. This AI will aggressively sacrifice high-value pieces just to rip open your structure and drag you into complicated, messy skirmishes. You play Ray Gee to build heavy mental calluses against unpredictable, high-risk friction where standard logic fails.",
+    description: "Ray Gee thrives on breaking traditional rules by aggressively sacrificing pieces to rip open your structure. This AI drags you into complicated, messy skirmishes where standard logic fails. You play Ray Gee to build mental calluses against unpredictable, high-risk chaos.",
     difficulty: 2,
   },
   petra: {
     name: "Petra Praise",
     subtitle: "The Sovereign Apex",
-    description: "The ultimate truth on the 64 squares. Petra synthesizes the kinetic aggression of WhistleKid, the macro architecture of Jay Gee, and the flawless balance of Demmy into a single, undeniable operating system. There are no biological weaknesses. This is the final boss.",
+    description: "Petra synthesizes kinetic aggression, supreme positional control, and flawless balance into one undeniable system. This AI combines the best traits of all opponents with no exploitable weaknesses. Petra is the ultimate challenge.",
     difficulty: 5,
   },
 };
@@ -134,6 +134,24 @@ function selectTrapMove(board: Chess): Move {
   return moves[Math.floor(Math.random() * moves.length)];
 }
 
+function selectDefensiveCounterMove(board: Chess): Move {
+  const moves = board.moves({ verbose: true });
+  const checks = moves.filter((m) => {
+    board.move(m);
+    const isCheck = board.isCheck();
+    board.undo();
+    return isCheck;
+  });
+  if (checks.length > 0) return checks[Math.floor(Math.random() * checks.length)];
+  const optimal = getOptimalMoves(board, 2);
+  return optimal[Math.floor(Math.random() * optimal.length)];
+}
+
+function selectPositionalMove(board: Chess): Move {
+  const optimal = getOptimalMoves(board, 3);
+  return optimal[Math.floor(Math.random() * optimal.length)];
+}
+
 export function getAIMove(board: Chess, opponentId: OpponentId): Move {
   const opponent = OPPONENTS[opponentId];
   if (!opponent) throw new Error(`Unknown opponent: ${opponentId}`);
@@ -148,7 +166,7 @@ export function getAIMove(board: Chess, opponentId: OpponentId): Move {
   }
 
   if (opponentId === "ryegee") {
-    return selectDefensiveMove(board);
+    return selectDefensiveCounterMove(board);
   }
 
   if (opponentId === "jalissagee") {
@@ -156,8 +174,7 @@ export function getAIMove(board: Chess, opponentId: OpponentId): Move {
   }
 
   if (opponentId === "jaygee") {
-    const optimal = getOptimalMoves(board, 3);
-    return optimal[0];
+    return selectPositionalMove(board);
   }
 
   if (opponentId === "raygee") {

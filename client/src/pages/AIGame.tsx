@@ -13,6 +13,7 @@ export default function AIGame() {
   const code = params?.code?.toUpperCase() ?? "";
   const [seatToken, setSeatToken] = useState<string | undefined>();
   const [selected, setSelected] = useState<string | null>(null);
+  const [animatingMove, setAnimatingMove] = useState<{ from: string; to: string } | null>(null);
   const utils = trpc.useUtils();
 
   const gameQuery = trpc.ai.get.useQuery(
@@ -34,7 +35,15 @@ export default function AIGame() {
   const moveMutation = trpc.ai.move.useMutation({
     onSuccess: (data: any) => {
       setSelected(null);
-      void utils.ai.get.invalidate({ code, accessToken: seatToken });
+      if (data.aiMove) {
+        setAnimatingMove(data.aiMove);
+        setTimeout(() => {
+          setAnimatingMove(null);
+          void utils.ai.get.invalidate({ code, accessToken: seatToken });
+        }, 1500);
+      } else {
+        void utils.ai.get.invalidate({ code, accessToken: seatToken });
+      }
     },
     onError: (error: any) => toast.error(error.message),
   });
@@ -63,8 +72,12 @@ export default function AIGame() {
       setSelected(square);
       return;
     }
-    if (selected === square) {
-      setSelected(null);
+    const selectedPiece = game.fen.split(" ")[0];
+    const board = new (require("chess.js").Chess)(game.fen);
+    const moves = board.moves({ square: selected, verbose: true });
+    const isLegalMove = moves.some((m: any) => m.to === square);
+    if (selected === square || !isLegalMove) {
+      setSelected(square);
       return;
     }
     moveMutation.mutate({ code, accessToken: seatToken!, from: selected, to: square, promotion: "q" });
@@ -90,6 +103,15 @@ export default function AIGame() {
 
   const matchComplete = ["checkmate", "stalemate", "draw"].includes(game.status);
   const statusClass = matchComplete ? "status-complete" : yourTurn ? "status-your-turn" : "";
+
+  useEffect(() => {
+    if (game && game.status === "active" && game.turn !== game.playerColor) {
+      const timer = setTimeout(() => {
+        void utils.ai.get.invalidate({ code, accessToken: seatToken });
+      }, 1500);
+      return () => clearTimeout(timer);
+    }
+  }, [game?.moveHistory.length, game?.turn, game?.status, game?.playerColor, code, seatToken, utils]);
 
   return (
     <main className="app-shell game-page">

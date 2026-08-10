@@ -20,11 +20,12 @@ type ChessBoardProps = {
   fen: string;
   orientation: "white" | "black";
   selected: string | null;
+  animatingMove?: { from: string; to: string } | null;
   onSquareClick: (square: string) => void;
   disabled: boolean;
 };
 
-export default function ChessBoard({ fen, orientation, selected, onSquareClick, disabled }: ChessBoardProps) {
+export default function ChessBoard({ fen, orientation, selected, animatingMove, onSquareClick, disabled }: ChessBoardProps) {
   const { board, legalTargets, checkedKing } = useMemo(() => {
     try {
       const chess = new Chess(fen);
@@ -58,6 +59,8 @@ export default function ChessBoard({ fen, orientation, selected, onSquareClick, 
             const isTarget = legalTargets.has(square);
             const isSelected = selected === square;
             const isChecked = checkedKing === square;
+            const isAnimatingFrom = animatingMove?.from === square;
+            const isAnimatingTo = animatingMove?.to === square;
             const label = piece
               ? `${piece.color === "w" ? "White" : "Black"} ${piece.type} on ${square}`
               : `Empty square ${square}`;
@@ -66,7 +69,7 @@ export default function ChessBoard({ fen, orientation, selected, onSquareClick, 
               <button
                 type="button"
                 role="gridcell"
-                className={`board-square ${isLight ? "square-light" : "square-dark"} ${isTarget ? "is-target" : ""} ${isSelected ? "is-selected" : ""} ${isChecked ? "is-checked" : ""}`}
+                className={`board-square ${isLight ? "square-light" : "square-dark"} ${isTarget ? "is-target" : ""} ${isSelected ? "is-selected" : ""} ${isChecked ? "is-checked" : ""} ${isAnimatingFrom || isAnimatingTo ? "is-animating" : ""}`}
                 key={square}
                 onClick={() => onSquareClick(square)}
                 disabled={disabled}

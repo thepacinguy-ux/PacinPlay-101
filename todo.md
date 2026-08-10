@@ -38,3 +38,12 @@
 - [x] Update all 7 AI opponents with new personality profiles and descriptions
 - [x] Test game completion flow end-to-end
 - [x] Verify undo works correctly for up to 3 moves
+
+
+## AI Gameplay & UX Revisions
+
+- [x] Enhance AI move strategies to match personality descriptions
+- [x] Condense opponent descriptions to 3 sentences each
+- [x] Improve piece selection so users can tap any piece without deselecting
+- [x] Add animated delays to AI moves so they're visible to the player
+- [x] Test all AI opponents for improved gameplay and animations
