@@ -75,14 +75,18 @@ export default function AIGame() {
     }
   }, [game?.moveHistory.length, game?.turn, game?.status, game?.playerColor, code, seatToken, utils]);
 
+  const board = useMemo(() => {
+    if (!game) return null;
+    const { Chess } = require("chess.js");
+    return new Chess(game.fen);
+  }, [game?.fen]);
+
   const handleSquareClick = (square: string) => {
-    if (!game || !yourTurn || moveMutation.isPending) return;
+    if (!game || !yourTurn || moveMutation.isPending || !board) return;
     if (!selected) {
       setSelected(square);
       return;
     }
-    const selectedPiece = game.fen.split(" ")[0];
-    const board = new (require("chess.js").Chess)(game.fen);
     const moves = board.moves({ square: selected, verbose: true });
     const isLegalMove = moves.some((m: any) => m.to === square);
     if (selected === square || !isLegalMove) {
