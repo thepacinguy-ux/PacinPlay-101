@@ -155,13 +155,44 @@ export default function AIGame() {
             disabled={!yourTurn || moveMutation.isPending}
           />
 
-          {matchComplete && (
+          {matchComplete && !game.analysis && (
             <div className="finish-panel">
               <div className="finish-icon"><Crown size={29} /></div>
               <p className="eyebrow">Game over</p>
               <h2>{game.result ?? "Match complete"}</h2>
               <div className="finish-actions">
                 <Link href="/" className="primary-action"><RotateCcw size={17} /> Play again</Link>
+              </div>
+            </div>
+          )}
+
+          {matchComplete && game.analysis && (
+            <div className="finish-panel celebration-panel">
+              <div className="finish-icon celebration-icon">
+                {game.result?.toLowerCase().includes("white") && game.playerColor === "white" ? "🎉" : game.result?.toLowerCase().includes("black") && game.playerColor === "black" ? "🎉" : game.result?.toLowerCase().includes("stalemate") ? "🤝" : "💪"}
+              </div>
+              <h2 className="celebration-title">
+                {game.result?.toLowerCase().includes("white") && game.playerColor === "white" ? "Congratulations! You've Won!" : game.result?.toLowerCase().includes("black") && game.playerColor === "black" ? "Congratulations! You've Won!" : game.result?.toLowerCase().includes("stalemate") ? "You've Achieved a Stalemate!" : "Sorry, You Lost"}
+              </h2>
+              <div className="game-summary">
+                <p>{game.analysis.summary}</p>
+              </div>
+              <div className="feedback-section">
+                <div className="successes">
+                  <h3>✨ What You Did Well:</h3>
+                  <ul>
+                    {game.analysis.successes.map((success, i) => <li key={i}>{success}</li>)}
+                  </ul>
+                </div>
+                <div className="improvements">
+                  <h3>💡 Areas to Improve:</h3>
+                  <ol>
+                    {game.analysis.improvements.map((improvement, i) => <li key={i}>{improvement}</li>)}
+                  </ol>
+                </div>
+              </div>
+              <div className="finish-actions">
+                <Link href="/" className="primary-action"><RotateCcw size={17} /> Play Again</Link>
               </div>
             </div>
           )}

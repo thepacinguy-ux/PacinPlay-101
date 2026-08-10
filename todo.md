@@ -47,3 +47,13 @@
 - [x] Improve piece selection so users can tap any piece without deselecting
 - [x] Add animated delays to AI moves so they're visible to the player
 - [x] Test all AI opponents for improved gameplay and animations
+
+
+## End-Game Celebration & Piece Visuals
+
+- [x] Create celebratory end-game screens with personalized messages
+- [x] Generate AI game summaries (150 words max) analyzing player performance
+- [x] Add 3 improvement suggestions based on game analysis
+- [x] Add 4 success highlights showing what player did well
+- [x] Enhance piece visuals with better styling and animations
+- [x] Test end-game screens and piece animations on mobile

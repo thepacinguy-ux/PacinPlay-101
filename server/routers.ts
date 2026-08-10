@@ -8,6 +8,7 @@ import { publicProcedure, router } from "./_core/trpc";
 import { getAIMove, OPPONENTS } from "./aiEngine";
 import { evaluatePosition, makeStoredMove, moveFromFen, parseMoveHistory } from "./chessEngine";
 import { claimBlackSeat, createAIGame, createGame, getAIGameByCode, getGameByCode, saveAIGamePosition, saveGamePosition } from "./db";
+import { analyzeGameplay } from "./gameAnalysis";
 
 const makeGameCode = customAlphabet("ABCDEFGHJKLMNPQRSTUVWXYZ23456789", 7);
 const makeSeatKey = customAlphabet("0123456789abcdefghijklmnopqrstuvwxyz", 32);
@@ -217,6 +218,7 @@ export const appRouter = router({
         if (!game) throw new Error("Game not found");
         if (game.playerSeat !== input.accessToken) throw new Error("Unauthorized");
         const opponent = OPPONENTS[game.opponent as keyof typeof OPPONENTS];
+        const analysis = game.status !== "active" ? analyzeGameplay(parseMoveHistory(game.moveHistory), game.playerColor, game.result, game.opponent) : null;
         return {
           code: game.code,
           opponent: game.opponent,
@@ -229,6 +231,7 @@ export const appRouter = router({
           opponentDescription: opponent?.description ?? "",
           opponentName: opponent?.name ?? "",
           opponentSubtitle: opponent?.subtitle ?? "",
+          analysis,
         };
       }),
 
