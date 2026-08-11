@@ -5,6 +5,7 @@ import { Link, useLocation, useRoute } from "wouter";
 import { Copy, Crown, ExternalLink, LoaderCircle, Plus, RotateCcw, Send, Share2, Swords } from "lucide-react";
 import { toast } from "sonner";
 import { Chess } from "chess.js";
+import { sounds } from "@/lib/sounds";
 
 const accessStorageKey = (code: string) => `pacinguy:ai:${code}:seat`;
 
@@ -79,25 +80,35 @@ export default function AIGame() {
     if (!game || !yourTurn || moveMutation.isPending || !board) return;
     if (!selected) {
       setSelected(square);
+      sounds.playPieceSelect();
       return;
     }
     const moves = board.moves({ square: selected as any, verbose: true });
     const isLegalMove = moves.some((m: any) => m.to === square);
     if (selected === square || !isLegalMove) {
       setSelected(square);
+      sounds.playPieceSelect();
       return;
     }
     const promotionMove = moves.find((m: any) => m.to === square && m.promotion);
     if (promotionMove) {
       setSelected(null);
       setPromotionData({ from: selected, to: square });
+      sounds.playMove();
     } else {
+      const moveObj = moves.find((m: any) => m.to === square);
+      if (moveObj?.captured) {
+        sounds.playCapture();
+      } else {
+        sounds.playMove();
+      }
       moveMutation.mutate({ code, accessToken: seatToken!, from: selected, to: square, promotion: "q" });
     }
   };
 
   const handlePromotion = (piece: "q" | "r" | "b" | "n") => {
     if (!promotionData) return;
+    sounds.playPromotion();
     moveMutation.mutate({ code, accessToken: seatToken!, from: promotionData.from, to: promotionData.to, promotion: piece });
   };
 
