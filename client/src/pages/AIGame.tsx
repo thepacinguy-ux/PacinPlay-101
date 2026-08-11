@@ -15,6 +15,7 @@ export default function AIGame() {
   const [seatToken, setSeatToken] = useState<string | undefined>();
   const [selected, setSelected] = useState<string | null>(null);
   const [animatingMove, setAnimatingMove] = useState<{ from: string; to: string } | null>(null);
+  const [promotionData, setPromotionData] = useState<{ from: string; to: string } | null>(null);
   const utils = trpc.useUtils();
 
   const gameQuery = trpc.ai.get.useQuery(
@@ -41,7 +42,7 @@ export default function AIGame() {
         setTimeout(() => {
           setAnimatingMove(null);
           void utils.ai.get.invalidate({ code, accessToken: seatToken });
-        }, 1500);
+        }, 3000);
       } else {
         void utils.ai.get.invalidate({ code, accessToken: seatToken });
       }
@@ -93,7 +94,18 @@ export default function AIGame() {
       setSelected(square);
       return;
     }
-    moveMutation.mutate({ code, accessToken: seatToken!, from: selected, to: square, promotion: "q" });
+    const promotionMove = moves.find((m: any) => m.to === square && m.promotion);
+    if (promotionMove) {
+      setSelected(null);
+      setPromotionData({ from: selected, to: square });
+    } else {
+      moveMutation.mutate({ code, accessToken: seatToken!, from: selected, to: square, promotion: "q" });
+    }
+  };
+
+  const handlePromotion = (piece: "q" | "r" | "b" | "n") => {
+    if (!promotionData) return;
+    moveMutation.mutate({ code, accessToken: seatToken!, from: promotionData.from, to: promotionData.to, promotion: piece });
   };
 
   if (!seatToken || (seatToken && gameQuery.isLoading)) {
@@ -241,6 +253,20 @@ export default function AIGame() {
           </section>
         </aside>
       </section>
+
+      {promotionData && (
+        <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.7)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000 }}>
+          <div style={{ background: "#fff", padding: "2rem", border: "3px solid #000", borderRadius: "8px", textAlign: "center" }}>
+            <p style={{ fontWeight: 700, fontSize: "1.1rem", marginBottom: "1rem", textTransform: "uppercase" }}>Promote your pawn!</p>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.8rem" }}>
+              <button onClick={() => handlePromotion("q")} style={{ padding: "0.8rem", border: "2px solid #000", background: "#ff6600", fontWeight: 700, fontSize: "1rem", cursor: "pointer" }}>♕ Queen</button>
+              <button onClick={() => handlePromotion("r")} style={{ padding: "0.8rem", border: "2px solid #000", background: "#ff6600", fontWeight: 700, fontSize: "1rem", cursor: "pointer" }}>♖ Rook</button>
+              <button onClick={() => handlePromotion("b")} style={{ padding: "0.8rem", border: "2px solid #000", background: "#ff6600", fontWeight: 700, fontSize: "1rem", cursor: "pointer" }}>♗ Bishop</button>
+              <button onClick={() => handlePromotion("n")} style={{ padding: "0.8rem", border: "2px solid #000", background: "#ff6600", fontWeight: 700, fontSize: "1rem", cursor: "pointer" }}>♘ Knight</button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }
