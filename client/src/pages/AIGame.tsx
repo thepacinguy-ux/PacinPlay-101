@@ -42,7 +42,7 @@ export default function AIGame() {
         setTimeout(() => {
           setAnimatingMove(null);
           void utils.ai.get.invalidate({ code, accessToken: seatToken });
-        }, 3000);
+        }, 2000);
       } else {
         void utils.ai.get.invalidate({ code, accessToken: seatToken });
       }
