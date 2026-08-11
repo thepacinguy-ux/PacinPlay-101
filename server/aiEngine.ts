@@ -129,9 +129,38 @@ function selectDefensiveMove(board: Chess): Move {
 
 function selectTrapMove(board: Chess): Move {
   const moves = board.moves({ verbose: true });
-  const nonCaptures = moves.filter((m) => !m.captured);
-  if (nonCaptures.length > 0) return nonCaptures[Math.floor(Math.random() * nonCaptures.length)];
-  return moves[Math.floor(Math.random() * moves.length)];
+  
+  // Score moves based on trap potential
+  const trapMoves = moves.map((move) => {
+    let score = 0;
+    board.move(move);
+    
+    // Detect if opponent can capture our piece (trap bait)
+    const opponentMoves = board.moves({ verbose: true });
+    const captureMoves = opponentMoves.filter((m) => m.captured);
+    if (captureMoves.length > 0) score += 10; // Good bait
+    
+    // Check if we have a follow-up check or checkmate
+    const checks = opponentMoves.filter((m) => {
+      board.move(m);
+      const isCheck = board.isCheck();
+      board.undo();
+      return isCheck;
+    });
+    if (checks.length === 0) score += 20; // Opponent has no checks
+    
+    // Prefer moves that don't lose material immediately
+    const ourMaterial = evaluateMaterial(board);
+    board.undo();
+    const prevMaterial = evaluateMaterial(board);
+    if (ourMaterial >= prevMaterial - 1) score += 5; // Doesn't lose much
+    
+    return { move, score };
+  });
+  
+  // Sort by score and pick top move
+  trapMoves.sort((a, b) => b.score - a.score);
+  return trapMoves[0]?.move || moves[Math.floor(Math.random() * moves.length)];
 }
 
 function selectDefensiveCounterMove(board: Chess): Move {

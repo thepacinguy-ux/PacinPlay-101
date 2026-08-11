@@ -39,7 +39,9 @@ export default function AIGame() {
     onSuccess: (data: any) => {
       setSelected(null);
       setAnimatingMove(null);
-      void utils.ai.get.invalidate({ code, accessToken: seatToken });
+      setTimeout(() => {
+        void utils.ai.get.invalidate({ code, accessToken: seatToken });
+      }, 800);
     },
     onError: (error: any) => toast.error(error.message),
   });
