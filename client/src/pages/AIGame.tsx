@@ -109,6 +109,7 @@ export default function AIGame() {
   const handlePromotion = (piece: "q" | "r" | "b" | "n") => {
     if (!promotionData) return;
     sounds.playPromotion();
+    setPromotionData(null);
     moveMutation.mutate({ code, accessToken: seatToken!, from: promotionData.from, to: promotionData.to, promotion: piece });
   };
 
