@@ -37,15 +37,8 @@ export default function AIGame() {
   const moveMutation = trpc.ai.move.useMutation({
     onSuccess: (data: any) => {
       setSelected(null);
-      if (data.aiMove) {
-        setAnimatingMove(data.aiMove);
-        setTimeout(() => {
-          setAnimatingMove(null);
-          void utils.ai.get.invalidate({ code, accessToken: seatToken });
-        }, 2000);
-      } else {
-        void utils.ai.get.invalidate({ code, accessToken: seatToken });
-      }
+      setAnimatingMove(null);
+      void utils.ai.get.invalidate({ code, accessToken: seatToken });
     },
     onError: (error: any) => toast.error(error.message),
   });
