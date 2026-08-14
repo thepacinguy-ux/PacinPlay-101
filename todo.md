@@ -151,4 +151,4 @@
 - [x] Replace old logo references across online branding surfaces and metadata.
 - [x] Incorporate the updated logo into the standalone offline artifact build.
 - [x] Verify logo readability and responsive placement at mobile and desktop sizes.
-- [ ] Run tests/builds, save the updated checkpoint, and deliver the refreshed offline artifact.
+- [x] Run tests/builds, save the updated checkpoint, and deliver the refreshed offline artifact.
