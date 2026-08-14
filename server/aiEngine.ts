@@ -1,49 +1,55 @@
 import { Chess, type Move } from "chess.js";
 
-export type OpponentId = "demmy" | "whistlekid" | "ryegee" | "jalissagee" | "jaygee" | "raygee" | "petra";
+export type OpponentId = "demmy" | "whistlekid" | "ryegee" | "jalissagee" | "kaygee" | "ayegee" | "onyx" | "vex";
 
 export const OPPONENTS = {
   demmy: {
     name: "Demmy",
-    subtitle: "The Baseline Arbitrator",
-    description: "Demmy plays a ruthlessly balanced, mathematically sound game without overextending or panicking. This AI simply holds the line, waits for you to lose focus, and capitalizes on your mistakes. If your fundamentals are weak, Demmy will slowly and methodically dismantle your position.",
+    subtitle: "The Solid Profiler",
+    description: "Demmy plays universally sound, principal chess. Focuses on development, center control, and exploiting blunders. A classic fundamentalist.",
     difficulty: 3,
   },
   whistlekid: {
     name: "WhistleKid",
-    subtitle: "The Kinetic Striker",
-    description: "WhistleKid deploys pure aggression with relentless tactical pressure in the opening and middlegame. This opponent wants to breach your defenses in the first twenty moves with high-voltage attacks. You play WhistleKid to test your ability to stay calm under heavy fire.",
-    difficulty: 2,
+    subtitle: "The Tactical Attacker",
+    description: "Plays sharp, highly tactical lines. Seeks early initiative, open files, and direct mating nets against the uncastled King. Thrives in dynamic, unbalanced positions.",
+    difficulty: 4,
   },
   ryegee: {
     name: "Rye Gee",
-    subtitle: "The Iron Perimeter",
-    description: "Rye Gee builds an unbreakable defensive grid and invites you to overextend and waste your resources. The moment your momentum stalls, Rye executes a ruthless counter-strike to capitalize on your weakness. You play Rye Gee to test your patience and discipline.",
-    difficulty: 3,
+    subtitle: "The Prophylactic Defender",
+    description: "Employs prophylactic thinking. Focuses on over-defending key squares, maintaining pawn structure, and denying counterplay. A positional grinder.",
+    difficulty: 4,
   },
   jalissagee: {
     name: "Jalisa Gee",
-    subtitle: "The Cognitive Saboteur",
-    description: "Jalisa thrives on psychological friction, deploying bait tactics and unorthodox traps to exploit your overconfidence. She intentionally leaves her position looking vulnerable to lure you into rushed mistakes. You play Jalisa to audit your impulse control and resist cheap illusions.",
+    subtitle: "The Gambit Player",
+    description: "Specializes in sharp, theoretical traps and tricky opening lines. Plays \"Hope Chess\"—banking on the opponent falling for tactical blunders in unfamiliar, murky positions.",
     difficulty: 4,
   },
-  jaygee: {
-    name: "Jay Gee",
-    subtitle: "The Macro Architect",
-    description: "Jay Gee plays the long game with supreme positional control, slowly constricting your operational space. This AI connects distant tactical dots to build an inescapable positional matrix without relying on cheap tricks. You must use lateral thinking and deep calculation to survive.",
+  kaygee: {
+    name: "Kay Gee",
+    subtitle: "The Positional Master",
+    description: "Plays quiet, maneuvering chess. Focuses on minor piece activity, creating pawn weaknesses (isolated/doubled pawns), and squeezing the opponent out of active squares.",
     difficulty: 5,
   },
-  raygee: {
-    name: "Ray Gee",
-    subtitle: "The Friction Gambler",
-    description: "Ray Gee thrives on breaking traditional rules by aggressively sacrificing pieces to rip open your structure. This AI drags you into complicated, messy skirmishes where standard logic fails. You play Ray Gee to build mental calluses against unpredictable, high-risk chaos.",
-    difficulty: 2,
+  ayegee: {
+    name: "Aye Gee",
+    subtitle: "The Romantic Attacker",
+    description: "A highly speculative, aggressive player in the style of Mikhail Tal. Will sacrifice material for development leads, king exposure, and absolute chaos on the board.",
+    difficulty: 4,
   },
-  petra: {
-    name: "Petra Praise",
-    subtitle: "The Sovereign Apex",
-    description: "Petra synthesizes kinetic aggression, supreme positional control, and flawless balance into one undeniable system. This AI combines the best traits of all opponents with no exploitable weaknesses. Petra is the ultimate challenge.",
+  onyx: {
+    name: "Onyx",
+    subtitle: "The Endgame Technician",
+    description: "Forces simplifications. Excels at converting minute advantages (like a single passed pawn or a better king position) in drawn-out endgame scenarios.",
     difficulty: 5,
+  },
+  vex: {
+    name: "Vex",
+    subtitle: "The Initiative Player",
+    description: "Focuses strictly on tempo and forcing moves (checks, captures, threats). Prevents the opponent from executing their own plans by constantly forcing them to respond to immediate threats.",
+    difficulty: 4,
   },
 };
 
@@ -181,38 +187,104 @@ function selectPositionalMove(board: Chess): Move {
   return optimal[Math.floor(Math.random() * optimal.length)];
 }
 
+function selectDevelopmentMove(board: Chess): Move {
+  const moves = board.moves({ verbose: true });
+  // Demmy: Focus on development & center control
+  const centerMoves = moves.filter((m) => ["d4", "d5", "e4", "e5", "c4", "c5", "Nf3", "Nc3", "Nf6", "Nc6"].includes(m.san) || ["d4", "d5", "e4", "e5", "c4", "c5", "f3", "f6"].includes(m.to));
+  if (centerMoves.length > 0 && Math.random() < 0.7) {
+    return centerMoves[Math.floor(Math.random() * centerMoves.length)];
+  }
+  const optimal = getOptimalMoves(board, 2);
+  return optimal[Math.floor(Math.random() * optimal.length)];
+}
+
+function selectTacticalAttackMove(board: Chess): Move {
+  const moves = board.moves({ verbose: true });
+  // WhistleKid: Seeks early initiative, captures, checks, and aggressive pawn pushes
+  const sharpMoves = moves.filter((m) => m.captured || m.san.includes("+") || m.san.includes("#") || m.piece === "n" || m.piece === "q");
+  if (sharpMoves.length > 0 && Math.random() < 0.8) {
+    return sharpMoves[Math.floor(Math.random() * sharpMoves.length)];
+  }
+  return selectAggressiveMove(board);
+}
+
+function selectProphylacticMove(board: Chess): Move {
+  const moves = board.moves({ verbose: true });
+  // Rye Gee: Over-defend key squares, solid pawn moves, quiet defensive positioning
+  const quietMoves = moves.filter((m) => !m.captured && !m.san.includes("+") && (m.piece === "p" || m.piece === "n" || m.piece === "b"));
+  if (quietMoves.length > 0 && Math.random() < 0.7) {
+    return quietMoves[Math.floor(Math.random() * quietMoves.length)];
+  }
+  const optimal = getOptimalMoves(board, 3);
+  return optimal[Math.floor(Math.random() * optimal.length)];
+}
+
+function selectPositionalMasterMove(board: Chess): Move {
+  // Kay Gee: Quiet maneuvering, minor piece activity, deep positional evaluation
+  const optimal = getOptimalMoves(board, 4);
+  return optimal[Math.floor(Math.random() * Math.min(3, optimal.length))];
+}
+
+function selectRomanticAttackMove(board: Chess): Move {
+  const moves = board.moves({ verbose: true });
+  // Aye Gee: Mikhail Tal style - sacrifice material for initiative & chaos
+  const sacrifices = moves.filter((m) => m.captured || m.san.includes("Nxf7") || m.san.includes("Bxf7") || m.san.includes("Qh5") || m.san.includes("+"));
+  if (sacrifices.length > 0 && Math.random() < 0.75) {
+    return sacrifices[Math.floor(Math.random() * sacrifices.length)];
+  }
+  return selectAggressiveMove(board);
+}
+
+function selectEndgameTechnicianMove(board: Chess): Move {
+  // Onyx: Simplifications and conversion of material advantage
+  const optimal = getOptimalMoves(board, 3);
+  return optimal[0];
+}
+
+function selectInitiativeMove(board: Chess): Move {
+  const moves = board.moves({ verbose: true });
+  // Vex: Strict focus on tempo, checks, captures, and forcing threats
+  const forcing = moves.filter((m) => m.captured || m.san.includes("+") || m.san.includes("="));
+  if (forcing.length > 0) {
+    return forcing[Math.floor(Math.random() * forcing.length)];
+  }
+  return selectAggressiveMove(board);
+}
+
 export function getAIMove(board: Chess, opponentId: OpponentId): Move {
   const opponent = OPPONENTS[opponentId];
   if (!opponent) throw new Error(`Unknown opponent: ${opponentId}`);
 
   if (opponentId === "demmy") {
-    const optimal = getOptimalMoves(board, 2);
-    return optimal[Math.floor(Math.random() * optimal.length)];
+    return selectDevelopmentMove(board);
   }
 
   if (opponentId === "whistlekid") {
-    return selectAggressiveMove(board);
+    return selectTacticalAttackMove(board);
   }
 
   if (opponentId === "ryegee") {
-    return selectDefensiveCounterMove(board);
+    return selectProphylacticMove(board);
   }
 
   if (opponentId === "jalissagee") {
     return selectTrapMove(board);
   }
 
-  if (opponentId === "jaygee") {
-    return selectPositionalMove(board);
+  if (opponentId === "kaygee") {
+    return selectPositionalMasterMove(board);
   }
 
-  if (opponentId === "raygee") {
-    return selectRiskyMove(board);
+  if (opponentId === "ayegee") {
+    return selectRomanticAttackMove(board);
   }
 
-  if (opponentId === "petra") {
-    const optimal = getOptimalMoves(board, 4);
-    return optimal[0];
+  if (opponentId === "onyx") {
+    return selectEndgameTechnicianMove(board);
+  }
+
+  if (opponentId === "vex") {
+    return selectInitiativeMove(board);
   }
 
   return selectRandomMove(board);
