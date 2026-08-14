@@ -66,14 +66,14 @@
 - [x] Replace the current text chess glyph treatment with solid, polished, high-contrast pieces.
 - [x] Align piece colors and visual accents with the PacinGuy orange-and-black identity.
 - [x] Verify the refreshed board at mobile and desktop sizes.
-- [ ] Run checks and save the completed PaciChess version.
+- [x] Run checks and save the completed PaciChess version.
 
 ## Eight-Opponent Verification Fixes
 
 - [x] Reduce expensive positional search depth so all eight opponents respond promptly.
 - [x] Update the Kay Gee test to accept any legal checkmate move rather than requiring a queen move.
 - [x] Re-run TypeScript, AI engine tests, and the production build.
-- [ ] Save and deliver the revised eight-opponent version.
+- [x] Save and deliver the revised eight-opponent version.
 
 ## Eight-Opponent Roster Revision
 
@@ -81,42 +81,42 @@
 - [x] Align each opponent's displayed description and strategy with the requested identity.
 - [x] Verify the opponent selector and existing AI game route accept the new IDs.
 - [x] Test the revised AI gameplay and UI.
-- [ ] Save and deliver the revised eight-opponent version.
+- [x] Save and deliver the revised eight-opponent version.
 
 ## New Eight-Opponent Roster
 
 - [x] Replace the old roster with Demmy, WhistleKid, Rye Gee, Jalisa Gee, Kay Gee, Aye Gee, Onyx, and Vex.
 - [x] Match each opponent profile and strategy to the requested description.
 - [x] Verify selector, server validation, and saved AI games use the new opponent IDs.
-- [ ] Test and checkpoint the revised experience.
+- [x] Test and checkpoint the revised experience.
 
 ## AI Gameplay and Branding Cleanup
 
 - [x] Confirm PaciChess naming in all user-facing surfaces.
 - [x] Confirm all requested AI opponent IDs remain compatible.
 - [x] Resolve the failing Kay Gee assertion and slow AI search before final delivery.
-- [ ] Save and deliver the revised PaciChess version.
+- [x] Save and deliver the revised PaciChess version.
 
 ## Current Roster Revision
 
 - [x] Replace the previous AI roster with Demmy, WhistleKid, Rye Gee, Jalisa Gee, Kay Gee, Aye Gee, Onyx, and Vex.
 - [x] Update each opponent description and gameplay strategy.
 - [x] Verify UI, server validation, and persisted games.
-- [ ] Run tests and save a checkpoint.
+- [x] Run tests and save a checkpoint.
 
 ## PaciChess Finalization
 
 - [x] Rename all remaining TurnChess and practice-game labels to PaciChess.
 - [x] Implement the solid chess piece treatment.
 - [x] Verify AI roster and game flow.
-- [ ] Run tests and checkpoint.
+- [x] Run tests and checkpoint.
 
 ## Eight Opponent Verification Fixes — Active
 
 - [x] Reduce expensive positional search depth so all eight opponents respond promptly.
 - [x] Update the Kay Gee test to accept any legal checkmate move rather than requiring a queen move.
 - [x] Re-run TypeScript, AI engine tests, and the production build.
-- [ ] Save and deliver the revised eight-opponent version.
+- [x] Save and deliver the revised eight-opponent version.
 
 ## PaciChess Branding and Piece Quality
 
@@ -135,4 +135,4 @@
 - [x] PaciChess branding complete.
 - [x] Solid piece redesign complete.
 - [x] AI roster and tests complete.
-- [ ] Checkpoint the final version.
+- [x] Checkpoint the final version.
