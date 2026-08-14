@@ -9,3 +9,17 @@
 - The persistent-browser AI route displayed the full responsive game shell at the available desktop viewport, including the 8x8 board, player badges, move log, and solid SVG pieces. The browser resize API did not change the managed viewport, so mobile evidence remains based on the mobile landing screenshot plus the board’s mobile-first CSS rules.
 - API smoke tests created rooms successfully for all eight IDs: demmy, whistlekid, ryegee, jalissagee, kaygee, ayegee, onyx, and vex. Measured create responses were 705ms for Demmy and 121–140ms for the other seven opponents.
 - Live selector verification succeeded in the persistent browser. The selector displayed exactly eight entries: Demmy, WhistleKid, Rye Gee, Jalisa Gee, Kay Gee, Aye Gee, Onyx, and Vex, with the requested three-sentence profile copy and White/Black choice controls.
+
+## Standalone offline artifact verification
+
+- Built `/home/ubuntu/pacichess-offline.html` as a single self-contained HTML file with inlined React JavaScript and CSS.
+- Confirmed the generated bundle parses successfully with esbuild and has no external `/assets/` script or stylesheet tags.
+- Served the single file locally and confirmed the rendered screen shows the PaciChess offline practice shell, the eight requested opponents (Demmy, WhistleKid, Rye Gee, Jalisa Gee, Kay Gee, Aye Gee, Onyx, and Vex), color selection, start control, local-save status, and the chessboard.
+- The standalone browser viewport rendered the responsive setup and initial board without a server-backed request.
+
+- Selected Vex and started a local practice match without any network-backed route. The board entered playable mode, showed Vex as the opponent, and exposed the local move log.
+- Played e2-e4 in the standalone app. The move log updated to `1. e4 ... g6`, Vex displayed a thinking state before replying, and the board returned to the player’s turn with `Undo last turn 1/3` available.
+
+## Offline route responsive verification
+
+The `/offline` route was captured at 375×812 and 1280×720. On mobile, the opponent roster stacks into a scrollable single-column selection area, the color control and start button remain reachable, and the board, move log, undo area, and navigation fit the viewport without horizontal overflow. On desktop, the practice introduction, player status, move log, and large orange-and-white board form a balanced two-column layout with the solid SVG pieces remaining high contrast and visually distinct.

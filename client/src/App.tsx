@@ -7,6 +7,7 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 import Game from "./pages/Game";
 import AIGame from "./pages/AIGame";
 import Home from "./pages/Home";
+import OfflineGame from "./pages/OfflineGame";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -15,6 +16,7 @@ function Router() {
       <Route path={"/"} component={Home} />
       <Route path={"/g/:code"} component={Game} />
       <Route path={"/ai/:code"} component={AIGame} />
+      <Route path={"/offline"} component={OfflineGame} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />

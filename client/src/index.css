@@ -91,3 +91,35 @@
   @media (min-width: 520px) { .landing-page { padding: 1.7rem 2rem 2rem; }.landing-hero { padding-top: 4.5rem; }.hero-board-art { position: absolute; right: 3%; bottom: 7%; width: min(18rem, 36vw); }.hero-copy h1 { max-width: 28rem; }.how-it-works { max-width: 36rem; }.game-page { padding: 1.3rem; }.invite-panel { flex-direction: row; align-items: center; justify-content: space-between; }.finish-actions { grid-template-columns: 1fr 1fr; } }
   @media (min-width: 850px) { .landing-page { padding: 2rem 3.2rem; }.landing-hero { padding: 4rem 0 4.5rem; }.hero-copy h1 { max-width: 40rem; }.hero-board-art { width: 23rem; right: 11%; bottom: 8%; }.how-it-works { max-width: 46rem; gap: 2rem; }.game-layout { grid-template-columns: minmax(0, 1fr) 18rem; align-items: start; }.side-stack { position: sticky; top: 1rem; }.players-strip { margin-top: .15rem; }.board-piece { font-size: clamp(2.1rem, 6vw, 4rem); } }
 }
+
+
+.offline-home-action { display: flex; align-items: center; gap: .5rem; width: 100%; margin-top: .7rem; padding: .7rem .85rem; border: 2px solid #000; background: #fff8f2; color: #000; box-shadow: 3px 3px 0 #000; font: .78rem "Archivo Black", sans-serif; text-transform: uppercase; text-align: left; cursor: pointer; }
+.offline-home-action span { margin-left: auto; color: #ff6600; font: .64rem "Space Grotesk", sans-serif; text-transform: none; }
+.offline-game-page { position: relative; }
+.offline-pill { display: inline-flex; align-items: center; gap: .3rem; padding: .35rem .55rem; border: 1.5px solid #000; background: #b8f0d5; color: #000; font-size: .68rem; font-weight: 800; text-transform: uppercase; }
+.offline-intro { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin: 1rem 0; padding: 1rem; border: 2px solid #000; background: #fff8f2; box-shadow: 5px 5px 0 #000; }
+.offline-intro h1 { margin: .2rem 0 .4rem; font: clamp(1.7rem, 7vw, 3rem)/.95 "Archivo Black", sans-serif; letter-spacing: -.05em; }
+.offline-intro p:not(.eyebrow) { max-width: 38rem; margin: 0; font-size: .82rem; line-height: 1.45; }
+.offline-save-note { display: inline-flex; align-items: center; gap: .35rem; flex: 0 0 auto; padding: .5rem .65rem; background: #ffa500; border: 1.5px solid #000; font-size: .68rem; font-weight: 800; }
+.offline-setup { position: relative; z-index: 2; margin: 1rem 0 1.25rem; padding: 1rem; border: 2px solid #000; background: #fff; box-shadow: 6px 6px 0 #000; }
+.offline-opponent-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+.offline-opponent { min-height: 8.5rem; padding: .65rem; border: 2px solid #000; background: #fff8f2; color: #000; text-align: left; cursor: pointer; transition: transform .16s ease, background .16s ease, box-shadow .16s ease; }
+.offline-opponent:hover, .offline-opponent:focus-visible { transform: translate(-2px, -2px); background: #b8f0d5; box-shadow: 3px 3px 0 #000; outline: none; }
+.offline-opponent.is-selected { background: #ff6600; color: #fff; box-shadow: 3px 3px 0 #000; }
+.offline-opponent-name, .offline-opponent-subtitle, .offline-opponent-description { display: block; }
+.offline-opponent-name { font: .92rem "Archivo Black", sans-serif; }
+.offline-opponent-subtitle { margin-top: .2rem; font-size: .65rem; font-weight: 800; text-transform: uppercase; }
+.offline-opponent-description { margin-top: .45rem; font-size: .67rem; line-height: 1.3; }
+.offline-options { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-top: .8rem; }
+.offline-options label { display: flex; align-items: center; gap: .45rem; font-size: .76rem; font-weight: 800; }
+.offline-options select { padding: .45rem .55rem; border: 2px solid #000; background: #fff; font-weight: 700; }
+.offline-undo { display: flex; align-items: center; justify-content: center; gap: .45rem; width: 100%; margin-top: .8rem; padding: .7rem; border: 2px solid #000; background: #ffa500; color: #000; box-shadow: 3px 3px 0 #000; font-weight: 800; text-transform: uppercase; cursor: pointer; }
+.offline-undo span { margin-left: auto; font-size: .68rem; }
+.offline-new-match { width: 100%; border: 2px solid #000; font-weight: 800; text-transform: uppercase; cursor: pointer; }
+.back-home-link { display: inline-flex; align-items: center; gap: .35rem; color: #000; font-size: .76rem; font-weight: 800; text-decoration: none; }
+.promotion-overlay { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 1rem; background: rgba(0,0,0,.72); }
+.promotion-card { width: min(22rem, 100%); padding: 1.25rem; border: 3px solid #000; background: #fff; box-shadow: 7px 7px 0 #000; text-align: center; }
+.promotion-card > p { margin: 0 0 1rem; font: 1.15rem "Archivo Black", sans-serif; text-transform: uppercase; }
+.promotion-options { display: grid; grid-template-columns: repeat(2, 1fr); gap: .65rem; }
+.promotion-options button { padding: .8rem .5rem; border: 2px solid #000; background: #ff6600; color: #fff; font-weight: 800; cursor: pointer; }
+@media (max-width: 519px) { .offline-intro { display: block; }.offline-save-note { display: inline-flex; margin-top: .8rem; }.offline-opponent-grid { grid-template-columns: 1fr; max-height: 26rem; overflow-y: auto; }.offline-opponent { min-height: auto; }.offline-options { align-items: stretch; flex-direction: column; }.offline-options .primary-action { width: 100%; text-align: center; }.offline-pill { font-size: .58rem; }.offline-game-page .game-topbar { gap: .5rem; }.offline-game-page .topbar-copy { min-width: 0; }.offline-game-page .topbar-copy strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }

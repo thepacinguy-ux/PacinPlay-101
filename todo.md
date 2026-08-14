@@ -136,3 +136,11 @@
 - [x] Solid piece redesign complete.
 - [x] AI roster and tests complete.
 - [x] Checkpoint the final version.
+
+## Standalone Offline Practice App
+
+- [x] Assess the current server AI engine and standalone offline app architecture.
+- [x] Implement browser-local offline AI practice mode using `chess.js` and the eight opponent profiles.
+- [x] Add standalone offline mode route or standalone HTML bundle generator.
+- [x] Build and verify standalone offline practice against all eight AI personalities.
+- [ ] Save checkpoint and deliver the standalone app artifact.
