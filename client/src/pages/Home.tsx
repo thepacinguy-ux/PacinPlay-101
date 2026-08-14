@@ -3,8 +3,9 @@ import { useState } from "react";
 import { ArrowUpRight, Crown, ExternalLink, LoaderCircle, Plus, RotateCcw, Send, Share2, ShieldCheck, Sparkles, Swords } from "lucide-react";
 import { useLocation } from "wouter";
 import { toast } from "sonner";
+import ChessPiece from "@/components/ChessPiece";
 
-const accessStorageKey = (code: string) => `pacinguy:${code}:seat`;
+const accessStorageKey = (code: string) => `pacichess:${code}:seat`;
 
 export default function Home() {
   const [, navigate] = useLocation();
@@ -13,7 +14,7 @@ export default function Home() {
   const opponents = trpc.ai.opponents.useQuery();
   const createAIGame = trpc.ai.create.useMutation({
     onSuccess: (game) => {
-      localStorage.setItem(`pacinguy:ai:${game.code}:seat`, game.accessToken);
+      localStorage.setItem(`pacichess:ai:${game.code}:seat`, game.accessToken);
       window.location.href = `/ai/${game.code}`;
     },
     onError: (error) => toast.error(error.message),
@@ -36,11 +37,11 @@ export default function Home() {
   return (
     <main className="app-shell landing-page">
       <div className="memphis-field" aria-hidden="true"><i className="shape shape-circle" /><i className="shape shape-triangle" /><i className="shape shape-lilac" /><i className="shape shape-squiggle">〰</i><i className="shape shape-lines" /><i className="shape shape-dots">•••</i></div>
-      <nav className="landing-nav"><a className="brand-lockup" href="/"><span className="brand-badge">PP</span><span>PACINGUY PRACTICE PROTOCOL</span></a><span className="nav-note">PLAY. SHARE. CHECKMATE.</span></nav>
+      <nav className="landing-nav"><a className="brand-lockup" href="/"><span className="brand-badge">PC</span><span>PACICHESS</span></a><span className="nav-note">PLAY. SHARE. CHECKMATE.</span></nav>
       <nav className="landing-nav" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '1rem 2rem', background: '#ffffff', borderBottom: '3px solid #ff6600' }}>
         <a className="brand-lockup" href="/" style={{ display: 'flex', alignItems: 'center', gap: '0.8rem', textDecoration: 'none' }}>
           <img src="https://files.manuscdn.com/user_upload_by_module/session_file/310519663881927187/JiMjKQomIJARHyxY.jpg" alt="PacinGuy Productions" style={{ height: '50px', width: 'auto' }} />
-          <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#000', textTransform: 'uppercase', letterSpacing: '0.1em' }}>Practice Protocol</span>
+          <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#000', textTransform: 'uppercase', letterSpacing: '0.1em' }}>PaciChess</span>
         </a>
         <span className="nav-note" style={{ color: '#ff6600', fontWeight: 700 }}>PLAY. SHARE. CHECKMATE.</span>
       </nav>
@@ -90,7 +91,7 @@ export default function Home() {
         )}
         <div className="hero-board-art" aria-label="Decorative chess board illustration">
           <div className="art-tag tag-one">YOUR TURN!</div><div className="art-tag tag-two">CHALLENGE ON</div>
-          <div className="mini-board"><span>♜</span><span>♟</span><span>♞</span><span>♟</span><span>♟</span><span>♙</span><span>♘</span><span>♙</span><span>♕</span><span>♙</span><span>♙</span><span>♔</span><span>♙</span><span>♙</span><span>♙</span><span>♙</span></div>
+          <div className="mini-board"><span><ChessPiece type="r" color="b" /></span><span><ChessPiece type="p" color="b" /></span><span><ChessPiece type="n" color="b" /></span><span><ChessPiece type="p" color="b" /></span><span><ChessPiece type="p" color="b" /></span><span><ChessPiece type="p" color="w" /></span><span><ChessPiece type="n" color="w" /></span><span><ChessPiece type="p" color="w" /></span><span><ChessPiece type="q" color="b" /></span><span><ChessPiece type="p" color="w" /></span><span><ChessPiece type="p" color="w" /></span><span><ChessPiece type="k" color="w" /></span><span><ChessPiece type="p" color="w" /></span><span><ChessPiece type="p" color="w" /></span><span><ChessPiece type="p" color="w" /></span><span><ChessPiece type="p" color="w" /></span></div>
           <div className="art-crown"><Crown size={46} /></div>
         </div>
       </section>

@@ -19,9 +19,12 @@ describe("aiEngine", () => {
     expect(move).toBeDefined();
   });
 
-  it("finds checkmate in one for Kay Gee", () => {
+  it("finds a legal checkmate in one for Kay Gee", () => {
     const board = new Chess("7k/6Q1/6K1/8/8/8/8/8 w - - 0 1");
     const move = getAIMove(board, "kaygee");
-    expect(move.san).toMatch(/Q.*#/);
+    const applied = board.move(move);
+    expect(applied).toBeDefined();
+    expect(board.isCheckmate()).toBe(true);
+    expect(move.san).toContain("#");
   });
 });

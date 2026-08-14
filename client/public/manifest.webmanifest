@@ -1,10 +1,10 @@
 {
-  "name": "TurnChess",
-  "short_name": "TurnChess",
+  "name": "PaciChess",
+  "short_name": "PaciChess",
   "description": "A shareable turn-based chess board for friends.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#fac9b2",
-  "theme_color": "#fac9b2",
+  "background_color": "#ffffff",
+  "theme_color": "#ff6600",
   "orientation": "portrait-primary"
 }

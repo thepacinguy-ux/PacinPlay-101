@@ -168,7 +168,7 @@ export const appRouter = router({
     opponents: publicProcedure.query(() => OPPONENTS),
 
     create: publicProcedure
-      .input(z.object({ opponent: z.enum(["demmy", "whistlekid", "ryegee", "jalissagee", "jaygee", "raygee", "petra"]), playerColor: z.enum(["white", "black"]) }))
+      .input(z.object({ opponent: z.enum(["demmy", "whistlekid", "ryegee", "jalissagee", "kaygee", "ayegee", "onyx", "vex"]), playerColor: z.enum(["white", "black"]) }))
       .mutation(async ({ input }) => {
         const board = new Chess();
         const seatKey = makeSeatKey();

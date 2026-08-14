@@ -183,7 +183,7 @@ function selectDefensiveCounterMove(board: Chess): Move {
 }
 
 function selectPositionalMove(board: Chess): Move {
-  const optimal = getOptimalMoves(board, 3);
+  const optimal = getOptimalMoves(board, 2);
   return optimal[Math.floor(Math.random() * optimal.length)];
 }
 
@@ -215,13 +215,13 @@ function selectProphylacticMove(board: Chess): Move {
   if (quietMoves.length > 0 && Math.random() < 0.7) {
     return quietMoves[Math.floor(Math.random() * quietMoves.length)];
   }
-  const optimal = getOptimalMoves(board, 3);
+  const optimal = getOptimalMoves(board, 2);
   return optimal[Math.floor(Math.random() * optimal.length)];
 }
 
 function selectPositionalMasterMove(board: Chess): Move {
   // Kay Gee: Quiet maneuvering, minor piece activity, deep positional evaluation
-  const optimal = getOptimalMoves(board, 4);
+  const optimal = getOptimalMoves(board, 2);
   return optimal[Math.floor(Math.random() * Math.min(3, optimal.length))];
 }
 
@@ -237,7 +237,7 @@ function selectRomanticAttackMove(board: Chess): Move {
 
 function selectEndgameTechnicianMove(board: Chess): Move {
   // Onyx: Simplifications and conversion of material advantage
-  const optimal = getOptimalMoves(board, 3);
+  const optimal = getOptimalMoves(board, 2);
   return optimal[0];
 }
 

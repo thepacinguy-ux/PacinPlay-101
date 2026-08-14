@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { Chess } from "chess.js";
 import { sounds } from "@/lib/sounds";
 
-const accessStorageKey = (code: string) => `pacinguy:ai:${code}:seat`;
+const accessStorageKey = (code: string) => `pacichess:ai:${code}:seat`;
 
 export default function AIGame() {
   const [, params] = useRoute("/ai/:code");
@@ -140,7 +140,7 @@ export default function AIGame() {
     <main className="app-shell game-page">
       <MemphisField />
       <section className="game-topbar">
-        <Link href="/" className="brand-mark" aria-label="PacinGuy home"><span>PP</span></Link>
+        <Link href="/" className="brand-mark" aria-label="PaciChess home"><span>PC</span></Link>
         <div className="topbar-copy">
           <p className="eyebrow">Practice vs</p>
           <strong>{game.opponentName}</strong>

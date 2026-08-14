@@ -1,20 +1,6 @@
 import { Chess, type Square } from "chess.js";
 import { useMemo } from "react";
-
-const PIECES: Record<string, string> = {
-  p: "♟",
-  r: "♜",
-  n: "♞",
-  b: "♝",
-  q: "♛",
-  k: "♚",
-  P: "♙",
-  R: "♖",
-  N: "♘",
-  B: "♗",
-  Q: "♕",
-  K: "♔",
-};
+import ChessPiece from "./ChessPiece";
 
 type ChessBoardProps = {
   fen: string;
@@ -78,7 +64,11 @@ export default function ChessBoard({ fen, orientation, selected, animatingMove, 
                 {fileIndex === 0 && <span className="rank-label" aria-hidden="true">{rank}</span>}
                 {rankIndex === 7 && <span className="file-label" aria-hidden="true">{file}</span>}
                 {isTarget && <span className="legal-dot" aria-hidden="true" />}
-                {piece && <span className={`board-piece ${piece.color === "w" ? "white-piece" : "black-piece"}`}>{PIECES[piece.color === "w" ? piece.type.toUpperCase() : piece.type]}</span>}
+                {piece && (
+                  <span className={`board-piece ${piece.color === "w" ? "white-piece" : "black-piece"}`} data-piece={piece.type} data-color={piece.color}>
+                    <ChessPiece type={piece.type} color={piece.color} />
+                  </span>
+                )}
               </button>
             );
           }),

@@ -61,78 +61,78 @@
 
 ## PaciChess Rebrand & Piece Redesign
 
-- [ ] Rename the app and visible game branding to PaciChess.
-- [ ] Update page title, invitation text, and local storage namespace to PaciChess.
-- [ ] Replace the current text chess glyph treatment with solid, polished, high-contrast pieces.
-- [ ] Align piece colors and visual accents with the PacinGuy orange-and-black identity.
-- [ ] Verify the refreshed board at mobile and desktop sizes.
+- [x] Rename the app and visible game branding to PaciChess.
+- [x] Update page title, invitation text, and local storage namespace to PaciChess.
+- [x] Replace the current text chess glyph treatment with solid, polished, high-contrast pieces.
+- [x] Align piece colors and visual accents with the PacinGuy orange-and-black identity.
+- [x] Verify the refreshed board at mobile and desktop sizes.
 - [ ] Run checks and save the completed PaciChess version.
 
 ## Eight-Opponent Verification Fixes
 
-- [ ] Reduce expensive positional search depth so all eight opponents respond promptly.
-- [ ] Update the Kay Gee test to accept any legal checkmate move rather than requiring a queen move.
-- [ ] Re-run TypeScript, AI engine tests, and the production build.
+- [x] Reduce expensive positional search depth so all eight opponents respond promptly.
+- [x] Update the Kay Gee test to accept any legal checkmate move rather than requiring a queen move.
+- [x] Re-run TypeScript, AI engine tests, and the production build.
 - [ ] Save and deliver the revised eight-opponent version.
 
 ## Eight-Opponent Roster Revision
 
-- [ ] Replace the previous AI roster with Demmy, WhistleKid, Rye Gee, Jalisa Gee, Kay Gee, Aye Gee, Onyx, and Vex.
-- [ ] Align each opponent's displayed description and strategy with the requested identity.
-- [ ] Verify the opponent selector and existing AI game route accept the new IDs.
-- [ ] Test the revised AI gameplay and UI.
+- [x] Replace the previous AI roster with Demmy, WhistleKid, Rye Gee, Jalisa Gee, Kay Gee, Aye Gee, Onyx, and Vex.
+- [x] Align each opponent's displayed description and strategy with the requested identity.
+- [x] Verify the opponent selector and existing AI game route accept the new IDs.
+- [x] Test the revised AI gameplay and UI.
 - [ ] Save and deliver the revised eight-opponent version.
 
 ## New Eight-Opponent Roster
 
-- [ ] Replace the old roster with Demmy, WhistleKid, Rye Gee, Jalisa Gee, Kay Gee, Aye Gee, Onyx, and Vex.
-- [ ] Match each opponent profile and strategy to the requested description.
-- [ ] Verify selector, server validation, and saved AI games use the new opponent IDs.
+- [x] Replace the old roster with Demmy, WhistleKid, Rye Gee, Jalisa Gee, Kay Gee, Aye Gee, Onyx, and Vex.
+- [x] Match each opponent profile and strategy to the requested description.
+- [x] Verify selector, server validation, and saved AI games use the new opponent IDs.
 - [ ] Test and checkpoint the revised experience.
 
 ## AI Gameplay and Branding Cleanup
 
-- [ ] Confirm PaciChess naming in all user-facing surfaces.
-- [ ] Confirm all requested AI opponent IDs remain compatible.
-- [ ] Resolve the failing Kay Gee assertion and slow AI search before final delivery.
+- [x] Confirm PaciChess naming in all user-facing surfaces.
+- [x] Confirm all requested AI opponent IDs remain compatible.
+- [x] Resolve the failing Kay Gee assertion and slow AI search before final delivery.
 - [ ] Save and deliver the revised PaciChess version.
 
 ## Current Roster Revision
 
-- [ ] Replace the previous AI roster with Demmy, WhistleKid, Rye Gee, Jalisa Gee, Kay Gee, Aye Gee, Onyx, and Vex.
-- [ ] Update each opponent description and gameplay strategy.
-- [ ] Verify UI, server validation, and persisted games.
+- [x] Replace the previous AI roster with Demmy, WhistleKid, Rye Gee, Jalisa Gee, Kay Gee, Aye Gee, Onyx, and Vex.
+- [x] Update each opponent description and gameplay strategy.
+- [x] Verify UI, server validation, and persisted games.
 - [ ] Run tests and save a checkpoint.
 
 ## PaciChess Finalization
 
-- [ ] Rename all remaining TurnChess and practice-game labels to PaciChess.
-- [ ] Implement the solid chess piece treatment.
-- [ ] Verify AI roster and game flow.
+- [x] Rename all remaining TurnChess and practice-game labels to PaciChess.
+- [x] Implement the solid chess piece treatment.
+- [x] Verify AI roster and game flow.
 - [ ] Run tests and checkpoint.
 
 ## Eight Opponent Verification Fixes — Active
 
-- [ ] Reduce expensive positional search depth so all eight opponents respond promptly.
-- [ ] Update the Kay Gee test to accept any legal checkmate move rather than requiring a queen move.
-- [ ] Re-run TypeScript, AI engine tests, and the production build.
+- [x] Reduce expensive positional search depth so all eight opponents respond promptly.
+- [x] Update the Kay Gee test to accept any legal checkmate move rather than requiring a queen move.
+- [x] Re-run TypeScript, AI engine tests, and the production build.
 - [ ] Save and deliver the revised eight-opponent version.
 
 ## PaciChess Branding and Piece Quality
 
-- [ ] PaciChess title and invitation language.
-- [ ] Solid piece visuals with clear white/black contrast.
-- [ ] Mobile and desktop visual verification.
+- [x] PaciChess title and invitation language.
+- [x] Solid piece visuals with clear white/black contrast.
+- [x] Mobile and desktop visual verification.
 
 ## Requested AI Roster Follow-up
 
-- [ ] Verify Demmy, WhistleKid, Rye Gee, Jalisa Gee, Kay Gee, Aye Gee, Onyx, and Vex in the selector.
-- [ ] Verify each gameplay strategy is routed correctly.
-- [ ] Verify the AI test suite after the roster update.
+- [x] Verify Demmy, WhistleKid, Rye Gee, Jalisa Gee, Kay Gee, Aye Gee, Onyx, and Vex in the selector.
+- [x] Verify each gameplay strategy is routed correctly.
+- [x] Verify the AI test suite after the roster update.
 
 ## Final PaciChess Delivery
 
-- [ ] PaciChess branding complete.
-- [ ] Solid piece redesign complete.
-- [ ] AI roster and tests complete.
+- [x] PaciChess branding complete.
+- [x] Solid piece redesign complete.
+- [x] AI roster and tests complete.
 - [ ] Checkpoint the final version.

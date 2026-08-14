@@ -5,14 +5,14 @@ import { Link, useLocation, useRoute } from "wouter";
 import { Copy, Crown, ExternalLink, LoaderCircle, Plus, RotateCcw, Send, Share2, Swords } from "lucide-react";
 import { toast } from "sonner";
 
-const accessStorageKey = (code: string) => `pacinguy:${code}:seat`;
+const accessStorageKey = (code: string) => `pacichess:${code}:seat`;
 
 function appLink(code: string) {
   return `${window.location.origin}/g/${code}`;
 }
 
 function invitationText(code: string) {
-  return `Your move is waiting. Join my PacinGuy Practice Protocol game: ${appLink(code)}`;
+  return `Your move is waiting. Join my PaciChess game: ${appLink(code)}`;
 }
 
 export default function Game() {
@@ -139,7 +139,7 @@ export default function Game() {
     <main className="app-shell game-page">
       <MemphisField />
       <section className="game-topbar">
-        <Link href="/" className="brand-mark" aria-label="TurnChess home"><span>TC</span></Link>
+        <Link href="/" className="brand-mark" aria-label="PaciChess home"><span>PC</span></Link>
         <div className="topbar-copy">
           <p className="eyebrow">Game room</p>
           <strong>#{game.code}</strong>
