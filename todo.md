@@ -143,4 +143,12 @@
 - [x] Implement browser-local offline AI practice mode using `chess.js` and the eight opponent profiles.
 - [x] Add standalone offline mode route or standalone HTML bundle generator.
 - [x] Build and verify standalone offline practice against all eight AI personalities.
-- [ ] Save checkpoint and deliver the standalone app artifact.
+- [x] Save checkpoint and deliver the standalone app artifact.
+
+## Updated Logo Integration
+
+- [x] Add the user-provided PaciChess mascot logo as a managed project asset.
+- [x] Replace old logo references across online branding surfaces and metadata.
+- [x] Incorporate the updated logo into the standalone offline artifact build.
+- [x] Verify logo readability and responsive placement at mobile and desktop sizes.
+- [ ] Run tests/builds, save the updated checkpoint, and deliver the refreshed offline artifact.

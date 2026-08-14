@@ -5,6 +5,7 @@ import { Chess } from "chess.js";
 import ChessBoard from "@/components/ChessBoard";
 import { sounds } from "@/lib/sounds";
 import { getAIMove, OPPONENTS, type OpponentId } from "../../../shared/aiEngine";
+import { PACICHESS_LOGO } from "@/const";
 
 type PlayerColor = "white" | "black";
 type MatchStatus = "active" | "checkmate" | "stalemate" | "draw";
@@ -231,7 +232,7 @@ export default function OfflineGame() {
     <main className="app-shell game-page offline-game-page">
       <div className="memphis-field" aria-hidden="true"><i className="shape shape-circle" /><i className="shape shape-triangle" /><i className="shape shape-lilac" /><i className="shape shape-squiggle">〰</i><i className="shape shape-lines" /><i className="shape shape-dots">•••</i></div>
       <section className="game-topbar">
-        <Link href="/" className="brand-mark" aria-label="PaciChess home"><span>PC</span></Link>
+        <Link href="/" className="brand-mark" aria-label="PaciChess home"><img className="brand-mark-image" src={PACICHESS_LOGO} alt="PaciChess mascot logo" /></Link>
         <div className="topbar-copy"><p className="eyebrow">Offline practice</p><strong>{opponentProfile.name}</strong></div>
         <span className="offline-pill"><WifiOff size={15} /> No network</span>
       </section>

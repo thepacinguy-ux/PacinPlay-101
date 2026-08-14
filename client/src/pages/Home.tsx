@@ -4,6 +4,7 @@ import { ArrowUpRight, Crown, ExternalLink, LoaderCircle, Plus, RotateCcw, Send,
 import { useLocation } from "wouter";
 import { toast } from "sonner";
 import ChessPiece from "@/components/ChessPiece";
+import { PACICHESS_LOGO } from "@/const";
 
 const accessStorageKey = (code: string) => `pacichess:${code}:seat`;
 
@@ -37,10 +38,10 @@ export default function Home() {
   return (
     <main className="app-shell landing-page">
       <div className="memphis-field" aria-hidden="true"><i className="shape shape-circle" /><i className="shape shape-triangle" /><i className="shape shape-lilac" /><i className="shape shape-squiggle">〰</i><i className="shape shape-lines" /><i className="shape shape-dots">•••</i></div>
-      <nav className="landing-nav"><a className="brand-lockup" href="/"><span className="brand-badge">PC</span><span>PACICHESS</span></a><span className="nav-note">PLAY. SHARE. CHECKMATE.</span></nav>
+      <nav className="landing-nav"><a className="brand-lockup" href="/"><img className="brand-logo brand-logo-compact" src={PACICHESS_LOGO} alt="PaciChess mascot logo" /><span>PACICHESS</span></a><span className="nav-note">PLAY. SHARE. CHECKMATE.</span></nav>
       <nav className="landing-nav" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '1rem 2rem', background: '#ffffff', borderBottom: '3px solid #ff6600' }}>
         <a className="brand-lockup" href="/" style={{ display: 'flex', alignItems: 'center', gap: '0.8rem', textDecoration: 'none' }}>
-          <img src="https://files.manuscdn.com/user_upload_by_module/session_file/310519663881927187/JiMjKQomIJARHyxY.jpg" alt="PacinGuy Productions" style={{ height: '50px', width: 'auto' }} />
+          <img className="brand-logo brand-logo-large" src={PACICHESS_LOGO} alt="PaciChess mascot logo" />
           <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#000', textTransform: 'uppercase', letterSpacing: '0.1em' }}>PaciChess</span>
         </a>
         <span className="nav-note" style={{ color: '#ff6600', fontWeight: 700 }}>PLAY. SHARE. CHECKMATE.</span>

@@ -23,3 +23,11 @@
 ## Offline route responsive verification
 
 The `/offline` route was captured at 375×812 and 1280×720. On mobile, the opponent roster stacks into a scrollable single-column selection area, the color control and start button remain reachable, and the board, move log, undo area, and navigation fit the viewport without horizontal overflow. On desktop, the practice introduction, player status, move log, and large orange-and-white board form a balanced two-column layout with the solid SVG pieces remaining high contrast and visually distinct.
+
+## Updated mascot logo verification
+
+At 375×812, the updated PaciChess mascot logo renders clearly in the Home-page navigation and in the offline practice header. The circular dark logo preserves its blue mascot, gold crown, orange wordmark, and light tagline at compact sizes, while the surrounding navigation, CTAs, board, and move log remain readable without horizontal overflow.
+
+At 1280×720, the updated mascot remains identifiable in both the Home navigation and offline game header. The compact circular treatment stays visually balanced beside PaciChess labels, and the larger game board layout, orange/black Memphis decorations, move log, and offline status remain unclipped.
+
+The rebuilt `/home/ubuntu/pacichess-offline.html` was opened over a local HTTP server after packaging. Its rendered offline practice screen showed the updated mascot in the header, and the extracted HTML contained a `data:image/jpeg;base64` logo reference, confirming the downloaded file carries the logo internally rather than depending on the online storage URL.

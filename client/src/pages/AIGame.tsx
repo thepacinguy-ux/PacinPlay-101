@@ -6,6 +6,7 @@ import { Copy, Crown, ExternalLink, LoaderCircle, Plus, RotateCcw, Send, Share2,
 import { toast } from "sonner";
 import { Chess } from "chess.js";
 import { sounds } from "@/lib/sounds";
+import { PACICHESS_LOGO } from "@/const";
 
 const accessStorageKey = (code: string) => `pacichess:ai:${code}:seat`;
 
@@ -140,7 +141,7 @@ export default function AIGame() {
     <main className="app-shell game-page">
       <MemphisField />
       <section className="game-topbar">
-        <Link href="/" className="brand-mark" aria-label="PaciChess home"><span>PC</span></Link>
+        <Link href="/" className="brand-mark" aria-label="PaciChess home"><img className="brand-mark-image" src={PACICHESS_LOGO} alt="PaciChess mascot logo" /></Link>
         <div className="topbar-copy">
           <p className="eyebrow">Practice vs</p>
           <strong>{game.opponentName}</strong>
