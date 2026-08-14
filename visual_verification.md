@@ -31,3 +31,17 @@ At 375×812, the updated PaciChess mascot logo renders clearly in the Home-page 
 At 1280×720, the updated mascot remains identifiable in both the Home navigation and offline game header. The compact circular treatment stays visually balanced beside PaciChess labels, and the larger game board layout, orange/black Memphis decorations, move log, and offline status remain unclipped.
 
 The rebuilt `/home/ubuntu/pacichess-offline.html` was opened over a local HTTP server after packaging. Its rendered offline practice screen showed the updated mascot in the header, and the extracted HTML contained a `data:image/jpeg;base64` logo reference, confirming the downloaded file carries the logo internally rather than depending on the online storage URL.
+
+## Gameplay enhancement verification
+
+At 375×812, the offline practice route now shows a full-width “Suggested Next Moves” control below the board without horizontal overflow. The board remains readable, the control stays reachable below the game surface, and the Home page retains its existing mobile composition.
+
+At 1280×720, the offline game keeps the board and move log balanced in two columns, while the “Suggested Next Moves” control spans the game stage beneath the board. The new panel does not cover the board or push the move log out of view.
+
+The live `/offline` route was opened and its Suggested Next Moves control was activated successfully. The panel expanded to show three contextual prompts (`c4`, `d4`, and `e4`) with reasons, confirming the control is interactive and content is generated from the current FEN without a server request.
+
+A deterministic offline position with a white pawn on e4 and a black pawn on d5 was loaded locally. The board rendered the intended legal position and kept the suggestion control available, ready for the capture-marker interaction check.
+
+After selecting the white pawn on e4, DOM inspection confirmed the black pawn on d5 is rendered with `legal-dot capture-dot`, while remaining legal destinations use the ordinary legal-dot treatment. This verifies captures are visually classified separately from quiet moves.
+
+The rebuilt standalone PaciChess HTML was opened over the local server and the Suggested Next Moves control expanded successfully. The standalone artifact now contains the new suggestion UI while retaining local-only operation and the embedded offline branding.

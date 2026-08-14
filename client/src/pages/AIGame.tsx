@@ -1,4 +1,5 @@
 import ChessBoard from "@/components/ChessBoard";
+import MoveSuggestions from "@/components/MoveSuggestions";
 import { trpc } from "@/lib/trpc";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useRoute } from "wouter";
@@ -178,6 +179,8 @@ export default function AIGame() {
             onSquareClick={handleSquareClick}
             disabled={!yourTurn || moveMutation.isPending}
           />
+
+          {!matchComplete && <MoveSuggestions fen={game.fen} disabled={!yourTurn || moveMutation.isPending} />}
 
           {matchComplete && !game.analysis && (
             <div className="finish-panel">

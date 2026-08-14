@@ -12,16 +12,17 @@ type ChessBoardProps = {
 };
 
 export default function ChessBoard({ fen, orientation, selected, animatingMove, onSquareClick, disabled }: ChessBoardProps) {
-  const { board, legalTargets, checkedKing } = useMemo(() => {
+  const { board, legalTargets, captureTargets, checkedKing } = useMemo(() => {
     try {
       const chess = new Chess(fen);
-      const moves = selected ? (chess.moves({ square: selected as Square, verbose: true }) as { to: Square }[]) : [];
+      const moves = selected ? (chess.moves({ square: selected as Square, verbose: true }) as Array<{ to: Square; captured?: string; flags?: string }>) : [];
       const legalTargets = new Set<string>(moves.map((move) => move.to));
+      const captureTargets = new Set<string>(moves.filter((move) => Boolean(move.captured) || move.flags?.includes("e")).map((move) => move.to));
       const king = chess.isCheck() ? chess.board().flat().find((piece) => piece?.type === "k" && piece.color === chess.turn()) : null;
       const checkedKing = king?.square ?? null;
-      return { board: chess.board(), legalTargets, checkedKing };
+      return { board: chess.board(), legalTargets, captureTargets, checkedKing };
     } catch {
-      return { board: [], legalTargets: new Set<string>(), checkedKing: null };
+      return { board: [], legalTargets: new Set<string>(), captureTargets: new Set<string>(), checkedKing: null };
     }
   }, [fen, selected]);
 
@@ -43,6 +44,7 @@ export default function ChessBoard({ fen, orientation, selected, animatingMove, 
             const piece = pieceAt(square);
             const isLight = (rankIndex + fileIndex) % 2 === 0;
             const isTarget = legalTargets.has(square);
+            const isCaptureTarget = captureTargets.has(square);
             const isSelected = selected === square;
             const isChecked = checkedKing === square;
             const isAnimatingFrom = animatingMove?.from === square;
@@ -63,7 +65,7 @@ export default function ChessBoard({ fen, orientation, selected, animatingMove, 
               >
                 {fileIndex === 0 && <span className="rank-label" aria-hidden="true">{rank}</span>}
                 {rankIndex === 7 && <span className="file-label" aria-hidden="true">{file}</span>}
-                {isTarget && <span className="legal-dot" aria-hidden="true" />}
+                {isTarget && <span className={`legal-dot ${isCaptureTarget ? "capture-dot" : ""}`} aria-hidden="true" />}
                 {piece && (
                   <span className={`board-piece ${piece.color === "w" ? "white-piece" : "black-piece"}`} data-piece={piece.type} data-color={piece.color}>
                     <ChessPiece type={piece.type} color={piece.color} />

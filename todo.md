@@ -152,3 +152,11 @@
 - [x] Incorporate the updated logo into the standalone offline artifact build.
 - [x] Verify logo readability and responsive placement at mobile and desktop sizes.
 - [x] Run tests/builds, save the updated checkpoint, and deliver the refreshed offline artifact.
+
+## Gameplay & Analysis Enhancements
+
+- [x] Support distinct capture indicators (colored dots or rings) on the chessboard for moves that capture opponent pieces.
+- [x] Diversify post-game analysis generation to avoid repetitive phrases and expand improvement tips.
+- [x] Add a "Suggested Next Move" helper button during practice and online games.
+- [x] Update offline practice mode, online AI game, and shared match UI with the new features.
+- [x] Run automated tests, build verification, and responsive screenshot checks.

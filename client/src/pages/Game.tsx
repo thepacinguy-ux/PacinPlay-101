@@ -5,6 +5,7 @@ import { Link, useLocation, useRoute } from "wouter";
 import { Copy, Crown, ExternalLink, LoaderCircle, Plus, RotateCcw, Send, Share2, Swords } from "lucide-react";
 import { toast } from "sonner";
 import { PACICHESS_LOGO } from "@/const";
+import MoveSuggestions from "@/components/MoveSuggestions";
 
 const accessStorageKey = (code: string) => `pacichess:${code}:seat`;
 
@@ -169,6 +170,8 @@ export default function Game() {
             onSquareClick={handleSquareClick}
             disabled={!yourTurn || moveMutation.isPending}
           />
+
+          {!matchComplete && <MoveSuggestions fen={game.fen} disabled={!yourTurn || moveMutation.isPending} />}
 
           {game.status === "waiting" && (
             <div className="invite-panel">

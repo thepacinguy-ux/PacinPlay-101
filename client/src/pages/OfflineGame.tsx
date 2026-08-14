@@ -3,6 +3,7 @@ import { ArrowLeft, Crown, LoaderCircle, RotateCcw, ShieldCheck, Sparkles, WifiO
 import { Link } from "wouter";
 import { Chess } from "chess.js";
 import ChessBoard from "@/components/ChessBoard";
+import MoveSuggestions from "@/components/MoveSuggestions";
 import { sounds } from "@/lib/sounds";
 import { getAIMove, OPPONENTS, type OpponentId } from "../../../shared/aiEngine";
 import { PACICHESS_LOGO } from "@/const";
@@ -62,24 +63,43 @@ function makeInitialMatch(opponent: OpponentId, playerColor: PlayerColor): Persi
   return { opponent, playerColor, fen: board.fen(), moveHistory: history, undoStack: [], ...outcome };
 }
 
-function buildAnalysis(history: MoveRecord[], playerColor: PlayerColor, opponentName: string) {
+function buildAnalysis(history: MoveRecord[], playerColor: PlayerColor, opponentName: string, matchStatus: MatchStatus, result: string | null) {
   const playerMoves = history.filter((move) => move.color === (playerColor === "white" ? "w" : "b"));
   const captures = playerMoves.filter((move) => move.san.includes("x")).length;
   const checks = playerMoves.filter((move) => move.san.includes("+") || move.san.includes("#")).length;
-  const summary = `You completed ${playerMoves.length} moves against ${opponentName}, creating ${captures} capture${captures === 1 ? "" : "s"} and ${checks} check${checks === 1 ? "" : "s"}. Your strongest habit was staying engaged through the full position and making legal, deliberate decisions. Review the move log once more to spot where development, king safety, or forcing play could have changed the result.`;
+  const castles = playerMoves.some((move) => move.san.startsWith("O-O"));
+  const minorDevelopments = playerMoves.filter((move) => /^[NB]/.test(move.san)).length;
+  const openingNeedsWork = playerMoves.length < 6;
+  const summary = matchStatus === "stalemate"
+    ? `Against ${opponentName}, you held the position together for ${playerMoves.length} moves before it became a stalemate. You created ${captures} capture${captures === 1 ? "" : "s"} and ${checks} check${checks === 1 ? "" : "s"}; next, practice keeping a useful legal move available while converting space or material.`
+    : matchStatus === "checkmate" && result?.toLowerCase().includes(`${playerColor} wins`)
+      ? `You finished ${opponentName} after ${playerMoves.length} moves. The game featured ${captures} capture${captures === 1 ? "" : "s"}, ${checks} check${checks === 1 ? "" : "s"}, and ${castles ? "a castled king" : "an exposed king plan"}. Replaying the decisive sequence can help you reproduce the same clarity under pressure.`
+      : matchStatus === "checkmate"
+        ? `${opponentName} found checkmate after a ${history.length}-move practice battle. You still created ${captures} capture${captures === 1 ? "" : "s"} and ${checks} check${checks === 1 ? "" : "s"}, giving you concrete moments to study. Start your review at the first forcing sequence that narrowed your king’s escape squares.`
+        : `This ${history.length}-move practice game against ${opponentName} gave you a clear training position. You made ${captures} capture${captures === 1 ? "" : "s"} and ${checks} check${checks === 1 ? "" : "s"}; use the move log to revisit one turning point and compare your idea with the opponent’s strongest reply.`;
+
+  const successes = [
+    playerMoves.length > 0 ? `You kept the position moving with ${playerMoves.length} deliberate player turns.` : "You opened the practice board and reviewed the starting position.",
+    captures > 0 ? `You recognized ${captures} material-winning moment${captures === 1 ? "" : "s"}.` : "You avoided careless exchanges and protected your material.",
+    checks > 0 ? `You created ${checks} forcing check${checks === 1 ? "" : "s"} to make the opponent respond.` : "You stayed patient and continued building board awareness.",
+    minorDevelopments >= 2 ? "Your knights and bishops participated instead of leaving the work to one piece." : castles ? "You improved king safety by castling at a useful moment." : "You kept making legal decisions against a specialized opponent.",
+  ];
+
+  const improvements = [
+    ...(openingNeedsWork ? ["Use the first phase to develop both knights and a bishop before moving the same piece again."] : []),
+    ...(minorDevelopments < 2 ? ["Bring more minor pieces to active squares so your plan has enough support."] : []),
+    ...(!castles && playerMoves.length >= 6 ? ["Plan king safety earlier: castle when practical or create a clear shelter before opening the center."] : []),
+    ...(captures === 0 ? ["After every opponent move, scan checks, captures, and threats before choosing a quiet move."] : []),
+    ...(checks === 0 && playerMoves.length >= 5 ? ["Look for forcing checks that gain a tempo and turn your idea into the opponent’s problem."] : []),
+    ...(captures >= 3 ? ["Before exchanging again, compare king safety, activity, and the resulting endgame—not just the capture count."] : []),
+    "Review one turning point in the move log and name the opponent’s strongest reply before choosing your next plan.",
+    "Practice converting extra space or material in simplified positions instead of rushing for a flashy finish.",
+  ];
+
   return {
     summary,
-    successes: [
-      playerMoves.length > 0 ? "You kept the game moving with legal, purposeful decisions." : "You started the practice board and reviewed the position.",
-      "You used the board’s visual move guidance to navigate the position.",
-      captures > 0 ? `You found ${captures} useful capture${captures === 1 ? "" : "s"}.` : "You preserved material and avoided unnecessary exchanges.",
-      checks > 0 ? "You created forcing moments with check." : "You stayed patient and continued building board awareness.",
-    ],
-    improvements: [
-      "Develop minor pieces early and connect your rooks before launching a major attack.",
-      "Before every move, check the opponent’s forcing replies: checks, captures, and threats.",
-      "Review the move log for one moment where a safer king position or stronger center control was available.",
-    ],
+    successes: Array.from(new Set(successes)).slice(0, 4),
+    improvements: Array.from(new Set(improvements)).slice(0, 3),
   };
 }
 
@@ -103,7 +123,7 @@ export default function OfflineGame() {
   const playerTurn = playerColor === "white" ? "w" : "b";
   const yourTurn = status === "active" && board.turn() === playerTurn && !aiThinking;
   const matchComplete = status !== "active";
-  const analysis = useMemo(() => matchComplete ? buildAnalysis(moveHistory, playerColor, opponentProfile.name) : null, [matchComplete, moveHistory, playerColor, opponentProfile.name]);
+  const analysis = useMemo(() => matchComplete ? buildAnalysis(moveHistory, playerColor, opponentProfile.name, status, result) : null, [matchComplete, moveHistory, playerColor, opponentProfile.name, status, result]);
 
   useEffect(() => {
     const persisted: PersistedMatch = { opponent, playerColor, fen, moveHistory, undoStack, status, result };
@@ -261,6 +281,8 @@ export default function OfflineGame() {
           <div className="players-strip" aria-label="Players"><PlayerBadge color={playerColor} active={yourTurn} label="You" /><span className="versus">VS</span><PlayerBadge color={playerColor === "white" ? "black" : "white"} active={aiThinking} label={opponentProfile.name} /></div>
           <div className={`status-ribbon ${matchComplete ? "status-complete" : yourTurn ? "status-your-turn" : ""}`}><span className="status-orb" /><strong>{matchComplete ? result : aiThinking ? `${opponentProfile.name} is thinking…` : "Your turn"}</strong>{yourTurn && <span className="turn-tag">YOUR TURN</span>}</div>
           <ChessBoard fen={fen} orientation={playerColor} selected={selected} onSquareClick={handleSquareClick} disabled={!yourTurn || aiThinking || matchComplete} />
+
+          {!matchComplete && <MoveSuggestions fen={fen} disabled={!yourTurn || aiThinking} />}
 
           {!matchComplete && undoStack.length > 0 && <button type="button" className="offline-undo" onClick={undo} disabled={aiThinking}><RotateCcw size={17} /> Undo last turn <span>{undoStack.length}/3</span></button>}
 

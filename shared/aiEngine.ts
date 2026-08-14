@@ -289,3 +289,57 @@ export function getAIMove(board: Chess, opponentId: OpponentId): Move {
 
   return selectRandomMove(board);
 }
+
+
+export type SuggestedMove = {
+  from: string;
+  to: string;
+  san: string;
+  isCapture: boolean;
+  reason: string;
+};
+
+function describeSuggestedMove(move: Move): string {
+  if (move.san.includes("#")) return "Finishes the position with checkmate.";
+  if (move.san.includes("+")) return "Creates an immediate check and keeps the initiative.";
+  if (move.captured) return "Wins material by taking an exposed opponent piece.";
+  if (move.piece === "p" && ["d4", "d5", "e4", "e5"].includes(move.to)) return "Claims central space and opens lines for development.";
+  if (move.piece === "n" || move.piece === "b") return "Improves a minor piece while keeping the position flexible.";
+  if (move.piece === "k" && move.flags.includes("k")) return "Tucks the king away and connects the rooks.";
+  return "Keeps your position active while limiting the opponent’s replies.";
+}
+
+export function getSuggestedNextMoves(fen: string, limit = 3): SuggestedMove[] {
+  const board = new Chess(fen);
+  const moves = board.moves({ verbose: true });
+  const scored = moves.map((move) => {
+    let score = 0;
+    if (move.san.includes("#")) score += 1000;
+    else if (move.san.includes("+")) score += 100;
+    if (move.captured) score += 55 + (move.captured === "q" ? 25 : move.captured === "r" ? 12 : 0);
+    if (move.piece === "p" && ["d4", "d5", "e4", "e5", "c4", "c5"].includes(move.to)) score += 18;
+    if (move.piece === "n" || move.piece === "b") score += 10;
+    if (move.flags.includes("k") || move.flags.includes("q")) score += 16;
+    if (move.san.includes("??")) score -= 40;
+    return { move, score };
+  });
+
+  scored.sort((a, b) => b.score - a.score || a.move.san.localeCompare(b.move.san));
+  const selected: SuggestedMove[] = [];
+  const seenReasons = new Set<string>();
+  for (const entry of scored) {
+    const suggestion = {
+      from: entry.move.from,
+      to: entry.move.to,
+      san: entry.move.san,
+      isCapture: Boolean(entry.move.captured),
+      reason: describeSuggestedMove(entry.move),
+    };
+    const key = suggestion.reason;
+    if (seenReasons.has(key) && selected.length < limit - 1) continue;
+    selected.push(suggestion);
+    seenReasons.add(key);
+    if (selected.length >= limit) break;
+  }
+  return selected;
+}
