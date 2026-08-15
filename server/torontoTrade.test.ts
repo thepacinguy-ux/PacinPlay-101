@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BOARD_TILES, CHANCE_CARDS, COMMUNITY_CHEST_CARDS, TOKENS, mergeSavedTorontoProperties } from "../shared/torontoBoard";
+import { BOARD_TILES, CHANCE_CARDS, COMMUNITY_CHEST_CARDS, TOKENS, mergeSavedTorontoProperties, getPacinPolyBoardCoordinate } from "../shared/torontoBoard";
 
 describe("Toronto Trade board data", () => {
   it("contains the requested Toronto landmarks, utilities, and GO stations", () => {
@@ -51,5 +51,13 @@ describe("Toronto Trade board data", () => {
     expect(COMMUNITY_CHEST_CARDS.length).toBeGreaterThanOrEqual(3);
     expect(CHANCE_CARDS.some((card) => card.text.includes("traffic"))).toBe(true);
     expect(COMMUNITY_CHEST_CARDS.some((card) => card.text.includes("tax refund"))).toBe(true);
+  });
+
+  it("maps every live node to the 2D board perimeter", () => {
+    expect(getPacinPolyBoardCoordinate(0)).toEqual({ row: 1, column: 1 });
+    expect(getPacinPolyBoardCoordinate(10)).toEqual({ row: 1, column: 11 });
+    expect(getPacinPolyBoardCoordinate(20)).toEqual({ row: 11, column: 11 });
+    expect(getPacinPolyBoardCoordinate(30)).toEqual({ row: 11, column: 1 });
+    expect(getPacinPolyBoardCoordinate(39)).toEqual({ row: 2, column: 1 });
   });
 });

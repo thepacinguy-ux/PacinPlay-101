@@ -247,3 +247,8 @@
 - [x] Test route compilation and save checkpoint.
 
 - [x] Restore compatibility exports for the legacy PacinPoly board tests without changing the new 40-node game engine.
+
+## MyMy123 and PacinPoly Visual Gameplay Update
+- [x] Make the MyMy123 Amaya count prominently visible during the rally.
+- [x] Replace the PacinPoly flat tile presentation with an interactive 2D circuit board that reflects live player positions, ownership, and upgrades.
+- [x] Add or update tests for the new visual state data and verify mobile/desktop rendering.

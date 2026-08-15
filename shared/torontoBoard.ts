@@ -233,3 +233,27 @@ export function mergeSavedTorontoProperties(savedTiles: LegacyTorontoTile[]): Le
   }
   return merged;
 }
+
+
+/**
+ * Maps the 40-node circuit onto an 11x11 perimeter grid for the live 2D board.
+ * Node order remains clockwise: top edge, right edge, bottom edge, then left edge.
+ */
+export function getPacinPolyBoardCoordinate(nodeId: number): { row: number; column: number } {
+  const perimeter: Array<{ row: number; column: number }> = [];
+
+  for (let column = 1; column <= 11; column += 1) {
+    perimeter.push({ row: 1, column });
+  }
+  for (let row = 2; row <= 10; row += 1) {
+    perimeter.push({ row, column: 11 });
+  }
+  for (let column = 11; column >= 1; column -= 1) {
+    perimeter.push({ row: 11, column });
+  }
+  for (let row = 10; row >= 2; row -= 1) {
+    perimeter.push({ row, column: 1 });
+  }
+
+  return perimeter[nodeId] ?? { row: 6, column: 6 };
+}

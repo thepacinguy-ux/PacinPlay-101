@@ -200,6 +200,12 @@ export default function MyMyGame() {
           </div>
         </div>
 
+        <div className={`mymy-amaya-display ${isPlayerTurn ? "player-turn" : "ai-turn"}`} aria-live="polite" aria-label={`Amaya count ${expectedNumber}`}>
+          <div className="amaya-display-kicker"><span className="amaya-pulse" /> AMAYA COUNT</div>
+          <strong className="amaya-display-number">{expectedNumber}</strong>
+          <p>{isPlayerTurn ? "Your next count" : aiThinking ? "MyMy is pacing the reply…" : "Rally handoff"}</p>
+        </div>
+
         <div className="mymy-status-banner">
           <span className={`turn-indicator ${isPlayerTurn ? "player" : "ai"}`} />
           <span>{statusMessage}</span>

@@ -10,7 +10,8 @@ import {
   TacticalCard,
   TACTICAL_CARDS,
   calculateRent,
-  migrateTorontoSave
+  migrateTorontoSave,
+  getPacinPolyBoardCoordinate
 } from "../../../shared/torontoBoard";
 
 const TOKENS = [
@@ -22,6 +23,15 @@ const TOKENS = [
 ];
 
 const LOCAL_STORAGE_KEY = "pacingpoly-gta-save-v2";
+
+const OPERATOR_COLORS: Record<string, string> = {
+  human: "#ff6600",
+  ai_1: "#3b82f6",
+  ai_2: "#fbbf24",
+  ai_3: "#22c55e",
+};
+
+const getOperatorColor = (operatorID: string) => OPERATOR_COLORS[operatorID] || "#f3f4f6";
 
 export default function TorontoGame() {
   const [board, setBoard] = useState<PropertyNode[]>(() => {
@@ -388,17 +398,30 @@ export default function TorontoGame() {
             <span className="turn-badge">SIMULATION TURN {turnCount}</span>
           </div>
 
-          <div className="gta-tiles-grid">
+          <div className="gta-virtual-board" role="application" aria-label="Live PacinPoly 2D board">
+            <div className="gta-board-center">
+              <span className="board-center-kicker">LIVE PLAY MAP</span>
+              <strong>{activeOp.name}</strong>
+              <small>Node {activeOp.currentPosition} · {selectedTile.name}</small>
+              <div className="board-center-status">
+                <span className={`op-dot ${activeOp.isAI ? "ai" : "human"}`} />
+                {activeOp.isAI ? "AI operator calculating" : "Your operator is active"}
+              </div>
+            </div>
+
             {board.map((tile) => {
               const occupants = operators.filter(o => o.currentPosition === tile.id);
               const owner = operators.find(o => o.operatorID === tile.ownerId);
               const isSelected = selectedTileId === tile.id;
+              const coordinate = getPacinPolyBoardCoordinate(tile.id);
 
               return (
                 <div
                   key={tile.id}
                   onClick={() => setSelectedTileId(tile.id)}
+                  style={{ gridRow: coordinate.row, gridColumn: coordinate.column }}
                   className={`gta-tile cat-${tile.category} ${isSelected ? "selected" : ""}`}
+                  aria-label={`${tile.name}, node ${tile.id}`}
                 >
                   <div className="tile-top-row">
                     <span className="tile-id">#{tile.id}</span>
@@ -408,8 +431,9 @@ export default function TorontoGame() {
                   <p className="tile-subtitle">{tile.subtitle}</p>
 
                   {owner && (
-                    <div className="tile-owner-badge" style={{ borderColor: owner.operatorID === "human" ? "#ff6600" : "#444" }}>
-                      Owned by {owner.name}
+                    <div className="tile-owner-badge" style={{ borderColor: getOperatorColor(owner.operatorID) }}>
+                      <span className="owner-pip" style={{ backgroundColor: getOperatorColor(owner.operatorID) }} />
+                      {owner.name}
                     </div>
                   )}
 
@@ -424,9 +448,16 @@ export default function TorontoGame() {
                   )}
 
                   {occupants.length > 0 && (
-                    <div className="tile-occupants">
+                    <div className="tile-occupants" aria-label={`${occupants.length} operator${occupants.length > 1 ? "s" : ""} here`}>
                       {occupants.map(o => (
-                        <span key={o.operatorID} className="occupant-token" title={o.name}>{o.tokenEmoji}</span>
+                        <span
+                          key={o.operatorID}
+                          className="occupant-token"
+                          title={o.name}
+                          style={{ borderColor: getOperatorColor(o.operatorID), color: getOperatorColor(o.operatorID) }}
+                        >
+                          {o.tokenEmoji}
+                        </span>
                       ))}
                     </div>
                   )}

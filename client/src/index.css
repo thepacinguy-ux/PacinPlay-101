@@ -286,6 +286,16 @@
 .score-label { display: flex; align-items: center; justify-content: center; gap: .35rem; font-size: .65rem; text-transform: uppercase; letter-spacing: .12em; color: #888; font-weight: 800; }
 .score-value { display: block; font-family: var(--font-display, Arial Black, sans-serif); font-size: 2.4rem; color: #fff; margin-top: .2rem; }
 .score-box.best .score-value { color: #ff6600; }
+.mymy-amaya-display { position: relative; overflow: hidden; display: grid; justify-items: center; gap: .15rem; background: #050505; border: 3px solid #22c55e; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), 0 0 24px rgba(34,197,94,.16); padding: 1rem 1rem .85rem; margin-bottom: 1.25rem; text-align: center; transition: border-color .2s ease, box-shadow .2s ease; }
+.mymy-amaya-display.ai-turn { border-color: #ff6600; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), 0 0 24px rgba(255,102,0,.16); }
+.amaya-display-kicker { display: inline-flex; align-items: center; gap: .45rem; color: #b9fbc0; font-size: .72rem; font-weight: 950; letter-spacing: .18em; }
+.ai-turn .amaya-display-kicker { color: #ffb27d; }
+.amaya-pulse { width: .55rem; height: .55rem; border-radius: 50%; background: #22c55e; box-shadow: 0 0 12px #22c55e; animation: amaya-pulse 1.4s ease-in-out infinite; }
+.ai-turn .amaya-pulse { background: #ff6600; box-shadow: 0 0 12px #ff6600; }
+.amaya-display-number { display: block; font-family: var(--font-display, Arial Black, sans-serif); font-size: clamp(4.8rem, 15vw, 8rem); line-height: .86; letter-spacing: -.08em; color: #fff; text-shadow: 4px 4px 0 #22c55e; }
+.ai-turn .amaya-display-number { text-shadow: 4px 4px 0 #ff6600; }
+.mymy-amaya-display p { margin: .2rem 0 0; color: #a3a3a3; font-size: .78rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+@keyframes amaya-pulse { 0%, 100% { opacity: .65; transform: scale(.9); } 50% { opacity: 1; transform: scale(1.15); } }
 .mymy-status-banner { display: flex; align-items: center; gap: .75rem; background: #1f1f1f; border: 2px solid #333; padding: .75rem 1rem; font-size: .85rem; font-weight: 700; margin-bottom: 1.5rem; }
 .turn-indicator { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; }
 .turn-indicator.player { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
@@ -370,19 +380,26 @@
 .gta-board-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; font-size: .75rem; font-weight: 900; letter-spacing: .12em; color: #aaa; text-transform: uppercase; }
 .turn-badge { background: #da291c; color: #fff; padding: .3rem .6rem; border-radius: 3px; font-size: .68rem; }
 .gta-tiles-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; background: #222; border: 2px solid #333; }
-.gta-tile { background: #1a1a1e; border: 1px solid #2a2a30; padding: .5rem .35rem; display: flex; flex-direction: column; align-items: flex-start; text-align: left; cursor: pointer; min-height: 94px; position: relative; transition: transform .12s ease, border-color .12s ease; }
-.gta-tile:hover, .gta-tile.selected { border-color: #da291c; transform: translateY(-2px); z-index: 2; background: #24242a; }
+.gta-virtual-board { position: relative; display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); grid-template-rows: repeat(11, minmax(0, 1fr)); gap: 4px; min-width: 680px; width: 100%; aspect-ratio: 1 / 1; padding: 4px; background: #09090b; border: 2px solid #333; background-image: linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px); background-size: 10% 10%; }
+.gta-board-center { grid-column: 2 / 11; grid-row: 2 / 11; display: grid; place-content: center; justify-items: center; gap: .35rem; padding: 1rem; border: 1px dashed rgba(218,41,28,.65); background: radial-gradient(circle, rgba(218,41,28,.15), rgba(10,10,12,.94) 68%); text-align: center; }
+.board-center-kicker { color: #fbbf24; font-size: .58rem; font-weight: 950; letter-spacing: .18em; }
+.gta-board-center strong { color: #fff; font: 950 clamp(1.2rem, 2.5vw, 2.2rem)/1 var(--font-display, Arial Black, sans-serif); text-transform: uppercase; }
+.gta-board-center small { color: #a1a1aa; font-size: .72rem; }
+.board-center-status { display: inline-flex; align-items: center; gap: .45rem; color: #d4d4d8; font-size: .68rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; }
+.gta-tile { background: #1a1a1e; border: 1px solid #2a2a30; padding: .45rem .35rem; display: flex; flex-direction: column; align-items: flex-start; text-align: left; cursor: pointer; min-height: 76px; position: relative; overflow: hidden; transition: transform .12s ease, border-color .12s ease, background .12s ease; }
+.gta-tile:hover, .gta-tile.selected { border-color: #da291c; transform: translateY(-2px); z-index: 2; background: #24242a; box-shadow: 0 0 0 2px rgba(218,41,28,.25); }
 .tile-top-row { width: 100%; display: flex; justify-content: space-between; font-size: .52rem; color: #777; font-weight: 800; margin-bottom: .2rem; }
 .tile-price { color: #fbbf24; font-weight: 900; }
 .tile-name { font-family: var(--font-display, Arial Black, sans-serif); font-size: .68rem; line-height: 1.1; color: #fff; margin: 0 0 .15rem; }
 .tile-subtitle { font-size: .52rem; color: #888; margin: 0; line-height: 1.15; }
-.tile-owner-badge { margin-top: auto; font-size: .48rem; font-weight: 900; background: #222; border-left: 3px solid #da291c; padding: .1rem .25rem; width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tile-owner-badge { display: flex; align-items: center; gap: .25rem; margin-top: auto; font-size: .48rem; font-weight: 900; background: #222; border-left: 3px solid #da291c; padding: .1rem .25rem; width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.owner-pip { width: .35rem; height: .35rem; flex: 0 0 auto; border-radius: 50%; box-shadow: 0 0 5px currentColor; }
 .tile-upgrades { margin-top: .2rem; font-size: .5rem; }
 .upgrade-tag { display: inline-block; padding: .1rem .2rem; border-radius: 2px; font-weight: 800; }
 .upgrade-tag.solar { background: rgba(251, 191, 36, 0.2); color: #fbbf24; }
 .upgrade-tag.apex { background: rgba(218, 41, 28, 0.25); color: #ff6600; }
 .tile-occupants { position: absolute; bottom: .3rem; right: .3rem; display: flex; gap: .1rem; }
-.occupant-token { font-size: .75rem; background: rgba(0,0,0,0.6); border-radius: 50%; width: 1.1rem; height: 1.1rem; display: grid; place-items: center; }
+.occupant-token { font-size: .75rem; background: rgba(0,0,0,0.86); border: 2px solid currentColor; border-radius: 50%; width: 1.35rem; height: 1.35rem; display: grid; place-items: center; box-shadow: 0 0 8px rgba(255,255,255,.16); }
 .gta-sidebar { display: grid; gap: 1rem; }
 .gta-control-panel, .gta-selected-inspector, .gta-standings-card, .gta-ledger-card { background: #141416; border: 3px solid #333; box-shadow: 6px 6px 0 #000; padding: 1.25rem; }
 .panel-header { display: flex; align-items: center; gap: .6rem; margin-bottom: 1rem; border-bottom: 1px solid #222; padding-bottom: .75rem; }
@@ -421,4 +438,5 @@
 .gta-game-shell > .production-credit { width: min(1200px, 100%); margin-inline: auto; margin-top: 2rem; background: #141416; color: #fff; border-color: #da291c; box-shadow: 4px 4px 0 #da291c; }
 .gta-game-shell > .production-credit .production-credit-logo-wrap { background: #1e1e24; border-color: #da291c; }
 .gta-game-shell > .production-credit .production-marquee-track span:nth-child(2), .gta-game-shell > .production-credit .production-marquee-track span:nth-child(4) { color: #da291c; }
-@media (max-width: 900px) { .gta-layout { grid-template-columns: 1fr; } .gta-tiles-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 900px) { .gta-layout { grid-template-columns: 1fr; } .gta-tiles-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .gta-board-container { overflow-x: hidden; padding: .75rem; } .gta-virtual-board { min-width: 0; gap: 2px; padding: 2px; } .gta-tile { min-height: 48px; padding: .25rem .2rem; } .tile-top-row { font-size: .4rem; } .tile-name { font-size: .49rem; } .tile-subtitle { font-size: .38rem; } .tile-price { font-size: .4rem; } .tile-owner-badge { font-size: .34rem; border-left-width: 2px; } .tile-upgrades { font-size: .35rem; } .upgrade-tag { padding: .04rem .08rem; } .tile-occupants { bottom: .15rem; right: .15rem; } .occupant-token { font-size: .55rem; width: .95rem; height: .95rem; border-width: 1px; } .gta-board-center { padding: .35rem; gap: .2rem; } .board-center-kicker { font-size: .4rem; } .gta-board-center strong { font-size: 1rem; } .gta-board-center small, .board-center-status { font-size: .42rem; } }
+@media (prefers-reduced-motion: reduce) { .amaya-pulse { animation: none; } }
