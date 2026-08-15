@@ -269,3 +269,13 @@
 - [x] Run production build and save checkpoint.
 
 - [x] Save final checkpoint to publish the light-canvas branding and harmonization update.
+
+## Logo Update and MyMy123 Diagram Restructuring
+- [x] Upload replacement logos (`89958.jpg`, `89955.jpg`) via static storage.
+- [x] Restructure MyMy123 game UI to match the user's diagram (Amaya 3 boxes above, Player 3 boxes below, Trap 4 below).
+- [x] Test interactions and save final checkpoint.
+
+- [x] Correct the supplied artwork assignments so PacinGame uses the PacinGame logo, MyMy123 uses the MyMy123 logo, and PacingChess uses the new PacingChess logo.
+
+- [x] Verify MyMy123 rally progression and trap triggering in the browser.
+- [x] Save final checkpoint to publish the updated logos and MyMy123 layout.

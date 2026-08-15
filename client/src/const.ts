@@ -2,12 +2,12 @@ import { OAUTH_STATE_COOKIE, encodeOAuthState } from "@shared/const";
 
 export { COOKIE_NAME, ONE_YEAR_MS } from "@shared/const";
 
-export const PACICHESS_LOGO = "/manus-storage/pacichess-logo_bfe1f016.jpg";
-export const PACINGPOLY_LOGO = "/manus-storage/pacingpoly-logo_af8fff24.jpg";
-export const PACINGAME_LOGO = "/manus-storage/pacingame-logo_3b67ab68.jpg";
+export const PACICHESS_LOGO = "/manus-storage/89958_17982ed2.jpg";
+export const PACINGPOLY_LOGO = "/manus-storage/89888_145a7d3b.jpg";
+export const PACINGAME_LOGO = "/manus-storage/89891_d50d1b08.jpg";
 export const PACINGAME_HUB_ART = "/manus-storage/89891_d50d1b08.jpg";
 export const PACINPOLY_HUB_ART = "/manus-storage/89888_145a7d3b.jpg";
-export const MYMY123_HUB_ART = "/manus-storage/89952_5ce220cb.jpg";
+export const MYMY123_HUB_ART = "/manus-storage/89955_395c37d4.jpg";
 export const PACINGUY_PRODUCTIONS_LOGO = "/manus-storage/pacinguy-productions-logo_36f0ce72.jpg";
 export const PACINGUY_CREDIT = "brought to you by the creative minds at PacinGuy Productions";
 

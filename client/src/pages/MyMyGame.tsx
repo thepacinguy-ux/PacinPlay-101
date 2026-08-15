@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { Link } from "wouter";
 import { ArrowLeft, Zap, Trophy, RotateCcw, Volume2, VolumeX, ShieldAlert, Sparkles } from "lucide-react";
-import { PACINGAME_LOGO } from "@/const";
+import { MYMY123_HUB_ART } from "@/const";
 import ProductionCredit from "@/components/ProductionCredit";
 
 export default function MyMyGame() {
@@ -174,7 +174,7 @@ export default function MyMyGame() {
       <header className="mymy-topbar">
         <Link href="/" className="mymy-back-link"><ArrowLeft size={16} /> PacinGame Hub</Link>
         <div className="mymy-wordmark">
-          <img className="mymy-logo-img" src={PACINGAME_LOGO} alt="PacinGame Logo" />
+          <img className="mymy-logo-img" src={MYMY123_HUB_ART} alt="MyMy123 logo" />
           <span>PACINGAME <b>MYMY123</b></span>
         </div>
         <button type="button" className="mymy-sound-toggle" onClick={() => setSoundEnabled(!soundEnabled)} aria-label="Toggle sound">
@@ -200,56 +200,63 @@ export default function MyMyGame() {
           </div>
         </div>
 
-        <div className={`mymy-amaya-display ${isPlayerTurn ? "player-turn" : "ai-turn"}`} aria-live="polite" aria-label={`Amaya count ${expectedNumber}`}>
-          <div className="amaya-display-kicker"><span className="amaya-pulse" /> AMAYA COUNT</div>
-          <strong className="amaya-display-number">{expectedNumber}</strong>
-          <p>{isPlayerTurn ? "Your next count" : aiThinking ? "MyMy is pacing the reply…" : "Rally handoff"}</p>
-        </div>
-
         <div className="mymy-status-banner">
           <span className={`turn-indicator ${isPlayerTurn ? "player" : "ai"}`} />
           <span>{statusMessage}</span>
         </div>
 
-        <div className="mymy-pad-grid">
-          <button
-            type="button"
-            className={`mymy-pad-btn num-1 ${isPlayerTurn && expectedNumber === 1 ? "is-expected" : ""}`}
-            onClick={() => handleInput(1)}
-            disabled={!isPlayerTurn || aiThinking}
-          >
-            <span>1</span>
-            <small>ONE</small>
-          </button>
-          <button
-            type="button"
-            className={`mymy-pad-btn num-2 ${isPlayerTurn && expectedNumber === 2 ? "is-expected" : ""}`}
-            onClick={() => handleInput(2)}
-            disabled={!isPlayerTurn || aiThinking}
-          >
-            <span>2</span>
-            <small>TWO</small>
-          </button>
-          <button
-            type="button"
-            className={`mymy-pad-btn num-3 ${isPlayerTurn && expectedNumber === 3 ? "is-expected" : ""}`}
-            onClick={() => handleInput(3)}
-            disabled={!isPlayerTurn || aiThinking}
-          >
-            <span>3</span>
-            <small>THREE</small>
-          </button>
-          <button
-            type="button"
-            className="mymy-pad-btn num-4 trap"
-            onClick={() => handleInput(4)}
-            disabled={!isPlayerTurn || aiThinking}
-            title="Saboteur Trap"
-          >
-            <span>4</span>
-            <small><ShieldAlert size={12} /> TRAP</small>
-          </button>
-        </div>
+        <section className="mymy-sequence-board" aria-label="Amaya and player number sequence">
+          <div className="mymy-sequence-heading">
+            <span>AMAYA</span>
+            <small>{isPlayerTurn ? "Watch the live number, then match it below" : "MyMy is completing the handoff"}</small>
+          </div>
+          <div className="mymy-amaya-row" aria-live="polite">
+            {[1, 2, 3].map((number) => (
+              <div key={number} className={`mymy-amaya-box ${expectedNumber === number ? "is-live" : ""}`} aria-label={`Amaya box ${number}${expectedNumber === number ? ", current number" : ""}`}>
+                {expectedNumber === number ? (
+                  <>
+                    <span className="amaya-box-label"><span className="amaya-pulse" /> CURRENT</span>
+                    <strong>{number}</strong>
+                  </>
+                ) : (
+                  <span className="amaya-box-muted">—</span>
+                )}
+              </div>
+            ))}
+          </div>
+
+          <div className="mymy-sequence-divider">PLAYER <span>Select the matching box</span></div>
+          <div className="mymy-player-row">
+            {[1, 2, 3].map((number) => (
+              <button
+                key={number}
+                type="button"
+                className={`mymy-pad-btn num-${number} ${isPlayerTurn && expectedNumber === number ? "is-expected" : ""}`}
+                onClick={() => handleInput(number)}
+                disabled={!isPlayerTurn || aiThinking}
+                aria-label={`Select ${number}`}
+              >
+                <span>{number}</span>
+                <small>{number === 1 ? "ONE" : number === 2 ? "TWO" : "THREE"}</small>
+              </button>
+            ))}
+          </div>
+
+          <div className="mymy-trap-divider">SABOTEUR TRAP</div>
+          <div className="mymy-trap-row">
+            <button
+              type="button"
+              className="mymy-pad-btn num-4 trap mymy-trap-btn"
+              onClick={() => handleInput(4)}
+              disabled={!isPlayerTurn || aiThinking}
+              title="Saboteur Trap"
+              aria-label="Select 4 saboteur trap"
+            >
+              <span>4</span>
+              <small><ShieldAlert size={12} /> TRAP</small>
+            </button>
+          </div>
+        </section>
 
         <div className="mymy-controls-row">
           <button type="button" className="mymy-reset-btn" onClick={resetGame}>
