@@ -690,3 +690,48 @@
   .score-box.level-box .score-label { font-size: .5rem; }
   .score-box.level-box .level-value { font-size: .75rem; }
 }
+
+
+/* MyMy123 selectable round goals */
+.mymy-goal-selector { display: grid; gap: .45rem; margin-top: .9rem; padding-top: .8rem; border-top: 2px solid #bae6fd; }
+.mymy-goal-selector > span { color: #075985; font-size: .62rem; font-weight: 950; letter-spacing: .14em; }
+.mymy-goal-options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .45rem; }
+.mymy-goal-options button { min-height: 2.3rem; border: 2px solid #0f172a; background: #ffffff; color: #0f172a; font: 900 .78rem var(--font-display, Arial Black, sans-serif); cursor: pointer; transition: transform .15s ease, background .15s ease, color .15s ease; }
+.mymy-goal-options button:hover, .mymy-goal-options button.is-active { transform: translateY(-2px); background: #0ea5e9; color: #ffffff; border-color: #0284c7; box-shadow: 2px 2px 0 #0f172a; }
+.mymy-goal-selector small { color: #475569; font-size: .68rem; }
+.goal-progress { color: #64748b; font-size: .65em; }
+@media (max-width: 600px) { .mymy-goal-options button { min-height: 2rem; font-size: .7rem; } }
+
+
+/* Wellness & Cognitive Report Modal */
+.mymy-topbar-actions { display: flex; align-items: center; gap: .75rem; }
+.mymy-wellness-btn { display: inline-flex; align-items: center; gap: .35rem; background: #0ea5e9; color: #ffffff; border: 2px solid #0284c7; padding: .4rem .8rem; font: 800 .72rem var(--font-display, Arial Black, sans-serif); text-transform: uppercase; cursor: pointer; border-radius: 4px; box-shadow: 2px 2px 0 #0f172a; transition: transform .12s ease; }
+.mymy-wellness-btn:hover { transform: translateY(-1px); background: #0284c7; }
+.report-btn-group { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .5rem; }
+.report-btn-group button.secondary { background: #ffffff; color: #0284c7; border: 2px solid #0284c7; }
+.mymy-modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.75); backdrop-filter: blur(4px); z-index: 100; display: grid; place-items: center; padding: 1rem; }
+.mymy-modal-card { background: #ffffff; border: 3px solid #0f172a; box-shadow: 10px 10px 0 #0f172a; max-width: 640px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 1.75rem; display: flex; flex-direction: column; gap: 1.25rem; }
+.mymy-modal-header { display: flex; align-items: flex-start; justify-content: space-between; border-bottom: 2px solid #e2e8f0; padding-bottom: 1rem; }
+.modal-badge { display: inline-flex; align-items: center; gap: .3rem; color: #0284c7; font-size: .65rem; font-weight: 900; text-transform: uppercase; letter-spacing: .12em; background: #e0f2fe; padding: .25rem .5rem; border-radius: 999px; margin-bottom: .35rem; }
+.mymy-modal-header h3 { font-family: var(--font-display, Arial Black, sans-serif); font-size: 1.35rem; color: #0f172a; margin: 0; }
+.mymy-modal-close { background: none; border: none; font-size: 1.8rem; line-height: 1; cursor: pointer; color: #64748b; padding: 0 .25rem; }
+.mymy-modal-close:hover { color: #0f172a; }
+.mymy-period-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: .4rem; background: #f1f5f9; padding: .3rem; border: 2px solid #cbd5e1; }
+.mymy-period-tabs button { background: none; border: none; padding: .45rem; font: 800 .72rem var(--font-display, Arial Black, sans-serif); color: #475569; cursor: pointer; border-radius: 2px; }
+.mymy-period-tabs button.is-active { background: #0ea5e9; color: #ffffff; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+.mymy-wellness-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: .75rem; }
+.wellness-metric-card { background: #f8fafc; border: 2px solid #cbd5e1; padding: .85rem; display: flex; flex-direction: column; gap: .2rem; }
+.wellness-metric-card small { color: #64748b; font-size: .6rem; font-weight: 900; letter-spacing: .1em; }
+.wellness-metric-card strong { font-family: var(--font-display, Arial Black, sans-serif); font-size: 1.35rem; color: #0f172a; }
+.wellness-metric-card span { color: #334155; font-size: .68rem; }
+.mymy-benefit-section { background: #f0fdf4; border: 2px solid #bbf7d0; padding: 1rem; }
+.mymy-benefit-section h4 { font-family: var(--font-display, Arial Black, sans-serif); font-size: .9rem; color: #166534; margin: 0 0 .5rem; }
+.mymy-benefit-section ul { margin: 0; padding-left: 1.1rem; color: #14532d; font-size: .8rem; display: grid; gap: .35rem; }
+.mymy-feedback-box { background: #f8fafc; border: 2px solid #cbd5e1; padding: 1rem; }
+.mymy-feedback-box h4 { font-family: var(--font-display, Arial Black, sans-serif); font-size: .9rem; color: #0f172a; margin: 0 0 .4rem; }
+.mymy-feedback-box p { color: #334155; font-size: .82rem; margin: 0; line-height: 1.45; }
+.mymy-wellness-disclaimer { color: #64748b; font-size: .68rem; font-style: italic; margin: 0; line-height: 1.35; }
+.mymy-modal-footer { display: flex; justify-content: flex-end; border-top: 2px solid #e2e8f0; padding-top: 1rem; }
+.mymy-primary-btn { background: #0f172a; color: #ffffff; border: 2px solid #0f172a; padding: .6rem 1.25rem; font: 800 .78rem var(--font-display, Arial Black, sans-serif); text-transform: uppercase; cursor: pointer; }
+.mymy-primary-btn:hover { background: #1e293b; }
+@media (max-width: 600px) { .mymy-wellness-grid { grid-template-columns: 1fr; } .mymy-topbar-actions { gap: .4rem; } .mymy-wellness-btn { padding: .3rem .5rem; font-size: .62rem; } }

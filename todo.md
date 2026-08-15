@@ -301,3 +301,9 @@
 - [x] Scale AI response speed dynamically as level increases (faster reaction times at higher levels).
 - [x] Display current level and speed tier in the MyMy123 scoreboard.
 - [x] Run automated tests, production build, and save checkpoint.
+
+## Expanded Rounds and Wellness Reporting
+- [x] Add user-selectable round target options (9, 25, 50, 100 rounds) to MyMy123.
+- [x] Implement a cross-app activity wellness report calculating rough activity estimates, focus engagement, and varied coaching feedback.
+- [x] Ensure cautious, non-diagnostic phrasing aligned with safety guidelines.
+- [x] Run automated tests, production build, and save checkpoint.

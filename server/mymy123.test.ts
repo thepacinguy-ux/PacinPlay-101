@@ -27,7 +27,7 @@ describe("MyMy123 mode rules", () => {
     expect(getPacingLevel(3).level).toBe(2);
     expect(getPacingLevel(6).level).toBe(3);
     expect(getPacingLevel(9).level).toBe(4);
-    expect(getPacingLevel(99).speedLabel).toBe("Very fast");
+    expect(getPacingLevel(99).speedLabel).toBe("Lightning");
   });
 
   it("makes Amaya's response window faster at higher levels", () => {

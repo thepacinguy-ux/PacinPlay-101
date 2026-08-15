@@ -8,6 +8,8 @@ export type ModeConfig = {
 };
 
 export const ROUND_GOAL = 9;
+export const ROUND_GOAL_OPTIONS = [9, 25, 50, 100] as const;
+export type RoundGoal = (typeof ROUND_GOAL_OPTIONS)[number];
 
 export type PacingLevel = {
   level: number;
@@ -22,6 +24,8 @@ const PACING_LEVELS: PacingLevel[] = [
   { level: 2, label: "Build", speedLabel: "Brisk", minDelayMs: 560, maxDelayMs: 760 },
   { level: 3, label: "Pressure", speedLabel: "Fast", minDelayMs: 380, maxDelayMs: 560 },
   { level: 4, label: "Overdrive", speedLabel: "Very fast", minDelayMs: 240, maxDelayMs: 380 },
+  { level: 5, label: "Redline", speedLabel: "Rapid", minDelayMs: 180, maxDelayMs: 280 },
+  { level: 6, label: "Apex", speedLabel: "Lightning", minDelayMs: 140, maxDelayMs: 220 },
 ];
 
 export function getPacingLevel(streak: number): PacingLevel {

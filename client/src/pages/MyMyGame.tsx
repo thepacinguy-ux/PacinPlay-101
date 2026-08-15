@@ -3,7 +3,8 @@ import { Link } from "wouter";
 import { ArrowLeft, Zap, Trophy, RotateCcw, Volume2, VolumeX, ShieldAlert, Sparkles } from "lucide-react";
 import { MYMY123_HUB_ART } from "@/const";
 import ProductionCredit from "@/components/ProductionCredit";
-import { MODE_CONFIG, ROUND_GOAL, getAmayaDelayMs, getPacingLevel, type GameMode } from "@shared/mymy123";
+import { MODE_CONFIG, ROUND_GOAL, ROUND_GOAL_OPTIONS, getAmayaDelayMs, getPacingLevel, type GameMode, type RoundGoal } from "@shared/mymy123";
+import { generateWellnessReport, type TimePeriod, type WellnessReport } from "@shared/wellnessReporting";
 
 type GameReport = {
   result: "success" | "failure";
@@ -14,9 +15,15 @@ type GameReport = {
   streak: number;
   level: number;
   speedLabel: string;
+  goal: number;
 };
 export default function MyMyGame() {
   const [mode, setMode] = useState<GameMode>(2);
+  const [roundGoal, setRoundGoal] = useState<RoundGoal>(() => {
+    if (typeof window === "undefined") return ROUND_GOAL;
+    const saved = Number(window.localStorage.getItem("pacingame-mymy-round-goal"));
+    return ROUND_GOAL_OPTIONS.includes(saved as RoundGoal) ? saved as RoundGoal : ROUND_GOAL;
+  });
   const [amayaNumber, setAmayaNumber] = useState<number>(1);
   const [currentStreak, setCurrentStreak] = useState<number>(0);
   const [bestStreak, setBestStreak] = useState<number>(() => {
@@ -34,6 +41,16 @@ export default function MyMyGame() {
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
   const [gameActive, setGameActive] = useState<boolean>(true);
   const [report, setReport] = useState<GameReport | null>(null);
+  const [wellnessModalOpen, setWellnessModalOpen] = useState<boolean>(false);
+  const [wellnessPeriod, setWellnessPeriod] = useState<TimePeriod>("today");
+  const [totalDrillsCompleted, setTotalDrillsCompleted] = useState<number>(() => {
+    if (typeof window === "undefined") return 0;
+    try {
+      return parseInt(window.localStorage.getItem("pacingame-mymy-total-drills") || "0", 10);
+    } catch {
+      return 0;
+    }
+  });
 
   const audioCtxRef = useRef<AudioContext | null>(null);
   const aiTimerRef = useRef<number | null>(null);
@@ -117,13 +134,19 @@ export default function MyMyGame() {
   const activeMode = MODE_CONFIG[mode];
   const pacingLevel = getPacingLevel(currentStreak);
 
-  const resetGame = (nextMode: GameMode = mode) => {
+  const resetGame = (nextMode: GameMode = mode, nextGoal: RoundGoal = roundGoal) => {
     if (aiTimerRef.current !== null) {
       window.clearTimeout(aiTimerRef.current);
       aiTimerRef.current = null;
     }
     const config = MODE_CONFIG[nextMode];
     setMode(nextMode);
+    setRoundGoal(nextGoal);
+    try {
+      window.localStorage.setItem("pacingame-mymy-round-goal", String(nextGoal));
+    } catch {
+      // storage blocked
+    }
     setAmayaNumber(1);
     setCurrentStreak(0);
     setIsPlayerTurn(true);
@@ -131,7 +154,7 @@ export default function MyMyGame() {
     setAiThinking(false);
     setReport(null);
     const resetLevel = getPacingLevel(0);
-    setStatusMessage(`Amaya says 1. Choose ${config.getPlayerTarget(1)}. Level ${resetLevel.level} · ${resetLevel.speedLabel}.`);
+    setStatusMessage(`Amaya says 1. Choose ${config.getPlayerTarget(1)}. Goal ${nextGoal} · Level ${resetLevel.level} · ${resetLevel.speedLabel}.`);
     setGameActive(true);
   };
 
@@ -168,6 +191,7 @@ export default function MyMyGame() {
         streak: currentStreak,
         level: pacingLevel.level,
         speedLabel: pacingLevel.speedLabel,
+        goal: roundGoal,
       });
       setCurrentStreak(0);
       setAmayaNumber(1);
@@ -177,6 +201,13 @@ export default function MyMyGame() {
     playSuccessSound();
     const newStreak = currentStreak + 1;
     setCurrentStreak(newStreak);
+    const newTotal = totalDrillsCompleted + 1;
+    setTotalDrillsCompleted(newTotal);
+    try {
+      window.localStorage.setItem("pacingame-mymy-total-drills", String(newTotal));
+    } catch {
+      // storage blocked
+    }
     if (newStreak > bestStreak) {
       setBestStreak(newStreak);
       try {
@@ -186,16 +217,17 @@ export default function MyMyGame() {
       }
     }
 
-    if (newStreak >= ROUND_GOAL) {
+    if (newStreak >= roundGoal) {
       finishGame({
         result: "success",
         heading: "Rally complete — excellent pacing.",
-        summary: `You cleared ${ROUND_GOAL} rounds in ${activeMode.name}.`,
-        achieved: `You matched the ${activeMode.instruction.toLowerCase()} and maintained the sequence through the finish line.`,
+        summary: `You cleared ${roundGoal} rounds in ${activeMode.name}.`,
+        achieved: `You matched the ${activeMode.instruction.toLowerCase()} and maintained the sequence through the ${roundGoal}-round finish line.`,
         failed: "Nothing failed in this round. The 4 trap stayed untouched.",
         streak: newStreak,
         level: getPacingLevel(newStreak).level,
         speedLabel: getPacingLevel(newStreak).speedLabel,
+        goal: roundGoal,
       });
       return;
     }
@@ -204,7 +236,7 @@ export default function MyMyGame() {
     setIsPlayerTurn(false);
     setAiThinking(true);
     const nextLevel = getPacingLevel(newStreak);
-    setStatusMessage(`Amaya is preparing the next call… Level ${nextLevel.level} · ${nextLevel.speedLabel}.`);
+    setStatusMessage(`Amaya is preparing the next call… Goal ${roundGoal} · Level ${nextLevel.level} · ${nextLevel.speedLabel}.`);
 
     const delay = getAmayaDelayMs(newStreak, Math.random());
     aiTimerRef.current = window.setTimeout(() => {
@@ -215,7 +247,7 @@ export default function MyMyGame() {
       setAmayaNumber(nextAmaya);
       setIsPlayerTurn(true);
       const liveLevel = getPacingLevel(newStreak);
-      setStatusMessage(`Amaya says ${nextAmaya}. Choose ${activeMode.getPlayerTarget(nextAmaya)}. Level ${liveLevel.level} · ${liveLevel.speedLabel}.`);
+      setStatusMessage(`Amaya says ${nextAmaya}. Choose ${activeMode.getPlayerTarget(nextAmaya)}. Goal ${roundGoal} · Level ${liveLevel.level} · ${liveLevel.speedLabel}.`);
     }, delay);
   };
 
@@ -227,9 +259,14 @@ export default function MyMyGame() {
           <img className="mymy-logo-img" src={MYMY123_HUB_ART} alt="MyMy123 logo" />
           <span>PACINGAME <b>MYMY123</b></span>
         </div>
-        <button type="button" className="mymy-sound-toggle" onClick={() => setSoundEnabled(!soundEnabled)} aria-label="Toggle sound">
-          {soundEnabled ? <Volume2 size={18} /> : <VolumeX size={18} />}
-        </button>
+        <div className="mymy-topbar-actions">
+          <button type="button" className="mymy-wellness-btn" onClick={() => setWellnessModalOpen(true)}>
+            <Sparkles size={15} /> Wellness & Cognition Report
+          </button>
+          <button type="button" className="mymy-sound-toggle" onClick={() => setSoundEnabled(!soundEnabled)} aria-label="Toggle sound">
+            {soundEnabled ? <Volume2 size={18} /> : <VolumeX size={18} />}
+          </button>
+        </div>
       </header>
 
       <section className="mymy-hero">
@@ -249,13 +286,24 @@ export default function MyMyGame() {
           ))}
         </div>
         <p className="mymy-mode-instruction"><Sparkles size={14} /> {activeMode.instruction}</p>
+        <div className="mymy-goal-selector" aria-label="Choose rally length">
+          <span>ROUND GOAL</span>
+          <div className="mymy-goal-options">
+            {ROUND_GOAL_OPTIONS.map((goal) => (
+              <button key={goal} type="button" className={roundGoal === goal ? "is-active" : ""} onClick={() => resetGame(mode, goal)}>
+                {goal}
+              </button>
+            ))}
+          </div>
+          <small>Longer goals unlock higher speed levels.</small>
+        </div>
       </section>
 
       <section className="mymy-arena">
           <div className="mymy-scoreboard">
           <div className="score-box">
             <span className="score-label">Current Streak</span>
-            <span className="score-value">{currentStreak}</span>
+            <span className="score-value">{currentStreak}<small className="goal-progress"> / {roundGoal}</small></span>
           </div>
           <div className="score-box level-box">
             <span className="score-label"><Zap size={13} /> Level {pacingLevel.level}</span>
@@ -336,14 +384,107 @@ export default function MyMyGame() {
           <section className={`mymy-report ${report.result}`} aria-live="assertive">
             <div className="mymy-report-heading"><span>{report.result === "success" ? "ROUND COMPLETE" : "ROUND REVIEW"}</span><strong>{report.heading}</strong></div>
             <p>{report.summary}</p>
-            <div className="mymy-level-callout"><Zap size={14} /><span>Reached Level {report.level} · {report.speedLabel} response window</span></div>
+            <div className="mymy-level-callout"><Zap size={14} /><span>Reached Level {report.level} · {report.speedLabel} response window · Goal {report.goal}</span></div>
             <div className="mymy-report-grid">
               <div><small>ACHIEVED</small><span>{report.achieved}</span></div>
               <div><small>{report.result === "success" ? "PROTECTED" : "FAILED"}</small><span>{report.failed}</span></div>
             </div>
-            <div className="mymy-report-footer"><b>Final correct streak: {report.streak} · Level {report.level}</b><button type="button" onClick={() => resetGame()}>Run it again</button></div>
+            <div className="mymy-report-footer">
+              <b>Final correct streak: {report.streak} · Level {report.level}</b>
+              <div className="report-btn-group">
+                <button type="button" onClick={() => resetGame()}>Run it again</button>
+                <button type="button" className="secondary" onClick={() => setWellnessModalOpen(true)}>View Wellness Report</button>
+              </div>
+            </div>
           </section>
         )}
+
+        {wellnessModalOpen && (() => {
+          const wellness: WellnessReport = generateWellnessReport(
+            wellnessPeriod,
+            Math.max(totalDrillsCompleted, currentStreak),
+            bestStreak > 0 ? (currentStreak + bestStreak) / 2 : Math.max(1, currentStreak),
+            pacingLevel.level,
+            Math.max(5, Math.round(totalDrillsCompleted * 0.6 + 2))
+          );
+          return (
+            <div className="mymy-modal-backdrop" role="dialog" aria-modal="true" aria-label="Wellness and Cognitive Report">
+              <div className="mymy-modal-card">
+                <div className="mymy-modal-header">
+                  <div>
+                    <span className="modal-badge"><Sparkles size={13} /> Cognitive & Wellness Analytics</span>
+                    <h3>Performance & Mental Care Insights</h3>
+                  </div>
+                  <button type="button" className="mymy-modal-close" onClick={() => setWellnessModalOpen(false)}>×</button>
+                </div>
+
+                <div className="mymy-period-tabs">
+                  {(["session", "today", "week", "month"] as TimePeriod[]).map((p) => (
+                    <button
+                      key={p}
+                      type="button"
+                      className={wellnessPeriod === p ? "is-active" : ""}
+                      onClick={() => setWellnessPeriod(p)}
+                    >
+                      {p.toUpperCase()}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="mymy-wellness-grid">
+                  <div className="wellness-metric-card">
+                    <small>ESTIMATED CALORIES</small>
+                    <strong>{wellness.estimatedCaloriesKcal} kcal</strong>
+                    <span>Physical effort approximation</span>
+                  </div>
+                  <div className="wellness-metric-card">
+                    <small>FOCUSED DRILL TIME</small>
+                    <strong>{wellness.focusMinutes} min</strong>
+                    <span>Deep attention window</span>
+                  </div>
+                  <div className="wellness-metric-card">
+                    <small>PEAK SPEED LEVEL</small>
+                    <strong>Level {wellness.peakLevel}</strong>
+                    <span>Adaptive pacing tier</span>
+                  </div>
+                  <div className="wellness-metric-card">
+                    <small>COMPLETED DRILLS</small>
+                    <strong>{wellness.completedDrills}</strong>
+                    <span>Total successful rounds</span>
+                  </div>
+                </div>
+
+                <div className="mymy-benefit-section">
+                  <h4>Approved Mental Care & Focus Benefits</h4>
+                  <ul>
+                    <li>
+                      <strong>Focus Enhancement:</strong> {wellness.mentalBenefits.focusEnhancement}
+                    </li>
+                    <li>
+                      <strong>Stress Management:</strong> {wellness.mentalBenefits.stressManagement}
+                    </li>
+                    <li>
+                      <strong>Cognitive Agility:</strong> {wellness.mentalBenefits.cognitiveAgility}
+                    </li>
+                  </ul>
+                </div>
+
+                <div className="mymy-feedback-box">
+                  <h4>Tailored Performance Insights</h4>
+                  <p>{wellness.tailoredFeedback}</p>
+                </div>
+
+                <p className="mymy-wellness-disclaimer">{wellness.disclaimer}</p>
+
+                <div className="mymy-modal-footer">
+                  <button type="button" className="mymy-primary-btn" onClick={() => setWellnessModalOpen(false)}>
+                    Close Report
+                  </button>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
       </section>
 
       <ProductionCredit />
