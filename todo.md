@@ -289,3 +289,9 @@
 - [x] Extract MyMy123 mode rules into shared pure logic and add deterministic tests for Mode 2, Mode 3, and trap/report boundaries.
 
 - [x] Improve MyMy123 status-banner contrast on the light canvas so the live Amaya prompt remains readable.
+
+## PacinPoly Avatar, Brighter Board, and AI Alignment
+- [x] Align PacinPoly AI opponents with the PacingChess roster (Demmy, WhistleKid / OhElle, Rye Gee, Jalisa Gee, Kay Gee, Aye Gee, Onyx, Electro Jen, Daylynn, Tee).
+- [x] Add customizable emoji avatar selector for players and AI operators.
+- [x] Brighten the PacinPoly 2D board and enhance token contrast.
+- [x] Verify game flow, tests, and save checkpoint.

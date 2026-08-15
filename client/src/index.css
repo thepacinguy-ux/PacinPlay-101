@@ -633,3 +633,45 @@
 .mymy-status-banner { background: #e0f2fe; border-color: #38bdf8; color: #0f172a; }
 .mymy-status-banner .turn-indicator.player { background: #0284c7; box-shadow: 0 0 8px #0284c7; }
 .mymy-status-banner .turn-indicator.ai { background: #f97316; box-shadow: 0 0 8px #f97316; }
+
+
+/* PacinPoly avatar roster + brighter live board */
+.gta-game-shell .gta-setup-card { background: #ffffff; border-color: #0f172a; box-shadow: 8px 8px 0 #0f172a; }
+.gta-game-shell .gta-setup-card h2 { color: #0f172a; }
+.gta-game-shell .gta-setup-card p { color: #475569; }
+.gta-game-shell .gta-setup-btn { background: #ffffff; color: #dc2626; border-color: #dc2626; }
+.avatar-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.avatar-option { align-items: center; text-align: center; background: #f8fafc; border-width: 3px; color: #0f172a; min-height: 7.25rem; }
+.avatar-option:hover, .avatar-option.selected { transform: translateY(-2px); box-shadow: 3px 3px 0 #0f172a; }
+.avatar-option.selected { outline: 3px solid #0ea5e9; outline-offset: 2px; }
+.avatar-option .token-emoji { font-size: 2.25rem; line-height: 1; }
+.avatar-option strong { color: #0f172a; font-size: .75rem; }
+.avatar-option small { color: #475569; font-size: .62rem; }
+.gta-game-shell .gta-board-container { background: #ffffff; border-color: #0f172a; box-shadow: 8px 8px 0 #0f172a; }
+.gta-game-shell .gta-board-header { color: #0f172a; }
+.gta-game-shell .turn-badge { background: #0f172a; color: #ffffff; }
+.gta-game-shell .gta-virtual-board { background: #dff6ff; border-color: #0f172a; background-image: linear-gradient(rgba(15,23,42,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(15,23,42,.08) 1px, transparent 1px); }
+.gta-game-shell .gta-board-center { background: radial-gradient(circle, #ffffff, #e0f2fe 70%); border-color: #0ea5e9; }
+.gta-game-shell .board-center-kicker { color: #0284c7; }
+.gta-game-shell .gta-board-center strong { color: #0f172a; text-shadow: 2px 2px 0 #bae6fd; }
+.gta-game-shell .gta-board-center small, .gta-game-shell .board-center-status { color: #334155; }
+.gta-game-shell .gta-tile { background: #ffffff; border-color: #cbd5e1; }
+.gta-game-shell .gta-tile:hover, .gta-game-shell .gta-tile.selected { background: #eff6ff; border-color: #0ea5e9; box-shadow: 0 0 0 2px rgba(14,165,233,.25); }
+.gta-game-shell .tile-top-row { color: #64748b; }
+.gta-game-shell .tile-price { color: #b45309; }
+.gta-game-shell .tile-name { color: #0f172a; }
+.gta-game-shell .tile-subtitle { color: #475569; }
+.gta-game-shell .tile-owner-badge { background: #f8fafc; color: #0f172a; }
+.gta-game-shell .tile-occupants { gap: .2rem; }
+.gta-game-shell .occupant-token { font-size: 1rem; width: 1.75rem; height: 1.75rem; background: #ffffff; border-width: 3px; box-shadow: 0 2px 0 rgba(15,23,42,.32), 0 0 10px rgba(255,255,255,.9); z-index: 3; }
+.gta-game-shell .gta-control-panel, .gta-game-shell .gta-selected-inspector, .gta-game-shell .gta-standings-card, .gta-game-shell .gta-ledger-card { background: #ffffff; border-color: #0f172a; box-shadow: 6px 6px 0 #0f172a; color: #0f172a; }
+.gta-game-shell .panel-header { border-bottom-color: #e2e8f0; }
+.gta-game-shell .panel-header h3, .gta-game-shell .gta-selected-inspector h4, .gta-game-shell .gta-standings-card h4, .gta-game-shell .gta-ledger-card h4 { color: #0f172a; }
+.gta-game-shell .dice-display-box, .gta-game-shell .standing-row { background: #f8fafc; border-color: #cbd5e1; }
+.gta-game-shell .dice-prompt, .gta-game-shell .gta-selected-inspector p { color: #475569; }
+.gta-game-shell .standing-row { border-left: 4px solid #94a3b8; }
+.gta-game-shell .standing-row.active { background: #e0f2fe; border-color: #0ea5e9; }
+.standing-identity { display: inline-flex; align-items: center; gap: .45rem; min-width: 0; }
+.standing-avatar { display: inline-grid; place-items: center; width: 1.65rem; height: 1.65rem; border: 2px solid; border-radius: 50%; background: #ffffff; font-size: 1rem; flex: 0 0 auto; }
+.gta-game-shell .ledger-scroll { background: #f8fafc; border-color: #cbd5e1; color: #475569; }
+@media (max-width: 900px) { .avatar-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

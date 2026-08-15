@@ -11,27 +11,33 @@ import {
   TACTICAL_CARDS,
   calculateRent,
   migrateTorontoSave,
-  getPacinPolyBoardCoordinate
+  getPacinPolyBoardCoordinate,
+  PACINPOLY_AVATARS,
+  createPacinPolyOperators,
+  migratePacinPolyOperators
 } from "../../../shared/torontoBoard";
 
-const TOKENS = [
-  { id: "leafs", name: "Maple Leafs Jersey", emoji: "🏒", color: "#00205B", description: "Blue and white hockey pride" },
-  { id: "ttc", name: "TTC Token", emoji: "🪙", color: "#DA291C", description: "Classic red rocket transit fare" },
-  { id: "cntower", name: "CN Tower", emoji: "🗼", color: "#686868", description: "The iconic skyline needle" },
-  { id: "beaver", name: "Canadian Beaver", emoji: "🦫", color: "#8B4513", description: "Hard-working local builder" },
-  { id: "tims", name: "Tim Hortons Cup", emoji: "☕", color: "#C8102E", description: "Double-double fuel for the board" },
-];
-
 const LOCAL_STORAGE_KEY = "pacingpoly-gta-save-v2";
+const AVATAR_STORAGE_KEY = "pacingpoly-selected-avatar";
 
 const OPERATOR_COLORS: Record<string, string> = {
-  human: "#ff6600",
-  ai_1: "#3b82f6",
-  ai_2: "#fbbf24",
-  ai_3: "#22c55e",
+  human: "#f97316",
+  demmy: "#334155",
+  ohelle: "#dc2626",
+  ryegee: "#64748b",
+  kaygee: "#9333ea",
+  jalissagee: "#f59e0b",
+  ayegee: "#eab308",
+  onyx: "#db2777",
+  electrojen: "#0891b2",
+  daylynn: "#2563eb",
+  tee: "#f97316",
 };
 
-const getOperatorColor = (operatorID: string) => OPERATOR_COLORS[operatorID] || "#f3f4f6";
+const getOperatorColor = (operatorID: string, tokenEmoji?: string) => {
+  const avatarColor = PACINPOLY_AVATARS.find((avatar) => avatar.emoji === tokenEmoji)?.color;
+  return avatarColor || OPERATOR_COLORS[operatorID] || "#0f172a";
+};
 
 export default function TorontoGame() {
   const [board, setBoard] = useState<PropertyNode[]>(() => {
@@ -49,29 +55,18 @@ export default function TorontoGame() {
   });
 
   const [operators, setOperators] = useState<Operator[]>(() => {
-    if (typeof window === "undefined") {
-      return [
-        { operatorID: "human", name: "You", tokenEmoji: "🏒", tokenName: "Maple Leafs Jersey", kineticCapital: 1500, currentPosition: 0, ownedAssets: [], inMentalSludge: false, mentalSludgeTurns: 0, isAI: false },
-        { operatorID: "ai_1", name: "North Star AI", tokenEmoji: "🪙", tokenName: "TTC Token", kineticCapital: 1500, currentPosition: 0, ownedAssets: [], inMentalSludge: false, mentalSludgeTurns: 0, isAI: true },
-        { operatorID: "ai_2", name: "Harbour Hawk AI", tokenEmoji: "🗼", tokenName: "CN Tower", kineticCapital: 1500, currentPosition: 0, ownedAssets: [], inMentalSludge: false, mentalSludgeTurns: 0, isAI: true },
-        { operatorID: "ai_3", name: "Maple Bot AI", tokenEmoji: "🦫", tokenName: "Canadian Beaver", kineticCapital: 1500, currentPosition: 0, ownedAssets: [], inMentalSludge: false, mentalSludgeTurns: 0, isAI: true },
-      ];
-    }
+    const selectedAvatar = typeof window === "undefined" ? "fox" : localStorage.getItem(AVATAR_STORAGE_KEY) || "fox";
+    if (typeof window === "undefined") return createPacinPolyOperators(selectedAvatar);
     try {
       const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (parsed.operators) return parsed.operators;
+        if (parsed.operators) return migratePacinPolyOperators(parsed.operators, parsed.humanAvatarId || selectedAvatar);
       }
     } catch {
       // fallback
     }
-    return [
-      { operatorID: "human", name: "You", tokenEmoji: "🏒", tokenName: "Maple Leafs Jersey", kineticCapital: 1500, currentPosition: 0, ownedAssets: [], inMentalSludge: false, mentalSludgeTurns: 0, isAI: false },
-      { operatorID: "ai_1", name: "North Star AI", tokenEmoji: "🪙", tokenName: "TTC Token", kineticCapital: 1500, currentPosition: 0, ownedAssets: [], inMentalSludge: false, mentalSludgeTurns: 0, isAI: true },
-      { operatorID: "ai_2", name: "Harbour Hawk AI", tokenEmoji: "🗼", tokenName: "CN Tower", kineticCapital: 1500, currentPosition: 0, ownedAssets: [], inMentalSludge: false, mentalSludgeTurns: 0, isAI: true },
-      { operatorID: "ai_3", name: "Maple Bot AI", tokenEmoji: "🦫", tokenName: "Canadian Beaver", kineticCapital: 1500, currentPosition: 0, ownedAssets: [], inMentalSludge: false, mentalSludgeTurns: 0, isAI: true },
-    ];
+    return createPacinPolyOperators(selectedAvatar);
   });
 
   const [activeOperatorIndex, setActiveOperatorIndex] = useState<number>(() => {
@@ -121,7 +116,10 @@ export default function TorontoGame() {
 
   const [activeModalCard, setActiveModalCard] = useState<TacticalCard | null>(null);
   const [setupMode, setSetupMode] = useState<boolean>(false);
-  const [chosenToken, setChosenToken] = useState<string>("leafs");
+  const [chosenAvatarId, setChosenAvatarId] = useState<string>(() => {
+    if (typeof window === "undefined") return "fox";
+    return localStorage.getItem(AVATAR_STORAGE_KEY) || "fox";
+  });
   const aiTimerRef = useRef<number | null>(null);
 
   const saveGame = useCallback((newBoard: PropertyNode[], newOps: Operator[], newIndex: number, newTurns: number, newLedger: string[]) => {
@@ -129,12 +127,12 @@ export default function TorontoGame() {
     try {
       localStorage.setItem(
         LOCAL_STORAGE_KEY,
-        JSON.stringify({ board: newBoard, operators: newOps, activeOperatorIndex: newIndex, turnCount: newTurns, ledger: newLedger })
+        JSON.stringify({ board: newBoard, operators: newOps, humanAvatarId: chosenAvatarId, activeOperatorIndex: newIndex, turnCount: newTurns, ledger: newLedger })
       );
     } catch {
       // storage blocked
     }
-  }, []);
+  }, [chosenAvatarId]);
 
   const addLedger = (msg: string) => {
     setLedger(prev => [msg, ...prev.slice(0, 39)]);
@@ -143,14 +141,17 @@ export default function TorontoGame() {
   const activeOp = operators[activeOperatorIndex] || operators[0];
   const selectedTile = board.find(b => b.id === selectedTileId) || board[0];
 
+  const handleAvatarSelect = (avatarId: string) => {
+    setChosenAvatarId(avatarId);
+    try {
+      localStorage.setItem(AVATAR_STORAGE_KEY, avatarId);
+    } catch {
+      // storage blocked
+    }
+  };
+
   const startNewGame = () => {
-    const tokenObj = TOKENS.find(t => t.id === chosenToken) || TOKENS[0];
-    const freshOps: Operator[] = [
-      { operatorID: "human", name: "You", tokenEmoji: tokenObj.emoji, tokenName: tokenObj.name, kineticCapital: 1500, currentPosition: 0, ownedAssets: [], inMentalSludge: false, mentalSludgeTurns: 0, isAI: false },
-      { operatorID: "ai_1", name: "North Star AI", tokenEmoji: "🪙", tokenName: "TTC Token", kineticCapital: 1500, currentPosition: 0, ownedAssets: [], inMentalSludge: false, mentalSludgeTurns: 0, isAI: true },
-      { operatorID: "ai_2", name: "Harbour Hawk AI", tokenEmoji: "🗼", tokenName: "CN Tower", kineticCapital: 1500, currentPosition: 0, ownedAssets: [], inMentalSludge: false, mentalSludgeTurns: 0, isAI: true },
-      { operatorID: "ai_3", name: "Maple Bot AI", tokenEmoji: "🦫", tokenName: "Canadian Beaver", kineticCapital: 1500, currentPosition: 0, ownedAssets: [], inMentalSludge: false, mentalSludgeTurns: 0, isAI: true },
-    ];
+    const freshOps = createPacinPolyOperators(chosenAvatarId);
     const freshBoard = PACINPOLY_BOARD.map(b => ({ ...b, ownerId: null, solarNodes: 0, hasApexCommandCenter: false }));
     setBoard(freshBoard);
     setOperators(freshOps);
@@ -362,19 +363,21 @@ export default function TorontoGame() {
       {setupMode ? (
         <section className="gta-setup-modal">
           <div className="gta-setup-card">
-            <h2>Select Your Operator Token</h2>
-            <p>Choose your token to initialize the 40-node GTA real-estate grid with $1,500 KC starting capital.</p>
-            <div className="token-grid">
-              {TOKENS.map(t => (
+            <h2>Customize Your Operator Avatar</h2>
+            <p>Pick an emoji avatar for your operator. The board uses bright, distinct tokens for every AI rival and player.</p>
+            <div className="token-grid avatar-grid">
+              {PACINPOLY_AVATARS.map((avatar) => (
                 <button
-                  key={t.id}
+                  key={avatar.id}
                   type="button"
-                  className={`token-option ${chosenToken === t.id ? "selected" : ""}`}
-                  onClick={() => setChosenToken(t.id)}
+                  className={`token-option avatar-option ${chosenAvatarId === avatar.id ? "selected" : ""}`}
+                  onClick={() => handleAvatarSelect(avatar.id)}
+                  style={{ borderColor: avatar.color, background: `${avatar.color}18` }}
+                  aria-label={`Choose ${avatar.name} avatar`}
                 >
-                  <span className="token-emoji">{t.emoji}</span>
-                  <strong>{t.name}</strong>
-                  <small>{t.description}</small>
+                  <span className="token-emoji">{avatar.emoji}</span>
+                  <strong>{avatar.name}</strong>
+                  <small>{chosenAvatarId === avatar.id ? "Selected" : "Choose avatar"}</small>
                 </button>
               ))}
             </div>
@@ -401,7 +404,7 @@ export default function TorontoGame() {
           <div className="gta-virtual-board" role="application" aria-label="Live PacinPoly 2D board">
             <div className="gta-board-center">
               <span className="board-center-kicker">LIVE PLAY MAP</span>
-              <strong>{activeOp.name}</strong>
+              <strong>{activeOp.tokenEmoji} {activeOp.name}</strong>
               <small>Node {activeOp.currentPosition} · {selectedTile.name}</small>
               <div className="board-center-status">
                 <span className={`op-dot ${activeOp.isAI ? "ai" : "human"}`} />
@@ -431,9 +434,9 @@ export default function TorontoGame() {
                   <p className="tile-subtitle">{tile.subtitle}</p>
 
                   {owner && (
-                    <div className="tile-owner-badge" style={{ borderColor: getOperatorColor(owner.operatorID) }}>
-                      <span className="owner-pip" style={{ backgroundColor: getOperatorColor(owner.operatorID) }} />
-                      {owner.name}
+                      <div className="tile-owner-badge" style={{ borderColor: getOperatorColor(owner.operatorID, owner.tokenEmoji) }}>
+                      <span className="owner-pip" style={{ backgroundColor: getOperatorColor(owner.operatorID, owner.tokenEmoji) }} />
+                      {owner.tokenEmoji} {owner.name}
                     </div>
                   )}
 
@@ -454,7 +457,7 @@ export default function TorontoGame() {
                           key={o.operatorID}
                           className="occupant-token"
                           title={o.name}
-                          style={{ borderColor: getOperatorColor(o.operatorID), color: getOperatorColor(o.operatorID) }}
+                          style={{ borderColor: getOperatorColor(o.operatorID, o.tokenEmoji), color: getOperatorColor(o.operatorID, o.tokenEmoji), backgroundColor: `${getOperatorColor(o.operatorID, o.tokenEmoji)}18` }}
                         >
                           {o.tokenEmoji}
                         </span>
@@ -541,8 +544,8 @@ export default function TorontoGame() {
             <h4>Operator Standings ($KC)</h4>
             <div className="standings-list">
               {operators.map(op => (
-                <div key={op.operatorID} className={`standing-row ${op.operatorID === activeOp.operatorID ? "active" : ""}`}>
-                  <span>{op.tokenEmoji} <b>{op.name}</b></span>
+                <div key={op.operatorID} className={`standing-row ${op.operatorID === activeOp.operatorID ? "active" : ""}`} style={{ borderLeftColor: getOperatorColor(op.operatorID, op.tokenEmoji) }}>
+                  <span className="standing-identity"><span className="standing-avatar" style={{ backgroundColor: `${getOperatorColor(op.operatorID, op.tokenEmoji)}20`, borderColor: getOperatorColor(op.operatorID, op.tokenEmoji) }}>{op.tokenEmoji}</span> <b>{op.name}</b></span>
                   <span>${op.kineticCapital} KC</span>
                 </div>
               ))}

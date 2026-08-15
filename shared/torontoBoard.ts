@@ -35,6 +35,69 @@ export interface TacticalCard {
   targetPosition?: number;
 }
 
+export interface PacinPolyAvatar {
+  id: string;
+  emoji: string;
+  name: string;
+  color: string;
+}
+
+export const PACINPOLY_AVATARS: PacinPolyAvatar[] = [
+  { id: "fox", emoji: "🦊", name: "Fox", color: "#f97316" },
+  { id: "lion", emoji: "🦁", name: "Lion", color: "#eab308" },
+  { id: "panda", emoji: "🐼", name: "Panda", color: "#334155" },
+  { id: "tiger", emoji: "🐯", name: "Tiger", color: "#f59e0b" },
+  { id: "eagle", emoji: "🦅", name: "Eagle", color: "#2563eb" },
+  { id: "wolf", emoji: "🐺", name: "Wolf", color: "#64748b" },
+  { id: "octopus", emoji: "🐙", name: "Octopus", color: "#db2777" },
+  { id: "robot", emoji: "🤖", name: "Robot", color: "#0891b2" },
+  { id: "brain", emoji: "🧠", name: "Brain", color: "#9333ea" },
+  { id: "fire", emoji: "🔥", name: "Fire", color: "#dc2626" },
+];
+
+export const PACINPOLY_AI_ROSTER = [
+  { operatorID: "demmy", name: "Demmy", subtitle: "The Solid Profiler", avatarId: "panda" },
+  { operatorID: "ohelle", name: "OhElle", subtitle: "The Tactical Attacker", avatarId: "fire" },
+  { operatorID: "ryegee", name: "Rye Gee", subtitle: "The Prophylactic Defender", avatarId: "wolf" },
+  { operatorID: "kaygee", name: "Kay Gee", subtitle: "The Positional Master", avatarId: "brain" },
+  { operatorID: "jalissagee", name: "Jalisa Gee", subtitle: "The Gambit Player", avatarId: "tiger" },
+  { operatorID: "ayegee", name: "Aye Gee", subtitle: "The Romantic Attacker", avatarId: "lion" },
+  { operatorID: "onyx", name: "Onyx", subtitle: "The Endgame Technician", avatarId: "octopus" },
+  { operatorID: "electrojen", name: "Electro Jen", subtitle: "The Initiative Player", avatarId: "robot" },
+  { operatorID: "daylynn", name: "Daylynn", subtitle: "The Frequency Disruptor", avatarId: "eagle" },
+  { operatorID: "tee", name: "Tee", subtitle: "The Kinetic Sniper", avatarId: "fox" },
+] as const;
+
+const getAvatar = (avatarId: string) => PACINPOLY_AVATARS.find((avatar) => avatar.id === avatarId) || PACINPOLY_AVATARS[0];
+
+export function createPacinPolyOperators(humanAvatarId = "fox"): Operator[] {
+  const humanAvatar = getAvatar(humanAvatarId);
+  return [
+    { operatorID: "human", name: "You", tokenEmoji: humanAvatar.emoji, tokenName: `${humanAvatar.name} Avatar`, kineticCapital: 1500, currentPosition: 0, ownedAssets: [], inMentalSludge: false, mentalSludgeTurns: 0, isAI: false },
+    ...PACINPOLY_AI_ROSTER.map((profile) => {
+      const avatar = getAvatar(profile.avatarId);
+      return { operatorID: profile.operatorID, name: profile.name, tokenEmoji: avatar.emoji, tokenName: `${avatar.name} Avatar`, kineticCapital: 1500, currentPosition: 0, ownedAssets: [], inMentalSludge: false, mentalSludgeTurns: 0, isAI: true };
+    }),
+  ];
+}
+
+export function migratePacinPolyOperators(savedOperators: any[], humanAvatarId = "fox"): Operator[] {
+  const fresh = createPacinPolyOperators(humanAvatarId);
+  if (!Array.isArray(savedOperators)) return fresh;
+  return fresh.map((operator, index) => {
+    const saved = savedOperators.find((candidate: any) => candidate?.operatorID === operator.operatorID) || (index > 0 ? savedOperators[index] : savedOperators[0]);
+    if (!saved) return operator;
+    return {
+      ...operator,
+      kineticCapital: typeof saved.kineticCapital === "number" ? saved.kineticCapital : operator.kineticCapital,
+      currentPosition: typeof saved.currentPosition === "number" ? saved.currentPosition : operator.currentPosition,
+      ownedAssets: Array.isArray(saved.ownedAssets) ? saved.ownedAssets : operator.ownedAssets,
+      inMentalSludge: Boolean(saved.inMentalSludge),
+      mentalSludgeTurns: typeof saved.mentalSludgeTurns === "number" ? saved.mentalSludgeTurns : 0,
+    };
+  });
+}
+
 export const TACTICAL_CARDS: TacticalCard[] = [
   {
     id: "card-1",
