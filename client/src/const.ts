@@ -3,6 +3,8 @@ import { OAUTH_STATE_COOKIE, encodeOAuthState } from "@shared/const";
 export { COOKIE_NAME, ONE_YEAR_MS } from "@shared/const";
 
 export const PACICHESS_LOGO = "/manus-storage/pacichess-logo_bfe1f016.jpg";
+export const PACINGUY_PRODUCTIONS_LOGO = "/manus-storage/pacinguy-productions-logo_36f0ce72.jpg";
+export const PACINGUY_CREDIT = "brought to you by the creative minds at PacinGuy Productions";
 
 // Start the Manus OAuth login. Call this from an event handler or effect at the
 // moment you want to navigate, e.g. `onClick={() => startLogin()}`.

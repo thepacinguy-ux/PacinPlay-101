@@ -45,3 +45,11 @@ A deterministic offline position with a white pawn on e4 and a black pawn on d5 
 After selecting the white pawn on e4, DOM inspection confirmed the black pawn on d5 is rendered with `legal-dot capture-dot`, while remaining legal destinations use the ordinary legal-dot treatment. This verifies captures are visually classified separately from quiet moves.
 
 The rebuilt standalone PaciChess HTML was opened over the local server and the Suggested Next Moves control expanded successfully. The standalone artifact now contains the new suggestion UI while retaining local-only operation and the embedded offline branding.
+
+## PacinGuy Productions credit verification
+
+At 375×812, Home and offline practice both show the supplied PacinGuy Productions logo inside a bottom credit bar. The exact line “brought to you by the creative minds at PacinGuy Productions” scrolls horizontally within the clipped footer without introducing horizontal page overflow.
+
+At 1280×720, the Home and offline practice menu screens both show the supplied PacinGuy Productions logo at the left of the credit bar and the exact credit line moving across the footer. The bar remains within the page width and is readable against the light background.
+
+The rebuilt standalone artifact was opened locally and inspected: the production credit appears twice in the duplicated marquee track for continuous scrolling, and the PacinGuy Productions image has a `data:image/...` source, confirming it is embedded and available offline.

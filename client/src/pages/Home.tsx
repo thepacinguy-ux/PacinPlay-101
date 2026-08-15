@@ -4,6 +4,7 @@ import { ArrowUpRight, Crown, ExternalLink, LoaderCircle, Plus, RotateCcw, Send,
 import { useLocation } from "wouter";
 import { toast } from "sonner";
 import ChessPiece from "@/components/ChessPiece";
+import ProductionCredit from "@/components/ProductionCredit";
 import { PACICHESS_LOGO } from "@/const";
 
 const accessStorageKey = (code: string) => `pacichess:${code}:seat`;
@@ -98,6 +99,7 @@ export default function Home() {
         </div>
       </section>
       <section className="how-it-works"><div><span>01</span><strong>Make a board</strong><p>A private game link, ready in a beat.</p></div><div><span>02</span><strong>Drop it in WhatsApp</strong><p>Invite your rival with one tap.</p></div><div><span>03</span><strong>Play when it suits</strong><p>Every move stays saved and synced.</p></div></section>
+      <ProductionCredit />
     </main>
   );
 }

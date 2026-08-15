@@ -6,7 +6,9 @@ const buildRoot = path.join(projectRoot, "dist", "offline-build");
 const sourceHtmlPath = path.join(buildRoot, "offline.html");
 const outputPath = path.join("/home/ubuntu", "pacichess-offline.html");
 const logoPath = "/home/ubuntu/webdev-static-assets/pacichess-logo.jpg";
+const productionsLogoPath = "/home/ubuntu/webdev-static-assets/pacinguy-productions-logo.jpg";
 const logoDataUri = `data:image/jpeg;base64,${fs.readFileSync(logoPath).toString("base64")}`;
+const productionsLogoDataUri = `data:image/jpeg;base64,${fs.readFileSync(productionsLogoPath).toString("base64")}`;
 const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 if (!fs.existsSync(sourceHtmlPath)) {
@@ -40,5 +42,6 @@ if (inlineScriptMatch) {
   }
 }
 html = html.replaceAll("/manus-storage/pacichess-logo_bfe1f016.jpg", logoDataUri);
+html = html.replaceAll("/manus-storage/pacinguy-productions-logo_36f0ce72.jpg", productionsLogoDataUri);
 fs.writeFileSync(outputPath, html, "utf8");
 console.log(`Wrote ${outputPath} (${fs.statSync(outputPath).size} bytes)`);

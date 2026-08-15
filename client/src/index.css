@@ -146,3 +146,14 @@
 .suggestion-move { min-width: 3.2rem; padding: .3rem .4rem; border: 1.5px solid #000; background: #ff6600; color: #fff; font: .82rem "Archivo Black", sans-serif; text-align: center; }
 .suggestion-move.is-capture { background: #d84150; box-shadow: inset 0 0 0 2px #fff; }
 .suggestion-reason { font-size: .72rem; line-height: 1.3; }
+
+
+.production-credit { position: relative; z-index: 5; display: flex; align-items: center; gap: .75rem; width: 100%; min-height: 3.2rem; margin-top: 1.25rem; overflow: hidden; border-top: 3px solid #000; border-bottom: 3px solid #000; background: #f7f7f7; color: #000; box-shadow: 4px 4px 0 #000; }
+.production-credit-logo-wrap { flex: 0 0 auto; display: grid; place-items: center; width: 3rem; height: 3rem; margin-left: .25rem; overflow: hidden; border-right: 2px solid #000; background: #fff; }
+.production-credit-logo { width: 2.45rem; height: 2.45rem; object-fit: cover; border-radius: 50%; }
+.production-marquee { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; }
+.production-marquee-track { display: inline-flex; align-items: center; gap: 2rem; min-width: max-content; padding-right: 2rem; animation: production-credit-scroll 22s linear infinite; font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.production-marquee-track span:nth-child(2), .production-marquee-track span:nth-child(4) { color: #ff6600; }
+@keyframes production-credit-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .production-marquee-track { animation: none; } }
+@media (max-width: 600px) { .production-credit { min-height: 2.9rem; margin-top: 1rem; } .production-credit-logo-wrap { width: 2.75rem; height: 2.75rem; } .production-credit-logo { width: 2.15rem; height: 2.15rem; } .production-marquee-track { font-size: .62rem; letter-spacing: .05em; gap: 1.25rem; } }

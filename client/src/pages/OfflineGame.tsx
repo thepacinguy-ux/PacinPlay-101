@@ -4,6 +4,7 @@ import { Link } from "wouter";
 import { Chess } from "chess.js";
 import ChessBoard from "@/components/ChessBoard";
 import MoveSuggestions from "@/components/MoveSuggestions";
+import ProductionCredit from "@/components/ProductionCredit";
 import { sounds } from "@/lib/sounds";
 import { getAIMove, OPPONENTS, type OpponentId } from "../../../shared/aiEngine";
 import { PACICHESS_LOGO } from "@/const";
@@ -291,6 +292,8 @@ export default function OfflineGame() {
 
         <aside className="side-stack"><section className="history-card"><div className="card-heading"><div><p className="eyebrow">The story so far</p><h2>Move log</h2></div><span className="move-count">{moveHistory.length}</span></div>{moveHistory.length === 0 ? <div className="empty-history">First move gets the party started.</div> : <ol className="move-list">{Array.from({ length: Math.ceil(moveHistory.length / 2) }, (_, index) => { const white = moveHistory[index * 2]; const black = moveHistory[index * 2 + 1]; return <li key={index}><span>{index + 1}.</span><strong>{white?.san ?? "—"}</strong><strong>{black?.san ?? "—"}</strong></li>; })}</ol>}</section><button type="button" className="secondary-action offline-new-match" onClick={() => setShowSetup((value) => !value)}>{showSetup ? "Hide opponent roster" : "New offline match"}</button><Link href="/" className="back-home-link"><ArrowLeft size={16} /> Back to PaciChess home</Link></aside>
       </section>
+
+      <ProductionCredit />
 
       {promotionData && <div className="promotion-overlay"><div className="promotion-card"><p>Promote your pawn</p><div className="promotion-options"><button type="button" onClick={() => handlePromotion("q")}>♕ Queen</button><button type="button" onClick={() => handlePromotion("r")}>♖ Rook</button><button type="button" onClick={() => handlePromotion("b")}>♗ Bishop</button><button type="button" onClick={() => handlePromotion("n")}>♘ Knight</button></div></div></div>}
     </main>

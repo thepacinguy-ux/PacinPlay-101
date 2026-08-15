@@ -160,3 +160,11 @@
 - [x] Add a "Suggested Next Move" helper button during practice and online games.
 - [x] Update offline practice mode, online AI game, and shared match UI with the new features.
 - [x] Run automated tests, build verification, and responsive screenshot checks.
+
+## PacinGuy Productions Credit Branding
+
+- [x] Add the supplied PacinGuy Productions logo as a managed project asset.
+- [x] Add the exact scrolling credit line to the bottom of menu screens.
+- [x] Show the PacinGuy Productions logo on the Home and offline practice menu surfaces.
+- [x] Embed the new logo and marquee in the standalone offline artifact.
+- [ ] Verify mobile and desktop rendering, run checks, save, and deliver the updated version.
