@@ -1,6 +1,6 @@
 import { trpc } from "@/lib/trpc";
 import { useState } from "react";
-import { ArrowUpRight, Crown, ExternalLink, LoaderCircle, Plus, RotateCcw, Send, Share2, ShieldCheck, Sparkles, Swords, WifiOff } from "lucide-react";
+import { ArrowUpRight, Crown, ExternalLink, LoaderCircle, MapPin, Plus, RotateCcw, Send, Share2, ShieldCheck, Sparkles, Swords, WifiOff } from "lucide-react";
 import { useLocation } from "wouter";
 import { toast } from "sonner";
 import ChessPiece from "@/components/ChessPiece";
@@ -56,6 +56,7 @@ export default function Home() {
           <button type="button" className="create-action" onClick={() => createGame.mutate()} disabled={createGame.isPending}><Swords size={21} /> {createGame.isPending ? "Creating board…" : "Create new game"}<ArrowUpRight size={20} /></button>
           <button type="button" className="create-action" style={{ marginTop: "0.7rem", background: "#ff6600", color: "#ffffff", border: "2px solid #000" }} onClick={() => setSelectedOpponent("select")} disabled={createAIGame.isPending}><Sparkles size={21} /> {createAIGame.isPending ? "Starting practice…" : "Practice vs AI"}<ArrowUpRight size={20} /></button>
           <button type="button" className="offline-home-action" onClick={() => navigate("/offline")}><WifiOff size={19} /> Offline practice <span>No signal needed</span></button>
+          <button type="button" className="offline-home-action toronto-home-action" onClick={() => navigate("/toronto")}><MapPin size={19} /> PacingPoly <span>Own the 6ix offline</span></button>
           <div className="trust-row"><span><ShieldCheck size={17} /> Your game is saved</span><span><Send size={16} /> One-tap sharing</span></div>
         </div>
         {selectedOpponent === "select" && opponents.data && (

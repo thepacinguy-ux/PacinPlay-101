@@ -8,6 +8,7 @@ import Game from "./pages/Game";
 import AIGame from "./pages/AIGame";
 import Home from "./pages/Home";
 import OfflineGame from "./pages/OfflineGame";
+import TorontoGame from "./pages/TorontoGame";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -17,6 +18,7 @@ function Router() {
       <Route path={"/g/:code"} component={Game} />
       <Route path={"/ai/:code"} component={AIGame} />
       <Route path={"/offline"} component={OfflineGame} />
+      <Route path={"/toronto"} component={TorontoGame} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />

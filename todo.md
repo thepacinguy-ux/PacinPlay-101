@@ -204,3 +204,24 @@
 - [x] Save checkpoint and deliver the hosted PacingChess website.
 
 - [x] Correct Electo Jen to Electro Jen (`electrojen`) across shared AI engine, tests, analysis, and backward compatibility.
+
+## Toronto Property-Trading Offline Game ("Torontoopoly")
+
+- [x] Define board layout with Downtown, Neighborhoods, Suburbs, Parks, Utilities, GO Stations, Chance, and Community Chest.
+- [x] Implement local turn engine, dice roll, board movement, buying properties, paying rent, and bankruptcy checks.
+- [x] Implement AI players, event deck draws, token selection (Maple Leafs jersey, TTC token, CN Tower, beaver, Tim Hortons coffee cup).
+- [x] Style with Toronto sports/city colors, responsive mobile layout, and local persistence.
+- [x] Build standalone offline artifact and test.
+- [x] Add Markham GO Station to the Toronto Trade board and rebalance the four-station GO Transit set.
+- [x] Re-run hosted and standalone Toronto Trade smoke tests after adding Markham GO Station.
+- [x] Reopen the rebuilt Toronto Trade standalone artifact after adding Markham GO Station and verify it mounts, includes the updated station set, and plays one turn.
+- [x] Verify `Markham GO Station` is visibly rendered in the rebuilt standalone Toronto Trade board after resetting any stale local state, then rerun the standalone smoke test.
+- [ ] Clear standalone Toronto Trade localStorage, verify Markham GO Station from a fresh state, and complete a fresh first-turn smoke test.
+
+## PacingPoly Rebrand & Scrolling Footer
+- [x] Copy and upload the supplied PacingPoly logo asset.
+- [x] Update Toronto Trade title and logo to PacingPoly across hosted and standalone routes.
+- [x] Add the scrolling PacinGuy Productions footer banner to the PacingPoly game interface.
+- [x] Rebuild standalone artifact and verify hosted and standalone PacingPoly gameplay.
+- [x] Verify the hosted PacingPoly route and standalone artifact in the browser after the rebrand.
+- [x] Verify the rebuilt standalone PacingPoly file in the browser to confirm offline logo embedding and scrolling footer behavior.
