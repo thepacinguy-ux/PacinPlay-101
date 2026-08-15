@@ -340,3 +340,85 @@
 .hub-game-shell > .production-credit .production-credit-logo-wrap { background: #1c1c1c; border-color: #ff6600; }
 .hub-game-shell > .production-credit .production-marquee-track span:nth-child(2), .hub-game-shell > .production-credit .production-marquee-track span:nth-child(4) { color: #ff6600; }
 @media (max-width: 900px) { .hub-grid { grid-template-columns: 1fr; } }
+
+/* PacinPoly: GTA Edition Real-Estate Engine Styling */
+.gta-game-shell { min-height: 100vh; background: #0c0c0e; color: #f3f4f6; padding: 0 1rem 2rem; font-family: var(--font-body, Arial, sans-serif); display: flex; flex-direction: column; align-items: center; }
+.gta-topbar, .gta-hero, .gta-layout { width: min(1200px, 100%); margin-inline: auto; position: relative; }
+.gta-topbar { display: flex; align-items: center; justify-content: space-between; padding: 1.25rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1); gap: 1rem; width: 100%; max-width: 1200px; }
+.gta-back-link { display: inline-flex; align-items: center; gap: .4rem; color: #da291c; font-size: .75rem; text-transform: uppercase; letter-spacing: .1em; font-weight: 800; text-decoration: none; }
+.gta-wordmark { display: flex; align-items: center; gap: .6rem; font-size: 1.15rem; letter-spacing: .12em; font-weight: 950; color: #fff; }
+.gta-logo-img { width: 2.4rem; height: 2.4rem; border-radius: .6rem; object-fit: cover; border: 2px solid #da291c; }
+.gta-wordmark b { color: #da291c; }
+.gta-setup-btn { background: #1a1a1a; color: #da291c; border: 2px solid #da291c; padding: .4rem .9rem; font: 800 .75rem var(--font-display, Arial Black, sans-serif); text-transform: uppercase; cursor: pointer; border-radius: 4px; }
+.gta-setup-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 50; display: grid; place-items: center; padding: 1rem; }
+.gta-setup-card { background: #141416; border: 3px solid #da291c; box-shadow: 8px 8px 0 #000; padding: 2rem; max-width: 540px; width: 100%; text-align: center; }
+.gta-setup-card h2 { font-family: var(--font-display, Arial Black, sans-serif); font-size: 1.8rem; margin: 0 0 .5rem; color: #fff; }
+.gta-setup-card p { color: #9ca3af; font-size: .88rem; margin: 0 0 1.5rem; }
+.token-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: .75rem; margin-bottom: 1.5rem; }
+.token-option { background: #1e1e24; border: 2px solid #333; color: #fff; padding: 1rem; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: .25rem; }
+.token-option.selected { border-color: #da291c; background: rgba(218, 41, 28, 0.12); }
+.token-emoji { font-size: 1.8rem; }
+.token-option strong { font-size: .85rem; }
+.token-option small { font-size: .68rem; color: #9ca3af; }
+.gta-hero { text-align: center; padding: 2.5rem 0 1.5rem; }
+.gta-hero-badge { display: inline-flex; align-items: center; gap: .4rem; background: rgba(218, 41, 28, 0.15); color: #da291c; border: 1px solid #da291c; padding: .35rem .75rem; border-radius: 999px; font-size: .68rem; font-weight: 900; text-transform: uppercase; letter-spacing: .12em; margin-bottom: .8rem; }
+.gta-hero h1 { font-family: var(--font-display, Arial Black, sans-serif); font-size: clamp(2.4rem, 6vw, 4.2rem); letter-spacing: -.05em; margin: 0; color: #fff; }
+.gta-hero h1 span { color: #da291c; }
+.gta-hero p { color: #9ca3af; font-size: .95rem; margin: .5rem auto 0; max-width: 620px; }
+.gta-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(320px, .8fr); gap: 1.5rem; margin-bottom: 2rem; align-items: start; }
+.gta-board-container { background: #141416; border: 3px solid #da291c; box-shadow: 8px 8px 0 #000; padding: 1.25rem; }
+.gta-board-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; font-size: .75rem; font-weight: 900; letter-spacing: .12em; color: #aaa; text-transform: uppercase; }
+.turn-badge { background: #da291c; color: #fff; padding: .3rem .6rem; border-radius: 3px; font-size: .68rem; }
+.gta-tiles-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; background: #222; border: 2px solid #333; }
+.gta-tile { background: #1a1a1e; border: 1px solid #2a2a30; padding: .5rem .35rem; display: flex; flex-direction: column; align-items: flex-start; text-align: left; cursor: pointer; min-height: 94px; position: relative; transition: transform .12s ease, border-color .12s ease; }
+.gta-tile:hover, .gta-tile.selected { border-color: #da291c; transform: translateY(-2px); z-index: 2; background: #24242a; }
+.tile-top-row { width: 100%; display: flex; justify-content: space-between; font-size: .52rem; color: #777; font-weight: 800; margin-bottom: .2rem; }
+.tile-price { color: #fbbf24; font-weight: 900; }
+.tile-name { font-family: var(--font-display, Arial Black, sans-serif); font-size: .68rem; line-height: 1.1; color: #fff; margin: 0 0 .15rem; }
+.tile-subtitle { font-size: .52rem; color: #888; margin: 0; line-height: 1.15; }
+.tile-owner-badge { margin-top: auto; font-size: .48rem; font-weight: 900; background: #222; border-left: 3px solid #da291c; padding: .1rem .25rem; width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tile-upgrades { margin-top: .2rem; font-size: .5rem; }
+.upgrade-tag { display: inline-block; padding: .1rem .2rem; border-radius: 2px; font-weight: 800; }
+.upgrade-tag.solar { background: rgba(251, 191, 36, 0.2); color: #fbbf24; }
+.upgrade-tag.apex { background: rgba(218, 41, 28, 0.25); color: #ff6600; }
+.tile-occupants { position: absolute; bottom: .3rem; right: .3rem; display: flex; gap: .1rem; }
+.occupant-token { font-size: .75rem; background: rgba(0,0,0,0.6); border-radius: 50%; width: 1.1rem; height: 1.1rem; display: grid; place-items: center; }
+.gta-sidebar { display: grid; gap: 1rem; }
+.gta-control-panel, .gta-selected-inspector, .gta-standings-card, .gta-ledger-card { background: #141416; border: 3px solid #333; box-shadow: 6px 6px 0 #000; padding: 1.25rem; }
+.panel-header { display: flex; align-items: center; gap: .6rem; margin-bottom: 1rem; border-bottom: 1px solid #222; padding-bottom: .75rem; }
+.op-dot { width: 10px; height: 10px; border-radius: 50%; }
+.op-dot.human { background: #22c55e; }
+.op-dot.ai { background: #3b82f6; }
+.panel-header h3 { margin: 0; font-size: 1.1rem; color: #fff; flex: 1; }
+.op-capital { font-family: var(--font-display, Arial Black, sans-serif); font-size: 1.1rem; color: #fbbf24; }
+.dice-display-box { background: #1a1a1e; border: 2px solid #2a2a30; padding: .85rem; text-align: center; margin-bottom: 1rem; }
+.dice-prompt { font-size: .8rem; color: #888; margin: 0; }
+.dice-rolls { display: flex; align-items: center; justify-content: center; gap: .75rem; }
+.dice-die { font-weight: 900; font-size: .95rem; background: #222; border: 1px solid #444; padding: .3rem .6rem; }
+.dice-sum { font-weight: 950; color: #fbbf24; font-size: .95rem; }
+.panel-actions { display: grid; gap: .6rem; }
+.gta-primary-btn, .gta-action-btn, .gta-secondary-btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; padding: .75rem 1rem; font: 900 .8rem/1 var(--font-display, Arial Black, sans-serif); text-transform: uppercase; letter-spacing: .08em; border: 2px solid #000; cursor: pointer; transition: transform .12s ease; }
+.gta-primary-btn { background: #da291c; color: #fff; box-shadow: 4px 4px 0 #fff; }
+.gta-action-btn { background: #38a169; color: #fff; box-shadow: 4px 4px 0 #fff; }
+.gta-secondary-btn { background: #222; color: #ccc; border-color: #444; }
+.gta-primary-btn:hover, .gta-action-btn:hover { transform: translate(-2px, -2px); }
+.ai-waiting-notice { display: flex; align-items: center; justify-content: center; gap: .5rem; background: #1e1e24; color: #9ca3af; padding: .8rem; font-size: .78rem; font-weight: 700; border: 1px dashed #444; }
+.spinner-dot { width: 8px; height: 8px; background: #da291c; border-radius: 50%; animation: pulse 1s infinite alternate; }
+@keyframes pulse { 0% { opacity: .3; } 100% { opacity: 1; } }
+.gta-selected-inspector h4, .gta-standings-card h4, .gta-ledger-card h4 { font-family: var(--font-display, Arial Black, sans-serif); font-size: .9rem; margin: 0 0 .5rem; color: #fff; text-transform: uppercase; letter-spacing: .08em; }
+.gta-selected-inspector p { font-size: .78rem; color: #888; margin: 0 0 .75rem; }
+.inspector-stats { display: flex; flex-direction: column; gap: .3rem; font-size: .78rem; border-top: 1px solid #222; padding-top: .6rem; }
+.inspector-stats b { color: #fbbf24; }
+.unowned { color: #38a169; font-weight: 800; }
+.standings-list { display: grid; gap: .5rem; }
+.standing-row { display: flex; justify-content: space-between; align-items: center; background: #1a1a1e; border: 1px solid #2a2a30; padding: .5rem .75rem; font-size: .8rem; }
+.standing-row.active { border-color: #da291c; background: rgba(218, 41, 28, 0.1); }
+.ledger-scroll { max-height: 180px; overflow-y: auto; background: #0a0a0c; border: 1px solid #222; padding: .75rem; font-size: .72rem; color: #9ca3af; line-height: 1.4; display: flex; flex-direction: column; gap: .4rem; }
+.tactical-modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 60; display: grid; place-items: center; padding: 1rem; }
+.tactical-modal { background: #141416; border: 3px solid #da291c; box-shadow: 8px 8px 0 #000; padding: 2rem; max-width: 440px; width: 100%; text-align: center; }
+.tactical-modal h3 { font-family: var(--font-display, Arial Black, sans-serif); font-size: 1.4rem; color: #fff; margin: 0 0 .75rem; }
+.card-text { font-size: .95rem; color: #fbbf24; font-weight: 700; margin: 0 0 1.5rem; line-height: 1.5; }
+.gta-game-shell > .production-credit { width: min(1200px, 100%); margin-inline: auto; margin-top: 2rem; background: #141416; color: #fff; border-color: #da291c; box-shadow: 4px 4px 0 #da291c; }
+.gta-game-shell > .production-credit .production-credit-logo-wrap { background: #1e1e24; border-color: #da291c; }
+.gta-game-shell > .production-credit .production-marquee-track span:nth-child(2), .gta-game-shell > .production-credit .production-marquee-track span:nth-child(4) { color: #da291c; }
+@media (max-width: 900px) { .gta-layout { grid-template-columns: 1fr; } .gta-tiles-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

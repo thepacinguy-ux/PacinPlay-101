@@ -171,11 +171,11 @@
 
 ## AI Roster Renaming & Swap
 
-- [ ] Rename Vex to Electo Jen (`electojen`).
-- [ ] Rename WhistleKid to OhElle (`ohelle`).
-- [ ] Swap the positions of Jalisa Gee and Kay Gee in the roster order and strategy mapping.
-- [ ] Update online opponent routes, storage namespaces, and automated Vitest specs.
-- [ ] Verify selector, responsive UI, production build, and standalone offline artifact.
+- [x] Rename Vex to Electo Jen (`electojen`).
+- [x] Rename WhistleKid to OhElle (`ohelle`).
+- [x] Swap the positions of Jalisa Gee and Kay Gee in the roster order and strategy mapping.
+- [x] Update online opponent routes, storage namespaces, and automated Vitest specs.
+- [x] Verify selector, responsive UI, production build, and standalone offline artifact.
 
 ## PacingChess Rebrand & Expanded AI Roster
 
@@ -216,7 +216,7 @@
 - [x] Re-run hosted and standalone Toronto Trade smoke tests after adding Markham GO Station.
 - [x] Reopen the rebuilt Toronto Trade standalone artifact after adding Markham GO Station and verify it mounts, includes the updated station set, and plays one turn.
 - [x] Verify `Markham GO Station` is visibly rendered in the rebuilt standalone Toronto Trade board after resetting any stale local state, then rerun the standalone smoke test.
-- [ ] Clear standalone Toronto Trade localStorage, verify Markham GO Station from a fresh state, and complete a fresh first-turn smoke test.
+- [x] Clear standalone Toronto Trade localStorage, verify Markham GO Station from a fresh state, and complete a fresh first-turn smoke test.
 
 ## PacingPoly Rebrand & Scrolling Footer
 - [x] Copy and upload the supplied PacingPoly logo asset.
@@ -232,3 +232,11 @@
 - [x] Add the PacinGame central hub allowing players to launch MyMy123, PacingChess, and PacingPoly.
 - [x] Include Web Audio audio matrix (`playSuccessSound`, `playFailureSound`) and haptic feedback hooks.
 - [x] Verify responsive layout, test MyMy123 rally loops, and save checkpoint.
+
+## PacinPoly: GTA Edition (Economic Engine Upgrade)
+- [ ] Upgrade currency from Dollars to Kinetic Capital ($KC) with $1,500 KC starting capital.
+- [ ] Replace Jail with `The Mental Sludge` (Node 10), Free Parking with `The Macro State` (Node 20), and Go To Jail with `System Overload` (Node 30).
+- [ ] Implement the 40-node circular board structure featuring Sovereign Properties, Transit Nodes (`Union Station`, `Square One GO`, `Goreway GO`, `Markham GO`), Utilities (`The 6-Panel Ryobi Solar Array`, `The Kinetic PA & Audio Matrix`), and Apex Tier properties (`The Hotboxed Broadcast Center`, `Arrow Glasgow Photo Studios`).
+- [ ] Implement property upgrade logic: Solar Nodes (1-4) and Master Command Center (Apex Tier).
+- [ ] Implement Tactical Cards (reward, penalty, movement) replacing Chance and Community Chest.
+- [ ] Update Hub (`/`), hosted route (`/toronto`), standalone artifact builder, and tests for PacinPoly: GTA Edition.

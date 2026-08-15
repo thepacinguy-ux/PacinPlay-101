@@ -1,124 +1,162 @@
-export interface BoardProperty {
-  id: string;
+export interface PropertyNode {
+  id: number;
   name: string;
-  group: "downtown" | "neighborhoods" | "suburbs" | "parks" | "utilities" | "railroads" | "special";
-  price: number;
-  rent: number[];
-  houseCost: number;
-  mortgage: number;
-  owner?: string | null; // player id or null
-  houses: number; // 0-5 (5 = hotel)
-  colorHex: string;
   subtitle: string;
+  category: "anchor" | "tier1" | "tier2" | "tier3" | "apex" | "utility" | "transit" | "tactical";
+  price: number;
+  baseRent: number;
+  solarRentMultiplier: [number, number, number, number];
+  apexRent: number;
+  solarCost: number;
+  ownerId: string | null;
+  solarNodes: number;
+  hasApexCommandCenter: boolean;
 }
 
-export interface PlayerToken {
-  id: string;
+export interface Operator {
+  operatorID: string;
   name: string;
-  emoji: string;
-  color: string;
-  description: string;
+  tokenEmoji: string;
+  tokenName: string;
+  kineticCapital: number;
+  currentPosition: number;
+  ownedAssets: number[];
+  inMentalSludge: boolean;
+  mentalSludgeTurns: number;
+  isAI: boolean;
 }
 
-export const TOKENS: PlayerToken[] = [
-  { id: "leafs", name: "Maple Leafs Jersey", emoji: "🏒", color: "#00205B", description: "Blue and white hockey pride" },
-  { id: "ttc", name: "TTC Token", emoji: "🪙", color: "#DA291C", description: "Classic red rocket transit fare" },
-  { id: "cntower", name: "CN Tower", emoji: "🗼", color: "#686868", description: "The iconic skyline needle" },
-  { id: "beaver", name: "Canadian Beaver", emoji: "🦫", color: "#8B4513", description: "Hard-working local builder" },
-  { id: "tims", name: "Tim Hortons Cup", emoji: "☕", color: "#C8102E", description: "Double-double fuel for the board" },
+export interface TacticalCard {
+  id: string;
+  title: string;
+  description: string;
+  cardType: "reward" | "penalty" | "movement";
+  amount?: number;
+  targetPosition?: number;
+}
+
+export const TACTICAL_CARDS: TacticalCard[] = [
+  {
+    id: "card-1",
+    title: "Visual Hard-Lock",
+    description: "You successfully executed a visual hard-lock. Collect $200 KC.",
+    cardType: "reward",
+    amount: 200,
+  },
+  {
+    id: "card-2",
+    title: "Strobe Battery Failure",
+    description: "Strobe battery failure during a high-stakes portrait shoot. Pay $150 KC in lost cognitive capital.",
+    cardType: "penalty",
+    amount: 150,
+  },
+  {
+    id: "card-3",
+    title: "System Overload",
+    description: "You got caught in the mental sludge! Proceed directly to Node 10.",
+    cardType: "movement",
+    targetPosition: 10,
+  },
+  {
+    id: "card-4",
+    title: "Eaton Centre Deal",
+    description: "Found an incredible gear deal at the Eaton Centre! Collect $100 KC.",
+    cardType: "reward",
+    amount: 100,
+  },
+  {
+    id: "card-5",
+    title: "Traffic Gridlock",
+    description: "You’ve been caught in Gardiner Expressway traffic! Pay $50 KC.",
+    cardType: "penalty",
+    amount: 50,
+  },
+  {
+    id: "card-6",
+    title: "Point Protocol Initiation",
+    description: "Advance directly to Point Protocol Initiation (GO Node 0) and collect $200 KC.",
+    cardType: "movement",
+    targetPosition: 0,
+  },
 ];
 
-export const BOARD_TILES: BoardProperty[] = [
-  { id: "go", name: "GO Transit Hub", group: "special", price: 0, rent: [], houseCost: 0, mortgage: 0, houses: 0, colorHex: "#008080", subtitle: "Collect $200 Salary on Pass" },
-  
-  // Downtown Group (Blue)
-  { id: "cntower", name: "CN Tower", group: "downtown", price: 400, rent: [50, 200, 600, 1400, 1700, 2000], houseCost: 200, mortgage: 200, houses: 0, colorHex: "#1a365d", subtitle: "Downtown Landmark" },
-  { id: "chance_1", name: "TTC Chance", group: "special", price: 0, rent: [], houseCost: 0, mortgage: 0, houses: 0, colorHex: "#718096", subtitle: "Draw a Chance Card" },
-  { id: "eaton", name: "Toronto Eaton Centre", group: "downtown", price: 350, rent: [35, 175, 500, 1100, 1300, 1500], houseCost: 200, mortgage: 175, houses: 0, colorHex: "#1a365d", subtitle: "Retail Hub" },
-  
-  // Railroad 1
-  { id: "rr_union", name: "Union Station GO", group: "railroads", price: 200, rent: [25, 50, 100, 200], houseCost: 0, mortgage: 100, houses: 0, colorHex: "#2d3748", subtitle: "GO Transit Hub" },
+export const PACINPOLY_BOARD: PropertyNode[] = [
+  { id: 0, name: "Point Protocol Initiation", subtitle: "Collect $200 KC Salary on Pass", category: "anchor", price: 0, baseRent: 0, solarRentMultiplier: [0,0,0,0], apexRent: 0, solarCost: 0, ownerId: null, solarNodes: 0, hasApexCommandCenter: false },
+  { id: 1, name: "Kensington Market", subtitle: "Bohemian Vibe", category: "tier1", price: 60, baseRent: 6, solarRentMultiplier: [30, 90, 270, 400], apexRent: 550, solarCost: 50, ownerId: null, solarNodes: 0, hasApexCommandCenter: false },
+  { id: 2, name: "Tactical Node", subtitle: "Chance / Tactical Card", category: "tactical", price: 0, baseRent: 0, solarRentMultiplier: [0,0,0,0], apexRent: 0, solarCost: 0, ownerId: null, solarNodes: 0, hasApexCommandCenter: false },
+  { id: 3, name: "The Annex", subtitle: "Victorian Streets", category: "tier1", price: 60, baseRent: 8, solarRentMultiplier: [40, 100, 300, 450], apexRent: 600, solarCost: 50, ownerId: null, solarNodes: 0, hasApexCommandCenter: false },
+  { id: 4, name: "Operational Tax", subtitle: "Pay $200 KC Infrastructure Fee", category: "tactical", price: 0, baseRent: 0, solarRentMultiplier: [0,0,0,0], apexRent: 0, solarCost: 0, ownerId: null, solarNodes: 0, hasApexCommandCenter: false },
+  { id: 5, name: "Union Station", subtitle: "GO Transit Hub", category: "transit", price: 200, baseRent: 25, solarRentMultiplier: [50, 100, 150, 200], apexRent: 250, solarCost: 100, ownerId: null, solarNodes: 0, hasApexCommandCenter: false },
+  { id: 6, name: "Scarborough Bluffs", subtitle: "Lakefront Cliffs", category: "tier1", price: 100, baseRent: 12, solarRentMultiplier: [60, 180, 500, 700], apexRent: 900, solarCost: 50, ownerId: null, solarNodes: 0, hasApexCommandCenter: false },
+  { id: 7, name: "Tactical Node", subtitle: "Chance / Tactical Card", category: "tactical", price: 0, baseRent: 0, solarRentMultiplier: [0,0,0,0], apexRent: 0, solarCost: 0, ownerId: null, solarNodes: 0, hasApexCommandCenter: false },
+  { id: 8, name: "Yorkville", subtitle: "Luxury Boutiques", category: "tier1", price: 100, baseRent: 16, solarRentMultiplier: [80, 220, 600, 800], apexRent: 1000, solarCost: 50, ownerId: null, solarNodes: 0, hasApexCommandCenter: false },
+  { id: 9, name: "Queen West", subtitle: "Art & Indie Culture", category: "tier1", price: 120, baseRent: 18, solarRentMultiplier: [90, 250, 700, 875], apexRent: 1050, solarCost: 50, ownerId: null, solarNodes: 0, hasApexCommandCenter: false },
 
-  // Neighborhoods Group (Orange)
-  { id: "kensington", name: "Kensington Market", group: "neighborhoods", price: 220, rent: [18, 90, 250, 700, 875, 1050], houseCost: 150, mortgage: 110, houses: 0, colorHex: "#dd6b20", subtitle: "Bohemian Vibe" },
-  { id: "chest_1", name: "Community Chest", group: "special", price: 0, rent: [], houseCost: 0, mortgage: 0, houses: 0, colorHex: "#718096", subtitle: "Draw Community Chest" },
-  { id: "annex", name: "The Annex", group: "neighborhoods", price: 200, rent: [16, 80, 220, 600, 800, 1000], houseCost: 150, mortgage: 100, houses: 0, colorHex: "#dd6b20", subtitle: "Victorian Streets" },
-  { id: "yorkville", name: "Yorkville", group: "neighborhoods", price: 240, rent: [20, 100, 300, 750, 925, 1100], houseCost: 150, mortgage: 120, houses: 0, colorHex: "#dd6b20", subtitle: "Luxury Boutiques" },
+  { id: 10, name: "The Mental Sludge", subtitle: "Holding Zone / Just Visiting", category: "anchor", price: 0, baseRent: 0, solarRentMultiplier: [0,0,0,0], apexRent: 0, solarCost: 0, ownerId: null, solarNodes: 0, hasApexCommandCenter: false },
+  { id: 11, name: "Distillery District", subtitle: "Historic Brick Lanes", category: "tier2", price: 140, baseRent: 22, solarRentMultiplier: [110, 330, 800, 975], apexRent: 1150, solarCost: 100, ownerId: null, solarNodes: 0, hasApexCommandCenter: false },
+  { id: 12, name: "The 6-Panel Ryobi Solar Array", subtitle: "Utility Node", category: "utility", price: 150, baseRent: 0, solarRentMultiplier: [0,0,0,0], apexRent: 0, solarCost: 0, ownerId: null, solarNodes: 0, hasApexCommandCenter: false },
+  { id: 13, name: "High Park", subtitle: "Cherry Blossoms & Zoo", category: "tier2", price: 140, baseRent: 22, solarRentMultiplier: [110, 330, 800, 975], apexRent: 1150, solarCost: 100, ownerId: null, solarNodes: 0, hasApexCommandCenter: false },
+  { id: 14, name: "Toronto Islands", subtitle: "Center Island & Beaches", category: "tier2", price: 160, baseRent: 24, solarRentMultiplier: [120, 360, 850, 1025], apexRent: 1200, solarCost: 100, ownerId: null, solarNodes: 0, hasApexCommandCenter: false },
+  { id: 15, name: "Square One GO", subtitle: "GO Transit Hub", category: "transit", price: 200, baseRent: 25, solarRentMultiplier: [50, 100, 150, 200], apexRent: 250, solarCost: 100, ownerId: null, solarNodes: 0, hasApexCommandCenter: false },
+  { id: 16, name: "Mississauga Square One", subtitle: "Square One Shopping Centre", category: "tier2", price: 180, baseRent: 26, solarRentMultiplier: [130, 390, 900, 1100], apexRent: 1275, solarCost: 100, ownerId: null, solarNodes: 0, hasApexCommandCenter: false },
+  { id: 17, name: "Tactical Node", subtitle: "Chance / Tactical Card", category: "tactical", price: 0, baseRent: 0, solarRentMultiplier: [0,0,0,0], apexRent: 0, solarCost: 0, ownerId: null, solarNodes: 0, hasApexCommandCenter: false },
+  { id: 18, name: "Brampton Heart Lake", subtitle: "Heart Lake Park", category: "tier2", price: 180, baseRent: 26, solarRentMultiplier: [130, 390, 900, 1100], apexRent: 1275, solarCost: 100, ownerId: null, solarNodes: 0, hasApexCommandCenter: false },
+  { id: 19, name: "Richmond Green Park", subtitle: "Richmond Hill", category: "tier2", price: 200, baseRent: 28, solarRentMultiplier: [150, 450, 1000, 1200], apexRent: 1400, solarCost: 100, ownerId: null, solarNodes: 0, hasApexCommandCenter: false },
 
-  { id: "jail", name: "The 6ix Jail / Just Visiting", group: "special", price: 0, rent: [], houseCost: 0, mortgage: 0, houses: 0, colorHex: "#4a5568", subtitle: "Just Visiting / In Jail" },
+  { id: 20, name: "The Macro State", subtitle: "Free Decompression Zone", category: "anchor", price: 0, baseRent: 0, solarRentMultiplier: [0,0,0,0], apexRent: 0, solarCost: 0, ownerId: null, solarNodes: 0, hasApexCommandCenter: false },
+  { id: 21, name: "Vaughan Mills", subtitle: "Shopping & Wonderland", category: "tier3", price: 220, baseRent: 32, solarRentMultiplier: [175, 500, 1100, 1300], apexRent: 1500, solarCost: 150, ownerId: null, solarNodes: 0, hasApexCommandCenter: false },
+  { id: 22, name: "Tactical Node", subtitle: "Chance / Tactical Card", category: "tactical", price: 0, baseRent: 0, solarRentMultiplier: [0,0,0,0], apexRent: 0, solarCost: 0, ownerId: null, solarNodes: 0, hasApexCommandCenter: false },
+  { id: 23, name: "Markham Pacific Mall", subtitle: "Pacific Mall", category: "tier3", price: 220, baseRent: 32, solarRentMultiplier: [175, 500, 1100, 1300], apexRent: 1500, solarCost: 150, ownerId: null, solarNodes: 0, hasApexCommandCenter: false },
+  { id: 24, name: "Edwards Gardens", subtitle: "Botanical Oasis", category: "tier3", price: 240, baseRent: 34, solarRentMultiplier: [200, 550, 1200, 1400], apexRent: 1600, solarCost: 150, ownerId: null, solarNodes: 0, hasApexCommandCenter: false },
+  { id: 25, name: "Goreway GO", subtitle: "GO Transit Hub", category: "transit", price: 200, baseRent: 25, solarRentMultiplier: [50, 100, 150, 200], apexRent: 250, solarCost: 100, ownerId: null, solarNodes: 0, hasApexCommandCenter: false },
+  { id: 26, name: "Rouge National Park", subtitle: "Urban Wilderness", category: "tier3", price: 260, baseRent: 36, solarRentMultiplier: [220, 600, 1300, 1500], apexRent: 1700, solarCost: 150, ownerId: null, solarNodes: 0, hasApexCommandCenter: false },
+  { id: 27, name: "Toronto Eaton Centre", subtitle: "Retail Hub", category: "tier3", price: 260, baseRent: 36, solarRentMultiplier: [220, 600, 1300, 1500], apexRent: 1700, solarCost: 150, ownerId: null, solarNodes: 0, hasApexCommandCenter: false },
+  { id: 28, name: "The Kinetic PA & Audio Matrix", subtitle: "Utility Node", category: "utility", price: 150, baseRent: 0, solarRentMultiplier: [0,0,0,0], apexRent: 0, solarCost: 0, ownerId: null, solarNodes: 0, hasApexCommandCenter: false },
+  { id: 29, name: "Rogers Centre", subtitle: "Home of the Blue Jays", category: "tier3", price: 280, baseRent: 38, solarRentMultiplier: [240, 650, 1400, 1600], apexRent: 1800, solarCost: 150, ownerId: null, solarNodes: 0, hasApexCommandCenter: false },
 
-  // Suburbs Group (Green)
-  { id: "mississauga", name: "Mississauga Square One", group: "suburbs", price: 280, rent: [24, 120, 360, 850, 1025, 1200], houseCost: 150, mortgage: 140, houses: 0, colorHex: "#38a169", subtitle: "Square One Shopping Centre" },
-  { id: "utility_hydro", name: "Toronto Hydro", group: "utilities", price: 150, rent: [0], houseCost: 0, mortgage: 75, houses: 0, colorHex: "#d69e2e", subtitle: "Electric Company" },
-  { id: "brampton", name: "Brampton Heart Lake", group: "suburbs", price: 260, rent: [22, 110, 330, 800, 975, 1150], houseCost: 150, mortgage: 130, houses: 0, colorHex: "#38a169", subtitle: "Heart Lake Park" },
-  { id: "markham", name: "Markham Pacific Mall", group: "suburbs", price: 300, rent: [26, 130, 390, 900, 1100, 1275], houseCost: 200, mortgage: 150, houses: 0, colorHex: "#38a169", subtitle: "Pacific Mall" },
-
-  // Railroad 2
-  { id: "rr_mississauga", name: "Square One GO Station", group: "railroads", price: 200, rent: [25, 50, 100, 200], houseCost: 0, mortgage: 100, houses: 0, colorHex: "#2d3748", subtitle: "GO Transit Line" },
-
-  // Parks Group (Purple)
-  { id: "highpark", name: "High Park", group: "parks", price: 60, rent: [4, 20, 60, 180, 320, 450], houseCost: 50, mortgage: 30, houses: 0, colorHex: "#805ad5", subtitle: "Cherry Blossoms & Zoo" },
-  { id: "chest_2", name: "Community Chest", group: "special", price: 0, rent: [], houseCost: 0, mortgage: 0, houses: 0, colorHex: "#718096", subtitle: "Draw Community Chest" },
-  { id: "islands", name: "Toronto Islands", group: "parks", price: 60, rent: [10, 30, 90, 270, 400, 550], houseCost: 50, mortgage: 30, houses: 0, colorHex: "#805ad5", subtitle: "Center Island & Beaches" },
-
-  { id: "freeparking", name: "Tim's Free Parking", group: "special", price: 0, rent: [], houseCost: 0, mortgage: 0, houses: 0, colorHex: "#3182ce", subtitle: "Grab a Coffee & Relax" },
-
-  // More Downtown / Neighborhoods
-  { id: "rogers", name: "Rogers Centre", group: "downtown", price: 320, rent: [28, 150, 450, 1000, 1200, 1400], houseCost: 200, mortgage: 160, houses: 0, colorHex: "#1a365d", subtitle: "Home of the Blue Jays" },
-  { id: "chance_2", name: "TTC Chance", group: "special", price: 0, rent: [], houseCost: 0, mortgage: 0, houses: 0, colorHex: "#718096", subtitle: "Draw a Chance Card" },
-  { id: "dundas", name: "Yonge-Dundas Square", group: "downtown", price: 300, rent: [26, 130, 390, 900, 1100, 1275], houseCost: 200, mortgage: 150, houses: 0, colorHex: "#1a365d", subtitle: "Toronto's Times Square" },
-  { id: "financial", name: "Financial District", group: "downtown", price: 400, rent: [50, 200, 600, 1400, 1700, 2000], houseCost: 200, mortgage: 200, houses: 0, colorHex: "#1a365d", subtitle: "Bay Street Towers" },
-
-  // Railroad 3 & Utility 2
-  { id: "rr_brampton", name: "Goreway Station GO", group: "railroads", price: 200, rent: [25, 50, 100, 200], houseCost: 0, mortgage: 100, houses: 0, colorHex: "#2d3748", subtitle: "GO Transit Line" },
-  { id: "rr_markham", name: "Markham GO Station", group: "railroads", price: 200, rent: [25, 50, 100, 200], houseCost: 0, mortgage: 100, houses: 0, colorHex: "#2d3748", subtitle: "GO Transit Line" },
-  { id: "utility_water", name: "Toronto Water", group: "utilities", price: 150, rent: [0], houseCost: 0, mortgage: 75, houses: 0, colorHex: "#d69e2e", subtitle: "Lake Ontario Supply" },
-
-  // More Neighborhoods
-  { id: "queenwest", name: "Queen West", group: "neighborhoods", price: 180, rent: [14, 70, 200, 550, 750, 950], houseCost: 100, mortgage: 90, houses: 0, colorHex: "#dd6b20", subtitle: "Art & Indie Culture" },
-  { id: "distillery", name: "Distillery District", group: "neighborhoods", price: 160, rent: [12, 60, 180, 500, 700, 900], houseCost: 100, mortgage: 80, houses: 0, colorHex: "#dd6b20", subtitle: "Historic Brick Lanes" },
-
-  // More Suburbs & Parks
-  { id: "richmondhill", name: "Richmond Green Park", group: "suburbs", price: 240, rent: [20, 100, 300, 750, 925, 1100], houseCost: 150, mortgage: 120, houses: 0, colorHex: "#38a169", subtitle: "Richmond Hill" },
-  { id: "vaughan", name: "Vaughan Mills", group: "suburbs", price: 260, rent: [22, 110, 330, 800, 975, 1150], houseCost: 150, mortgage: 130, houses: 0, colorHex: "#38a169", subtitle: "Shopping & Wonderland" },
-  { id: "rouge", name: "Rouge National Park", group: "parks", price: 100, rent: [6, 30, 90, 270, 400, 550], houseCost: 50, mortgage: 50, houses: 0, colorHex: "#805ad5", subtitle: "Urban Wilderness" },
-  { id: "edwards", name: "Edwards Gardens", group: "parks", price: 120, rent: [8, 40, 100, 300, 450, 600], houseCost: 50, mortgage: 60, houses: 0, colorHex: "#805ad5", subtitle: "Botanical Oasis" },
-  { id: "bluffs", name: "Scarborough Bluffs", group: "parks", price: 140, rent: [10, 50, 150, 450, 625, 750], houseCost: 50, mortgage: 70, houses: 0, colorHex: "#805ad5", subtitle: "Lakefront Cliffs" },
-
-  { id: "goto_jail", name: "Caught in Traffic! Go to Jail", group: "special", price: 0, rent: [], houseCost: 0, mortgage: 0, houses: 0, colorHex: "#e53e3e", subtitle: "Gardiner Expressway Gridlock" },
+  { id: 30, name: "System Overload", subtitle: "Directs Operator to Node 10", category: "anchor", price: 0, baseRent: 0, solarRentMultiplier: [0,0,0,0], apexRent: 0, solarCost: 0, ownerId: null, solarNodes: 0, hasApexCommandCenter: false },
+  { id: 31, name: "Yonge-Dundas Square", subtitle: "Toronto's Times Square", category: "tier3", price: 300, baseRent: 40, solarRentMultiplier: [260, 700, 1500, 1750], apexRent: 1900, solarCost: 200, ownerId: null, solarNodes: 0, hasApexCommandCenter: false },
+  { id: 32, name: "Financial District", subtitle: "Bay Street Towers", category: "tier3", price: 300, baseRent: 40, solarRentMultiplier: [260, 700, 1500, 1750], apexRent: 1900, solarCost: 200, ownerId: null, solarNodes: 0, hasApexCommandCenter: false },
+  { id: 33, name: "Tactical Node", subtitle: "Chance / Tactical Card", category: "tactical", price: 0, baseRent: 0, solarRentMultiplier: [0,0,0,0], apexRent: 0, solarCost: 0, ownerId: null, solarNodes: 0, hasApexCommandCenter: false },
+  { id: 34, name: "Markham GO", subtitle: "GO Transit Hub", category: "transit", price: 200, baseRent: 25, solarRentMultiplier: [50, 100, 150, 200], apexRent: 250, solarCost: 100, ownerId: null, solarNodes: 0, hasApexCommandCenter: false },
+  { id: 35, name: "CN Tower", subtitle: "Downtown Landmark", category: "apex", price: 350, baseRent: 50, solarRentMultiplier: [350, 900, 1600, 1850], apexRent: 2000, solarCost: 200, ownerId: null, solarNodes: 0, hasApexCommandCenter: false },
+  { id: 36, name: "Tactical Node", subtitle: "Chance / Tactical Card", category: "tactical", price: 0, baseRent: 0, solarRentMultiplier: [0,0,0,0], apexRent: 0, solarCost: 0, ownerId: null, solarNodes: 0, hasApexCommandCenter: false },
+  { id: 37, name: "Arrow Glasgow Photo Studios", subtitle: "Studio Apex Hub", category: "apex", price: 375, baseRent: 60, solarRentMultiplier: [400, 1000, 1750, 2000], apexRent: 2200, solarCost: 200, ownerId: null, solarNodes: 0, hasApexCommandCenter: false },
+  { id: 38, name: "Luxury Operational Tax", subtitle: "Pay $100 KC System Fee", category: "tactical", price: 0, baseRent: 0, solarRentMultiplier: [0,0,0,0], apexRent: 0, solarCost: 0, ownerId: null, solarNodes: 0, hasApexCommandCenter: false },
+  { id: 39, name: "The Hotboxed Broadcast Center", subtitle: "Ultimate Apex Command", category: "apex", price: 400, baseRent: 70, solarRentMultiplier: [500, 1100, 1900, 2200], apexRent: 2500, solarCost: 200, ownerId: null, solarNodes: 0, hasApexCommandCenter: false },
 ];
 
-export function mergeSavedTorontoProperties(saved: BoardProperty[] | null | undefined): BoardProperty[] {
-  const savedById = new Map((saved ?? []).map((tile) => [tile.id, tile]));
-  return BOARD_TILES.map((tile) => {
-    const previous = savedById.get(tile.id);
-    return {
-      ...tile,
-      owner: previous?.owner ?? null,
-      houses: previous?.houses ?? tile.houses,
-    };
+export function calculateRent(property: PropertyNode, board: PropertyNode[], diceRollTotal: number = 7): number {
+  if (property.category === "transit") {
+    if (!property.ownerId) return 0;
+    const transitStations = board.filter((b: PropertyNode) => b.category === "transit" && b.ownerId === property.ownerId).length;
+    return [25, 50, 100, 200][Math.max(0, transitStations - 1)] || 25;
+  }
+  if (property.category === "utility") {
+    if (!property.ownerId) return 0;
+    const utilitiesOwned = board.filter((b: PropertyNode) => b.category === "utility" && b.ownerId === property.ownerId).length;
+    return utilitiesOwned >= 2 ? diceRollTotal * 20 : diceRollTotal * 10;
+  }
+  if (property.hasApexCommandCenter) {
+    return property.apexRent;
+  }
+  if (property.solarNodes > 0) {
+    return property.solarRentMultiplier[property.solarNodes - 1] || property.baseRent;
+  }
+  return property.baseRent;
+}
+
+export function migrateTorontoSave(savedBoard: any[]): PropertyNode[] {
+  return PACINPOLY_BOARD.map((node) => {
+    const found = savedBoard.find((b: any) => b.id === node.id || b.id === node.name);
+    if (found) {
+      return {
+        ...node,
+        ownerId: found.ownerId !== undefined ? found.ownerId : (found.owner || null),
+        solarNodes: found.solarNodes !== undefined ? found.solarNodes : (found.houses || 0),
+        hasApexCommandCenter: found.hasApexCommandCenter !== undefined ? found.hasApexCommandCenter : (found.hasHotel || false),
+      };
+    }
+    return node;
   });
 }
-
-export interface GameCard {
-  text: string;
-  type: "money" | "move" | "jail" | "repair";
-  amount?: number;
-  destination?: number;
-}
-
-export const CHANCE_CARDS: GameCard[] = [
-  { text: "You’ve been caught in traffic on the Gardiner! Pay $50 fine.", type: "money", amount: -50 },
-  { text: "Found a great deal at the Eaton Centre! Collect $100.", type: "money", amount: 100 },
-  { text: "Your car needs suspension repairs after Toronto potholes! Pay $150.", type: "money", amount: -150 },
-  { text: "GO Transit fare inspection bonus! Collect $50.", type: "money", amount: 50 },
-  { text: "Speeding down the DVP! Go directly to Jail.", type: "jail" },
-];
-
-export const COMMUNITY_CHEST_CARDS: GameCard[] = [
-  { text: "You received a provincial tax refund! Collect $200.", type: "money", amount: 200 },
-  { text: "Your favorite Queen West spot closed down. Lose $50.", type: "money", amount: -50 },
-  { text: "You’ve won a sold-out concert ticket draw at Rogers Centre! Collect $100.", type: "money", amount: 100 },
-  { text: "Condo maintenance fee assessment. Pay $75.", type: "money", amount: -75 },
-  { text: "Bank error in your favor at Bay Street. Collect $150.", type: "money", amount: 150 },
-];

@@ -1,368 +1,545 @@
-import { useEffect, useMemo, useState } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { Link } from "wouter";
-import { ArrowLeft, Banknote, Building2, ChevronRight, CircleHelp, Dice5, Landmark, MapPin, RotateCcw, ShoppingBag, Sparkles, TrainFront, Trophy, Waves, Zap } from "lucide-react";
+import { ArrowLeft, Dice5, Sparkles, RotateCcw, MapPin, Building2 } from "lucide-react";
 import { PACINGPOLY_LOGO } from "@/const";
 import ProductionCredit from "@/components/ProductionCredit";
-import { BOARD_TILES, CHANCE_CARDS, COMMUNITY_CHEST_CARDS, TOKENS, mergeSavedTorontoProperties, type BoardProperty, type GameCard } from "@shared/torontoBoard";
+import {
+  PACINPOLY_BOARD,
+  PropertyNode,
+  Operator,
+  TacticalCard,
+  TACTICAL_CARDS,
+  calculateRent,
+  migrateTorontoSave
+} from "../../../shared/torontoBoard";
 
-type Phase = "setup" | "playing" | "finished";
-type PlayerId = "you" | "northstar" | "harbourhawk" | "maplebot";
+const TOKENS = [
+  { id: "leafs", name: "Maple Leafs Jersey", emoji: "🏒", color: "#00205B", description: "Blue and white hockey pride" },
+  { id: "ttc", name: "TTC Token", emoji: "🪙", color: "#DA291C", description: "Classic red rocket transit fare" },
+  { id: "cntower", name: "CN Tower", emoji: "🗼", color: "#686868", description: "The iconic skyline needle" },
+  { id: "beaver", name: "Canadian Beaver", emoji: "🦫", color: "#8B4513", description: "Hard-working local builder" },
+  { id: "tims", name: "Tim Hortons Cup", emoji: "☕", color: "#C8102E", description: "Double-double fuel for the board" },
+];
 
-type PlayerState = {
-  id: PlayerId;
-  name: string;
-  tokenId: string;
-  position: number;
-  cash: number;
-  owned: string[];
-  active: boolean;
-};
-
-type PropertyState = BoardProperty & { owner: PlayerId | null };
-
-type TorontoGameState = {
-  phase: Phase;
-  players: PlayerState[];
-  properties: PropertyState[];
-  turn: number;
-  dice: [number, number];
-  rolled: boolean;
-  pendingPurchase: string | null;
-  lastLanding: string;
-  log: string[];
-  winner: PlayerId | null;
-};
-
-const STORAGE_KEY = "toronto-trade-offline-v1";
-const HUMAN_ID: PlayerId = "you";
-const AI_IDS: PlayerId[] = ["northstar", "harbourhawk", "maplebot"];
-const PLAYER_META: Record<PlayerId, { name: string; color: string }> = {
-  you: { name: "You", color: "#e53e3e" },
-  northstar: { name: "North Star AI", color: "#2b6cb0" },
-  harbourhawk: { name: "Harbour Hawk AI", color: "#805ad5" },
-  maplebot: { name: "Maple Bot AI", color: "#dd6b20" },
-};
-
-function createProperties(): PropertyState[] {
-  return BOARD_TILES.map((tile) => ({ ...tile, owner: null }));
-}
-
-function createInitialGame(tokenId: string): TorontoGameState {
-  const chosen = TOKENS.find((token) => token.id === tokenId) ?? TOKENS[0];
-  const aiTokens = TOKENS.filter((token) => token.id !== chosen.id);
-  const players: PlayerState[] = [
-    { id: "you", name: "You", tokenId: chosen.id, position: 0, cash: 1500, owned: [], active: true },
-    ...AI_IDS.map((id, index) => ({ id, name: PLAYER_META[id].name, tokenId: aiTokens[index]?.id ?? TOKENS[index + 1].id, position: 0, cash: 1500, owned: [], active: true })),
-  ];
-  return {
-    phase: "playing",
-    players,
-    properties: createProperties(),
-    turn: 0,
-    dice: [0, 0],
-    rolled: false,
-    pendingPurchase: null,
-    lastLanding: "GO Transit Hub",
-    log: ["Welcome to Toronto Trade. Roll the dice and build your city portfolio."],
-    winner: null,
-  };
-}
-
-function loadSavedGame(): TorontoGameState | null {
-  if (typeof window === "undefined") return null;
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return null;
-    const saved = JSON.parse(raw) as TorontoGameState;
-    if (!saved?.players || !saved?.properties || !saved?.phase) return null;
-    return { ...saved, properties: mergeSavedTorontoProperties(saved.properties) as PropertyState[] };
-  } catch {
-    return null;
-  }
-}
-
-function cloneGame(game: TorontoGameState): TorontoGameState {
-  return JSON.parse(JSON.stringify(game)) as TorontoGameState;
-}
-
-function addLog(game: TorontoGameState, message: string) {
-  game.log = [message, ...game.log].slice(0, 16);
-}
-
-function money(value: number) {
-  return `$${Math.max(0, value).toLocaleString()}`;
-}
-
-function getRent(game: TorontoGameState, property: PropertyState, diceTotal: number) {
-  const owner = property.owner;
-  if (!owner) return 0;
-  if (property.group === "railroads") {
-    const count = game.properties.filter((item) => item.group === "railroads" && item.owner === owner).length;
-    return property.rent[Math.max(0, count - 1)] ?? 25;
-  }
-  if (property.group === "utilities") {
-    const count = game.properties.filter((item) => item.group === "utilities" && item.owner === owner).length;
-    return diceTotal * (count > 1 ? 10 : 4);
-  }
-  return property.rent[property.houses] ?? property.rent[0] ?? 0;
-}
-
-function transferMoney(game: TorontoGameState, from: PlayerState, to: PlayerState | null, amount: number) {
-  from.cash -= amount;
-  if (to) to.cash += amount;
-}
-
-function drawCard(game: TorontoGameState, player: PlayerState, card: GameCard, deckName: "Chance" | "Community Chest") {
-  addLog(game, `${player.name} drew ${deckName}: ${card.text}`);
-  if (card.amount) player.cash += card.amount;
-  if (card.type === "jail") {
-    const jailIndex = game.properties.findIndex((item) => item.id === "jail");
-    player.position = jailIndex >= 0 ? jailIndex : player.position;
-    addLog(game, `${player.name} was sent to The 6ix Jail.`);
-  }
-}
-
-function shouldBuy(player: PlayerState, property: PropertyState, tileIndex: number) {
-  if (player.cash < property.price) return false;
-  if (property.group === "utilities" || property.group === "railroads") return true;
-  const preferences: Record<PlayerId, string[]> = {
-    you: [],
-    northstar: ["downtown", "railroads"],
-    harbourhawk: ["neighborhoods", "parks"],
-    maplebot: ["suburbs", "utilities"],
-  };
-  const preference = preferences[player.id];
-  return preference.includes(property.group) || tileIndex % 3 !== 0;
-}
-
-function buyProperty(game: TorontoGameState, player: PlayerState, property: PropertyState) {
-  player.cash -= property.price;
-  property.owner = player.id;
-  player.owned.push(property.id);
-  addLog(game, `${player.name} purchased ${property.name} for ${money(property.price)}.`);
-}
-
-function settleLanding(game: TorontoGameState, playerIndex: number, tileIndex: number, diceTotal: number) {
-  const player = game.players[playerIndex];
-  const tile = game.properties[tileIndex];
-  game.lastLanding = tile.name;
-  if (!tile || tile.id === "go" || tile.id === "freeparking" || tile.id === "jail") {
-    addLog(game, `${player.name} landed on ${tile?.name ?? "Toronto"}.`);
-    return;
-  }
-  if (tile.id === "goto_jail") {
-    const jailIndex = game.properties.findIndex((item) => item.id === "jail");
-    player.position = jailIndex >= 0 ? jailIndex : tileIndex;
-    addLog(game, `${player.name} hit Gardiner Expressway gridlock and goes to The 6ix Jail.`);
-    return;
-  }
-  if (tile.id.startsWith("chance")) {
-    drawCard(game, player, CHANCE_CARDS[Math.floor(Math.random() * CHANCE_CARDS.length)], "Chance");
-    return;
-  }
-  if (tile.id.startsWith("chest")) {
-    drawCard(game, player, COMMUNITY_CHEST_CARDS[Math.floor(Math.random() * COMMUNITY_CHEST_CARDS.length)], "Community Chest");
-    return;
-  }
-  if (tile.owner === null) {
-    if (player.id === HUMAN_ID) {
-      game.pendingPurchase = tile.id;
-      addLog(game, `${tile.name} is available for ${money(tile.price)}. Buy it or pass.`);
-    } else if (shouldBuy(player, tile, tileIndex)) {
-      buyProperty(game, player, tile);
-    } else {
-      addLog(game, `${player.name} passed on ${tile.name}.`);
-    }
-    return;
-  }
-  if (tile.owner !== player.id) {
-    const owner = game.players.find((candidate) => candidate.id === tile.owner) ?? null;
-    const rent = getRent(game, tile, diceTotal);
-    transferMoney(game, player, owner, rent);
-    addLog(game, `${player.name} paid ${money(rent)} rent for ${tile.name} to ${owner?.name ?? "the owner"}.`);
-  } else {
-    addLog(game, `${player.name} visited their own property: ${tile.name}.`);
-  }
-}
-
-function checkForWinner(game: TorontoGameState) {
-  for (const player of game.players) {
-    if (player.cash < 0) {
-      player.active = false;
-      addLog(game, `${player.name} is bankrupt and leaves the city.`);
-    }
-  }
-  const active = game.players.filter((player) => player.active);
-  if (active.length === 1) {
-    game.phase = "finished";
-    game.winner = active[0].id;
-    addLog(game, `${active[0].name} wins Toronto Trade and becomes the city's top landlord!`);
-  }
-  return game;
-}
-
-function advancePosition(game: TorontoGameState, player: PlayerState, steps: number) {
-  const oldPosition = player.position;
-  const nextPosition = (oldPosition + steps) % game.properties.length;
-  if (nextPosition < oldPosition) {
-    player.cash += 200;
-    addLog(game, `${player.name} passed GO Transit Hub and collected $200.`);
-  }
-  player.position = nextPosition;
-}
+const LOCAL_STORAGE_KEY = "pacingpoly-gta-save-v2";
 
 export default function TorontoGame() {
-  const [selectedToken, setSelectedToken] = useState(TOKENS[0].id);
-  const [game, setGame] = useState<TorontoGameState>(() => loadSavedGame() ?? createInitialGame(TOKENS[0].id));
-  const [aiThinking, setAiThinking] = useState(false);
-  const [selectedTile, setSelectedTile] = useState(0);
-
-  useEffect(() => {
-    if (typeof window === "undefined" || game.phase === "setup") return;
+  const [board, setBoard] = useState<PropertyNode[]>(() => {
+    if (typeof window === "undefined") return PACINPOLY_BOARD;
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(game));
+      const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed.board) return migrateTorontoSave(parsed.board);
+      }
     } catch {
-      // Local persistence is best effort.
+      // fallback
     }
-  }, [game]);
+    return PACINPOLY_BOARD;
+  });
 
-  useEffect(() => {
-    if (game.phase !== "playing" || game.turn === 0 || game.rolled || aiThinking) return;
-    setAiThinking(true);
-    const timer = window.setTimeout(() => {
-      setGame((current) => {
-        const next = cloneGame(current);
-        const playerIndex = next.turn;
-        const player = next.players[playerIndex];
-        const first = 1 + Math.floor(Math.random() * 6);
-        const second = 1 + Math.floor(Math.random() * 6);
-        const total = first + second;
-        next.dice = [first, second];
-        next.rolled = true;
-        advancePosition(next, player, total);
-        settleLanding(next, playerIndex, player.position, total);
-        next.pendingPurchase = null;
-        next.rolled = false;
-        const following = next.players.findIndex((candidate, index) => index > playerIndex && candidate.active);
-        const wrapped = next.players.findIndex((candidate) => candidate.active);
-        next.turn = following >= 0 ? following : wrapped;
-        checkForWinner(next);
-        return next;
-      });
-      setAiThinking(false);
-    }, 650);
-    return () => window.clearTimeout(timer);
-  }, [game.phase, game.rolled, game.turn]);
+  const [operators, setOperators] = useState<Operator[]>(() => {
+    if (typeof window === "undefined") {
+      return [
+        { operatorID: "human", name: "You", tokenEmoji: "🏒", tokenName: "Maple Leafs Jersey", kineticCapital: 1500, currentPosition: 0, ownedAssets: [], inMentalSludge: false, mentalSludgeTurns: 0, isAI: false },
+        { operatorID: "ai_1", name: "North Star AI", tokenEmoji: "🪙", tokenName: "TTC Token", kineticCapital: 1500, currentPosition: 0, ownedAssets: [], inMentalSludge: false, mentalSludgeTurns: 0, isAI: true },
+        { operatorID: "ai_2", name: "Harbour Hawk AI", tokenEmoji: "🗼", tokenName: "CN Tower", kineticCapital: 1500, currentPosition: 0, ownedAssets: [], inMentalSludge: false, mentalSludgeTurns: 0, isAI: true },
+        { operatorID: "ai_3", name: "Maple Bot AI", tokenEmoji: "🦫", tokenName: "Canadian Beaver", kineticCapital: 1500, currentPosition: 0, ownedAssets: [], inMentalSludge: false, mentalSludgeTurns: 0, isAI: true },
+      ];
+    }
+    try {
+      const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed.operators) return parsed.operators;
+      }
+    } catch {
+      // fallback
+    }
+    return [
+      { operatorID: "human", name: "You", tokenEmoji: "🏒", tokenName: "Maple Leafs Jersey", kineticCapital: 1500, currentPosition: 0, ownedAssets: [], inMentalSludge: false, mentalSludgeTurns: 0, isAI: false },
+      { operatorID: "ai_1", name: "North Star AI", tokenEmoji: "🪙", tokenName: "TTC Token", kineticCapital: 1500, currentPosition: 0, ownedAssets: [], inMentalSludge: false, mentalSludgeTurns: 0, isAI: true },
+      { operatorID: "ai_2", name: "Harbour Hawk AI", tokenEmoji: "🗼", tokenName: "CN Tower", kineticCapital: 1500, currentPosition: 0, ownedAssets: [], inMentalSludge: false, mentalSludgeTurns: 0, isAI: true },
+      { operatorID: "ai_3", name: "Maple Bot AI", tokenEmoji: "🦫", tokenName: "Canadian Beaver", kineticCapital: 1500, currentPosition: 0, ownedAssets: [], inMentalSludge: false, mentalSludgeTurns: 0, isAI: true },
+    ];
+  });
 
-  const human = game.players[0];
-  const activeTile = game.properties[selectedTile] ?? game.properties[0];
-  const pendingTile = game.properties.find((tile) => tile.id === game.pendingPurchase);
-  const tokenMap = useMemo(() => Object.fromEntries(TOKENS.map((token) => [token.id, token])), []);
-  const humanTurn = game.phase === "playing" && game.turn === 0 && !game.rolled && !aiThinking && human.active;
-  const humanDecisionTurn = game.phase === "playing" && game.turn === 0 && game.rolled && !aiThinking && human.active;
+  const [activeOperatorIndex, setActiveOperatorIndex] = useState<number>(() => {
+    if (typeof window === "undefined") return 0;
+    try {
+      const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed.activeOperatorIndex !== undefined) return parsed.activeOperatorIndex;
+      }
+    } catch {
+      // fallback
+    }
+    return 0;
+  });
+
+  const [turnCount, setTurnCount] = useState<number>(() => {
+    if (typeof window === "undefined") return 1;
+    try {
+      const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed.turnCount !== undefined) return parsed.turnCount;
+      }
+    } catch {
+      // fallback
+    }
+    return 1;
+  });
+
+  const [diceResult, setDiceResult] = useState<[number, number] | null>(null);
+  const [turnState, setTurnState] = useState<"rolled" | "decided" | "waiting">("rolled");
+  const [selectedTileId, setSelectedTileId] = useState<number>(0);
+  const [ledger, setLedger] = useState<string[]>(() => {
+    if (typeof window === "undefined") return ["Welcome to PacinPoly: GTA Edition. Roll dice and build your Kinetic Capital portfolio."];
+    try {
+      const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed.ledger) return parsed.ledger;
+      }
+    } catch {
+      // fallback
+    }
+    return ["Welcome to PacinPoly: GTA Edition. Roll dice and build your Kinetic Capital portfolio."];
+  });
+
+  const [activeModalCard, setActiveModalCard] = useState<TacticalCard | null>(null);
+  const [setupMode, setSetupMode] = useState<boolean>(false);
+  const [chosenToken, setChosenToken] = useState<string>("leafs");
+  const aiTimerRef = useRef<number | null>(null);
+
+  const saveGame = useCallback((newBoard: PropertyNode[], newOps: Operator[], newIndex: number, newTurns: number, newLedger: string[]) => {
+    if (typeof window === "undefined") return;
+    try {
+      localStorage.setItem(
+        LOCAL_STORAGE_KEY,
+        JSON.stringify({ board: newBoard, operators: newOps, activeOperatorIndex: newIndex, turnCount: newTurns, ledger: newLedger })
+      );
+    } catch {
+      // storage blocked
+    }
+  }, []);
+
+  const addLedger = (msg: string) => {
+    setLedger(prev => [msg, ...prev.slice(0, 39)]);
+  };
+
+  const activeOp = operators[activeOperatorIndex] || operators[0];
+  const selectedTile = board.find(b => b.id === selectedTileId) || board[0];
 
   const startNewGame = () => {
-    setGame(createInitialGame(selectedToken));
-    setAiThinking(false);
-    setSelectedTile(0);
+    const tokenObj = TOKENS.find(t => t.id === chosenToken) || TOKENS[0];
+    const freshOps: Operator[] = [
+      { operatorID: "human", name: "You", tokenEmoji: tokenObj.emoji, tokenName: tokenObj.name, kineticCapital: 1500, currentPosition: 0, ownedAssets: [], inMentalSludge: false, mentalSludgeTurns: 0, isAI: false },
+      { operatorID: "ai_1", name: "North Star AI", tokenEmoji: "🪙", tokenName: "TTC Token", kineticCapital: 1500, currentPosition: 0, ownedAssets: [], inMentalSludge: false, mentalSludgeTurns: 0, isAI: true },
+      { operatorID: "ai_2", name: "Harbour Hawk AI", tokenEmoji: "🗼", tokenName: "CN Tower", kineticCapital: 1500, currentPosition: 0, ownedAssets: [], inMentalSludge: false, mentalSludgeTurns: 0, isAI: true },
+      { operatorID: "ai_3", name: "Maple Bot AI", tokenEmoji: "🦫", tokenName: "Canadian Beaver", kineticCapital: 1500, currentPosition: 0, ownedAssets: [], inMentalSludge: false, mentalSludgeTurns: 0, isAI: true },
+    ];
+    const freshBoard = PACINPOLY_BOARD.map(b => ({ ...b, ownerId: null, solarNodes: 0, hasApexCommandCenter: false }));
+    setBoard(freshBoard);
+    setOperators(freshOps);
+    setActiveOperatorIndex(0);
+    setTurnCount(1);
+    setDiceResult(null);
+    setTurnState("rolled");
+    setSelectedTileId(0);
+    const initialLedger = ["New simulation initialized. Operators deployed with $1,500 KC."];
+    setLedger(initialLedger);
+    setSetupMode(false);
+    saveGame(freshBoard, freshOps, 0, 1, initialLedger);
   };
 
-  const rollDice = () => {
-    if (!humanTurn) return;
-    setGame((current) => {
-      const next = cloneGame(current);
-      const first = 1 + Math.floor(Math.random() * 6);
-      const second = 1 + Math.floor(Math.random() * 6);
-      const total = first + second;
-      next.dice = [first, second];
-      next.rolled = true;
-      const player = next.players[0];
-      advancePosition(next, player, total);
-      settleLanding(next, 0, player.position, total);
-      next.lastLanding = next.properties[player.position].name;
-      return checkForWinner(next);
+  const executeTurnMovement = (opIndex: number, currentBoard: PropertyNode[], currentOps: Operator[]) => {
+    const op = currentOps[opIndex];
+    const d1 = Math.floor(Math.random() * 6) + 1;
+    const d2 = Math.floor(Math.random() * 6) + 1;
+    const rollTotal = d1 + d2;
+    setDiceResult([d1, d2]);
+
+    let newPos = (op.currentPosition + rollTotal) % 40;
+    let passedGo = false;
+    if (newPos < op.currentPosition) {
+      passedGo = true;
+    }
+
+    let newCapital = op.kineticCapital;
+    if (passedGo) {
+      newCapital += 200;
+      addLedger(`${op.name} passed Point Protocol Initiation (Node 0) and collected +$200 KC.`);
+    }
+
+    const landedTile = currentBoard[newPos];
+    setSelectedTileId(newPos);
+
+    let updatedOps = currentOps.map((item, idx) => {
+      if (idx === opIndex) {
+        return { ...item, currentPosition: newPos, kineticCapital: newCapital };
+      }
+      return item;
     });
+
+    let updatedBoard = [...currentBoard];
+
+    if (landedTile.category === "tactical") {
+      const card = TACTICAL_CARDS[Math.floor(Math.random() * TACTICAL_CARDS.length)];
+      if (!op.isAI) {
+        setActiveModalCard(card);
+      }
+      if (card.cardType === "reward" && card.amount) {
+        newCapital += card.amount;
+        addLedger(`${op.name} drew Tactical Reward: "${card.description}" (+${card.amount} KC)`);
+      } else if (card.cardType === "penalty" && card.amount) {
+        newCapital = Math.max(0, newCapital - card.amount);
+        addLedger(`${op.name} drew Tactical Penalty: "${card.description}" (-${card.amount} KC)`);
+      } else if (card.cardType === "movement" && card.targetPosition !== undefined) {
+        newPos = card.targetPosition;
+        if (newPos === 10) {
+          updatedOps = updatedOps.map((item, idx) => idx === opIndex ? { ...item, currentPosition: 10, inMentalSludge: true, mentalSludgeTurns: 2 } : item);
+          addLedger(`${op.name} got caught in System Overload! Sent to The Mental Sludge (Node 10).`);
+        } else {
+          updatedOps = updatedOps.map((item, idx) => idx === opIndex ? { ...item, currentPosition: newPos } : item);
+          addLedger(`${op.name} repositioned via Tactical Card to Node ${newPos}.`);
+        }
+      }
+    } else if (landedTile.id === 30) {
+      newPos = 10;
+      updatedOps = updatedOps.map((item, idx) => idx === opIndex ? { ...item, currentPosition: 10, inMentalSludge: true, mentalSludgeTurns: 2 } : item);
+      addLedger(`${op.name} hit System Overload! Routed directly to The Mental Sludge (Node 10).`);
+    } else if (landedTile.price > 0) {
+      if (!landedTile.ownerId) {
+        if (!op.isAI && newCapital >= landedTile.price) {
+          addLedger(`${op.name} landed on ${landedTile.name} ($${landedTile.price} KC). Available for acquisition.`);
+        } else if (op.isAI && newCapital >= landedTile.price + 200) {
+          updatedBoard = updatedBoard.map(b => b.id === landedTile.id ? { ...b, ownerId: op.operatorID } : b);
+          newCapital -= landedTile.price;
+          updatedOps = updatedOps.map((item, idx) => idx === opIndex ? { ...item, kineticCapital: newCapital, ownedAssets: [...item.ownedAssets, landedTile.id] } : item);
+          addLedger(`${op.name} acquired ${landedTile.name} for $${landedTile.price} KC.`);
+        }
+      } else if (landedTile.ownerId !== op.operatorID) {
+        const ownerOp = updatedOps.find(o => o.operatorID === landedTile.ownerId);
+        const rentAmount = calculateRent(landedTile, updatedBoard, rollTotal);
+        newCapital = Math.max(0, newCapital - rentAmount);
+        
+        updatedOps = updatedOps.map((item, idx) => {
+          if (idx === opIndex) return { ...item, kineticCapital: newCapital };
+          if (item.operatorID === landedTile.ownerId) return { ...item, kineticCapital: item.kineticCapital + rentAmount };
+          return item;
+        });
+        addLedger(`${op.name} paid $${rentAmount} KC rent for ${landedTile.name} to ${ownerOp?.name || "Owner"}.`);
+      }
+    }
+
+    updatedOps = updatedOps.map((item, idx) => idx === opIndex ? { ...item, kineticCapital: newCapital } : item);
+
+    setBoard(updatedBoard);
+    setOperators(updatedOps);
+    setTurnState("rolled");
+    saveGame(updatedBoard, updatedOps, opIndex, turnCount, ledger);
   };
 
-  const buyPending = () => {
-    if (!pendingTile || !humanDecisionTurn) return;
-    setGame((current) => {
-      const next = cloneGame(current);
-      const property = next.properties.find((tile) => tile.id === pendingTile.id);
-      if (property && property.owner === null && next.players[0].cash >= property.price) buyProperty(next, next.players[0], property);
-      next.pendingPurchase = null;
-      return next;
-    });
+  const handleRollDice = () => {
+    if (turnState !== "rolled" && turnState !== "waiting") return;
+    if (activeOp.inMentalSludge) {
+      if (activeOp.mentalSludgeTurns > 1) {
+        setOperators(ops => ops.map((op, idx) => idx === activeOperatorIndex ? { ...op, mentalSludgeTurns: op.mentalSludgeTurns - 1 } : op));
+        addLedger(`${activeOp.name} is trapped in The Mental Sludge (${activeOp.mentalSludgeTurns - 1} turns remaining).`);
+        handleEndTurn();
+        return;
+      } else {
+        setOperators(ops => ops.map((op, idx) => idx === activeOperatorIndex ? { ...op, inMentalSludge: false, mentalSludgeTurns: 0 } : op));
+        addLedger(`${activeOp.name} released from The Mental Sludge.`);
+      }
+    }
+    executeTurnMovement(activeOperatorIndex, board, operators);
   };
 
-  const passPurchase = () => setGame((current) => ({ ...current, pendingPurchase: null }));
+  const handleBuyProperty = () => {
+    const tile = board.find(b => b.id === selectedTileId);
+    if (!tile || tile.ownerId || activeOp.kineticCapital < tile.price) return;
 
-  const endTurn = () => {
-    if (!humanDecisionTurn || game.pendingPurchase) return;
-    setGame((current) => ({ ...current, rolled: false, turn: 1 }));
+    const newCapital = activeOp.kineticCapital - tile.price;
+    const updatedBoard = board.map(b => b.id === tile.id ? { ...b, ownerId: activeOp.operatorID } : b);
+    const updatedOps = operators.map((op, idx) => idx === activeOperatorIndex ? { ...op, kineticCapital: newCapital, ownedAssets: [...op.ownedAssets, tile.id] } : op);
+
+    setBoard(updatedBoard);
+    setOperators(updatedOps);
+    setTurnState("decided");
+    addLedger(`${activeOp.name} purchased ${tile.name} for $${tile.price} KC.`);
+    saveGame(updatedBoard, updatedOps, activeOperatorIndex, turnCount, ledger);
   };
 
-  const cardIcon = (tile: PropertyState) => tile.id.startsWith("chance") ? <Sparkles size={15} /> : tile.id.startsWith("chest") ? <ShoppingBag size={15} /> : tile.group === "railroads" ? <TrainFront size={15} /> : tile.group === "utilities" ? <Zap size={15} /> : tile.group === "parks" ? <Waves size={15} /> : <Building2 size={15} />;
-  const winner = game.winner ? game.players.find((player) => player.id === game.winner) : null;
+  const handleUpgradeProperty = (tileId: number) => {
+    const tile = board.find(b => b.id === tileId);
+    if (!tile || tile.ownerId !== activeOp.operatorID) return;
 
-  if (game.phase === "setup") {
-    return null;
-  }
+    if (tile.solarNodes < 4) {
+      if (activeOp.kineticCapital < tile.solarCost) {
+        addLedger(`Insufficient Kinetic Capital to deploy a Solar Node ($${tile.solarCost} KC required).`);
+        return;
+      }
+      const newCapital = activeOp.kineticCapital - tile.solarCost;
+      const updatedBoard = board.map(b => b.id === tileId ? { ...b, solarNodes: b.solarNodes + 1 } : b);
+      const updatedOps = operators.map((op, idx) => idx === activeOperatorIndex ? { ...op, kineticCapital: newCapital } : op);
+      setBoard(updatedBoard);
+      setOperators(updatedOps);
+      addLedger(`${activeOp.name} deployed Solar Node #${tile.solarNodes + 1} on ${tile.name} for $${tile.solarCost} KC.`);
+      saveGame(updatedBoard, updatedOps, activeOperatorIndex, turnCount, ledger);
+    } else if (tile.solarNodes === 4 && !tile.hasApexCommandCenter) {
+      if (activeOp.kineticCapital < tile.solarCost * 2) {
+        addLedger(`Insufficient Kinetic Capital for Master Command Center ($${tile.solarCost * 2} KC required).`);
+        return;
+      }
+      const newCapital = activeOp.kineticCapital - (tile.solarCost * 2);
+      const updatedBoard = board.map(b => b.id === tileId ? { ...b, solarNodes: 4, hasApexCommandCenter: true } : b);
+      const updatedOps = operators.map((op, idx) => idx === activeOperatorIndex ? { ...op, kineticCapital: newCapital } : op);
+      setBoard(updatedBoard);
+      setOperators(updatedOps);
+      addLedger(`${activeOp.name} upgraded ${tile.name} to a Master Command Center!`);
+      saveGame(updatedBoard, updatedOps, activeOperatorIndex, turnCount, ledger);
+    }
+  };
+
+  const handleEndTurn = () => {
+    const nextIndex = (activeOperatorIndex + 1) % operators.length;
+    const nextTurnCount = nextIndex === 0 ? turnCount + 1 : turnCount;
+    setActiveOperatorIndex(nextIndex);
+    setTurnCount(nextTurnCount);
+    setDiceResult(null);
+    setTurnState("rolled");
+    setActiveModalCard(null);
+    saveGame(board, operators, nextIndex, nextTurnCount, ledger);
+  };
+
+  useEffect(() => {
+    const op = operators[activeOperatorIndex];
+    if (op && op.isAI) {
+      setTurnState("waiting");
+      if (aiTimerRef.current !== null) window.clearTimeout(aiTimerRef.current);
+      aiTimerRef.current = window.setTimeout(() => {
+        aiTimerRef.current = null;
+        executeTurnMovement(activeOperatorIndex, board, operators);
+        setTimeout(() => {
+          handleEndTurn();
+        }, 900);
+      }, 900);
+    }
+    return () => {
+      if (aiTimerRef.current !== null) {
+        window.clearTimeout(aiTimerRef.current);
+      }
+    };
+  }, [activeOperatorIndex, operators]);
 
   return (
-    <main className="toronto-game-shell">
-      <header className="toronto-topbar">
-        <Link href="/" className="toronto-back-link"><ArrowLeft size={16} /> PacingChess</Link>
-        <div className="toronto-wordmark"><img className="toronto-game-logo" src={PACINGPOLY_LOGO} alt="PacingPoly" /><span className="toronto-edition-label">TORONTO EDITION</span></div>
-        <span className="toronto-offline-badge">OFFLINE MODE</span>
+    <main className="gta-game-shell">
+      <header className="gta-topbar">
+        <Link href="/" className="gta-back-link"><ArrowLeft size={16} /> PacinGame Hub</Link>
+        <div className="gta-wordmark">
+          <img className="gta-logo-img" src={PACINGPOLY_LOGO} alt="PacinPoly Logo" />
+          <span>PACINPOLY <b>GTA EDITION</b></span>
+        </div>
+        <button type="button" className="gta-setup-btn" onClick={() => setSetupMode(!setupMode)}>
+          {setupMode ? "Close Setup" : "New Simulation"}
+        </button>
       </header>
 
-      <section className="toronto-hero">
-        <div><p className="toronto-kicker"><MapPin size={15} /> An original Toronto property game</p><h1>Own the 6ix.</h1><p>Build a landmark portfolio, collect rent, and outlast the competition from the lakefront to the suburbs.</p></div>
-        <button type="button" className="toronto-reset-button" onClick={startNewGame}><RotateCcw size={16} /> New city game</button>
+      {setupMode ? (
+        <section className="gta-setup-modal">
+          <div className="gta-setup-card">
+            <h2>Select Your Operator Token</h2>
+            <p>Choose your token to initialize the 40-node GTA real-estate grid with $1,500 KC starting capital.</p>
+            <div className="token-grid">
+              {TOKENS.map(t => (
+                <button
+                  key={t.id}
+                  type="button"
+                  className={`token-option ${chosenToken === t.id ? "selected" : ""}`}
+                  onClick={() => setChosenToken(t.id)}
+                >
+                  <span className="token-emoji">{t.emoji}</span>
+                  <strong>{t.name}</strong>
+                  <small>{t.description}</small>
+                </button>
+              ))}
+            </div>
+            <button type="button" className="gta-primary-btn" onClick={startNewGame}>
+              Launch Simulation ($1,500 KC)
+            </button>
+          </div>
+        </section>
+      ) : null}
+
+      <section className="gta-hero">
+        <div className="gta-hero-badge"><Sparkles size={14} /> Operational Real-Estate Engine</div>
+        <h1>OWN THE <span>6IX.</span></h1>
+        <p>Deploy Solar Nodes, command transit stations, extract Kinetic Capital, and outmaneuver rival operators across Greater Toronto.</p>
       </section>
 
-      <section className="toronto-layout">
-        <div className="toronto-board-panel">
-          <div className="toronto-board-header"><div><p className="toronto-kicker">City map</p><h2>PacingPoly Toronto Board</h2></div><span className="toronto-round-pill">Turn {game.log.length}</span></div>
-          <div className="toronto-board-grid" aria-label="Toronto Trade game board">
-            {game.properties.map((tile, index) => {
-              const occupants = game.players.filter((player) => player.position === index && player.active);
-              const owner = tile.owner ? game.players.find((player) => player.id === tile.owner) : null;
-              return <button key={`${tile.id}-${index}`} type="button" className={`toronto-tile group-${tile.group} ${selectedTile === index ? "is-selected" : ""}`} onClick={() => setSelectedTile(index)}>
-                <span className="tile-color-bar" style={{ backgroundColor: tile.colorHex }} />
-                <span className="tile-icon">{cardIcon(tile)}</span>
-                <strong>{tile.name}</strong>
-                <small>{tile.subtitle}</small>
-                {tile.price > 0 && <span className="tile-price">{money(tile.price)}</span>}
-                {owner && <span className="tile-owner" style={{ backgroundColor: PLAYER_META[owner.id].color }}>{owner.id === "you" ? "YOU" : owner.name.replace(" AI", "")}</span>}
-                {occupants.length > 0 && <span className="tile-tokens">{occupants.map((player) => tokenMap[player.tokenId]?.emoji).join("")}</span>}
-              </button>;
+      <section className="gta-layout">
+        <div className="gta-board-container">
+          <div className="gta-board-header">
+            <span>PACINPOLY 40-NODE GRID</span>
+            <span className="turn-badge">SIMULATION TURN {turnCount}</span>
+          </div>
+
+          <div className="gta-tiles-grid">
+            {board.map((tile) => {
+              const occupants = operators.filter(o => o.currentPosition === tile.id);
+              const owner = operators.find(o => o.operatorID === tile.ownerId);
+              const isSelected = selectedTileId === tile.id;
+
+              return (
+                <div
+                  key={tile.id}
+                  onClick={() => setSelectedTileId(tile.id)}
+                  className={`gta-tile cat-${tile.category} ${isSelected ? "selected" : ""}`}
+                >
+                  <div className="tile-top-row">
+                    <span className="tile-id">#{tile.id}</span>
+                    {tile.price > 0 && <span className="tile-price">${tile.price}</span>}
+                  </div>
+                  <h3 className="tile-name">{tile.name}</h3>
+                  <p className="tile-subtitle">{tile.subtitle}</p>
+
+                  {owner && (
+                    <div className="tile-owner-badge" style={{ borderColor: owner.operatorID === "human" ? "#ff6600" : "#444" }}>
+                      Owned by {owner.name}
+                    </div>
+                  )}
+
+                  {tile.solarNodes > 0 && (
+                    <div className="tile-upgrades">
+                      {tile.hasApexCommandCenter ? (
+                        <span className="upgrade-tag apex">★ Master Command</span>
+                      ) : (
+                        <span className="upgrade-tag solar">⚡ {tile.solarNodes} Solar Node{tile.solarNodes > 1 ? "s" : ""}</span>
+                      )}
+                    </div>
+                  )}
+
+                  {occupants.length > 0 && (
+                    <div className="tile-occupants">
+                      {occupants.map(o => (
+                        <span key={o.operatorID} className="occupant-token" title={o.name}>{o.tokenEmoji}</span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
             })}
           </div>
-          <div className="toronto-board-legend"><span><i className="legend-dot downtown" />Downtown</span><span><i className="legend-dot neighborhood" />Neighborhoods</span><span><i className="legend-dot suburbs" />Suburbs</span><span><i className="legend-dot parks" />Parks</span></div>
         </div>
 
-        <aside className="toronto-sidebar">
-          <section className="toronto-status-card">
-            <div className="toronto-status-heading"><span className="toronto-turn-dot" style={{ background: game.turn === 0 ? "#e53e3e" : PLAYER_META[game.players[game.turn]?.id ?? "you"].color }} />{aiThinking ? "AI is taking a city tour…" : game.turn === 0 ? "Your turn" : `${game.players[game.turn]?.name}'s turn`}</div>
-            <div className="toronto-dice-row"><div className="die">{game.dice[0] || "–"}</div><div className="die">{game.dice[1] || "–"}</div><button type="button" className="toronto-roll-button" onClick={rollDice} disabled={!humanTurn}><Dice5 size={18} /> Roll dice</button></div>
-            <p className="toronto-landing"><MapPin size={14} /> Last stop: <strong>{game.lastLanding}</strong></p>
-            {pendingTile && <div className="toronto-purchase-card"><p><ShoppingBag size={16} /> Available to buy</p><strong>{pendingTile.name}</strong><span>{pendingTile.subtitle} · {money(pendingTile.price)}</span><div><button type="button" className="toronto-buy" onClick={buyPending}>Buy property</button><button type="button" className="toronto-pass" onClick={passPurchase}>Pass</button></div></div>}
-            <button type="button" className="toronto-end-button" onClick={endTurn} disabled={!humanDecisionTurn || Boolean(pendingTile)}><ChevronRight size={17} /> End turn</button>
-          </section>
+        <div className="gta-sidebar">
+          <div className="gta-control-panel">
+            <div className="panel-header">
+              <span className={`op-dot ${activeOp.isAI ? "ai" : "human"}`} />
+              <h3>{activeOp.name}'s Turn</h3>
+              <span className="op-capital">${activeOp.kineticCapital} KC</span>
+            </div>
 
-          <section className="toronto-selected-card"><div className="toronto-selected-heading">{cardIcon(activeTile)}<span>Selected tile</span></div><h3>{activeTile.name}</h3><p>{activeTile.subtitle}</p>{activeTile.price > 0 && <div className="tile-stats"><span><b>Price</b>{money(activeTile.price)}</span><span><b>Base rent</b>{money(activeTile.rent[0] ?? 0)}</span><span><b>Group</b>{activeTile.group}</span></div>}<p className="toronto-rule-note"><CircleHelp size={14} /> Properties can be purchased when you land on an unowned site. Rent is paid automatically.</p></section>
+            <div className="dice-display-box">
+              {diceResult ? (
+                <div className="dice-rolls">
+                  <span className="dice-die">🎲 {diceResult[0]}</span>
+                  <span className="dice-die">🎲 {diceResult[1]}</span>
+                  <span className="dice-sum">Total: {diceResult[0] + diceResult[1]}</span>
+                </div>
+              ) : (
+                <p className="dice-prompt">Ready to roll the dice and advance across the 40-node grid.</p>
+              )}
+            </div>
 
-          <section className="toronto-player-card"><div className="toronto-selected-heading"><Trophy size={16} /><span>City standings</span></div>{game.players.map((player) => <div className={`toronto-player-row ${player.id === "you" ? "is-you" : ""}`} key={player.id}><span className="player-token" style={{ background: PLAYER_META[player.id].color }}>{tokenMap[player.tokenId]?.emoji}</span><span><b>{player.name}</b><small>{player.owned.length} properties</small></span><strong>{money(player.cash)}</strong></div>)}</section>
+            <div className="panel-actions">
+              {!activeOp.isAI && (
+                <>
+                  <button
+                    type="button"
+                    className="gta-primary-btn roll-btn"
+                    onClick={handleRollDice}
+                    disabled={turnState === "waiting"}
+                  >
+                    <Dice5 size={18} /> Roll Dice & Move
+                  </button>
+                  {selectedTile.price > 0 && !selectedTile.ownerId && activeOp.kineticCapital >= selectedTile.price && (
+                    <button type="button" className="gta-action-btn buy-btn" onClick={handleBuyProperty}>
+                      Acquire Property (${selectedTile.price} KC)
+                    </button>
+                  )}
+                  {selectedTile.ownerId === activeOp.operatorID && selectedTile.category !== "transit" && selectedTile.category !== "utility" && (
+                    <button type="button" className="gta-action-btn upgrade-btn" onClick={() => handleUpgradeProperty(selectedTile.id)}>
+                      {selectedTile.solarNodes < 4 ? `Deploy Solar Node ($${selectedTile.solarCost} KC)` : selectedTile.hasApexCommandCenter ? "Max Upgraded" : `Upgrade to Master Command ($${selectedTile.solarCost * 2} KC)`}
+                    </button>
+                  )}
+                  <button type="button" className="gta-secondary-btn" onClick={handleEndTurn}>
+                    End Turn
+                  </button>
+                </>
+              )}
+              {activeOp.isAI && (
+                <div className="ai-waiting-notice">
+                  <span className="spinner-dot" /> AI Operator {activeOp.name} is executing strategy...
+                </div>
+              )}
+            </div>
+          </div>
 
-          <section className="toronto-log-card"><div className="toronto-selected-heading"><Banknote size={16} /><span>City ledger</span></div><div className="toronto-log">{game.log.map((entry, index) => <p key={`${entry}-${index}`}>{entry}</p>)}</div></section>
-        </aside>
+          <div className="gta-selected-inspector">
+            <h4>Selected Node: {selectedTile.name}</h4>
+            <p>{selectedTile.subtitle}</p>
+            {selectedTile.price > 0 && (
+              <div className="inspector-stats">
+                <span>Acquisition Cost: <b>${selectedTile.price} KC</b></span>
+                <span>Base Rent: <b>${selectedTile.baseRent} KC</b></span>
+                {selectedTile.ownerId ? (
+                  <span>Owner: <b>{operators.find(o => o.operatorID === selectedTile.ownerId)?.name}</b></span>
+                ) : (
+                  <span className="unowned">Status: Unowned</span>
+                )}
+              </div>
+            )}
+          </div>
+
+          <div className="gta-standings-card">
+            <h4>Operator Standings ($KC)</h4>
+            <div className="standings-list">
+              {operators.map(op => (
+                <div key={op.operatorID} className={`standing-row ${op.operatorID === activeOp.operatorID ? "active" : ""}`}>
+                  <span>{op.tokenEmoji} <b>{op.name}</b></span>
+                  <span>${op.kineticCapital} KC</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="gta-ledger-card">
+            <h4>Simulation Ledger</h4>
+            <div className="ledger-scroll">
+              {ledger.map((entry, i) => (
+                <p key={i}>• {entry}</p>
+              ))}
+            </div>
+          </div>
+        </div>
       </section>
 
-      <section className="toronto-token-panel"><div><p className="toronto-kicker">Choose your token</p><h2>{tokenMap[human.tokenId]?.name ?? "Toronto token"}</h2><p>{tokenMap[human.tokenId]?.description}</p><div className="toronto-token-choices">{TOKENS.map((token) => <button key={token.id} type="button" className={`toronto-token-choice ${human.tokenId === token.id ? "is-selected" : ""}`} onClick={() => { setSelectedToken(token.id); setGame(createInitialGame(token.id)); }} aria-label={`Play as ${token.name}`}><span>{token.emoji}</span><small>{token.name}</small></button>)}</div></div><div className="toronto-token-display">{tokenMap[human.tokenId]?.emoji}</div></section>
-
-      {game.phase === "finished" && winner && <div className="toronto-finish-overlay"><div className="toronto-finish-card"><Trophy size={38} /><p className="toronto-kicker">City champion</p><h2>{winner.name} owns the 6ix!</h2><p>Start a new PacingPoly city game to trade landmarks again.</p><button type="button" className="toronto-roll-button" onClick={startNewGame}>Play again</button></div></div>}
+      {activeModalCard && (
+        <div className="tactical-modal-overlay">
+          <div className="tactical-modal">
+            <h3>Tactical Card Drawn</h3>
+            <p className="card-text">"{activeModalCard.description}"</p>
+            <button type="button" className="gta-primary-btn" onClick={() => setActiveModalCard(null)}>
+              Acknowledge & Continue
+            </button>
+          </div>
+        </div>
+      )}
 
       <ProductionCredit />
     </main>
