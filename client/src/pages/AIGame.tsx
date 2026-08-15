@@ -8,7 +8,8 @@ import { toast } from "sonner";
 import { Chess } from "chess.js";
 import { sounds } from "@/lib/sounds";
 import { PACICHESS_LOGO } from "@/const";
-import { readPacingStorage } from "../../../shared/storage";
+import { readPacingStorage, writePacingStorage } from "../../../shared/storage";
+import { PIECE_STYLES, DEFAULT_PIECE_STYLE, type PieceStyleId, type PieceStyleOption } from "../../../shared/pieceStyles";
 
 const accessStorageSuffix = (code: string) => `ai:${code}:seat`;
 
@@ -20,6 +21,19 @@ export default function AIGame() {
   const [selected, setSelected] = useState<string | null>(null);
   const [animatingMove, setAnimatingMove] = useState<{ from: string; to: string } | null>(null);
   const [promotionData, setPromotionData] = useState<{ from: string; to: string } | null>(null);
+  const [pieceStyle, setPieceStyle] = useState<PieceStyleId>(() => {
+    try {
+      return (readPacingStorage(window.localStorage, "piece:style") as PieceStyleId) ?? DEFAULT_PIECE_STYLE;
+    } catch {
+      return DEFAULT_PIECE_STYLE;
+    }
+  });
+
+  useEffect(() => {
+    try {
+      writePacingStorage(window.localStorage, "piece:style", pieceStyle);
+    } catch {}
+  }, [pieceStyle]);
   const utils = trpc.useUtils();
 
   const gameQuery = trpc.ai.get.useQuery(
@@ -173,12 +187,30 @@ export default function AIGame() {
             {yourTurn && <span className="turn-tag">YOUR TURN</span>}
           </div>
 
+          <div className="piece-style-selector-bar" aria-label="Piece style selector">
+            <span className="style-label">Piece Design:</span>
+            <div className="style-buttons">
+              {Object.values(PIECE_STYLES).map((style: PieceStyleOption) => (
+                <button
+                  key={style.id}
+                  type="button"
+                  className={`style-btn ${pieceStyle === style.id ? "is-active" : ""}`}
+                  onClick={() => setPieceStyle(style.id)}
+                  title={style.description}
+                >
+                  {style.name}
+                </button>
+              ))}
+            </div>
+          </div>
+
           <ChessBoard
             fen={game.fen}
             orientation={game.playerColor === "black" ? "black" : "white"}
             selected={selected}
             onSquareClick={handleSquareClick}
             disabled={!yourTurn || moveMutation.isPending}
+            pieceStyle={pieceStyle}
           />
 
           {!matchComplete && <MoveSuggestions fen={game.fen} disabled={!yourTurn || moveMutation.isPending} />}

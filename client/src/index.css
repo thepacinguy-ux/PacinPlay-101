@@ -179,3 +179,76 @@
 @keyframes production-credit-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .production-marquee-track { animation: none; } }
 @media (max-width: 600px) { .production-credit { min-height: 2.9rem; margin-top: 1rem; } .production-credit-logo-wrap { width: 2.75rem; height: 2.75rem; } .production-credit-logo { width: 2.15rem; height: 2.15rem; } .production-marquee-track { font-size: .62rem; letter-spacing: .05em; gap: 1.25rem; } }
+
+/* Piece Style Selector Bar */
+.piece-style-selector-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #111;
+  color: #fff;
+  padding: 0.5rem 0.8rem;
+  border-radius: 6px;
+  border: 2px solid #000;
+  margin-bottom: 0.8rem;
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  box-shadow: 3px 3px 0px #ff6600;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.style-label {
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #ff8a33;
+}
+
+.style-buttons {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.style-btn {
+  background: #222;
+  color: #ccc;
+  border: 1px solid #444;
+  padding: 0.3rem 0.6rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.style-btn:hover {
+  background: #333;
+  color: #fff;
+  border-color: #ff6600;
+}
+
+.style-btn.is-active {
+  background: #ff6600;
+  color: #fff;
+  border-color: #fff;
+  box-shadow: 2px 2px 0px #000;
+}
+
+@media (max-width: 480px) {
+  .piece-style-selector-bar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .style-buttons {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .style-btn {
+    flex: 1;
+    text-align: center;
+    padding: 0.35rem 0.2rem;
+    font-size: 0.7rem;
+  }
+}

@@ -8,6 +8,7 @@ import ProductionCredit from "@/components/ProductionCredit";
 import { sounds } from "@/lib/sounds";
 import { getAIMove, OPPONENTS, resolveOpponentId, type OpponentId } from "../../../shared/aiEngine";
 import { readPacingStorage, writePacingStorage } from "../../../shared/storage";
+import { PIECE_STYLES, DEFAULT_PIECE_STYLE, type PieceStyleId, type PieceStyleOption } from "../../../shared/pieceStyles";
 import { PACICHESS_LOGO } from "@/const";
 
  type PlayerColor = "white" | "black";
@@ -25,6 +26,7 @@ type PersistedMatch = {
 };
 
 const STORAGE_SUFFIX = "offline:practice";
+const STYLE_STORAGE_SUFFIX = "piece:style";
 const AI_DELAY_MS = 1100;
 
 function cap(value: string) {
@@ -118,6 +120,19 @@ export default function OfflineGame() {
   const [promotionData, setPromotionData] = useState<{ from: string; to: string } | null>(null);
   const [aiThinking, setAiThinking] = useState(false);
   const [showSetup, setShowSetup] = useState(!savedMatch);
+  const [pieceStyle, setPieceStyle] = useState<PieceStyleId>(() => {
+    try {
+      return (readPacingStorage(window.localStorage, STYLE_STORAGE_SUFFIX) as PieceStyleId) ?? DEFAULT_PIECE_STYLE;
+    } catch {
+      return DEFAULT_PIECE_STYLE;
+    }
+  });
+
+  useEffect(() => {
+    try {
+      writePacingStorage(window.localStorage, STYLE_STORAGE_SUFFIX, pieceStyle);
+    } catch {}
+  }, [pieceStyle]);
   const aiTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const board = useMemo(() => new Chess(fen), [fen]);
@@ -282,7 +297,24 @@ export default function OfflineGame() {
         <div className="game-stage">
           <div className="players-strip" aria-label="Players"><PlayerBadge color={playerColor} active={yourTurn} label="You" /><span className="versus">VS</span><PlayerBadge color={playerColor === "white" ? "black" : "white"} active={aiThinking} label={opponentProfile.name} /></div>
           <div className={`status-ribbon ${matchComplete ? "status-complete" : yourTurn ? "status-your-turn" : ""}`}><span className="status-orb" /><strong>{matchComplete ? result : aiThinking ? `${opponentProfile.name} is thinking…` : "Your turn"}</strong>{yourTurn && <span className="turn-tag">YOUR TURN</span>}</div>
-          <ChessBoard fen={fen} orientation={playerColor} selected={selected} onSquareClick={handleSquareClick} disabled={!yourTurn || aiThinking || matchComplete} />
+          <div className="piece-style-selector-bar" aria-label="Piece style selector">
+            <span className="style-label">Piece Design:</span>
+            <div className="style-buttons">
+              {Object.values(PIECE_STYLES).map((style: PieceStyleOption) => (
+                <button
+                  key={style.id}
+                  type="button"
+                  className={`style-btn ${pieceStyle === style.id ? "is-active" : ""}`}
+                  onClick={() => setPieceStyle(style.id)}
+                  title={style.description}
+                >
+                  {style.name}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <ChessBoard fen={fen} orientation={playerColor} selected={selected} onSquareClick={handleSquareClick} disabled={!yourTurn || aiThinking || matchComplete} pieceStyle={pieceStyle} />
 
           {!matchComplete && <MoveSuggestions fen={fen} disabled={!yourTurn || aiThinking} />}
 

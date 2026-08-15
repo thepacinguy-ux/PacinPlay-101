@@ -186,4 +186,12 @@
 - [x] Update automated Vitest specs, server routing, and standalone offline artifact generation.
 - [x] Verify mobile/desktop layouts, selector options, and deliver the final PacingChess checkpoint.
 - [x] Migrate localStorage namespaces from `pacichess:*` to `pacingchess:*` with backward-compatible reads for existing saved games.
-- [ ] Save a final PacingChess checkpoint and deliver the updated version.
+- [x] Save a final PacingChess checkpoint and deliver the updated version.
+
+## Crash Fix & 3 Selectable Piece Designs
+
+- [x] Diagnose and fix the recent gameplay crash in offline and online matches.
+- [x] Implement 3 distinct selectable chess-piece design themes (e.g., Solid SVG Silhouettes, Classic Minimalist Glyphs, and High-Contrast Bold Outlines).
+- [x] Add a piece-design selector control on practice and match screens with local storage persistence.
+- [x] Rebuild the standalone offline artifact supporting all 3 piece designs.
+- [x] Run automated tests, build verification, and mobile screenshot checks.

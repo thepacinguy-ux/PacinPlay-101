@@ -2,6 +2,8 @@ import { Chess, type Square } from "chess.js";
 import { useMemo } from "react";
 import ChessPiece from "./ChessPiece";
 
+import type { PieceStyleId } from "../../../shared/pieceStyles";
+
 type ChessBoardProps = {
   fen: string;
   orientation: "white" | "black";
@@ -9,9 +11,10 @@ type ChessBoardProps = {
   animatingMove?: { from: string; to: string } | null;
   onSquareClick: (square: string) => void;
   disabled: boolean;
+  pieceStyle?: PieceStyleId;
 };
 
-export default function ChessBoard({ fen, orientation, selected, animatingMove, onSquareClick, disabled }: ChessBoardProps) {
+export default function ChessBoard({ fen, orientation, selected, animatingMove, onSquareClick, disabled, pieceStyle = "solid" }: ChessBoardProps) {
   const { board, legalTargets, captureTargets, checkedKing } = useMemo(() => {
     try {
       const chess = new Chess(fen);
@@ -68,7 +71,7 @@ export default function ChessBoard({ fen, orientation, selected, animatingMove, 
                 {isTarget && <span className={`legal-dot ${isCaptureTarget ? "capture-dot" : ""}`} aria-hidden="true" />}
                 {piece && (
                   <span className={`board-piece ${piece.color === "w" ? "white-piece" : "black-piece"}`} data-piece={piece.type} data-color={piece.color}>
-                    <ChessPiece type={piece.type} color={piece.color} />
+                    <ChessPiece type={piece.type} color={piece.color} pieceStyle={pieceStyle} />
                   </span>
                 )}
               </button>
