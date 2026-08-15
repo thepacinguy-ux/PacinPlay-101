@@ -52,8 +52,8 @@ export default function PacinGameHub() {
             <span className="card-tag">TORONTO EDITION</span>
             <img src={PACINGPOLY_LOGO} alt="PacingPoly" style={{ width: "28px", height: "28px", borderRadius: "6px" }} />
           </div>
-          <h2>PacingPoly</h2>
-          <p>An original Toronto property-trading game featuring the CN Tower, Kensington Market, GO stations, event cards, and custom tokens.</p>
+          <h2>PacinPoly: GTA Edition</h2>
+          <p>The 40-node Greater Toronto Area operational real-estate engine. Deploy Solar Nodes, manage Kinetic Capital ($KC), and command transit hubs.</p>
           <button type="button" className="hub-launch-btn toronto-btn" onClick={() => navigate("/toronto")}>
             <MapPin size={18} /> Open PacingPoly <ArrowUpRight size={18} />
           </button>

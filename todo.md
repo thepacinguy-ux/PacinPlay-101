@@ -234,9 +234,9 @@
 - [x] Verify responsive layout, test MyMy123 rally loops, and save checkpoint.
 
 ## PacinPoly: GTA Edition (Economic Engine Upgrade)
-- [ ] Upgrade currency from Dollars to Kinetic Capital ($KC) with $1,500 KC starting capital.
-- [ ] Replace Jail with `The Mental Sludge` (Node 10), Free Parking with `The Macro State` (Node 20), and Go To Jail with `System Overload` (Node 30).
-- [ ] Implement the 40-node circular board structure featuring Sovereign Properties, Transit Nodes (`Union Station`, `Square One GO`, `Goreway GO`, `Markham GO`), Utilities (`The 6-Panel Ryobi Solar Array`, `The Kinetic PA & Audio Matrix`), and Apex Tier properties (`The Hotboxed Broadcast Center`, `Arrow Glasgow Photo Studios`).
-- [ ] Implement property upgrade logic: Solar Nodes (1-4) and Master Command Center (Apex Tier).
-- [ ] Implement Tactical Cards (reward, penalty, movement) replacing Chance and Community Chest.
-- [ ] Update Hub (`/`), hosted route (`/toronto`), standalone artifact builder, and tests for PacinPoly: GTA Edition.
+- [x] Upgrade currency from Dollars to Kinetic Capital ($KC) with $1,500 KC starting capital.
+- [x] Replace Jail with `The Mental Sludge` (Node 10), Free Parking with `The Macro State` (Node 20), and Go To Jail with `System Overload` (Node 30).
+- [x] Implement the 40-node circular board structure featuring Sovereign Properties, Transit Nodes (`Union Station`, `Square One GO`, `Goreway GO`, `Markham GO`), Utilities (`The 6-Panel Ryobi Solar Array`, `The Kinetic PA & Audio Matrix`), and Apex Tier properties (`The Hotboxed Broadcast Center`, `Arrow Glasgow Photo Studios`).
+- [x] Implement property upgrade logic: Solar Nodes (1-4) and Master Command Center (Apex Tier).
+- [x] Implement Tactical Cards (reward, penalty, movement) replacing Chance and Community Chest.
+- [x] Update Hub (`/`), hosted route (`/toronto`), standalone artifact builder, and tests for PacinPoly: GTA Edition.
