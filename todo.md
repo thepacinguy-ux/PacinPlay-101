@@ -295,3 +295,9 @@
 - [x] Add customizable emoji avatar selector for players and AI operators.
 - [x] Brighten the PacinPoly 2D board and enhance token contrast.
 - [x] Verify game flow, tests, and save checkpoint.
+
+## MyMy123 Progressive Level and Speed Scaling
+- [x] Implement level scaling based on streak (Level 1: 0–2 correct, Level 2: 3–5, Level 3: 6–8, Level 4+: 9+).
+- [x] Scale AI response speed dynamically as level increases (faster reaction times at higher levels).
+- [x] Display current level and speed tier in the MyMy123 scoreboard.
+- [x] Run automated tests, production build, and save checkpoint.

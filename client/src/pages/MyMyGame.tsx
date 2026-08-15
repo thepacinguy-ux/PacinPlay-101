@@ -3,7 +3,7 @@ import { Link } from "wouter";
 import { ArrowLeft, Zap, Trophy, RotateCcw, Volume2, VolumeX, ShieldAlert, Sparkles } from "lucide-react";
 import { MYMY123_HUB_ART } from "@/const";
 import ProductionCredit from "@/components/ProductionCredit";
-import { MODE_CONFIG, ROUND_GOAL, type GameMode } from "@shared/mymy123";
+import { MODE_CONFIG, ROUND_GOAL, getAmayaDelayMs, getPacingLevel, type GameMode } from "@shared/mymy123";
 
 type GameReport = {
   result: "success" | "failure";
@@ -12,6 +12,8 @@ type GameReport = {
   achieved: string;
   failed: string;
   streak: number;
+  level: number;
+  speedLabel: string;
 };
 export default function MyMyGame() {
   const [mode, setMode] = useState<GameMode>(2);
@@ -113,6 +115,7 @@ export default function MyMyGame() {
   };
 
   const activeMode = MODE_CONFIG[mode];
+  const pacingLevel = getPacingLevel(currentStreak);
 
   const resetGame = (nextMode: GameMode = mode) => {
     if (aiTimerRef.current !== null) {
@@ -127,7 +130,8 @@ export default function MyMyGame() {
     setLastInput(null);
     setAiThinking(false);
     setReport(null);
-    setStatusMessage(`Amaya says 1. Choose ${config.getPlayerTarget(1)}.`);
+    const resetLevel = getPacingLevel(0);
+    setStatusMessage(`Amaya says 1. Choose ${config.getPlayerTarget(1)}. Level ${resetLevel.level} · ${resetLevel.speedLabel}.`);
     setGameActive(true);
   };
 
@@ -162,6 +166,8 @@ export default function MyMyGame() {
         achieved: currentStreak > 0 ? `You completed ${currentStreak} correct response${currentStreak === 1 ? "" : "s"} before the mistake.` : "You identified the response lane and can restart with a clean sequence.",
         failed: reason,
         streak: currentStreak,
+        level: pacingLevel.level,
+        speedLabel: pacingLevel.speedLabel,
       });
       setCurrentStreak(0);
       setAmayaNumber(1);
@@ -188,6 +194,8 @@ export default function MyMyGame() {
         achieved: `You matched the ${activeMode.instruction.toLowerCase()} and maintained the sequence through the finish line.`,
         failed: "Nothing failed in this round. The 4 trap stayed untouched.",
         streak: newStreak,
+        level: getPacingLevel(newStreak).level,
+        speedLabel: getPacingLevel(newStreak).speedLabel,
       });
       return;
     }
@@ -195,9 +203,10 @@ export default function MyMyGame() {
     const nextAmaya = activeMode.getNextAmaya(amayaNumber);
     setIsPlayerTurn(false);
     setAiThinking(true);
-    setStatusMessage("Amaya is preparing the next call…");
+    const nextLevel = getPacingLevel(newStreak);
+    setStatusMessage(`Amaya is preparing the next call… Level ${nextLevel.level} · ${nextLevel.speedLabel}.`);
 
-    const delay = 650 + Math.floor(Math.random() * 650);
+    const delay = getAmayaDelayMs(newStreak, Math.random());
     aiTimerRef.current = window.setTimeout(() => {
       aiTimerRef.current = null;
       setAiThinking(false);
@@ -205,7 +214,8 @@ export default function MyMyGame() {
       playSuccessSound();
       setAmayaNumber(nextAmaya);
       setIsPlayerTurn(true);
-      setStatusMessage(`Amaya says ${nextAmaya}. Choose ${activeMode.getPlayerTarget(nextAmaya)}.`);
+      const liveLevel = getPacingLevel(newStreak);
+      setStatusMessage(`Amaya says ${nextAmaya}. Choose ${activeMode.getPlayerTarget(nextAmaya)}. Level ${liveLevel.level} · ${liveLevel.speedLabel}.`);
     }, delay);
   };
 
@@ -242,10 +252,15 @@ export default function MyMyGame() {
       </section>
 
       <section className="mymy-arena">
-        <div className="mymy-scoreboard">
+          <div className="mymy-scoreboard">
           <div className="score-box">
             <span className="score-label">Current Streak</span>
             <span className="score-value">{currentStreak}</span>
+          </div>
+          <div className="score-box level-box">
+            <span className="score-label"><Zap size={13} /> Level {pacingLevel.level}</span>
+            <span className="score-value level-value">{pacingLevel.speedLabel}</span>
+            <small>{pacingLevel.label}</small>
           </div>
           <div className="score-box best">
             <span className="score-label"><Trophy size={13} /> Best Streak</span>
@@ -321,11 +336,12 @@ export default function MyMyGame() {
           <section className={`mymy-report ${report.result}`} aria-live="assertive">
             <div className="mymy-report-heading"><span>{report.result === "success" ? "ROUND COMPLETE" : "ROUND REVIEW"}</span><strong>{report.heading}</strong></div>
             <p>{report.summary}</p>
+            <div className="mymy-level-callout"><Zap size={14} /><span>Reached Level {report.level} · {report.speedLabel} response window</span></div>
             <div className="mymy-report-grid">
               <div><small>ACHIEVED</small><span>{report.achieved}</span></div>
               <div><small>{report.result === "success" ? "PROTECTED" : "FAILED"}</small><span>{report.failed}</span></div>
             </div>
-            <div className="mymy-report-footer"><b>Final correct streak: {report.streak}</b><button type="button" onClick={() => resetGame()}>Run it again</button></div>
+            <div className="mymy-report-footer"><b>Final correct streak: {report.streak} · Level {report.level}</b><button type="button" onClick={() => resetGame()}>Run it again</button></div>
           </section>
         )}
       </section>

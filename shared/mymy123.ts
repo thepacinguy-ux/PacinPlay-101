@@ -9,6 +9,33 @@ export type ModeConfig = {
 
 export const ROUND_GOAL = 9;
 
+export type PacingLevel = {
+  level: number;
+  label: string;
+  speedLabel: string;
+  minDelayMs: number;
+  maxDelayMs: number;
+};
+
+const PACING_LEVELS: PacingLevel[] = [
+  { level: 1, label: "Warm-up", speedLabel: "Steady", minDelayMs: 760, maxDelayMs: 980 },
+  { level: 2, label: "Build", speedLabel: "Brisk", minDelayMs: 560, maxDelayMs: 760 },
+  { level: 3, label: "Pressure", speedLabel: "Fast", minDelayMs: 380, maxDelayMs: 560 },
+  { level: 4, label: "Overdrive", speedLabel: "Very fast", minDelayMs: 240, maxDelayMs: 380 },
+];
+
+export function getPacingLevel(streak: number): PacingLevel {
+  const safeStreak = Math.max(0, Math.floor(streak));
+  const levelIndex = Math.min(Math.floor(safeStreak / 3), PACING_LEVELS.length - 1);
+  return PACING_LEVELS[levelIndex];
+}
+
+export function getAmayaDelayMs(streak: number, randomUnit = 0.5): number {
+  const pacing = getPacingLevel(streak);
+  const normalizedRandom = Math.min(1, Math.max(0, randomUnit));
+  return Math.round(pacing.minDelayMs + (pacing.maxDelayMs - pacing.minDelayMs) * normalizedRandom);
+}
+
 export const nextForward = (number: number) => (number % 3) + 1;
 export const nextReverse = (number: number) => (number === 1 ? 3 : number - 1);
 

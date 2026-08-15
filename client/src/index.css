@@ -675,3 +675,18 @@
 .standing-avatar { display: inline-grid; place-items: center; width: 1.65rem; height: 1.65rem; border: 2px solid; border-radius: 50%; background: #ffffff; font-size: 1rem; flex: 0 0 auto; }
 .gta-game-shell .ledger-scroll { background: #f8fafc; border-color: #cbd5e1; color: #475569; }
 @media (max-width: 900px) { .avatar-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+
+/* MyMy123 progressive speed tiers */
+.mymy-scoreboard { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.score-box.level-box { border-color: #0ea5e9; background: #e0f2fe; color: #082f49; }
+.score-box.level-box .score-label { color: #0369a1; }
+.score-box.level-box .level-value { color: #0284c7; font-size: clamp(.82rem, 2.8vw, 1.2rem); text-transform: uppercase; letter-spacing: .04em; }
+.score-box.level-box small { color: #075985; font-size: .58rem; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
+.mymy-level-callout { display: flex; align-items: center; gap: .45rem; padding: .65rem .75rem; margin: .7rem 0; border: 2px solid #38bdf8; background: #e0f2fe; color: #075985; font-size: .75rem; font-weight: 900; text-transform: uppercase; letter-spacing: .04em; }
+.mymy-level-callout svg { flex: 0 0 auto; color: #0284c7; }
+@media (max-width: 600px) {
+  .mymy-scoreboard { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; }
+  .score-box.level-box .score-label { font-size: .5rem; }
+  .score-box.level-box .level-value { font-size: .75rem; }
+}
