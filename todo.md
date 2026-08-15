@@ -167,4 +167,4 @@
 - [x] Add the exact scrolling credit line to the bottom of menu screens.
 - [x] Show the PacinGuy Productions logo on the Home and offline practice menu surfaces.
 - [x] Embed the new logo and marquee in the standalone offline artifact.
-- [ ] Verify mobile and desktop rendering, run checks, save, and deliver the updated version.
+- [x] Verify mobile and desktop rendering, run checks, save, and deliver the updated version.
