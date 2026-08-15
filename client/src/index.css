@@ -593,3 +593,43 @@
   .mymy-player-row .mymy-pad-btn span { font-size: 2.35rem; }
   .mymy-trap-btn { width: 58%; }
 }
+
+
+/* MyMy123 modes and end-of-game review */
+.mymy-mode-panel { width: min(720px, 100%); margin: 0 auto 1rem; border: 2px solid #0f172a; background: #ffffff; box-shadow: 4px 4px 0 #0f172a; padding: .9rem 1rem; }
+.mymy-mode-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; color: #0f172a; font: 950 .7rem var(--font-display, Arial Black, sans-serif); letter-spacing: .15em; }
+.mymy-mode-heading small { color: #0284c7; font: 900 .68rem var(--font-body, Arial, sans-serif); letter-spacing: .04em; }
+.mymy-mode-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; margin-top: .7rem; }
+.mymy-mode-btn { display: grid; gap: .15rem; padding: .6rem .4rem; background: #f8fafc; border: 2px solid #cbd5e1; color: #0f172a; cursor: pointer; text-transform: uppercase; font-weight: 900; transition: transform .12s ease, border-color .12s ease, background .12s ease; }
+.mymy-mode-btn strong { font: 950 1.2rem var(--font-display, Arial Black, sans-serif); }
+.mymy-mode-btn span { font-size: .6rem; letter-spacing: .08em; }
+.mymy-mode-btn:hover { transform: translateY(-1px); border-color: #0ea5e9; }
+.mymy-mode-btn.is-active { background: #e0f2fe; border-color: #0ea5e9; box-shadow: 3px 3px 0 #0284c7; }
+.mymy-mode-instruction { display: flex; align-items: flex-start; gap: .45rem; margin: .75rem 0 0; color: #334155; font-size: .78rem; line-height: 1.45; }
+.mymy-mode-instruction svg { flex: 0 0 auto; color: #0284c7; margin-top: .1rem; }
+.mymy-report { margin-top: 1rem; border: 3px solid #0f172a; background: #f8fafc; color: #0f172a; padding: 1rem; box-shadow: 4px 4px 0 #0f172a; }
+.mymy-report.success { border-color: #0284c7; background: #e0f2fe; }
+.mymy-report.failure { border-color: #dc2626; background: #fff1f2; }
+.mymy-report-heading { display: grid; gap: .25rem; }
+.mymy-report-heading span { color: #0284c7; font-size: .63rem; font-weight: 950; letter-spacing: .16em; }
+.mymy-report.failure .mymy-report-heading span { color: #b91c1c; }
+.mymy-report-heading strong { font: 950 1.2rem/1.1 var(--font-display, Arial Black, sans-serif); }
+.mymy-report > p { margin: .75rem 0; color: #334155; font-size: .82rem; }
+.mymy-report-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
+.mymy-report-grid > div { display: grid; gap: .25rem; padding: .7rem; background: rgba(255,255,255,.75); border: 1px solid rgba(15,23,42,.2); }
+.mymy-report-grid small { color: #475569; font-size: .6rem; font-weight: 950; letter-spacing: .13em; }
+.mymy-report-grid span { color: #0f172a; font-size: .75rem; line-height: 1.4; }
+.mymy-report-footer { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-top: .85rem; font-size: .72rem; }
+.mymy-report-footer button { border: 2px solid #0f172a; background: #0f172a; color: #ffffff; padding: .55rem .75rem; font: 900 .68rem var(--font-display, Arial Black, sans-serif); text-transform: uppercase; cursor: pointer; }
+@media (max-width: 600px) {
+  .mymy-mode-panel { padding: .75rem; }
+  .mymy-mode-heading { align-items: flex-start; flex-direction: column; gap: .25rem; }
+  .mymy-mode-options { gap: .4rem; }
+  .mymy-mode-btn span { font-size: .52rem; }
+  .mymy-report-grid { grid-template-columns: 1fr; }
+  .mymy-report-footer { align-items: flex-start; flex-direction: column; }
+}
+
+.mymy-status-banner { background: #e0f2fe; border-color: #38bdf8; color: #0f172a; }
+.mymy-status-banner .turn-indicator.player { background: #0284c7; box-shadow: 0 0 8px #0284c7; }
+.mymy-status-banner .turn-indicator.ai { background: #f97316; box-shadow: 0 0 8px #f97316; }

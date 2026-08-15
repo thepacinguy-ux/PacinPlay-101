@@ -3,9 +3,19 @@ import { Link } from "wouter";
 import { ArrowLeft, Zap, Trophy, RotateCcw, Volume2, VolumeX, ShieldAlert, Sparkles } from "lucide-react";
 import { MYMY123_HUB_ART } from "@/const";
 import ProductionCredit from "@/components/ProductionCredit";
+import { MODE_CONFIG, ROUND_GOAL, type GameMode } from "@shared/mymy123";
 
+type GameReport = {
+  result: "success" | "failure";
+  heading: string;
+  summary: string;
+  achieved: string;
+  failed: string;
+  streak: number;
+};
 export default function MyMyGame() {
-  const [expectedNumber, setExpectedNumber] = useState<number>(1);
+  const [mode, setMode] = useState<GameMode>(2);
+  const [amayaNumber, setAmayaNumber] = useState<number>(1);
   const [currentStreak, setCurrentStreak] = useState<number>(0);
   const [bestStreak, setBestStreak] = useState<number>(() => {
     if (typeof window === "undefined") return 0;
@@ -18,9 +28,10 @@ export default function MyMyGame() {
   const [isPlayerTurn, setIsPlayerTurn] = useState<boolean>(true);
   const [lastInput, setLastInput] = useState<number | null>(null);
   const [aiThinking, setAiThinking] = useState<boolean>(false);
-  const [statusMessage, setStatusMessage] = useState<string>("Your turn: tap 1, 2, or 3!");
+  const [statusMessage, setStatusMessage] = useState<string>("Amaya says 1. Choose your response.");
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
   const [gameActive, setGameActive] = useState<boolean>(true);
+  const [report, setReport] = useState<GameReport | null>(null);
 
   const audioCtxRef = useRef<AudioContext | null>(null);
   const aiTimerRef = useRef<number | null>(null);
@@ -101,42 +112,62 @@ export default function MyMyGame() {
     }
   };
 
-  const resetGame = () => {
+  const activeMode = MODE_CONFIG[mode];
+
+  const resetGame = (nextMode: GameMode = mode) => {
     if (aiTimerRef.current !== null) {
       window.clearTimeout(aiTimerRef.current);
       aiTimerRef.current = null;
     }
-    setExpectedNumber(1);
+    const config = MODE_CONFIG[nextMode];
+    setMode(nextMode);
+    setAmayaNumber(1);
     setCurrentStreak(0);
     setIsPlayerTurn(true);
     setLastInput(null);
     setAiThinking(false);
-    setStatusMessage("Game reset. Your turn: tap 1, 2, or 3!");
+    setReport(null);
+    setStatusMessage(`Amaya says 1. Choose ${config.getPlayerTarget(1)}.`);
     setGameActive(true);
+  };
+
+  const finishGame = (nextReport: GameReport) => {
+    if (aiTimerRef.current !== null) {
+      window.clearTimeout(aiTimerRef.current);
+      aiTimerRef.current = null;
+    }
+    setReport(nextReport);
+    setGameActive(false);
+    setAiThinking(false);
+    setIsPlayerTurn(false);
+    setStatusMessage(nextReport.heading);
   };
 
   const handleInput = (num: number) => {
     if (!isPlayerTurn || !gameActive || aiThinking) return;
     setLastInput(num);
     triggerHaptic();
+    const target = activeMode.getPlayerTarget(amayaNumber);
 
-    // Trap button '4' or incorrect number
-    if (num === 4 || num !== expectedNumber) {
+    if (num === 4 || num !== target) {
       playFailureSound();
       triggerFailureHaptic();
-      setStatusMessage(num === 4 ? "Trap hit! Number 4 is the saboteur!" : `Wrong! Expected ${expectedNumber}. Streak lost.`);
+      const reason = num === 4
+        ? "You selected the 4 trap."
+        : `Amaya said ${amayaNumber}; Mode ${mode} required ${target}, but you selected ${num}.`;
+      finishGame({
+        result: "failure",
+        heading: "Rally ended — reset and try again.",
+        summary: `Mode ${mode} · ${activeMode.name.split("·")[1]?.trim() || "MyMy123"} ended after ${currentStreak} correct response${currentStreak === 1 ? "" : "s"}.`,
+        achieved: currentStreak > 0 ? `You completed ${currentStreak} correct response${currentStreak === 1 ? "" : "s"} before the mistake.` : "You identified the response lane and can restart with a clean sequence.",
+        failed: reason,
+        streak: currentStreak,
+      });
       setCurrentStreak(0);
-      setExpectedNumber(1);
-      setIsPlayerTurn(false);
-      setGameActive(false);
-
-      setTimeout(() => {
-        resetGame();
-      }, 1400);
+      setAmayaNumber(1);
       return;
     }
 
-    // Success state
     playSuccessSound();
     const newStreak = currentStreak + 1;
     setCurrentStreak(newStreak);
@@ -149,23 +180,32 @@ export default function MyMyGame() {
       }
     }
 
-    const nextExpected = (expectedNumber % 3) + 1;
-    setExpectedNumber(nextExpected);
+    if (newStreak >= ROUND_GOAL) {
+      finishGame({
+        result: "success",
+        heading: "Rally complete — excellent pacing.",
+        summary: `You cleared ${ROUND_GOAL} rounds in ${activeMode.name}.`,
+        achieved: `You matched the ${activeMode.instruction.toLowerCase()} and maintained the sequence through the finish line.`,
+        failed: "Nothing failed in this round. The 4 trap stayed untouched.",
+        streak: newStreak,
+      });
+      return;
+    }
+
+    const nextAmaya = activeMode.getNextAmaya(amayaNumber);
     setIsPlayerTurn(false);
     setAiThinking(true);
-    setStatusMessage("MyMy is calculating...");
+    setStatusMessage("Amaya is preparing the next call…");
 
-    // AI Turn Action (500ms to 1200ms randomized delay)
-    const delay = 500 + Math.floor(Math.random() * 700);
+    const delay = 650 + Math.floor(Math.random() * 650);
     aiTimerRef.current = window.setTimeout(() => {
       aiTimerRef.current = null;
       setAiThinking(false);
-      setLastInput(nextExpected);
+      setLastInput(nextAmaya);
       playSuccessSound();
-      const afterAiExpected = (nextExpected % 3) + 1;
-      setExpectedNumber(afterAiExpected);
+      setAmayaNumber(nextAmaya);
       setIsPlayerTurn(true);
-      setStatusMessage(`MyMy played ${nextExpected}. Your turn!`);
+      setStatusMessage(`Amaya says ${nextAmaya}. Choose ${activeMode.getPlayerTarget(nextAmaya)}.`);
     }, delay);
   };
 
@@ -185,7 +225,20 @@ export default function MyMyGame() {
       <section className="mymy-hero">
         <div className="mymy-hero-badge"><Sparkles size={14} /> Cognitive Pacing Drill</div>
         <h1>MYMY RALLY</h1>
-        <p>A rapid-fire alternating rally of 1, 2, 3. Watch out for the saboteur trap (4)!</p>
+        <p>A rapid-fire response drill. Follow Amaya's call, apply the active mode rule, and avoid the saboteur trap (4).</p>
+      </section>
+
+      <section className="mymy-mode-panel" aria-label="Choose MyMy123 mode">
+        <div className="mymy-mode-heading"><span>SELECT MODE</span><small>{activeMode.name}</small></div>
+        <div className="mymy-mode-options">
+          {([1, 2, 3] as GameMode[]).map((modeOption) => (
+            <button key={modeOption} type="button" className={`mymy-mode-btn ${mode === modeOption ? "is-active" : ""}`} onClick={() => resetGame(modeOption)}>
+              <strong>{modeOption}</strong>
+              <span>{MODE_CONFIG[modeOption].name.split("·")[1]?.trim()}</span>
+            </button>
+          ))}
+        </div>
+        <p className="mymy-mode-instruction"><Sparkles size={14} /> {activeMode.instruction}</p>
       </section>
 
       <section className="mymy-arena">
@@ -208,12 +261,12 @@ export default function MyMyGame() {
         <section className="mymy-sequence-board" aria-label="Amaya and player number sequence">
           <div className="mymy-sequence-heading">
             <span>AMAYA</span>
-            <small>{isPlayerTurn ? "Watch the live number, then match it below" : "MyMy is completing the handoff"}</small>
+            <small>{isPlayerTurn ? `Watch ${amayaNumber}, then answer ${activeMode.getPlayerTarget(amayaNumber)}` : "Amaya is preparing the next call"}</small>
           </div>
           <div className="mymy-amaya-row" aria-live="polite">
             {[1, 2, 3].map((number) => (
-              <div key={number} className={`mymy-amaya-box ${expectedNumber === number ? "is-live" : ""}`} aria-label={`Amaya box ${number}${expectedNumber === number ? ", current number" : ""}`}>
-                {expectedNumber === number ? (
+              <div key={number} className={`mymy-amaya-box ${amayaNumber === number ? "is-live" : ""}`} aria-label={`Amaya box ${number}${amayaNumber === number ? ", current number" : ""}`}>
+                {amayaNumber === number ? (
                   <>
                     <span className="amaya-box-label"><span className="amaya-pulse" /> CURRENT</span>
                     <strong>{number}</strong>
@@ -225,13 +278,13 @@ export default function MyMyGame() {
             ))}
           </div>
 
-          <div className="mymy-sequence-divider">PLAYER <span>Select the matching box</span></div>
+          <div className="mymy-sequence-divider">PLAYER <span>Select {activeMode.getPlayerTarget(amayaNumber)} below</span></div>
           <div className="mymy-player-row">
             {[1, 2, 3].map((number) => (
               <button
                 key={number}
                 type="button"
-                className={`mymy-pad-btn num-${number} ${isPlayerTurn && expectedNumber === number ? "is-expected" : ""}`}
+                className={`mymy-pad-btn num-${number} ${isPlayerTurn && activeMode.getPlayerTarget(amayaNumber) === number ? "is-expected" : ""}`}
                 onClick={() => handleInput(number)}
                 disabled={!isPlayerTurn || aiThinking}
                 aria-label={`Select ${number}`}
@@ -259,10 +312,22 @@ export default function MyMyGame() {
         </section>
 
         <div className="mymy-controls-row">
-          <button type="button" className="mymy-reset-btn" onClick={resetGame}>
+          <button type="button" className="mymy-reset-btn" onClick={() => resetGame()}>
             <RotateCcw size={15} /> Restart Rally
           </button>
         </div>
+
+        {report && (
+          <section className={`mymy-report ${report.result}`} aria-live="assertive">
+            <div className="mymy-report-heading"><span>{report.result === "success" ? "ROUND COMPLETE" : "ROUND REVIEW"}</span><strong>{report.heading}</strong></div>
+            <p>{report.summary}</p>
+            <div className="mymy-report-grid">
+              <div><small>ACHIEVED</small><span>{report.achieved}</span></div>
+              <div><small>{report.result === "success" ? "PROTECTED" : "FAILED"}</small><span>{report.failed}</span></div>
+            </div>
+            <div className="mymy-report-footer"><b>Final correct streak: {report.streak}</b><button type="button" onClick={() => resetGame()}>Run it again</button></div>
+          </section>
+        )}
       </section>
 
       <ProductionCredit />

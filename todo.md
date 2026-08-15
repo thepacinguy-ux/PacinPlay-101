@@ -279,3 +279,13 @@
 
 - [x] Verify MyMy123 rally progression and trap triggering in the browser.
 - [x] Save final checkpoint to publish the updated logos and MyMy123 layout.
+
+## MyMy123 Mode 2 & Mode 3 Updates
+- [x] Implement Mode 2 rule (Amaya says 1 → player responds 2; Amaya says 3 → player responds 1; wraps 3 back to 1).
+- [x] Implement Mode 3 rule (Reverse offset or mirror parity pacing drill).
+- [x] Add per-mode instructions and comprehensive end-of-game performance report (achievements and failures).
+- [x] Verify build and save checkpoint.
+
+- [x] Extract MyMy123 mode rules into shared pure logic and add deterministic tests for Mode 2, Mode 3, and trap/report boundaries.
+
+- [x] Improve MyMy123 status-banner contrast on the light canvas so the live Amaya prompt remains readable.
