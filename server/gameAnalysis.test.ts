@@ -27,7 +27,7 @@ describe("post-game analysis", () => {
   it("changes the report framing for a checkmate loss", () => {
     const analysis = analyzeGameplay(sampleMoves, "white", "Black wins by checkmate", "electojen");
 
-    expect(analysis.summary).toContain("Electo Jen");
+    expect(analysis.summary).toContain("Electro Jen");
     expect(analysis.summary).toContain("checkmate");
     expect(analysis.summary).not.toBe(analyzeGameplay(sampleMoves, "white", "White wins by checkmate", "demmy").summary);
   });

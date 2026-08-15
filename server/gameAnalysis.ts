@@ -16,8 +16,9 @@ const OPPONENT_NAMES: Record<string, string> = {
   jalissagee: "Jalisa Gee",
   ayegee: "Aye Gee",
   onyx: "Onyx",
-  electojen: "Electo Jen",
-  vex: "Electo Jen",
+  electrojen: "Electro Jen",
+  electojen: "Electro Jen",
+  vex: "Electro Jen",
   daylynn: "Daylynn",
   tee: "Tee",
 };

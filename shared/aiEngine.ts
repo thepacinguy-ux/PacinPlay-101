@@ -1,6 +1,6 @@
 import { Chess, type Move } from "chess.js";
 
-export type OpponentId = "demmy" | "ohelle" | "ryegee" | "kaygee" | "jalissagee" | "ayegee" | "onyx" | "electojen" | "daylynn" | "tee";
+export type OpponentId = "demmy" | "ohelle" | "ryegee" | "kaygee" | "jalissagee" | "ayegee" | "onyx" | "electrojen" | "daylynn" | "tee";
 
 export const OPPONENTS = {
   demmy: {
@@ -45,8 +45,8 @@ export const OPPONENTS = {
     description: "Forces simplifications. Excels at converting minute advantages (like a single passed pawn or a better king position) in drawn-out endgame scenarios.",
     difficulty: 5,
   },
-  electojen: {
-    name: "Electo Jen",
+  electrojen: {
+    name: "Electro Jen",
     subtitle: "The Initiative Player",
     description: "Focuses strictly on tempo and forcing moves (checks, captures, threats). Prevents the opponent from executing their own plans by constantly forcing them to respond to immediate threats.",
     difficulty: 4,
@@ -67,7 +67,8 @@ export const OPPONENTS = {
 
 const LEGACY_OPPONENT_IDS: Record<string, OpponentId> = {
   whistlekid: "ohelle",
-  vex: "electojen",
+  vex: "electrojen",
+  electojen: "electrojen",
 };
 
 export function resolveOpponentId(opponentId: string): OpponentId {
@@ -267,7 +268,7 @@ function selectEndgameTechnicianMove(board: Chess): Move {
 
 function selectInitiativeMove(board: Chess): Move {
   const moves = board.moves({ verbose: true });
-  // Electo Jen: Strict focus on tempo, checks, captures, and forcing threats
+  // Electro Jen: Strict focus on tempo, checks, captures, and forcing threats
   const forcing = moves.filter((m) => m.captured || m.san.includes("+") || m.san.includes("="));
   if (forcing.length > 0) {
     return forcing[Math.floor(Math.random() * forcing.length)];
@@ -329,7 +330,7 @@ export function getAIMove(board: Chess, opponentId: OpponentId | string): Move {
     return selectEndgameTechnicianMove(board);
   }
 
-  if (resolvedOpponentId === "electojen") {
+  if (resolvedOpponentId === "electrojen") {
     return selectInitiativeMove(board);
   }
 

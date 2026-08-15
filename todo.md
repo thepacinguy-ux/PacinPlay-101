@@ -195,3 +195,12 @@
 - [x] Add a piece-design selector control on practice and match screens with local storage persistence.
 - [x] Rebuild the standalone offline artifact supporting all 3 piece designs.
 - [x] Run automated tests, build verification, and mobile screenshot checks.
+
+## Standalone HTML Website Integration
+
+- [x] Inspect the uploaded standalone HTML app (`/home/ubuntu/upload/pacichess-offline.html`).
+- [x] Ensure the hosted website routes and preview serve the full PacingChess experience including offline practice.
+- [x] Verify responsive layout, mobile touch handling, and live preview deployment.
+- [x] Save checkpoint and deliver the hosted PacingChess website.
+
+- [x] Correct Electo Jen to Electro Jen (`electrojen`) across shared AI engine, tests, analysis, and backward compatibility.

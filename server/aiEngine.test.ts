@@ -14,13 +14,14 @@ describe("aiEngine", () => {
   });
 
   it("exposes the expanded 10-opponent roster in the requested order", () => {
-    expect(Object.keys(OPPONENTS)).toEqual(["demmy", "ohelle", "ryegee", "kaygee", "jalissagee", "ayegee", "onyx", "electojen", "daylynn", "tee"]);
+    expect(Object.keys(OPPONENTS)).toEqual(["demmy", "ohelle", "ryegee", "kaygee", "jalissagee", "ayegee", "onyx", "electrojen", "daylynn", "tee"]);
     expect(OPPONENTS.ohelle.name).toBe("OhElle");
-    expect(OPPONENTS.electojen.name).toBe("Electo Jen");
+    expect(OPPONENTS.electrojen.name).toBe("Electro Jen");
     expect(OPPONENTS.daylynn.name).toBe("Daylynn");
     expect(OPPONENTS.tee.name).toBe("Tee");
     expect(resolveOpponentId("whistlekid")).toBe("ohelle");
-    expect(resolveOpponentId("vex")).toBe("electojen");
+    expect(resolveOpponentId("electrojen")).toBe("electrojen");
+    expect(resolveOpponentId("electojen")).toBe("electrojen");
   });
 
   it("prefers captures for OhElle", () => {
