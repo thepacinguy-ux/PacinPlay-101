@@ -440,3 +440,120 @@
 .gta-game-shell > .production-credit .production-marquee-track span:nth-child(2), .gta-game-shell > .production-credit .production-marquee-track span:nth-child(4) { color: #da291c; }
 @media (max-width: 900px) { .gta-layout { grid-template-columns: 1fr; } .gta-tiles-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .gta-board-container { overflow-x: hidden; padding: .75rem; } .gta-virtual-board { min-width: 0; gap: 2px; padding: 2px; } .gta-tile { min-height: 48px; padding: .25rem .2rem; } .tile-top-row { font-size: .4rem; } .tile-name { font-size: .49rem; } .tile-subtitle { font-size: .38rem; } .tile-price { font-size: .4rem; } .tile-owner-badge { font-size: .34rem; border-left-width: 2px; } .tile-upgrades { font-size: .35rem; } .upgrade-tag { padding: .04rem .08rem; } .tile-occupants { bottom: .15rem; right: .15rem; } .occupant-token { font-size: .55rem; width: .95rem; height: .95rem; border-width: 1px; } .gta-board-center { padding: .35rem; gap: .2rem; } .board-center-kicker { font-size: .4rem; } .gta-board-center strong { font-size: 1rem; } .gta-board-center small, .board-center-status { font-size: .42rem; } }
 @media (prefers-reduced-motion: reduce) { .amaya-pulse { animation: none; } }
+
+
+/* Light canvas + dark contrast branding refresh */
+.hub-game-shell {
+  background: radial-gradient(circle at 50% -12%, #ffffff 0%, #f8fafc 58%, #e2e8f0 100%);
+  color: #0f172a;
+}
+.hub-topbar { border-bottom-color: rgba(15, 23, 42, .16); }
+.hub-wordmark { color: #0f172a; }
+.hub-logo-img { box-shadow: 2px 2px 0 #0f172a; }
+.hub-badge { color: #ffffff; background: #0f172a; }
+.hub-hero h1 { color: #0f172a; }
+.hub-hero p { color: #475569; }
+.hub-card {
+  background: #ffffff;
+  border-color: #0f172a;
+  box-shadow: 8px 8px 0 #0f172a;
+  padding: 1.1rem;
+}
+.hub-card:hover { border-color: #0f172a; }
+.card-tag { color: #e2e8f0; background: #0f172a; }
+.card-kicker { color: #64748b; font-size: .62rem; font-weight: 950; letter-spacing: .12em; }
+.mymy-card { border-color: #38bdf8; }
+.chess-card { border-color: #2563eb; }
+.toronto-card { border-color: #dc2626; }
+.hub-card h2 { color: #0f172a; margin-top: .75rem; }
+.hub-card p { color: #475569; }
+.hub-card-art-wrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 10.5rem;
+  margin: -.15rem -.15rem 1rem;
+  overflow: hidden;
+  border: 2px solid #0f172a;
+  background: #0f172a;
+}
+.hub-card-art {
+  display: block;
+  width: 100%;
+  height: 10.5rem;
+  object-fit: contain;
+  background: #0f172a;
+}
+.hub-card-art-wrap .card-tag { position: absolute; top: .65rem; left: .65rem; }
+.hub-card-art-wrap-chess { background: #eff6ff; }
+.hub-card-art-chess { background: #eff6ff; padding: 1.25rem; }
+.hub-card-art-wrap-poly { background: #ffffff; }
+.hub-card-art-wrap-poly .hub-card-art { background: #ffffff; }
+.hub-card-header { margin-bottom: .25rem; }
+.mymy-btn { background: #0ea5e9; color: #082f49; box-shadow: 4px 4px 0 #0f172a; }
+.chess-btn { background: #2563eb; color: #ffffff; box-shadow: 4px 4px 0 #0f172a; }
+.toronto-btn { background: #dc2626; color: #ffffff; box-shadow: 4px 4px 0 #0f172a; }
+.hub-launch-btn:hover { box-shadow: 6px 6px 0 #0f172a; }
+.hub-game-shell > .production-credit { background: #0f172a; border-color: #ff6600; box-shadow: 4px 4px 0 #0f172a; }
+.hub-game-shell > .production-credit .production-credit-logo-wrap { background: #1e293b; }
+.hub-game-shell > .production-credit .production-marquee-track span:nth-child(2),
+.hub-game-shell > .production-credit .production-marquee-track span:nth-child(4) { color: #38bdf8; }
+
+.mymy-game-shell { background: #f8fafc; color: #0f172a; }
+.mymy-topbar { border-bottom-color: rgba(15, 23, 42, .16); }
+.mymy-wordmark { color: #0f172a; }
+.mymy-sound-toggle { background: #0f172a; color: #38bdf8; border-color: #38bdf8; }
+.mymy-hero h1 { color: #0f172a; }
+.mymy-hero p { color: #475569; }
+.mymy-hero-badge { color: #0284c7; background: rgba(56, 189, 248, .14); border-color: #38bdf8; }
+.mymy-arena { background: #ffffff; border-color: #38bdf8; box-shadow: 8px 8px 0 #0f172a; }
+.score-box.best { border-color: #38bdf8; }
+.score-box.best .score-value { color: #38bdf8; }
+.mymy-amaya-display { border-color: #38bdf8; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), 0 0 24px rgba(56,189,248,.24); }
+.mymy-amaya-display.ai-turn { border-color: #38bdf8; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), 0 0 24px rgba(56,189,248,.24); }
+.ai-turn .amaya-display-kicker { color: #bae6fd; }
+.ai-turn .amaya-pulse { background: #38bdf8; box-shadow: 0 0 12px #38bdf8; }
+.ai-turn .amaya-display-number { text-shadow: 4px 4px 0 #0284c7; }
+.mymy-game-shell > .production-credit { background: #0f172a; border-color: #38bdf8; box-shadow: 4px 4px 0 #0f172a; }
+.mymy-game-shell > .production-credit .production-credit-logo-wrap { background: #1e293b; border-color: #38bdf8; }
+.mymy-game-shell > .production-credit .production-marquee-track span:nth-child(2),
+.mymy-game-shell > .production-credit .production-marquee-track span:nth-child(4) { color: #38bdf8; }
+
+.gta-game-shell { background: #f8fafc; color: #0f172a; }
+.gta-topbar { border-bottom-color: rgba(15, 23, 42, .16); }
+.gta-wordmark { color: #0f172a; }
+.gta-hero h1 { color: #0f172a; }
+.gta-hero p { color: #475569; }
+.gta-board-container, .gta-control-panel, .gta-selected-inspector, .gta-standings-card, .gta-ledger-card { background: #0f172a; }
+.gta-board-header { color: #cbd5e1; }
+
+
+/* PacingChess Light Canvas & Dark Contrast Harmonization */
+.game-page { background: #f8fafc; color: #0f172a; }
+.game-topbar { border-bottom: 1px solid rgba(15, 23, 42, 0.16); }
+.topbar-copy strong { color: #0f172a; }
+.player-badge { background: #ffffff; border-color: #0f172a; color: #0f172a; }
+.player-badge.is-active { background: #38bdf8; color: #082f49; box-shadow: 3px 3px 0 #0f172a; }
+.status-ribbon { background: #ffffff; border-color: #0f172a; color: #0f172a; box-shadow: 4px 4px 0 #0f172a; }
+.board-shell { background: #0f172a; box-shadow: 7px 7px 0 #0f172a; border: 3px solid #0f172a; }
+.chess-board { border-color: #0f172a; }
+.square-light { background: #ffffff; }
+.square-dark { background: #0ea5e9; }
+.board-square.is-checked { background: #38bdf8; }
+.invite-panel, .finish-panel, .history-card, .share-card { background: #ffffff; border-color: #0f172a; box-shadow: 4px 4px 0 #0f172a; color: #0f172a; }
+.move-list li { border-bottom-color: #e2e8f0; }
+.game-summary, .successes, .improvements { background: #f8fafc; border-color: #0f172a; color: #0f172a; }
+
+
+/* Home.tsx Light Canvas & Dark Contrast Harmonization */
+.landing-page { background: #f8fafc; color: #0f172a; }
+.landing-hero { background: #f8fafc; color: #0f172a; }
+.hero-copy h1 span { color: #0ea5e9; -webkit-text-stroke: 2px #0f172a; text-shadow: 4px 4px 0 #0f172a; }
+.hero-copy h1 i { color: #38bdf8; text-shadow: 3px 3px 0 #0f172a; }
+.hero-eyebrow { background: #0ea5e9; color: #ffffff; border-color: #0f172a; box-shadow: 3px 3px 0 #0f172a; }
+.create-action { background: #0ea5e9; color: #082f49; border-color: #0f172a; box-shadow: 5px 5px 0 #0f172a; }
+.offline-home-action { background: #ffffff; border: 2px solid #0f172a; box-shadow: 3px 3px 0 #0f172a; color: #0f172a; }
+.toronto-home-action { background: #ef4444; color: #ffffff; border-color: #0f172a; }
+.mymy-home-action { background: #0f172a !important; color: #38bdf8 !important; border-color: #38bdf8 !important; }
+.how-it-works { border-top-color: #0f172a; }
+.how-it-works span { color: #0ea5e9; }

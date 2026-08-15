@@ -252,3 +252,20 @@
 - [x] Make the MyMy123 Amaya count prominently visible during the rally.
 - [x] Replace the PacinPoly flat tile presentation with an interactive 2D circuit board that reflects live player positions, ownership, and upgrades.
 - [x] Add or update tests for the new visual state data and verify mobile/desktop rendering.
+
+## Light-Canvas Branding and Logo Update
+- [x] Upload supplied module logos via webdev static storage.
+- [x] Apply the light-canvas with dark contrast theme across the hub and modules.
+- [x] Update MyMy123 card/module borders to sky blue (`#0ea5e9` / `#38bdf8`).
+- [x] Feature the supplied artwork on the main hub cards.
+
+## PacingChess Theme Harmonization
+- [x] Apply light-canvas theme and dark contrast accents to the PacingChess module (`/chess`).
+- [x] Verify responsive rendering across all 4 hub and game routes (`/`, `/chess`, `/toronto`, `/mymy`).
+
+## Final PacingChess Harmonization and Mobile Testing
+- [x] Harmonize `Home.tsx` (`/chess`) to the light-canvas with dark contrast aesthetic.
+- [x] Capture and inspect mobile screenshots for all 4 routes.
+- [x] Run production build and save checkpoint.
+
+- [x] Save final checkpoint to publish the light-canvas branding and harmonization update.
