@@ -307,3 +307,8 @@
 - [x] Implement a cross-app activity wellness report calculating rough activity estimates, focus engagement, and varied coaching feedback.
 - [x] Ensure cautious, non-diagnostic phrasing aligned with safety guidelines.
 - [x] Run automated tests, production build, and save checkpoint.
+
+## User Profile and PacinPoly Opponent Setup
+- [x] Create a reusable User Profile component/modal for naming and choosing icons/avatars across the ecosystem.
+- [x] Expand PacinPoly setup to allow 2 to 6 opponent selection with rich AI profile cards.
+- [x] Run automated tests, production build, and save checkpoint.

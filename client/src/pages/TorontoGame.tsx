@@ -1,8 +1,10 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { Link } from "wouter";
-import { ArrowLeft, Dice5, Sparkles, RotateCcw, MapPin, Building2 } from "lucide-react";
+import { ArrowLeft, Dice5, Sparkles, RotateCcw, MapPin, Building2, UsersRound } from "lucide-react";
 import { PACINGPOLY_LOGO } from "@/const";
 import ProductionCredit from "@/components/ProductionCredit";
+import UserProfileEditor from "@/components/UserProfileEditor";
+import { readUserProfile, type UserProfile } from "@shared/userProfile";
 import {
   PACINPOLY_BOARD,
   PropertyNode,
@@ -13,8 +15,10 @@ import {
   migrateTorontoSave,
   getPacinPolyBoardCoordinate,
   PACINPOLY_AVATARS,
+  PACINPOLY_AI_ROSTER,
   createPacinPolyOperators,
-  migratePacinPolyOperators
+  migratePacinPolyOperators,
+  type PacinPolyAIProfile
 } from "../../../shared/torontoBoard";
 
 const LOCAL_STORAGE_KEY = "pacingpoly-gta-save-v2";
@@ -39,7 +43,23 @@ const getOperatorColor = (operatorID: string, tokenEmoji?: string) => {
   return avatarColor || OPERATOR_COLORS[operatorID] || "#0f172a";
 };
 
+const DEFAULT_OPPONENT_IDS = PACINPOLY_AI_ROSTER.slice(0, 4).map((profile) => profile.operatorID);
+
+function readSavedOpponentIds(): string[] | undefined {
+  if (typeof window === "undefined") return undefined;
+  try {
+    const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
+    const parsed = saved ? JSON.parse(saved) : null;
+    const ids = Array.isArray(parsed?.selectedOpponentIds) ? parsed.selectedOpponentIds.filter((id: unknown): id is string => typeof id === "string") : [];
+    return ids.length >= 2 && ids.length <= 6 ? ids : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export default function TorontoGame() {
+  const [playerProfile, setPlayerProfile] = useState<UserProfile>(() => readUserProfile());
+  const [selectedOpponentIds, setSelectedOpponentIds] = useState<string[]>(() => readSavedOpponentIds() || DEFAULT_OPPONENT_IDS);
   const [board, setBoard] = useState<PropertyNode[]>(() => {
     if (typeof window === "undefined") return PACINPOLY_BOARD;
     try {
@@ -55,13 +75,14 @@ export default function TorontoGame() {
   });
 
   const [operators, setOperators] = useState<Operator[]>(() => {
-    const selectedAvatar = typeof window === "undefined" ? "fox" : localStorage.getItem(AVATAR_STORAGE_KEY) || "fox";
+    const profile = readUserProfile();
+    const selectedAvatar = typeof window === "undefined" ? "fox" : localStorage.getItem(AVATAR_STORAGE_KEY) || profile.avatarId;
     if (typeof window === "undefined") return createPacinPolyOperators(selectedAvatar);
     try {
       const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (parsed.operators) return migratePacinPolyOperators(parsed.operators, parsed.humanAvatarId || selectedAvatar);
+        if (parsed.operators) return migratePacinPolyOperators(parsed.operators, parsed.humanAvatarId || selectedAvatar, parsed.humanName || profile.name, Array.isArray(parsed.selectedOpponentIds) ? parsed.selectedOpponentIds : undefined);
       }
     } catch {
       // fallback
@@ -115,10 +136,10 @@ export default function TorontoGame() {
   });
 
   const [activeModalCard, setActiveModalCard] = useState<TacticalCard | null>(null);
-  const [setupMode, setSetupMode] = useState<boolean>(false);
+  const [setupMode, setSetupMode] = useState<boolean>(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("setup") === "1");
   const [chosenAvatarId, setChosenAvatarId] = useState<string>(() => {
     if (typeof window === "undefined") return "fox";
-    return localStorage.getItem(AVATAR_STORAGE_KEY) || "fox";
+    return localStorage.getItem(AVATAR_STORAGE_KEY) || readUserProfile().avatarId;
   });
   const aiTimerRef = useRef<number | null>(null);
 
@@ -127,12 +148,12 @@ export default function TorontoGame() {
     try {
       localStorage.setItem(
         LOCAL_STORAGE_KEY,
-        JSON.stringify({ board: newBoard, operators: newOps, humanAvatarId: chosenAvatarId, activeOperatorIndex: newIndex, turnCount: newTurns, ledger: newLedger })
+        JSON.stringify({ board: newBoard, operators: newOps, humanAvatarId: chosenAvatarId, humanName: playerProfile.name, playerProfile, selectedOpponentIds, activeOperatorIndex: newIndex, turnCount: newTurns, ledger: newLedger })
       );
     } catch {
       // storage blocked
     }
-  }, [chosenAvatarId]);
+  }, [chosenAvatarId, playerProfile, selectedOpponentIds]);
 
   const addLedger = (msg: string) => {
     setLedger(prev => [msg, ...prev.slice(0, 39)]);
@@ -141,17 +162,27 @@ export default function TorontoGame() {
   const activeOp = operators[activeOperatorIndex] || operators[0];
   const selectedTile = board.find(b => b.id === selectedTileId) || board[0];
 
-  const handleAvatarSelect = (avatarId: string) => {
-    setChosenAvatarId(avatarId);
+  const handleProfileSaved = (profile: UserProfile) => {
+    setPlayerProfile(profile);
+    setChosenAvatarId(profile.avatarId);
     try {
-      localStorage.setItem(AVATAR_STORAGE_KEY, avatarId);
+      localStorage.setItem(AVATAR_STORAGE_KEY, profile.avatarId);
     } catch {
       // storage blocked
     }
   };
 
+  const toggleOpponent = (operatorID: string) => {
+    setSelectedOpponentIds((current) => {
+      if (current.includes(operatorID)) {
+        return current.length <= 2 ? current : current.filter((id) => id !== operatorID);
+      }
+      return current.length >= 6 ? current : [...current, operatorID];
+    });
+  };
+
   const startNewGame = () => {
-    const freshOps = createPacinPolyOperators(chosenAvatarId);
+    const freshOps = createPacinPolyOperators(chosenAvatarId, playerProfile.name, selectedOpponentIds);
     const freshBoard = PACINPOLY_BOARD.map(b => ({ ...b, ownerId: null, solarNodes: 0, hasApexCommandCenter: false }));
     setBoard(freshBoard);
     setOperators(freshOps);
@@ -160,7 +191,7 @@ export default function TorontoGame() {
     setDiceResult(null);
     setTurnState("rolled");
     setSelectedTileId(0);
-    const initialLedger = ["New simulation initialized. Operators deployed with $1,500 KC."];
+    const initialLedger = [`New simulation initialized for ${playerProfile.name}. ${selectedOpponentIds.length} AI operators deployed with $1,500 KC.`];
     setLedger(initialLedger);
     setSetupMode(false);
     saveGame(freshBoard, freshOps, 0, 1, initialLedger);
@@ -362,27 +393,56 @@ export default function TorontoGame() {
 
       {setupMode ? (
         <section className="gta-setup-modal">
-          <div className="gta-setup-card">
-            <h2>Customize Your Operator Avatar</h2>
-            <p>Pick an emoji avatar for your operator. The board uses bright, distinct tokens for every AI rival and player.</p>
-            <div className="token-grid avatar-grid">
-              {PACINPOLY_AVATARS.map((avatar) => (
-                <button
-                  key={avatar.id}
-                  type="button"
-                  className={`token-option avatar-option ${chosenAvatarId === avatar.id ? "selected" : ""}`}
-                  onClick={() => handleAvatarSelect(avatar.id)}
-                  style={{ borderColor: avatar.color, background: `${avatar.color}18` }}
-                  aria-label={`Choose ${avatar.name} avatar`}
-                >
-                  <span className="token-emoji">{avatar.emoji}</span>
-                  <strong>{avatar.name}</strong>
-                  <small>{chosenAvatarId === avatar.id ? "Selected" : "Choose avatar"}</small>
-                </button>
-              ))}
+          <div className="gta-setup-card gta-setup-card-expanded">
+            <div className="gta-setup-title-row">
+              <div>
+                <span className="gta-setup-kicker"><UsersRound size={14} /> NEW GAME SETUP</span>
+                <h2>Build your GTA table</h2>
+                <p>Set your player identity, then choose 2–6 PacingChess-aligned AI opponents for this simulation.</p>
+              </div>
+              <span className="gta-setup-count">{selectedOpponentIds.length} AI</span>
             </div>
-            <button type="button" className="gta-primary-btn" onClick={startNewGame}>
-              Launch Simulation ($1,500 KC)
+
+            <UserProfileEditor compact onSaved={handleProfileSaved} />
+
+            <div className="gta-opponent-setup">
+              <div className="gta-opponent-heading">
+                <div>
+                  <h3>Choose your opponents</h3>
+                  <p>Select between 2 and 6 operators. Each card shows the opponent’s PacingChess profile.</p>
+                </div>
+                <span>{selectedOpponentIds.length} / 6 selected</span>
+              </div>
+              <div className="gta-opponent-grid">
+                {PACINPOLY_AI_ROSTER.map((profile) => {
+                  const avatar = PACINPOLY_AVATARS.find((candidate) => candidate.id === profile.avatarId) || PACINPOLY_AVATARS[0];
+                  const isSelected = selectedOpponentIds.includes(profile.operatorID);
+                  const atMinimum = selectedOpponentIds.length <= 2 && isSelected;
+                  const atMaximum = selectedOpponentIds.length >= 6 && !isSelected;
+                  return (
+                    <button
+                      key={profile.operatorID}
+                      type="button"
+                      className={`gta-opponent-card ${isSelected ? "is-selected" : ""}`}
+                      onClick={() => toggleOpponent(profile.operatorID)}
+                      disabled={atMinimum || atMaximum}
+                      aria-pressed={isSelected}
+                    >
+                      <div className="gta-opponent-card-header">
+                        <span className="gta-opponent-avatar" style={{ borderColor: avatar.color, backgroundColor: `${avatar.color}18` }}>{avatar.emoji}</span>
+                        <span className="gta-opponent-card-title"><strong>{profile.name}</strong><small>{profile.subtitle}</small></span>
+                        <span className="gta-opponent-difficulty">D{profile.difficulty}</span>
+                      </div>
+                      <p>{profile.description}</p>
+                      <span className="gta-opponent-select-state">{isSelected ? "Selected for table" : "Add opponent"}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <button type="button" className="gta-primary-btn" onClick={startNewGame} disabled={selectedOpponentIds.length < 2}>
+              Launch Simulation with {selectedOpponentIds.length} Opponent{selectedOpponentIds.length === 1 ? "" : "s"}
             </button>
           </div>
         </section>

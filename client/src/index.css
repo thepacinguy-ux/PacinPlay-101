@@ -735,3 +735,61 @@
 .mymy-primary-btn { background: #0f172a; color: #ffffff; border: 2px solid #0f172a; padding: .6rem 1.25rem; font: 800 .78rem var(--font-display, Arial Black, sans-serif); text-transform: uppercase; cursor: pointer; }
 .mymy-primary-btn:hover { background: #1e293b; }
 @media (max-width: 600px) { .mymy-wellness-grid { grid-template-columns: 1fr; } .mymy-topbar-actions { gap: .4rem; } .mymy-wellness-btn { padding: .3rem .5rem; font-size: .62rem; } }
+
+
+/* Reusable ecosystem player profile */
+.hub-header-actions { display: flex; align-items: center; gap: .75rem; }
+.hub-profile-btn { display: inline-flex; align-items: center; gap: .45rem; border: 2px solid #0f172a; background: #ffffff; color: #0f172a; padding: .25rem .55rem .25rem .3rem; font: 800 .7rem var(--font-display, Arial Black, sans-serif); cursor: pointer; box-shadow: 2px 2px 0 #0f172a; }
+.hub-profile-avatar { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border: 2px solid; border-radius: 50%; font-size: 1rem; }
+.hub-profile-btn:hover { transform: translateY(-1px); background: #f8fafc; }
+.hub-profile-overlay { position: fixed; inset: 0; display: grid; place-items: center; z-index: 120; padding: 1rem; background: rgba(15, 23, 42, .7); backdrop-filter: blur(4px); }
+.hub-profile-card { position: relative; width: min(560px, 100%); max-height: 92vh; overflow-y: auto; background: #ffffff; border: 3px solid #0f172a; box-shadow: 10px 10px 0 #0f172a; padding: 1.5rem; }
+.hub-profile-close { position: absolute; top: .55rem; right: .7rem; z-index: 2; border: 0; background: transparent; font-size: 1.8rem; color: #475569; cursor: pointer; }
+.hub-profile-close:hover { color: #0f172a; }
+.profile-editor { display: grid; gap: .8rem; color: #0f172a; }
+.profile-editor-compact { gap: .65rem; }
+.profile-editor-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.profile-editor-heading h3 { margin: .25rem 0 .2rem; font: 900 1.25rem var(--font-display, Arial Black, sans-serif); }
+.profile-editor-heading p { margin: 0; color: #475569; font-size: .75rem; line-height: 1.35; max-width: 38rem; }
+.profile-kicker { display: inline-flex; align-items: center; gap: .3rem; color: #0284c7; font: 900 .62rem var(--font-display, Arial Black, sans-serif); letter-spacing: .12em; }
+.profile-preview { display: grid; place-items: center; width: 3rem; height: 3rem; border: 3px solid; border-radius: 50%; font-size: 1.8rem; flex: 0 0 auto; }
+.profile-name-label, .profile-avatar-heading { color: #334155; font: 900 .68rem var(--font-display, Arial Black, sans-serif); letter-spacing: .08em; text-transform: uppercase; }
+.profile-name-input { width: 100%; border: 2px solid #94a3b8; background: #f8fafc; color: #0f172a; padding: .65rem .7rem; font: 700 .9rem inherit; outline: none; }
+.profile-name-input:focus { border-color: #0284c7; box-shadow: 0 0 0 3px #bae6fd; }
+.profile-avatar-heading { display: flex; justify-content: space-between; gap: .75rem; }
+.profile-avatar-heading small { color: #0284c7; text-transform: none; letter-spacing: 0; }
+.profile-avatar-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .45rem; }
+.profile-avatar-option { min-height: 4.15rem; display: grid; place-items: center; align-content: center; gap: .15rem; border: 2px solid; background: #ffffff; color: #0f172a; cursor: pointer; position: relative; }
+.profile-avatar-option > span { font-size: 1.55rem; line-height: 1; }
+.profile-avatar-option small { font-size: .58rem; font-weight: 800; }
+.profile-avatar-option svg { position: absolute; right: .25rem; top: .25rem; color: #0284c7; }
+.profile-avatar-option.is-selected { outline: 3px solid #0ea5e9; outline-offset: 1px; transform: translateY(-1px); }
+.profile-save-btn { justify-self: start; border: 2px solid #0f172a; background: #0f172a; color: #ffffff; padding: .55rem .9rem; font: 900 .72rem var(--font-display, Arial Black, sans-serif); text-transform: uppercase; cursor: pointer; }
+.profile-save-btn:hover { background: #1e293b; }
+
+/* PacinPoly new-game setup */
+.gta-setup-card-expanded { width: min(980px, 100%); max-height: 92vh; overflow-y: auto; }
+.gta-setup-title-row, .gta-opponent-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+.gta-setup-kicker { display: inline-flex; align-items: center; gap: .3rem; color: #0284c7; font: 900 .65rem var(--font-display, Arial Black, sans-serif); letter-spacing: .12em; }
+.gta-setup-title-row h2 { margin: .25rem 0 .25rem; }
+.gta-setup-title-row p, .gta-opponent-heading p { color: #475569; margin: 0; max-width: 42rem; font-size: .78rem; line-height: 1.4; }
+.gta-setup-count { white-space: nowrap; border: 2px solid #0ea5e9; background: #e0f2fe; color: #075985; padding: .45rem .65rem; font: 900 .72rem var(--font-display, Arial Black, sans-serif); }
+.gta-opponent-setup { display: grid; gap: .75rem; border-top: 2px solid #bae6fd; padding-top: 1rem; }
+.gta-opponent-heading h3 { margin: 0 0 .25rem; font: 900 1rem var(--font-display, Arial Black, sans-serif); color: #0f172a; }
+.gta-opponent-heading > span { white-space: nowrap; color: #0284c7; font: 900 .72rem var(--font-display, Arial Black, sans-serif); }
+.gta-opponent-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+.gta-opponent-card { text-align: left; display: grid; gap: .5rem; border: 2px solid #cbd5e1; background: #ffffff; color: #0f172a; padding: .75rem; cursor: pointer; transition: transform .15s ease, border-color .15s ease, background .15s ease; }
+.gta-opponent-card:hover:not(:disabled) { transform: translateY(-2px); border-color: #0284c7; box-shadow: 3px 3px 0 #bae6fd; }
+.gta-opponent-card.is-selected { border-color: #0ea5e9; background: #f0f9ff; box-shadow: 3px 3px 0 #0f172a; }
+.gta-opponent-card:disabled { cursor: not-allowed; opacity: .78; }
+.gta-opponent-card-header { display: flex; align-items: center; gap: .55rem; }
+.gta-opponent-avatar { display: grid; place-items: center; width: 2.35rem; height: 2.35rem; border: 2px solid; border-radius: 50%; font-size: 1.35rem; flex: 0 0 auto; }
+.gta-opponent-card-title { min-width: 0; display: grid; gap: .12rem; }
+.gta-opponent-card-title strong { font: 900 .82rem var(--font-display, Arial Black, sans-serif); }
+.gta-opponent-card-title small { color: #0284c7; font-size: .66rem; font-weight: 800; }
+.gta-opponent-difficulty { margin-left: auto; border: 1px solid #94a3b8; color: #475569; padding: .18rem .3rem; font: 900 .6rem var(--font-display, Arial Black, sans-serif); }
+.gta-opponent-card p { margin: 0; color: #475569; font-size: .7rem; line-height: 1.4; }
+.gta-opponent-select-state { color: #64748b; font: 900 .6rem var(--font-display, Arial Black, sans-serif); letter-spacing: .08em; text-transform: uppercase; }
+.gta-opponent-card.is-selected .gta-opponent-select-state { color: #0284c7; }
+@media (max-width: 700px) { .hub-header-actions { gap: .35rem; } .hub-profile-btn > span:last-child { display: none; } .gta-setup-title-row, .gta-opponent-heading { flex-direction: column; } .gta-opponent-grid { grid-template-columns: 1fr; } .profile-avatar-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (max-width: 430px) { .profile-avatar-grid { grid-template-columns: repeat(5, minmax(2.2rem, 1fr)); } .profile-avatar-option { min-height: 3.5rem; } .profile-avatar-option small { display: none; } }

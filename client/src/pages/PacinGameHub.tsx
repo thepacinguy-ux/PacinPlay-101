@@ -1,10 +1,16 @@
 import { Link, useLocation } from "wouter";
+import { useState } from "react";
 import { Zap, Swords, MapPin, Sparkles, Trophy, ArrowUpRight } from "lucide-react";
 import { PACINGAME_HUB_ART, PACICHESS_LOGO, PACINPOLY_HUB_ART, MYMY123_HUB_ART } from "@/const";
 import ProductionCredit from "@/components/ProductionCredit";
+import UserProfileEditor from "@/components/UserProfileEditor";
+import { getUserAvatar, readUserProfile, type UserProfile } from "@shared/userProfile";
 
 export default function PacinGameHub() {
   const [, navigate] = useLocation();
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [profile, setProfile] = useState<UserProfile>(() => readUserProfile());
+  const profileAvatar = getUserAvatar(profile.avatarId);
 
   return (
     <main className="hub-game-shell">
@@ -13,8 +19,23 @@ export default function PacinGameHub() {
           <img className="hub-logo-img" src={PACINGAME_HUB_ART} alt="PacinGame crowned mascot logo" />
           <span>PACINGAME <b>ECOSYSTEM</b></span>
         </div>
-        <span className="hub-badge">OFFLINE READY</span>
+        <div className="hub-header-actions">
+          <button type="button" className="hub-profile-btn" onClick={() => setProfileOpen(true)} aria-label="Open player profile">
+            <span className="hub-profile-avatar" style={{ borderColor: profileAvatar.color, backgroundColor: `${profileAvatar.color}18` }}>{profileAvatar.emoji}</span>
+            <span>{profile.name}</span>
+          </button>
+          <span className="hub-badge">OFFLINE READY</span>
+        </div>
       </header>
+
+      {profileOpen && (
+        <div className="hub-profile-overlay" role="dialog" aria-modal="true" aria-label="Player profile">
+          <div className="hub-profile-card">
+            <button type="button" className="hub-profile-close" onClick={() => setProfileOpen(false)} aria-label="Close player profile">×</button>
+            <UserProfileEditor compact onSaved={(nextProfile) => { setProfile(nextProfile); setProfileOpen(false); }} />
+          </div>
+        </div>
+      )}
 
       <section className="hub-hero">
         <div className="hub-hero-badge"><Sparkles size={14} /> Official Game Suite</div>

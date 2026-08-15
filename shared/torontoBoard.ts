@@ -56,33 +56,38 @@ export const PACINPOLY_AVATARS: PacinPolyAvatar[] = [
 ];
 
 export const PACINPOLY_AI_ROSTER = [
-  { operatorID: "demmy", name: "Demmy", subtitle: "The Solid Profiler", avatarId: "panda" },
-  { operatorID: "ohelle", name: "OhElle", subtitle: "The Tactical Attacker", avatarId: "fire" },
-  { operatorID: "ryegee", name: "Rye Gee", subtitle: "The Prophylactic Defender", avatarId: "wolf" },
-  { operatorID: "kaygee", name: "Kay Gee", subtitle: "The Positional Master", avatarId: "brain" },
-  { operatorID: "jalissagee", name: "Jalisa Gee", subtitle: "The Gambit Player", avatarId: "tiger" },
-  { operatorID: "ayegee", name: "Aye Gee", subtitle: "The Romantic Attacker", avatarId: "lion" },
-  { operatorID: "onyx", name: "Onyx", subtitle: "The Endgame Technician", avatarId: "octopus" },
-  { operatorID: "electrojen", name: "Electro Jen", subtitle: "The Initiative Player", avatarId: "robot" },
-  { operatorID: "daylynn", name: "Daylynn", subtitle: "The Frequency Disruptor", avatarId: "eagle" },
-  { operatorID: "tee", name: "Tee", subtitle: "The Kinetic Sniper", avatarId: "fox" },
+  { operatorID: "demmy", name: "Demmy", subtitle: "The Solid Profiler", description: "Plays universally sound, principal chess. Focuses on development, center control, and exploiting blunders.", difficulty: 3, avatarId: "panda" },
+  { operatorID: "ohelle", name: "OhElle", subtitle: "The Tactical Attacker", description: "Plays sharp, highly tactical lines and seeks early initiative, open files, and direct mating nets.", difficulty: 4, avatarId: "fire" },
+  { operatorID: "ryegee", name: "Rye Gee", subtitle: "The Prophylactic Defender", description: "Over-defends key squares, maintains pawn structure, and denies counterplay through positional grinding.", difficulty: 4, avatarId: "wolf" },
+  { operatorID: "kaygee", name: "Kay Gee", subtitle: "The Positional Master", description: "Uses quiet maneuvering chess, minor-piece activity, and pawn weaknesses to squeeze active squares.", difficulty: 5, avatarId: "brain" },
+  { operatorID: "jalissagee", name: "Jalisa Gee", subtitle: "The Gambit Player", description: "Specializes in sharp theoretical traps and murky opening lines that reward tactical alertness.", difficulty: 4, avatarId: "tiger" },
+  { operatorID: "ayegee", name: "Aye Gee", subtitle: "The Romantic Attacker", description: "Sacrifices material for development leads, king exposure, and absolute tactical chaos.", difficulty: 4, avatarId: "lion" },
+  { operatorID: "onyx", name: "Onyx", subtitle: "The Endgame Technician", description: "Forces simplifications and converts small advantages in drawn-out endgame scenarios.", difficulty: 5, avatarId: "octopus" },
+  { operatorID: "electrojen", name: "Electro Jen", subtitle: "The Initiative Player", description: "Focuses on tempo and forcing moves—checks, captures, and threats that deny counterplay.", difficulty: 4, avatarId: "robot" },
+  { operatorID: "daylynn", name: "Daylynn", subtitle: "The Frequency Disruptor", description: "Creates chaotic center complications and overloads your mental bandwidth with relentless tactical noise.", difficulty: 5, avatarId: "eagle" },
+  { operatorID: "tee", name: "Tee", subtitle: "The Kinetic Sniper", description: "Delivers precise, high-IQ aggression with coordinated forcing moves and little margin for error.", difficulty: 5, avatarId: "fox" },
 ] as const;
+
+export type PacinPolyAIProfile = (typeof PACINPOLY_AI_ROSTER)[number];
 
 const getAvatar = (avatarId: string) => PACINPOLY_AVATARS.find((avatar) => avatar.id === avatarId) || PACINPOLY_AVATARS[0];
 
-export function createPacinPolyOperators(humanAvatarId = "fox"): Operator[] {
+export function createPacinPolyOperators(humanAvatarId = "fox", humanName = "You", selectedOpponentIds?: string[]): Operator[] {
   const humanAvatar = getAvatar(humanAvatarId);
+  const selectedRoster = selectedOpponentIds?.length
+    ? PACINPOLY_AI_ROSTER.filter((profile) => selectedOpponentIds.includes(profile.operatorID))
+    : PACINPOLY_AI_ROSTER;
   return [
-    { operatorID: "human", name: "You", tokenEmoji: humanAvatar.emoji, tokenName: `${humanAvatar.name} Avatar`, kineticCapital: 1500, currentPosition: 0, ownedAssets: [], inMentalSludge: false, mentalSludgeTurns: 0, isAI: false },
-    ...PACINPOLY_AI_ROSTER.map((profile) => {
+    { operatorID: "human", name: humanName.trim().slice(0, 32) || "You", tokenEmoji: humanAvatar.emoji, tokenName: `${humanAvatar.name} Avatar`, kineticCapital: 1500, currentPosition: 0, ownedAssets: [], inMentalSludge: false, mentalSludgeTurns: 0, isAI: false },
+    ...selectedRoster.map((profile) => {
       const avatar = getAvatar(profile.avatarId);
       return { operatorID: profile.operatorID, name: profile.name, tokenEmoji: avatar.emoji, tokenName: `${avatar.name} Avatar`, kineticCapital: 1500, currentPosition: 0, ownedAssets: [], inMentalSludge: false, mentalSludgeTurns: 0, isAI: true };
     }),
   ];
 }
 
-export function migratePacinPolyOperators(savedOperators: any[], humanAvatarId = "fox"): Operator[] {
-  const fresh = createPacinPolyOperators(humanAvatarId);
+export function migratePacinPolyOperators(savedOperators: any[], humanAvatarId = "fox", humanName = "You", selectedOpponentIds?: string[]): Operator[] {
+  const fresh = createPacinPolyOperators(humanAvatarId, humanName, selectedOpponentIds);
   if (!Array.isArray(savedOperators)) return fresh;
   return fresh.map((operator, index) => {
     const saved = savedOperators.find((candidate: any) => candidate?.operatorID === operator.operatorID) || (index > 0 ? savedOperators[index] : savedOperators[0]);
