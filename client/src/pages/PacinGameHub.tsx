@@ -42,7 +42,7 @@ export default function PacinGameHub() {
           </div>
           <h2>PacingChess</h2>
           <p>Mobile-first turn-based chess for WhatsApp users with 10 distinct AI practice opponents, solid SVG pieces, and persistent rooms.</p>
-          <button type="button" className="hub-launch-btn chess-btn" onClick={() => navigate("/")}>
+          <button type="button" className="hub-launch-btn chess-btn" onClick={() => navigate("/chess")}>
             <Swords size={18} /> Open PacingChess <ArrowUpRight size={18} />
           </button>
         </div>

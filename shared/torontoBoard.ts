@@ -160,3 +160,76 @@ export function migrateTorontoSave(savedBoard: any[]): PropertyNode[] {
     return node;
   });
 }
+
+
+/**
+ * Legacy Toronto Trade compatibility exports.
+ *
+ * The hosted game now uses PACINPOLY_BOARD and TACTICAL_CARDS, but these
+ * lightweight aliases keep older saved-game tooling and tests readable while
+ * the 40-node GTA engine evolves independently.
+ */
+export interface LegacyTorontoTile {
+  id: string;
+  name: string;
+  owner: string | null;
+  [key: string]: unknown;
+}
+
+export const BOARD_TILES: LegacyTorontoTile[] = [
+  { id: "cn_tower", name: "CN Tower", owner: null },
+  { id: "eaton_centre", name: "Toronto Eaton Centre", owner: null },
+  { id: "rogers_centre", name: "Rogers Centre", owner: null },
+  { id: "yonge_dundas", name: "Yonge-Dundas Square", owner: null },
+  { id: "financial_district", name: "Financial District", owner: null },
+  { id: "kensington", name: "Kensington Market", owner: null },
+  { id: "annex", name: "The Annex", owner: null },
+  { id: "yorkville", name: "Yorkville", owner: null },
+  { id: "queen_west", name: "Queen West", owner: null },
+  { id: "distillery", name: "Distillery District", owner: null },
+  { id: "mississauga", name: "Mississauga Square One", owner: null },
+  { id: "brampton", name: "Brampton Heart Lake", owner: null },
+  { id: "markham", name: "Markham Pacific Mall", owner: null },
+  { id: "richmond_hill", name: "Richmond Green Park", owner: null },
+  { id: "vaughan", name: "Vaughan Mills", owner: null },
+  { id: "high_park", name: "High Park", owner: null },
+  { id: "toronto_islands", name: "Toronto Islands", owner: null },
+  { id: "rouge", name: "Rouge National Park", owner: null },
+  { id: "edwards_gardens", name: "Edwards Gardens", owner: null },
+  { id: "scarborough_bluffs", name: "Scarborough Bluffs", owner: null },
+  { id: "toronto_hydro", name: "Toronto Hydro", owner: null },
+  { id: "toronto_water", name: "Toronto Water", owner: null },
+  { id: "rr_union", name: "Union Station GO", owner: null },
+  { id: "rr_square_one", name: "Square One GO Station", owner: null },
+  { id: "rr_goreway", name: "Goreway Station GO", owner: null },
+  { id: "rr_markham", name: "Markham GO Station", owner: null },
+];
+
+export const TOKENS = [
+  { id: "leafs", name: "Toronto Maple Leafs jersey" },
+  { id: "ttc", name: "TTC token" },
+  { id: "cn", name: "CN Tower" },
+  { id: "beaver", name: "Beaver" },
+  { id: "timhortons", name: "Tim Hortons coffee cup" },
+];
+
+export const CHANCE_CARDS = [
+  { id: "chance-traffic", text: "You’ve been caught in traffic! Pay $50." },
+  { id: "chance-eaton", text: "Found a great deal at the Eaton Centre! Collect $100." },
+  { id: "chance-repairs", text: "Your car needs repairs! Pay $150." },
+];
+
+export const COMMUNITY_CHEST_CARDS = [
+  { id: "chest-refund", text: "You received a tax refund! Collect $200." },
+  { id: "chest-restaurant", text: "Your favorite restaurant closed. Lose $50." },
+  { id: "chest-concert", text: "You’ve won a concert ticket! Collect $100." },
+];
+
+export function mergeSavedTorontoProperties(savedTiles: LegacyTorontoTile[]): LegacyTorontoTile[] {
+  const markham = BOARD_TILES.find((tile) => tile.id === "rr_markham");
+  const merged = savedTiles.map((tile) => ({ ...tile }));
+  if (markham && !merged.some((tile) => tile.id === markham.id)) {
+    merged.push({ ...markham });
+  }
+  return merged;
+}

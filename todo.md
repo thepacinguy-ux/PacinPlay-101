@@ -240,3 +240,10 @@
 - [x] Implement property upgrade logic: Solar Nodes (1-4) and Master Command Center (Apex Tier).
 - [x] Implement Tactical Cards (reward, penalty, movement) replacing Chance and Community Chest.
 - [x] Update Hub (`/`), hosted route (`/toronto`), standalone artifact builder, and tests for PacinPoly: GTA Edition.
+
+## PacingChess Launch Fix
+- [x] Audit Hub and App routing for PacingChess.
+- [x] Fix the PacingChess launch button on PacinGameHub.tsx to point to `/chess`.
+- [x] Test route compilation and save checkpoint.
+
+- [x] Restore compatibility exports for the legacy PacinPoly board tests without changing the new 40-node game engine.
