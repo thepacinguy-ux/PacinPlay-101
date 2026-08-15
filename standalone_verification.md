@@ -1,0 +1,1 @@
+The rebuilt standalone file reports title “PacingChess — Offline Practice,” but its viewport is blank. Browser console shows a React warning that an error occurred in the OfflineGame component, so standalone runtime needs a targeted diagnostic before final delivery.

@@ -5,7 +5,7 @@ import { z } from "zod";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, router } from "./_core/trpc";
-import { getAIMove, OPPONENTS } from "./aiEngine";
+import { getAIMove, OPPONENTS, resolveOpponentId } from "./aiEngine";
 import { evaluatePosition, makeStoredMove, moveFromFen, parseMoveHistory } from "./chessEngine";
 import { claimBlackSeat, createAIGame, createGame, getAIGameByCode, getGameByCode, saveAIGamePosition, saveGamePosition } from "./db";
 import { analyzeGameplay } from "./gameAnalysis";
@@ -168,7 +168,7 @@ export const appRouter = router({
     opponents: publicProcedure.query(() => OPPONENTS),
 
     create: publicProcedure
-      .input(z.object({ opponent: z.enum(["demmy", "whistlekid", "ryegee", "jalissagee", "kaygee", "ayegee", "onyx", "vex"]), playerColor: z.enum(["white", "black"]) }))
+      .input(z.object({ opponent: z.enum(["demmy", "ohelle", "ryegee", "kaygee", "jalissagee", "ayegee", "onyx", "electojen", "daylynn", "tee"]), playerColor: z.enum(["white", "black"]) }))
       .mutation(async ({ input }) => {
         const board = new Chess();
         const seatKey = makeSeatKey();
@@ -217,7 +217,7 @@ export const appRouter = router({
         const game = await getAIGameByCode(input.code);
         if (!game) throw new Error("Game not found");
         if (game.playerSeat !== input.accessToken) throw new Error("Unauthorized");
-        const opponent = OPPONENTS[game.opponent as keyof typeof OPPONENTS];
+        const opponent = OPPONENTS[resolveOpponentId(game.opponent)];
         const analysis = game.status !== "active" ? analyzeGameplay(parseMoveHistory(game.moveHistory), game.playerColor, game.result, game.opponent) : null;
         return {
           code: game.code,
@@ -267,7 +267,7 @@ export const appRouter = router({
 
         let aiMoveData: { from: string; to: string; san: string } | null = null;
         if (evaluation.status === "active") {
-          const aiMove = getAIMove(transition.next, game.opponent as any);
+          const aiMove = getAIMove(transition.next, resolveOpponentId(game.opponent));
           aiMoveData = { from: aiMove.from, to: aiMove.to, san: aiMove.san ?? "" };
           transition.next.move(aiMove);
           history.push(makeStoredMove(aiMove, history.length));

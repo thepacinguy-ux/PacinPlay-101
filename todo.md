@@ -168,3 +168,22 @@
 - [x] Show the PacinGuy Productions logo on the Home and offline practice menu surfaces.
 - [x] Embed the new logo and marquee in the standalone offline artifact.
 - [x] Verify mobile and desktop rendering, run checks, save, and deliver the updated version.
+
+## AI Roster Renaming & Swap
+
+- [ ] Rename Vex to Electo Jen (`electojen`).
+- [ ] Rename WhistleKid to OhElle (`ohelle`).
+- [ ] Swap the positions of Jalisa Gee and Kay Gee in the roster order and strategy mapping.
+- [ ] Update online opponent routes, storage namespaces, and automated Vitest specs.
+- [ ] Verify selector, responsive UI, production build, and standalone offline artifact.
+
+## PacingChess Rebrand & Expanded AI Roster
+
+- [x] Rebrand all user-facing titles, document headers, HTML titles, and storage namespaces from PaciChess to PacingChess.
+- [x] Slow down the PacinGuy Productions credit marquee and style the main screen with a twinkling border.
+- [x] Add Daylynn (`daylynn`) as "The Frequency Disruptor" with hyper-aggressive center complications and king attacks.
+- [x] Add Tee (`tee`) as "The Kinetic Sniper" with maximum search depth and relentless tactical initiative.
+- [x] Update automated Vitest specs, server routing, and standalone offline artifact generation.
+- [x] Verify mobile/desktop layouts, selector options, and deliver the final PacingChess checkpoint.
+- [x] Migrate localStorage namespaces from `pacichess:*` to `pacingchess:*` with backward-compatible reads for existing saved games.
+- [ ] Save a final PacingChess checkpoint and deliver the updated version.

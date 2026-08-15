@@ -9,13 +9,17 @@ export interface GameAnalysis {
 
 const OPPONENT_NAMES: Record<string, string> = {
   demmy: "Demmy",
-  whistlekid: "WhistleKid",
+  ohelle: "OhElle",
+  whistlekid: "OhElle",
   ryegee: "Rye Gee",
-  jalissagee: "Jalisa Gee",
   kaygee: "Kay Gee",
+  jalissagee: "Jalisa Gee",
   ayegee: "Aye Gee",
   onyx: "Onyx",
-  vex: "Vex",
+  electojen: "Electo Jen",
+  vex: "Electo Jen",
+  daylynn: "Daylynn",
+  tee: "Tee",
 };
 
 function opponentName(opponent: string): string {
@@ -108,7 +112,7 @@ export function analyzeGameplay(
     successes: uniquePadded(successCandidates, [
       "You kept the position playable and continued making deliberate decisions.",
       "You used the move history as a useful record of your decision-making.",
-      "You showed persistence against a specialized PaciChess opponent.",
+      "You showed persistence against a specialized PacingChess opponent.",
       `You gained practical experience against ${opponentLabel}.`,
     ], 4),
   };

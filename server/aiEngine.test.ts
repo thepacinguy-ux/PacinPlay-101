@@ -1,6 +1,6 @@
 import { Chess } from "chess.js";
 import { describe, expect, it } from "vitest";
-import { getAIMove, OPPONENTS } from "./aiEngine";
+import { getAIMove, OPPONENTS, resolveOpponentId } from "./aiEngine";
 
 describe("aiEngine", () => {
   it("returns a valid move for each opponent", () => {
@@ -13,9 +13,19 @@ describe("aiEngine", () => {
     }
   });
 
-  it("prefers captures for WhistleKid", () => {
+  it("exposes the expanded 10-opponent roster in the requested order", () => {
+    expect(Object.keys(OPPONENTS)).toEqual(["demmy", "ohelle", "ryegee", "kaygee", "jalissagee", "ayegee", "onyx", "electojen", "daylynn", "tee"]);
+    expect(OPPONENTS.ohelle.name).toBe("OhElle");
+    expect(OPPONENTS.electojen.name).toBe("Electo Jen");
+    expect(OPPONENTS.daylynn.name).toBe("Daylynn");
+    expect(OPPONENTS.tee.name).toBe("Tee");
+    expect(resolveOpponentId("whistlekid")).toBe("ohelle");
+    expect(resolveOpponentId("vex")).toBe("electojen");
+  });
+
+  it("prefers captures for OhElle", () => {
     const board = new Chess("rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1");
-    const move = getAIMove(board, "whistlekid");
+    const move = getAIMove(board, "ohelle");
     expect(move).toBeDefined();
   });
 

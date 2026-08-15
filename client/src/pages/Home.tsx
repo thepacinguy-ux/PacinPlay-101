@@ -6,8 +6,9 @@ import { toast } from "sonner";
 import ChessPiece from "@/components/ChessPiece";
 import ProductionCredit from "@/components/ProductionCredit";
 import { PACICHESS_LOGO } from "@/const";
+import { writePacingStorage } from "../../../shared/storage";
 
-const accessStorageKey = (code: string) => `pacichess:${code}:seat`;
+const accessStorageSuffix = (code: string) => `${code}:seat`;
 
 export default function Home() {
   const [, navigate] = useLocation();
@@ -16,7 +17,7 @@ export default function Home() {
   const opponents = trpc.ai.opponents.useQuery();
   const createAIGame = trpc.ai.create.useMutation({
     onSuccess: (game) => {
-      localStorage.setItem(`pacichess:ai:${game.code}:seat`, game.accessToken);
+      writePacingStorage(window.localStorage, `ai:${game.code}:seat`, game.accessToken);
       window.location.href = `/ai/${game.code}`;
     },
     onError: (error) => toast.error(error.message),
@@ -28,7 +29,7 @@ export default function Home() {
 
   const createGame = trpc.game.create.useMutation({
     onSuccess: (game) => {
-      localStorage.setItem(accessStorageKey(game.code), game.accessToken);
+      writePacingStorage(window.localStorage, accessStorageSuffix(game.code), game.accessToken);
       window.location.href = `/g/${game.code}`;
     },
     onError: (error) => toast.error(error.message),
@@ -39,15 +40,15 @@ export default function Home() {
   return (
     <main className="app-shell landing-page">
       <div className="memphis-field" aria-hidden="true"><i className="shape shape-circle" /><i className="shape shape-triangle" /><i className="shape shape-lilac" /><i className="shape shape-squiggle">〰</i><i className="shape shape-lines" /><i className="shape shape-dots">•••</i></div>
-      <nav className="landing-nav"><a className="brand-lockup" href="/"><img className="brand-logo brand-logo-compact" src={PACICHESS_LOGO} alt="PaciChess mascot logo" /><span>PACICHESS</span></a><span className="nav-note">PLAY. SHARE. CHECKMATE.</span></nav>
+      <nav className="landing-nav"><a className="brand-lockup" href="/"><img className="brand-logo brand-logo-compact" src={PACICHESS_LOGO} alt="PacingChess mascot logo" /><span>PACINGCHESS</span></a><span className="nav-note">PLAY. SHARE. CHECKMATE.</span></nav>
       <nav className="landing-nav" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '1rem 2rem', background: '#ffffff', borderBottom: '3px solid #ff6600' }}>
         <a className="brand-lockup" href="/" style={{ display: 'flex', alignItems: 'center', gap: '0.8rem', textDecoration: 'none' }}>
-          <img className="brand-logo brand-logo-large" src={PACICHESS_LOGO} alt="PaciChess mascot logo" />
-          <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#000', textTransform: 'uppercase', letterSpacing: '0.1em' }}>PaciChess</span>
+          <img className="brand-logo brand-logo-large" src={PACICHESS_LOGO} alt="PacingChess mascot logo" />
+          <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#000', textTransform: 'uppercase', letterSpacing: '0.1em' }}>PacingChess</span>
         </a>
         <span className="nav-note" style={{ color: '#ff6600', fontWeight: 700 }}>PLAY. SHARE. CHECKMATE.</span>
       </nav>
-      <section className="landing-hero">
+      <section className="landing-hero twinkling-main-frame">
         <div className="hero-copy">
           <p className="eyebrow hero-eyebrow"><Sparkles size={15} /> Chess for the group chat</p>
           <h1>YOUR NEXT <span>MOVE</span> <i>IS</i> <em>ONE LINK AWAY.</em></h1>

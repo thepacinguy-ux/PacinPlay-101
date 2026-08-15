@@ -6,10 +6,11 @@ import ChessBoard from "@/components/ChessBoard";
 import MoveSuggestions from "@/components/MoveSuggestions";
 import ProductionCredit from "@/components/ProductionCredit";
 import { sounds } from "@/lib/sounds";
-import { getAIMove, OPPONENTS, type OpponentId } from "../../../shared/aiEngine";
+import { getAIMove, OPPONENTS, resolveOpponentId, type OpponentId } from "../../../shared/aiEngine";
+import { readPacingStorage, writePacingStorage } from "../../../shared/storage";
 import { PACICHESS_LOGO } from "@/const";
 
-type PlayerColor = "white" | "black";
+ type PlayerColor = "white" | "black";
 type MatchStatus = "active" | "checkmate" | "stalemate" | "draw";
 type MoveRecord = { san: string; from: string; to: string; color: "w" | "b"; moveNumber: number };
 type Snapshot = { fen: string; moveHistory: MoveRecord[]; status: MatchStatus; result: string | null };
@@ -23,7 +24,7 @@ type PersistedMatch = {
   result: string | null;
 };
 
-const STORAGE_KEY = "pacichess:offline:practice";
+const STORAGE_SUFFIX = "offline:practice";
 const AI_DELAY_MS = 1100;
 
 function cap(value: string) {
@@ -42,11 +43,11 @@ function getOutcome(board: Chess): { status: MatchStatus; result: string | null 
 
 function loadSavedMatch(): PersistedMatch | null {
   try {
-    const saved = localStorage.getItem(STORAGE_KEY);
+    const saved = readPacingStorage(window.localStorage, STORAGE_SUFFIX);
     if (!saved) return null;
-    const parsed = JSON.parse(saved) as PersistedMatch;
+    const parsed = JSON.parse(saved) as PersistedMatch & { opponent?: string };
     if (!parsed?.opponent || !parsed?.fen || !parsed?.playerColor) return null;
-    return parsed;
+    return { ...parsed, opponent: resolveOpponentId(parsed.opponent) } as PersistedMatch;
   } catch {
     return null;
   }
@@ -128,7 +129,7 @@ export default function OfflineGame() {
 
   useEffect(() => {
     const persisted: PersistedMatch = { opponent, playerColor, fen, moveHistory, undoStack, status, result };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(persisted));
+    writePacingStorage(window.localStorage, STORAGE_SUFFIX, JSON.stringify(persisted));
   }, [opponent, playerColor, fen, moveHistory, undoStack, status, result]);
 
   useEffect(() => () => {
@@ -253,13 +254,13 @@ export default function OfflineGame() {
     <main className="app-shell game-page offline-game-page">
       <div className="memphis-field" aria-hidden="true"><i className="shape shape-circle" /><i className="shape shape-triangle" /><i className="shape shape-lilac" /><i className="shape shape-squiggle">〰</i><i className="shape shape-lines" /><i className="shape shape-dots">•••</i></div>
       <section className="game-topbar">
-        <Link href="/" className="brand-mark" aria-label="PaciChess home"><img className="brand-mark-image" src={PACICHESS_LOGO} alt="PaciChess mascot logo" /></Link>
+        <Link href="/" className="brand-mark" aria-label="PacingChess home"><img className="brand-mark-image" src={PACICHESS_LOGO} alt="PacingChess mascot logo" /></Link>
         <div className="topbar-copy"><p className="eyebrow">Offline practice</p><strong>{opponentProfile.name}</strong></div>
         <span className="offline-pill"><WifiOff size={15} /> No network</span>
       </section>
 
       <section className="offline-intro">
-        <div><p className="eyebrow"><Sparkles size={15} /> PacinGuy Practice Protocol</p><h1>Practice anywhere.</h1><p>Play against all eight PaciChess personalities even when your phone has no signal. Your current practice match is saved on this device.</p></div>
+        <div><p className="eyebrow"><Sparkles size={15} /> PacinGuy Practice Protocol</p><h1>Practice anywhere.</h1><p>Play against all 10 PacingChess personalities even when your phone has no signal. Your current practice match is saved on this device.</p></div>
         <div className="offline-save-note"><ShieldCheck size={18} /><span>Saved locally in this browser</span></div>
       </section>
 
@@ -290,7 +291,7 @@ export default function OfflineGame() {
           {matchComplete && analysis && <div className="finish-panel celebration-panel"><div className="finish-icon celebration-icon">{status === "stalemate" ? "🤝" : resultTitle.startsWith("Congratulations") ? "🎉" : "💪"}</div><h2 className="celebration-title">{resultTitle}</h2><div className="game-summary"><p>{analysis.summary}</p></div><div className="feedback-section"><div className="successes"><h3>What You Did Well</h3><ul>{analysis.successes.map((success) => <li key={success}>{success}</li>)}</ul></div><div className="improvements"><h3>Areas to Improve</h3><ol>{analysis.improvements.map((improvement) => <li key={improvement}>{improvement}</li>)}</ol></div></div><div className="finish-actions"><button type="button" className="primary-action" onClick={() => setShowSetup(true)}><RotateCcw size={17} /> Play again</button></div></div>}
         </div>
 
-        <aside className="side-stack"><section className="history-card"><div className="card-heading"><div><p className="eyebrow">The story so far</p><h2>Move log</h2></div><span className="move-count">{moveHistory.length}</span></div>{moveHistory.length === 0 ? <div className="empty-history">First move gets the party started.</div> : <ol className="move-list">{Array.from({ length: Math.ceil(moveHistory.length / 2) }, (_, index) => { const white = moveHistory[index * 2]; const black = moveHistory[index * 2 + 1]; return <li key={index}><span>{index + 1}.</span><strong>{white?.san ?? "—"}</strong><strong>{black?.san ?? "—"}</strong></li>; })}</ol>}</section><button type="button" className="secondary-action offline-new-match" onClick={() => setShowSetup((value) => !value)}>{showSetup ? "Hide opponent roster" : "New offline match"}</button><Link href="/" className="back-home-link"><ArrowLeft size={16} /> Back to PaciChess home</Link></aside>
+        <aside className="side-stack"><section className="history-card"><div className="card-heading"><div><p className="eyebrow">The story so far</p><h2>Move log</h2></div><span className="move-count">{moveHistory.length}</span></div>{moveHistory.length === 0 ? <div className="empty-history">First move gets the party started.</div> : <ol className="move-list">{Array.from({ length: Math.ceil(moveHistory.length / 2) }, (_, index) => { const white = moveHistory[index * 2]; const black = moveHistory[index * 2 + 1]; return <li key={index}><span>{index + 1}.</span><strong>{white?.san ?? "—"}</strong><strong>{black?.san ?? "—"}</strong></li>; })}</ol>}</section><button type="button" className="secondary-action offline-new-match" onClick={() => setShowSetup((value) => !value)}>{showSetup ? "Hide opponent roster" : "New offline match"}</button><Link href="/" className="back-home-link"><ArrowLeft size={16} /> Back to PacingChess home</Link></aside>
       </section>
 
       <ProductionCredit />

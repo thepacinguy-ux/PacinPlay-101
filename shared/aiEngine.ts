@@ -1,6 +1,6 @@
 import { Chess, type Move } from "chess.js";
 
-export type OpponentId = "demmy" | "whistlekid" | "ryegee" | "jalissagee" | "kaygee" | "ayegee" | "onyx" | "vex";
+export type OpponentId = "demmy" | "ohelle" | "ryegee" | "kaygee" | "jalissagee" | "ayegee" | "onyx" | "electojen" | "daylynn" | "tee";
 
 export const OPPONENTS = {
   demmy: {
@@ -9,8 +9,8 @@ export const OPPONENTS = {
     description: "Demmy plays universally sound, principal chess. Focuses on development, center control, and exploiting blunders. A classic fundamentalist.",
     difficulty: 3,
   },
-  whistlekid: {
-    name: "WhistleKid",
+  ohelle: {
+    name: "OhElle",
     subtitle: "The Tactical Attacker",
     description: "Plays sharp, highly tactical lines. Seeks early initiative, open files, and direct mating nets against the uncastled King. Thrives in dynamic, unbalanced positions.",
     difficulty: 4,
@@ -21,17 +21,17 @@ export const OPPONENTS = {
     description: "Employs prophylactic thinking. Focuses on over-defending key squares, maintaining pawn structure, and denying counterplay. A positional grinder.",
     difficulty: 4,
   },
-  jalissagee: {
-    name: "Jalisa Gee",
-    subtitle: "The Gambit Player",
-    description: "Specializes in sharp, theoretical traps and tricky opening lines. Plays \"Hope Chess\"—banking on the opponent falling for tactical blunders in unfamiliar, murky positions.",
-    difficulty: 4,
-  },
   kaygee: {
     name: "Kay Gee",
     subtitle: "The Positional Master",
     description: "Plays quiet, maneuvering chess. Focuses on minor piece activity, creating pawn weaknesses (isolated/doubled pawns), and squeezing the opponent out of active squares.",
     difficulty: 5,
+  },
+  jalissagee: {
+    name: "Jalisa Gee",
+    subtitle: "The Gambit Player",
+    description: "Specializes in sharp, theoretical traps and tricky opening lines. Plays \"Hope Chess\"—banking on the opponent falling for tactical blunders in unfamiliar, murky positions.",
+    difficulty: 4,
   },
   ayegee: {
     name: "Aye Gee",
@@ -45,13 +45,37 @@ export const OPPONENTS = {
     description: "Forces simplifications. Excels at converting minute advantages (like a single passed pawn or a better king position) in drawn-out endgame scenarios.",
     difficulty: 5,
   },
-  vex: {
-    name: "Vex",
+  electojen: {
+    name: "Electo Jen",
     subtitle: "The Initiative Player",
     description: "Focuses strictly on tempo and forcing moves (checks, captures, threats). Prevents the opponent from executing their own plans by constantly forcing them to respond to immediate threats.",
     difficulty: 4,
   },
+  daylynn: {
+    name: "Daylynn",
+    subtitle: "The Frequency Disruptor",
+    description: "Daylynn brings dominant podcast energy straight to the 64 squares. She thrives on creating massive, chaotic complications in the center and overloading your mental bandwidth.",
+    difficulty: 5,
+  },
+  tee: {
+    name: "Tee",
+    subtitle: "The Kinetic Sniper",
+    description: "Tee represents lethal, high-IQ aggression with zero margin for error. She launches flawless tactical strikes and forces immediate checks and captures.",
+    difficulty: 5,
+  },
 };
+
+const LEGACY_OPPONENT_IDS: Record<string, OpponentId> = {
+  whistlekid: "ohelle",
+  vex: "electojen",
+};
+
+export function resolveOpponentId(opponentId: string): OpponentId {
+  if (opponentId in OPPONENTS) return opponentId as OpponentId;
+  const legacyId = LEGACY_OPPONENT_IDS[opponentId.toLowerCase()];
+  if (legacyId) return legacyId;
+  throw new Error(`Unknown opponent: ${opponentId}`);
+}
 
 type MoveScore = { move: Move; score: number };
 
@@ -200,7 +224,7 @@ function selectDevelopmentMove(board: Chess): Move {
 
 function selectTacticalAttackMove(board: Chess): Move {
   const moves = board.moves({ verbose: true });
-  // WhistleKid: Seeks early initiative, captures, checks, and aggressive pawn pushes
+  // OhElle: Seeks early initiative, captures, checks, and aggressive pawn pushes
   const sharpMoves = moves.filter((m) => m.captured || m.san.includes("+") || m.san.includes("#") || m.piece === "n" || m.piece === "q");
   if (sharpMoves.length > 0 && Math.random() < 0.8) {
     return sharpMoves[Math.floor(Math.random() * sharpMoves.length)];
@@ -243,7 +267,7 @@ function selectEndgameTechnicianMove(board: Chess): Move {
 
 function selectInitiativeMove(board: Chess): Move {
   const moves = board.moves({ verbose: true });
-  // Vex: Strict focus on tempo, checks, captures, and forcing threats
+  // Electo Jen: Strict focus on tempo, checks, captures, and forcing threats
   const forcing = moves.filter((m) => m.captured || m.san.includes("+") || m.san.includes("="));
   if (forcing.length > 0) {
     return forcing[Math.floor(Math.random() * forcing.length)];
@@ -251,40 +275,70 @@ function selectInitiativeMove(board: Chess): Move {
   return selectAggressiveMove(board);
 }
 
-export function getAIMove(board: Chess, opponentId: OpponentId): Move {
-  const opponent = OPPONENTS[opponentId];
+function selectFrequencyDisruptorMove(board: Chess): Move {
+  const moves = board.moves({ verbose: true });
+  // Daylynn: Hyper-aggressive center complications and king attacks
+  const centerOrKing = moves.filter((m) => ["d4", "d5", "e4", "e5", "f4", "c4", "Nf3", "Nc3", "Qh5", "Bc4"].includes(m.san) || m.san.includes("+") || m.captured);
+  if (centerOrKing.length > 0 && Math.random() < 0.85) {
+    return centerOrKing[Math.floor(Math.random() * centerOrKing.length)];
+  }
+  const optimal = getOptimalMoves(board, 3);
+  return optimal[Math.floor(Math.random() * optimal.length)];
+}
+
+function selectSniperMove(board: Chess): Move {
+  // Tee: Maximum search depth and relentless tactical initiative
+  const optimal = getOptimalMoves(board, 4);
+  if (optimal.length > 0) return optimal[0];
+  const moves = board.moves({ verbose: true });
+  const forcing = moves.filter((m) => m.captured || m.san.includes("+"));
+  if (forcing.length > 0) return forcing[0];
+  return moves[0];
+}
+
+export function getAIMove(board: Chess, opponentId: OpponentId | string): Move {
+  const resolvedOpponentId = resolveOpponentId(opponentId);
+  const opponent = OPPONENTS[resolvedOpponentId];
   if (!opponent) throw new Error(`Unknown opponent: ${opponentId}`);
 
-  if (opponentId === "demmy") {
+  if (resolvedOpponentId === "demmy") {
     return selectDevelopmentMove(board);
   }
 
-  if (opponentId === "whistlekid") {
+  if (resolvedOpponentId === "ohelle") {
     return selectTacticalAttackMove(board);
   }
 
-  if (opponentId === "ryegee") {
+  if (resolvedOpponentId === "ryegee") {
     return selectProphylacticMove(board);
   }
 
-  if (opponentId === "jalissagee") {
-    return selectTrapMove(board);
-  }
-
-  if (opponentId === "kaygee") {
+  if (resolvedOpponentId === "kaygee") {
     return selectPositionalMasterMove(board);
   }
 
-  if (opponentId === "ayegee") {
+  if (resolvedOpponentId === "jalissagee") {
+    return selectTrapMove(board);
+  }
+
+  if (resolvedOpponentId === "ayegee") {
     return selectRomanticAttackMove(board);
   }
 
-  if (opponentId === "onyx") {
+  if (resolvedOpponentId === "onyx") {
     return selectEndgameTechnicianMove(board);
   }
 
-  if (opponentId === "vex") {
+  if (resolvedOpponentId === "electojen") {
     return selectInitiativeMove(board);
+  }
+
+  if (resolvedOpponentId === "daylynn") {
+    return selectFrequencyDisruptorMove(board);
+  }
+
+  if (resolvedOpponentId === "tee") {
+    return selectSniperMove(board);
   }
 
   return selectRandomMove(board);

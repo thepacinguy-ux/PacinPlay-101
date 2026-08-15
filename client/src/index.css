@@ -152,7 +152,29 @@
 .production-credit-logo-wrap { flex: 0 0 auto; display: grid; place-items: center; width: 3rem; height: 3rem; margin-left: .25rem; overflow: hidden; border-right: 2px solid #000; background: #fff; }
 .production-credit-logo { width: 2.45rem; height: 2.45rem; object-fit: cover; border-radius: 50%; }
 .production-marquee { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; }
-.production-marquee-track { display: inline-flex; align-items: center; gap: 2rem; min-width: max-content; padding-right: 2rem; animation: production-credit-scroll 22s linear infinite; font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.production-marquee-track { display: inline-flex; align-items: center; gap: 2rem; min-width: max-content; padding-right: 2rem; animation: production-credit-scroll 38s linear infinite; font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+
+.twinkling-main-frame {
+  position: relative;
+  border: 4px solid #ff6600;
+  box-shadow: 8px 8px 0 #000, inset 0 0 0 3px #000, 0 0 15px rgba(255, 165, 0, 0.65);
+  animation: twinkling-border-glow 3s ease-in-out infinite alternate;
+}
+
+@keyframes twinkling-border-glow {
+  0% {
+    border-color: #ff6600;
+    box-shadow: 8px 8px 0 #000, inset 0 0 0 3px #000, 0 0 8px rgba(255, 102, 0, 0.4);
+  }
+  50% {
+    border-color: #ffd700;
+    box-shadow: 8px 8px 0 #000, inset 0 0 0 3px #000, 0 0 22px rgba(255, 215, 0, 0.85);
+  }
+  100% {
+    border-color: #ff6600;
+    box-shadow: 8px 8px 0 #000, inset 0 0 0 3px #000, 0 0 8px rgba(255, 102, 0, 0.4);
+  }
+}
 .production-marquee-track span:nth-child(2), .production-marquee-track span:nth-child(4) { color: #ff6600; }
 @keyframes production-credit-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .production-marquee-track { animation: none; } }

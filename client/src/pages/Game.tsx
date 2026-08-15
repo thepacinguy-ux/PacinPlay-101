@@ -6,15 +6,16 @@ import { Copy, Crown, ExternalLink, LoaderCircle, Plus, RotateCcw, Send, Share2,
 import { toast } from "sonner";
 import { PACICHESS_LOGO } from "@/const";
 import MoveSuggestions from "@/components/MoveSuggestions";
+import { readPacingStorage, writePacingStorage } from "../../../shared/storage";
 
-const accessStorageKey = (code: string) => `pacichess:${code}:seat`;
+const accessStorageSuffix = (code: string) => `${code}:seat`;
 
 function appLink(code: string) {
   return `${window.location.origin}/g/${code}`;
 }
 
 function invitationText(code: string) {
-  return `Your move is waiting. Join my PaciChess game: ${appLink(code)}`;
+  return `Your move is waiting. Join my PacingChess game: ${appLink(code)}`;
 }
 
 export default function Game() {
@@ -29,7 +30,7 @@ export default function Game() {
   const joinMutation = trpc.game.join.useMutation({
     onSuccess: (data) => {
       if (data.accessToken) {
-        localStorage.setItem(accessStorageKey(code), data.accessToken);
+        writePacingStorage(window.localStorage, accessStorageSuffix(code), data.accessToken);
         setSeatToken(data.accessToken);
       }
       setPlayerColor(data.playerColor);
@@ -40,7 +41,7 @@ export default function Game() {
 
   useEffect(() => {
     if (!code) return;
-    const storedSeat = localStorage.getItem(accessStorageKey(code)) ?? undefined;
+    const storedSeat = readPacingStorage(window.localStorage, accessStorageSuffix(code)) ?? undefined;
     setSeatToken(storedSeat);
     setPlayerColor("spectator");
     setSelected(null);
@@ -72,7 +73,7 @@ export default function Game() {
 
   const rematchMutation = trpc.game.rematch.useMutation({
     onSuccess: (game) => {
-      localStorage.setItem(accessStorageKey(game.code), game.accessToken);
+      writePacingStorage(window.localStorage, accessStorageSuffix(game.code), game.accessToken);
       navigate(`/g/${game.code}`);
     },
     onError: (error) => toast.error(error.message),
@@ -141,7 +142,7 @@ export default function Game() {
     <main className="app-shell game-page">
       <MemphisField />
       <section className="game-topbar">
-        <Link href="/" className="brand-mark" aria-label="PaciChess home"><img className="brand-mark-image" src={PACICHESS_LOGO} alt="PaciChess mascot logo" /></Link>
+        <Link href="/" className="brand-mark" aria-label="PacingChess home"><img className="brand-mark-image" src={PACICHESS_LOGO} alt="PacingChess mascot logo" /></Link>
         <div className="topbar-copy">
           <p className="eyebrow">Game room</p>
           <strong>#{game.code}</strong>

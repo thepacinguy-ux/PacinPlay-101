@@ -5,8 +5,9 @@ import { getAIMove, getSuggestedNextMoves, OPPONENTS, type OpponentId } from "..
 const opponentIds = Object.keys(OPPONENTS) as OpponentId[];
 
 describe("offline practice engine", () => {
-  it("keeps the requested eight-opponent roster available in the browser-safe engine", () => {
-    expect(opponentIds).toEqual(["demmy", "whistlekid", "ryegee", "jalissagee", "kaygee", "ayegee", "onyx", "vex"]);
+  it("keeps the 10-opponent roster available in the browser-safe engine", () => {
+    const board = new Chess();
+    expect(opponentIds).toEqual(["demmy", "ohelle", "ryegee", "kaygee", "jalissagee", "ayegee", "onyx", "electojen", "daylynn", "tee"]);
   });
 
   it.each(opponentIds)("generates a legal local reply for %s", (opponentId) => {

@@ -1,6 +1,6 @@
 {
-  "name": "PaciChess",
-  "short_name": "PaciChess",
+  "name": "PacingChess",
+  "short_name": "PacingChess",
   "description": "A shareable turn-based chess board for friends.",
   "start_url": "/",
   "display": "standalone",
