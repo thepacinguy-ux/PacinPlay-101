@@ -339,3 +339,8 @@
 - [x] Prevent AI movement completion from retriggering the same operator before handoff.
 - [x] Track and cancel dice, movement, and delayed handoff timers safely.
 - [x] Verify AI and human turn sequencing after the animation fix.
+
+## PacinPoly Stabilization & Game Speeds
+- [x] Replace complex multi-timer animations and audio loops with crash-resistant basic token movement and single audio cues.
+- [x] Add user-selectable Fast, Medium, and Slow game speeds.
+- [x] Verify production build, TypeScript checks, and full Vitest suite.
