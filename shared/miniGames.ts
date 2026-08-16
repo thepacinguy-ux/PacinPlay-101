@@ -115,3 +115,186 @@ export function findPacePointBestMove(grid: Array<Array<PacePointToken | null>>,
   const sortedByCenter = [...targetPool].sort((a, b) => Math.abs(3 - a) - Math.abs(3 - b));
   return sortedByCenter[0] ?? targetPool[0] ?? validCols[0];
 }
+
+export class PacepointAIEngine {
+  rows: number;
+  cols: number;
+  operator: PacePointToken;
+  saboteur: PacePointToken;
+
+  constructor(rows = 6, cols = 7) {
+    this.rows = rows;
+    this.cols = cols;
+    this.operator = "Operator";
+    this.saboteur = "Saboteur";
+  }
+
+  executeAIOperation(grid: Array<Array<PacePointToken | null>>, opponentId: string): number {
+    let depth = 4;
+    let persona = "standard";
+
+    if (opponentId === "apex_prime" || opponentId === "sovereign_x") {
+      depth = 6; // Safe deep minimax without UI timeout
+      persona = "apex";
+    } else if (opponentId === "demmy") {
+      depth = 3;
+      persona = "demmy";
+    } else if (opponentId === "aye_gee" || opponentId === "whistlekid") {
+      depth = 2;
+      persona = "aggressive";
+    } else if (opponentId === "tee" || opponentId === "daylynn") {
+      depth = 4;
+      persona = "tactical";
+    }
+
+    if (persona === "aggressive") {
+      const valid = this.getValidLocations(grid);
+      if (valid.length === 0) return -1;
+      // Prefer center columns
+      valid.sort((a, b) => Math.abs(3 - a) - Math.abs(3 - b));
+      return valid[0];
+    }
+
+    const best = this.minimax(grid, depth, -Infinity, Infinity, true);
+    return best.column !== null ? best.column : this.getValidLocations(grid)[0] ?? -1;
+  }
+
+  getValidLocations(grid: Array<Array<PacePointToken | null>>): number[] {
+    const valid: number[] = [];
+    for (let c = 0; c < this.cols; c++) {
+      if (!grid[0][c]) valid.push(c);
+    }
+    return valid;
+  }
+
+  simulateDrop(grid: Array<Array<PacePointToken | null>>, col: number, token: PacePointToken): { grid: Array<Array<PacePointToken | null>>; row: number } | null {
+    return dropPacePointToken(grid, col, token);
+  }
+
+  scoreWindow(window: Array<PacePointToken | null>, piece: PacePointToken): number {
+    let score = 0;
+    const opponent = piece === this.saboteur ? this.operator : this.saboteur;
+
+    const pieceCount = window.filter((c) => c === piece).length;
+    const emptyCount = window.filter((c) => c === null).length;
+    const oppCount = window.filter((c) => c === opponent).length;
+
+    if (pieceCount === 4) score += 10000;
+    else if (pieceCount === 3 && emptyCount === 1) score += 100;
+    else if (pieceCount === 2 && emptyCount === 2) score += 10;
+
+    if (oppCount === 3 && emptyCount === 1) score -= 80;
+
+    return score;
+  }
+
+  scoreGrid(grid: Array<Array<PacePointToken | null>>, piece: PacePointToken): number {
+    let score = 0;
+
+    // Center preference
+    let centerCount = 0;
+    const midCol = Math.floor(this.cols / 2);
+    for (let r = 0; r < this.rows; r++) {
+      if (grid[r][midCol] === piece) centerCount++;
+    }
+    score += centerCount * 25;
+
+    // Horizontal windows
+    for (let r = 0; r < this.rows; r++) {
+      for (let c = 0; c <= this.cols - 4; c++) {
+        const window = [grid[r][c], grid[r][c+1], grid[r][c+2], grid[r][c+3]];
+        score += this.scoreWindow(window, piece);
+      }
+    }
+
+    // Vertical windows
+    for (let r = 0; r <= this.rows - 4; r++) {
+      for (let c = 0; c < this.cols; c++) {
+        const window = [grid[r][c], grid[r+1][c], grid[r+2][c], grid[r+3][c]];
+        score += this.scoreWindow(window, piece);
+      }
+    }
+
+    // Positive diagonal
+    for (let r = 3; r < this.rows; r++) {
+      for (let c = 0; c <= this.cols - 4; c++) {
+        const window = [grid[r][c], grid[r-1][c+1], grid[r-2][c+2], grid[r-3][c+3]];
+        score += this.scoreWindow(window, piece);
+      }
+    }
+
+    // Negative diagonal
+    for (let r = 0; r <= this.rows - 4; r++) {
+      for (let c = 0; c <= this.cols - 4; c++) {
+        const window = [grid[r][c], grid[r+1][c+1], grid[r+2][c+2], grid[r+3][c+3]];
+        score += this.scoreWindow(window, piece);
+      }
+    }
+
+    return score;
+  }
+
+  checkWin(grid: Array<Array<PacePointToken | null>>, piece: PacePointToken): boolean {
+    for (let r = 0; r < this.rows; r++) {
+      for (let c = 0; c < this.cols; c++) {
+        if (grid[r][c] === piece && hasPacePointFour(grid, r, c, piece)) return true;
+      }
+    }
+    return false;
+  }
+
+  isTerminal(grid: Array<Array<PacePointToken | null>>): boolean {
+    return this.checkWin(grid, this.operator) || this.checkWin(grid, this.saboteur) || this.getValidLocations(grid).length === 0;
+  }
+
+  minimax(grid: Array<Array<PacePointToken | null>>, depth: number, alpha: number, beta: number, maximizing: boolean): { column: number | null; score: number } {
+    const validLocations = this.getValidLocations(grid);
+    const terminal = this.isTerminal(grid);
+
+    if (depth === 0 || terminal) {
+      if (terminal) {
+        if (this.checkWin(grid, this.saboteur)) return { column: null, score: 1000000 };
+        if (this.checkWin(grid, this.operator)) return { column: null, score: -1000000 };
+        return { column: null, score: 0 };
+      }
+      return { column: null, score: this.scoreGrid(grid, this.saboteur) };
+    }
+
+    if (maximizing) {
+      let value = -Infinity;
+      let bestCol = validLocations[0] ?? -1;
+      for (const col of validLocations) {
+        const res = this.simulateDrop(grid, col, this.saboteur);
+        if (!res) continue;
+        const score = this.minimax(res.grid, depth - 1, alpha, beta, false).score;
+        if (score > value) {
+          value = score;
+          bestCol = col;
+        }
+        alpha = Math.max(alpha, value);
+        if (alpha >= beta) break;
+      }
+      return { column: bestCol, score: value };
+    } else {
+      let value = Infinity;
+      let bestCol = validLocations[0] ?? -1;
+      for (const col of validLocations) {
+        const res = this.simulateDrop(grid, col, this.operator);
+        if (!res) continue;
+        const score = this.minimax(res.grid, depth - 1, alpha, beta, true).score;
+        if (score < value) {
+          value = score;
+          bestCol = col;
+        }
+        beta = Math.min(beta, value);
+        if (alpha >= beta) break;
+      }
+      return { column: bestCol, score: value };
+    }
+  }
+}
+
+export function findPacePointBestMoveAdvanced(grid: Array<Array<PacePointToken | null>>, opponentId: string): number {
+  const engine = new PacepointAIEngine(PACEPOINT_ROWS, PACEPOINT_COLS);
+  return engine.executeAIOperation(grid, opponentId);
+}
