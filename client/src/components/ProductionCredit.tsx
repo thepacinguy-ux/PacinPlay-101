@@ -1,10 +1,10 @@
-import { PACINGUY_CREDIT, PACINGUY_PRODUCTIONS_LOGO } from "@/const";
+import { PACINGUY_CREDIT, PACINGUY_PRODUCTIONS_LOGO, PACINGUY_PRODUCTIONS_GIF } from "@/const";
 
 export default function ProductionCredit() {
   return (
     <footer className="production-credit" aria-label="Production credit">
       <div className="production-credit-logo-wrap">
-        <img className="production-credit-logo" src={PACINGUY_PRODUCTIONS_LOGO} alt="PacinGuy Productions" />
+        <img className="production-credit-logo" src={PACINGUY_PRODUCTIONS_GIF} alt="PacinGuy Productions" />
       </div>
       <div className="production-marquee" aria-live="off">
         <div className="production-marquee-track">
