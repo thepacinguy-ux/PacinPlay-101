@@ -9,7 +9,7 @@ import { sounds } from "@/lib/sounds";
 import { getAIMove, OPPONENTS, resolveOpponentId, type OpponentId } from "../../../shared/aiEngine";
 import { readPacingStorage, writePacingStorage } from "../../../shared/storage";
 import { PIECE_STYLES, DEFAULT_PIECE_STYLE, type PieceStyleId, type PieceStyleOption } from "../../../shared/pieceStyles";
-import { PACICHESS_LOGO } from "@/const";
+import { PACICHESS_LOGO, PACINGUY_PRODUCTIONS_LOGO } from "@/const";
 
  type PlayerColor = "white" | "black";
 type MatchStatus = "active" | "checkmate" | "stalemate" | "draw";
@@ -269,7 +269,7 @@ export default function OfflineGame() {
     <main className="app-shell game-page offline-game-page">
       <div className="memphis-field" aria-hidden="true"><i className="shape shape-circle" /><i className="shape shape-triangle" /><i className="shape shape-lilac" /><i className="shape shape-squiggle">〰</i><i className="shape shape-lines" /><i className="shape shape-dots">•••</i></div>
       <section className="game-topbar">
-        <Link href="/" className="brand-mark" aria-label="PacingChess home"><img className="brand-mark-image" src={PACICHESS_LOGO} alt="PacingChess mascot logo" /></Link>
+        <Link href="/" className="brand-mark" aria-label="PacingChess home"><img className="brand-mark-image" src={PACINGUY_PRODUCTIONS_LOGO} alt="PacinGuy Productions logo" /></Link>
         <div className="topbar-copy"><p className="eyebrow">Offline practice</p><strong>{opponentProfile.name}</strong></div>
         <span className="offline-pill"><WifiOff size={15} /> No network</span>
       </section>

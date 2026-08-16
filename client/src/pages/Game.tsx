@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useRoute } from "wouter";
 import { Copy, Crown, ExternalLink, LoaderCircle, Plus, RotateCcw, Send, Share2, Swords } from "lucide-react";
 import { toast } from "sonner";
-import { PACICHESS_LOGO } from "@/const";
+import { PACICHESS_LOGO, PACINGUY_PRODUCTIONS_LOGO } from "@/const";
 import MoveSuggestions from "@/components/MoveSuggestions";
 import { readPacingStorage, writePacingStorage } from "../../../shared/storage";
 import { PIECE_STYLES, DEFAULT_PIECE_STYLE, type PieceStyleId, type PieceStyleOption } from "../../../shared/pieceStyles";
@@ -156,7 +156,7 @@ export default function Game() {
     <main className="app-shell game-page">
       <MemphisField />
       <section className="game-topbar">
-        <Link href="/" className="brand-mark" aria-label="PacingChess home"><img className="brand-mark-image" src={PACICHESS_LOGO} alt="PacingChess mascot logo" /></Link>
+        <Link href="/" className="brand-mark" aria-label="PacingChess home"><img className="brand-mark-image" src={PACINGUY_PRODUCTIONS_LOGO} alt="PacinGuy Productions logo" /></Link>
         <div className="topbar-copy">
           <p className="eyebrow">Game room</p>
           <strong>#{game.code}</strong>

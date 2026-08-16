@@ -8,7 +8,7 @@ export const PACINGAME_LOGO = "/manus-storage/89891_d50d1b08.jpg";
 export const PACINGAME_HUB_ART = "/manus-storage/89891_d50d1b08.jpg";
 export const PACINPOLY_HUB_ART = "/manus-storage/89888_145a7d3b.jpg";
 export const MYMY123_HUB_ART = "/manus-storage/89955_395c37d4.jpg";
-export const PACINGUY_PRODUCTIONS_LOGO = "/manus-storage/pacinguy-productions-logo_36f0ce72.jpg";
+export const PACINGUY_PRODUCTIONS_LOGO = "/manus-storage/88671_c6d8b5c9.jpg";
 export const PACINGUY_CREDIT = "brought to you by the creative minds at PacinGuy Productions";
 
 // Start the Manus OAuth login. Call this from an event handler or effect at the

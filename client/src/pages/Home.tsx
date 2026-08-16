@@ -5,7 +5,7 @@ import { useLocation } from "wouter";
 import { toast } from "sonner";
 import ChessPiece from "@/components/ChessPiece";
 import ProductionCredit from "@/components/ProductionCredit";
-import { PACICHESS_LOGO, PACINGAME_LOGO } from "@/const";
+import { PACICHESS_LOGO, PACINGAME_LOGO, PACINGUY_PRODUCTIONS_LOGO } from "@/const";
 import { writePacingStorage } from "../../../shared/storage";
 
 const accessStorageSuffix = (code: string) => `${code}:seat`;
@@ -40,10 +40,10 @@ export default function Home() {
   return (
     <main className="app-shell landing-page">
       <div className="memphis-field" aria-hidden="true"><i className="shape shape-circle" /><i className="shape shape-triangle" /><i className="shape shape-lilac" /><i className="shape shape-squiggle">〰</i><i className="shape shape-lines" /><i className="shape shape-dots">•••</i></div>
-      <nav className="landing-nav"><a className="brand-lockup" href="/"><img className="brand-logo brand-logo-compact" src={PACICHESS_LOGO} alt="PacingChess mascot logo" /><span>PACINGCHESS</span></a><span className="nav-note">PLAY. SHARE. CHECKMATE.</span></nav>
+      <nav className="landing-nav"><a className="brand-lockup" href="/"><img className="brand-logo brand-logo-compact" src={PACINGUY_PRODUCTIONS_LOGO} alt="PacinGuy Productions logo" /><span>PACINGCHESS</span></a><span className="nav-note">PLAY. SHARE. CHECKMATE.</span></nav>
       <nav className="landing-nav" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '1rem 2rem', background: '#ffffff', borderBottom: '3px solid #ff6600' }}>
         <a className="brand-lockup" href="/" style={{ display: 'flex', alignItems: 'center', gap: '0.8rem', textDecoration: 'none' }}>
-          <img className="brand-logo brand-logo-large" src={PACICHESS_LOGO} alt="PacingChess mascot logo" />
+          <img className="brand-logo brand-logo-large" src={PACINGUY_PRODUCTIONS_LOGO} alt="PacinGuy Productions logo" />
           <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#000', textTransform: 'uppercase', letterSpacing: '0.1em' }}>PacingChess</span>
         </a>
         <span className="nav-note" style={{ color: '#ff6600', fontWeight: 700 }}>PLAY. SHARE. CHECKMATE.</span>
