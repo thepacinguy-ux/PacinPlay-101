@@ -23,9 +23,9 @@ describe("PacinPoly operator roster and avatars", () => {
   });
 
   it("creates one human and ten AI operators with distinct emoji tokens", () => {
-    const operators = createPacinPolyOperators("robot");
+    const operators = createPacinPolyOperators("maple");
     expect(operators).toHaveLength(11);
-    expect(operators[0]).toMatchObject({ operatorID: "human", tokenEmoji: "🤖", isAI: false });
+    expect(operators[0]).toMatchObject({ operatorID: "human", tokenEmoji: "🍁", isAI: false });
     expect(new Set(operators.map((operator) => operator.tokenEmoji)).size).toBeGreaterThanOrEqual(8);
     expect(PACINPOLY_AVATARS.length).toBeGreaterThanOrEqual(8);
   });
@@ -34,9 +34,9 @@ describe("PacinPoly operator roster and avatars", () => {
     const migrated = migratePacinPolyOperators([
       { operatorID: "human", kineticCapital: 1250, currentPosition: 7, ownedAssets: [1], inMentalSludge: false, mentalSludgeTurns: 0 },
       { operatorID: "ai_1", kineticCapital: 980, currentPosition: 12, ownedAssets: [3], inMentalSludge: true, mentalSludgeTurns: 1 },
-    ], "fox");
+    ], "maple");
     expect(migrated).toHaveLength(11);
-    expect(migrated[0]).toMatchObject({ operatorID: "human", tokenEmoji: "🦊", kineticCapital: 1250, currentPosition: 7 });
+    expect(migrated[0]).toMatchObject({ operatorID: "human", tokenEmoji: "🍁", kineticCapital: 1250, currentPosition: 7 });
     expect(migrated[1]).toMatchObject({ operatorID: "demmy", kineticCapital: 980, currentPosition: 12, inMentalSludge: true });
     expect(migrated[10].operatorID).toBe("tee");
   });

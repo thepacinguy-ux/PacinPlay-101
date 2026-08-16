@@ -319,3 +319,10 @@
 - [x] Add a PacinPoly victory ceremony celebrating the winning operator's profile avatar and net worth.
 - [x] Build a standalone offline HTML bundle for the entire PacinGame ecosystem and verify execution.
 - [x] Save final checkpoint and deliver download link.
+
+## PacinPoly Hardware Tokens & Free Parking
+- [x] Replace PacinPoly avatars with the eight requested sovereign hardware tokens (Obsidian Maple Leaf, Geometric Moose, CN Tower Spire, TTC Streetcar, Sony Camera, DJ Turntable, Spirit Staff, RC Tamiya Car).
+- [x] Implement animated rolling dice and sound effect feedback using Web Audio.
+- [x] Animate token movement around the board with low-res bounce effects.
+- [x] Configure traditional Monopoly Free Parking rules with the Macro State dividend pot at Node 20.
+- [x] Run full tests, save checkpoint, and update offline bundles.

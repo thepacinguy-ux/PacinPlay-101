@@ -44,29 +44,27 @@ export interface PacinPolyAvatar {
 }
 
 export const PACINPOLY_AVATARS: PacinPolyAvatar[] = [
-  { id: "fox", emoji: "🦊", name: "Fox", color: "#f97316" },
-  { id: "lion", emoji: "🦁", name: "Lion", color: "#eab308" },
-  { id: "panda", emoji: "🐼", name: "Panda", color: "#334155" },
-  { id: "tiger", emoji: "🐯", name: "Tiger", color: "#f59e0b" },
-  { id: "eagle", emoji: "🦅", name: "Eagle", color: "#2563eb" },
-  { id: "wolf", emoji: "🐺", name: "Wolf", color: "#64748b" },
-  { id: "octopus", emoji: "🐙", name: "Octopus", color: "#db2777" },
-  { id: "robot", emoji: "🤖", name: "Robot", color: "#0891b2" },
-  { id: "brain", emoji: "🧠", name: "Brain", color: "#9333ea" },
-  { id: "fire", emoji: "🔥", name: "Fire", color: "#dc2626" },
+  { id: "maple", emoji: "🍁", name: "The Obsidian Maple Leaf", color: "#1e293b" },
+  { id: "moose", emoji: "🦌", name: "The Geometric Moose", color: "#b45309" },
+  { id: "tower", emoji: "🗼", name: "The CN Tower Spire", color: "#0284c7" },
+  { id: "streetcar", emoji: "🚊", name: "The TTC Streetcar", color: "#dc2626" },
+  { id: "camera", emoji: "📷", name: "The Sony Full-Frame Camera", color: "#0f172a" },
+  { id: "turntable", emoji: "💽", name: "The DJ Turntable Platter", color: "#eab308" },
+  { id: "staff", emoji: "🪄", name: "The Cherrywood Spirit Staff", color: "#78350f" },
+  { id: "tamiya", emoji: "🏎️", name: "The RC Tamiya Car", color: "#2563eb" },
 ];
 
 export const PACINPOLY_AI_ROSTER = [
-  { operatorID: "demmy", name: "Demmy", subtitle: "The Solid Profiler", description: "Plays universally sound, principal chess. Focuses on development, center control, and exploiting blunders.", difficulty: 3, avatarId: "panda" },
-  { operatorID: "ohelle", name: "OhElle", subtitle: "The Tactical Attacker", description: "Plays sharp, highly tactical lines and seeks early initiative, open files, and direct mating nets.", difficulty: 4, avatarId: "fire" },
-  { operatorID: "ryegee", name: "Rye Gee", subtitle: "The Prophylactic Defender", description: "Over-defends key squares, maintains pawn structure, and denies counterplay through positional grinding.", difficulty: 4, avatarId: "wolf" },
-  { operatorID: "kaygee", name: "Kay Gee", subtitle: "The Positional Master", description: "Uses quiet maneuvering chess, minor-piece activity, and pawn weaknesses to squeeze active squares.", difficulty: 5, avatarId: "brain" },
-  { operatorID: "jalissagee", name: "Jalisa Gee", subtitle: "The Gambit Player", description: "Specializes in sharp theoretical traps and murky opening lines that reward tactical alertness.", difficulty: 4, avatarId: "tiger" },
-  { operatorID: "ayegee", name: "Aye Gee", subtitle: "The Romantic Attacker", description: "Sacrifices material for development leads, king exposure, and absolute tactical chaos.", difficulty: 4, avatarId: "lion" },
-  { operatorID: "onyx", name: "Onyx", subtitle: "The Endgame Technician", description: "Forces simplifications and converts small advantages in drawn-out endgame scenarios.", difficulty: 5, avatarId: "octopus" },
-  { operatorID: "electrojen", name: "Electro Jen", subtitle: "The Initiative Player", description: "Focuses on tempo and forcing moves—checks, captures, and threats that deny counterplay.", difficulty: 4, avatarId: "robot" },
-  { operatorID: "daylynn", name: "Daylynn", subtitle: "The Frequency Disruptor", description: "Creates chaotic center complications and overloads your mental bandwidth with relentless tactical noise.", difficulty: 5, avatarId: "eagle" },
-  { operatorID: "tee", name: "Tee", subtitle: "The Kinetic Sniper", description: "Delivers precise, high-IQ aggression with coordinated forcing moves and little margin for error.", difficulty: 5, avatarId: "fox" },
+  { operatorID: "demmy", name: "Demmy", subtitle: "The Solid Profiler", description: "Plays universally sound, principal chess. Focuses on development, center control, and exploiting blunders.", difficulty: 3, avatarId: "maple" },
+  { operatorID: "ohelle", name: "OhElle", subtitle: "The Tactical Attacker", description: "Plays sharp, highly tactical lines and seeks early initiative, open files, and direct mating nets.", difficulty: 4, avatarId: "moose" },
+  { operatorID: "ryegee", name: "Rye Gee", subtitle: "The Prophylactic Defender", description: "Over-defends key squares, maintains pawn structure, and denies counterplay through positional grinding.", difficulty: 4, avatarId: "tower" },
+  { operatorID: "kaygee", name: "Kay Gee", subtitle: "The Positional Master", description: "Uses quiet maneuvering chess, minor-piece activity, and pawn weaknesses to squeeze active squares.", difficulty: 5, avatarId: "streetcar" },
+  { operatorID: "jalissagee", name: "Jalisa Gee", subtitle: "The Gambit Player", description: "Specializes in sharp theoretical traps and murky opening lines that reward tactical alertness.", difficulty: 4, avatarId: "camera" },
+  { operatorID: "ayegee", name: "Aye Gee", subtitle: "The Romantic Attacker", description: "Sacrifices material for development leads, king exposure, and absolute tactical chaos.", difficulty: 4, avatarId: "turntable" },
+  { operatorID: "onyx", name: "Onyx", subtitle: "The Endgame Technician", description: "Forces simplifications and converts small advantages in drawn-out endgame scenarios.", difficulty: 5, avatarId: "staff" },
+  { operatorID: "electrojen", name: "Electro Jen", subtitle: "The Initiative Player", description: "Focuses on tempo and forcing moves—checks, captures, and threats that deny counterplay.", difficulty: 4, avatarId: "tamiya" },
+  { operatorID: "daylynn", name: "Daylynn", subtitle: "The Frequency Disruptor", description: "Creates chaotic center complications and overloads your mental bandwidth with relentless tactical noise.", difficulty: 5, avatarId: "maple" },
+  { operatorID: "tee", name: "Tee", subtitle: "The Kinetic Sniper", description: "Delivers precise, high-IQ aggression with coordinated forcing moves and little margin for error.", difficulty: 5, avatarId: "moose" },
 ] as const;
 
 export type PacinPolyAIProfile = (typeof PACINPOLY_AI_ROSTER)[number];

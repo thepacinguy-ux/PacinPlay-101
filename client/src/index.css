@@ -820,3 +820,7 @@
 .victory-stats strong { font: 900 .8rem var(--font-display, Arial Black, sans-serif); }
 .victory-actions { display: flex; justify-content: center; gap: .6rem; flex-wrap: wrap; }
 @media (max-width: 700px) { .gta-difficulty-grid { grid-template-columns: 1fr; } .victory-stats { grid-template-columns: 1fr; } .victory-ceremony-card { padding: 1.35rem; } }
+
+@keyframes bounceToken { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-8px) scale(1.2); } }
+.is-bouncing-token { animation: bounceToken .5s ease infinite; display: inline-block; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3)); }
+.dice-display.is-rolling { background: #fef3c7; border-color: #f59e0b; }
