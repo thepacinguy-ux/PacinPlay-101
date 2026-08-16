@@ -635,6 +635,15 @@ export default function TorontoGame() {
               const isSelected = selectedTileId === tile.id;
               const coordinate = getPacinPolyBoardCoordinate(tile.id);
 
+              // Determine distinctive color strip based on node category / property set
+              let stripColor = "transparent";
+              if (tile.category === "tier1") stripColor = "#eab308"; // Amber / Kensington & Yorkville
+              else if (tile.category === "tier2") stripColor = "#0ea5e9"; // Sky blue / Parks & Suburbs
+              else if (tile.category === "tier3") stripColor = "#a855f7"; // Purple / Downtown & Financial
+              else if (tile.category === "apex") stripColor = "#f97316"; // Orange / CN Tower & Hotboxed
+              else if (tile.category === "transit") stripColor = "#ef4444"; // Red / GO Transit
+              else if (tile.category === "utility") stripColor = "#10b981"; // Emerald / Utilities
+
               return (
                 <div
                   key={tile.id}
@@ -643,7 +652,10 @@ export default function TorontoGame() {
                   className={`gta-tile cat-${tile.category} ${isSelected ? "selected" : ""}`}
                   aria-label={`${tile.name}, node ${tile.id}`}
                 >
-                  <div className="tile-top-row">
+                  {stripColor !== "transparent" && (
+                    <div className="absolute top-0 left-0 right-0 h-1.5 rounded-t" style={{ backgroundColor: stripColor }} />
+                  )}
+                  <div className="tile-top-row pt-1">
                     <span className="tile-id">#{tile.id}</span>
                     {tile.price > 0 && <span className="tile-price">${tile.price}</span>}
                   </div>
@@ -718,6 +730,33 @@ export default function TorontoGame() {
                   >
                     <Dice5 size={18} /> Roll Dice & Move
                   </button>
+
+                  <div className="mt-4 p-3 rounded bg-neutral-900/80 border border-orange-500/30 text-xs">
+                    <h4 className="font-bold text-orange-400 mb-1.5 flex items-center justify-between">
+                      <span>YOUR PORTFOLIO & TRADE HUB</span>
+                      <span className="text-neutral-400 font-normal">{operators[0].ownedAssets.length} Assets</span>
+                    </h4>
+                    {operators[0].ownedAssets.length === 0 ? (
+                      <p className="text-neutral-400">You own no properties yet. Acquire nodes or trade with AI operators when they land on your assets.</p>
+                    ) : (
+                      <div className="space-y-1.5 max-h-36 overflow-y-auto pr-1">
+                        {operators[0].ownedAssets.map(assetId => {
+                          const prop = board.find(b => b.id === assetId);
+                          if (!prop) return null;
+                          return (
+                            <div key={prop.id} className="flex items-center justify-between bg-neutral-800/90 px-2.5 py-1.5 rounded border border-neutral-700">
+                              <div>
+                                <span className="font-semibold text-white">{prop.name}</span>
+                                <span className="text-[10px] text-neutral-400 ml-1.5">Node #{prop.id}</span>
+                              </div>
+                              <span className="text-orange-400 font-mono">${prop.price} KC</span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+
                   {selectedTile.price > 0 && !selectedTile.ownerId && activeOp.kineticCapital >= selectedTile.price && (
                     <button type="button" className="gta-action-btn buy-btn" onClick={handleBuyProperty}>
                       Acquire Property (${selectedTile.price} KC)
