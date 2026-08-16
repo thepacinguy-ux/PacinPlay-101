@@ -318,9 +318,46 @@ export class PacinGridAI {
         return this.getDemmyMove(grid);
       case "Tee":
         return this.getTeeMove(grid);
+      case "Aye Gee":
+        return this.getAyeGeeMove(grid);
       default:
         return this.getDemmyMove(grid);
     }
+  }
+
+  getAyeGeeMove(grid: Array<GridMark | null>): number {
+    // Aye Gee is the highest-level romantic/aggressive attacker: combines minimax with aggressive center/corner tactical weighting
+    const available = this.getAvailableNodes(grid);
+    if (available.length === 0) return -1;
+    if (available.length === 9) return 4;
+
+    // Check immediate win or immediate block first with maximum priority
+    const winMove = this.findImmediateThreat(grid, this.saboteur);
+    if (winMove !== null) return winMove;
+    const blockMove = this.findImmediateThreat(grid, this.operator);
+    if (blockMove !== null) return blockMove;
+
+    // Otherwise run rigorous minimax to ensure unbreakable elite play
+    let bestScore = -Infinity;
+    let move: number | null = null;
+
+    for (let i = 0; i < grid.length; i++) {
+      if (grid[i] === this.empty) {
+        grid[i] = this.saboteur;
+        const score = this.minimax(grid, 0, false);
+        grid[i] = this.empty;
+        // Aye Gee prefers center or corners for psychological pressure
+        let bonus = 0;
+        if (i === 4) bonus = 0.5;
+        else if ([0, 2, 6, 8].includes(i)) bonus = 0.2;
+
+        if (score + bonus > bestScore) {
+          bestScore = score + bonus;
+          move = i;
+        }
+      }
+    }
+    return move !== null ? move : available[0]!;
   }
 
   getAvailableNodes(grid: Array<GridMark | null>): number[] {

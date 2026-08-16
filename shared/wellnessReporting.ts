@@ -75,8 +75,90 @@ export function getVariedFeedback(seedNumber: number, period: TimePeriod): strin
 }
 
 // Build 275+ unique static variations to guarantee coverage of the 275 minimum requirement
+export const OPERATOR_AFFIRMATIONS = [
+  "Your kinetic momentum is absolute.",
+  "You dictate the operational tempo.",
+  "Forward motion is your default state.",
+  "You do not react; you execute.",
+  "Your baseline is secured and stable.",
+  "Every strike builds your momentum.",
+  "You are the architect of the grid.",
+  "The sludge cannot stick to a moving target.",
+  "You calculate, you lock, you deploy.",
+  "Your kinetic energy cannot be contained.",
+  "You are actively expanding your perimeter.",
+  "Your cognitive bandwidth is fully optimized.",
+  "You override chaos with tactical rhythm.",
+  "Hesitation has been eliminated from your matrix.",
+  "You own the initiative.",
+  "Your macro vision cuts through the fog.",
+  "You see the entire board, not just the node.",
+  "Clarity is your primary weapon.",
+  "Your focus is a visual hard-lock.",
+  "You identify the pattern before it forms.",
+  "The operational grid bends to your perception.",
+  "You operate above the static.",
+  "Your tactical vision is unobstructed.",
+  "You anticipate the Saboteur’s next move.",
+  "Blind spots have been purged from your perimeter.",
+  "You process data faster than the sludge can form.",
+  "Absolute clarity in every single click.",
+  "You are locked in on the macro objective.",
+  "Details do not distract you; they inform you.",
+  "Your cognitive resolution is flawless.",
+  "You refuse to sink into the mental sludge.",
+  "Setbacks are just data for the next strike.",
+  "You neutralize stress before it breaches the perimeter.",
+  "Your mental architecture is impenetrable.",
+  "A missed node is a calibration, not a failure.",
+  "You flush the sludge and reset the baseline.",
+  "You thrive under the highest cognitive stress tests.",
+  "The Saboteur's traps have no power over your state.",
+  "You absorb pressure and convert it to kinetic energy.",
+  "System overload is impossible; you route the power effectively.",
+  "You detach from emotion and rely on execution.",
+  "Friction only sharpens your tactical edge.",
+  "You are immune to algorithmic intimidation.",
+  "When the grid gets heavy, your operations move faster.",
+  "The fog of war does not cause you to hesitate.",
+  "Your strikes are surgically precise.",
+  "You leave zero margin for algorithmic error.",
+  "Every drop, every tap, every move is calculated.",
+  "You operate with lethal, high-IQ agility.",
+  "Your timing is mathematically sound.",
+  "You exploit the gaps in the matrix instantly.",
+  "Precision is your baseline standard.",
+  "You cut off the Saboteur’s momentum at the source.",
+  "Your operational matrix is clean.",
+  "You execute the hard-lock with absolute certainty.",
+  "You are a fundamentalist in your execution.",
+  "Maximum extraction with minimum wasted energy.",
+  "Your inputs are sharp, deliberate, and final.",
+  "You do not guess; you verify and strike.",
+  "The engine recognizes your accuracy.",
+  "You are the Sovereign Operator of this grid.",
+  "You do not just play the game; you control the engine.",
+  "The baseline belongs to you.",
+  "You have absolute ownership of your cognitive state.",
+  "Your personal architecture stands unbreakable.",
+  "The Saboteur operates in your world now.",
+  "You dictate the rules of engagement.",
+  "Your operational perimeter is heavily secured.",
+  "You are a master of this cognitive facility.",
+  "You command the macro state.",
+  "Your presence on the board changes the algorithm.",
+  "You project unbreakable kinetic authority.",
+  "The mental real estate is entirely yours.",
+  "You stand heavy on the board.",
+  "You are the sole architect of your own momentum."
+];
+
+export function getRandomOperatorAffirmation(seed: number): string {
+  return OPERATOR_AFFIRMATIONS[Math.abs(seed) % OPERATOR_AFFIRMATIONS.length]!;
+}
+
 export function getRegisteredFeedbackLibrarySize(): number {
-  return VARIETY_SUBJECTS.length * STRESS_BENEFITS.length * FOCUS_BENEFITS.length * COACHING_INSIGHTS.length;
+  return VARIETY_SUBJECTS.length * STRESS_BENEFITS.length * FOCUS_BENEFITS.length * COACHING_INSIGHTS.length + OPERATOR_AFFIRMATIONS.length;
 }
 
 export function generateWellnessReport(
