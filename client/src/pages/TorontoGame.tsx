@@ -133,8 +133,64 @@ export default function TorontoGame() {
     return 1;
   });
 
+  const [soundEnabled, setSoundEnabled] = useState<boolean>(() => {
+    if (typeof window === "undefined") return true;
+    return localStorage.getItem("pacinpoly:sound") !== "false";
+  });
+
   const [diceResult, setDiceResult] = useState<[number, number] | null>(null);
+  const [isRollingDice, setIsRollingDice] = useState(false);
+  const [isMovingToken, setIsMovingToken] = useState(false);
   const [turnState, setTurnState] = useState<"rolled" | "decided" | "waiting">("rolled");
+
+  const playSound = (type: "dice" | "move" | "buy" | "rent" | "victory") => {
+    if (!soundEnabled) return;
+    try {
+      const ctx = new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      const now = ctx.currentTime;
+      if (type === "dice") {
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.exponentialRampToValueAtTime(440, now + 0.15);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.linearRampToValueAtTime(0.01, now + 0.18);
+        osc.start(now);
+        osc.stop(now + 0.18);
+      } else if (type === "move") {
+        osc.frequency.setValueAtTime(320, now);
+        osc.frequency.setValueAtTime(380, now + 0.08);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.linearRampToValueAtTime(0.01, now + 0.15);
+        osc.start(now);
+        osc.stop(now + 0.15);
+      } else if (type === "buy" || type === "rent") {
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.setValueAtTime(659.25, now + 0.12);
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.linearRampToValueAtTime(0.01, now + 0.25);
+        osc.start(now);
+        osc.stop(now + 0.25);
+      } else if (type === "victory") {
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          o.connect(g);
+          g.connect(ctx.destination);
+          o.frequency.setValueAtTime(freq, now + idx * 0.12);
+          g.gain.setValueAtTime(0.12, now + idx * 0.12);
+          g.gain.linearRampToValueAtTime(0.01, now + idx * 0.12 + 0.2);
+          o.start(now + idx * 0.12);
+          o.stop(now + idx * 0.12 + 0.2);
+        });
+      }
+    } catch {
+      // AudioContext unavailable or blocked
+    }
+  };
   const [selectedTileId, setSelectedTileId] = useState<number>(0);
   const [ledger, setLedger] = useState<string[]>(() => {
     if (typeof window === "undefined") return ["Welcome to PacinPoly: GTA Edition. Roll dice and build your Kinetic Capital portfolio."];
@@ -226,90 +282,129 @@ export default function TorontoGame() {
 
   const executeTurnMovement = (opIndex: number, currentBoard: PropertyNode[], currentOps: Operator[]) => {
     const op = currentOps[opIndex];
-    const d1 = Math.floor(Math.random() * 6) + 1;
-    const d2 = Math.floor(Math.random() * 6) + 1;
-    const rollTotal = d1 + d2;
-    setDiceResult([d1, d2]);
+    if (isRollingDice || isMovingToken) return;
 
-    let newPos = (op.currentPosition + rollTotal) % 40;
-    let passedGo = false;
-    if (newPos < op.currentPosition) {
-      passedGo = true;
-    }
+    setIsRollingDice(true);
+    playSound("dice");
 
-    let newCapital = op.kineticCapital;
-    if (passedGo) {
-      newCapital += 200;
-      addLedger(`${op.name} passed Point Protocol Initiation (Node 0) and collected +$200 KC.`);
-    }
+    // Animate rolling dice for 600ms
+    const r1 = Math.floor(Math.random() * 6) + 1;
+    const r2 = Math.floor(Math.random() * 6) + 1;
+    setDiceResult([r1, r2]);
 
-    const landedTile = currentBoard[newPos];
-    setSelectedTileId(newPos);
+    window.setTimeout(() => {
+      setIsRollingDice(false);
+      setIsMovingToken(true);
 
-    let updatedOps = currentOps.map((item, idx) => {
-      if (idx === opIndex) {
-        return { ...item, currentPosition: newPos, kineticCapital: newCapital };
-      }
-      return item;
-    });
+      const rollTotal = r1 + r2;
+      let stepsRemaining = rollTotal;
+      let currentPos = op.currentPosition;
+      let passedGo = false;
 
-    let updatedBoard = [...currentBoard];
+      // Slow step-by-step token movement around the board
+      const stepInterval = window.setInterval(() => {
+        if (stepsRemaining > 0) {
+          currentPos = (currentPos + 1) % 40;
+          if (currentPos === 0) passedGo = true;
+          stepsRemaining -= 1;
+          playSound("move");
 
-    if (landedTile.category === "tactical") {
-      const card = TACTICAL_CARDS[Math.floor(Math.random() * TACTICAL_CARDS.length)];
-      if (!op.isAI) {
-        setActiveModalCard(card);
-      }
-      if (card.cardType === "reward" && card.amount) {
-        newCapital += card.amount;
-        addLedger(`${op.name} drew Tactical Reward: "${card.description}" (+${card.amount} KC)`);
-      } else if (card.cardType === "penalty" && card.amount) {
-        newCapital = Math.max(0, newCapital - card.amount);
-        addLedger(`${op.name} drew Tactical Penalty: "${card.description}" (-${card.amount} KC)`);
-      } else if (card.cardType === "movement" && card.targetPosition !== undefined) {
-        newPos = card.targetPosition;
-        if (newPos === 10) {
-          updatedOps = updatedOps.map((item, idx) => idx === opIndex ? { ...item, currentPosition: 10, inMentalSludge: true, mentalSludgeTurns: 2 } : item);
-          addLedger(`${op.name} got caught in System Overload! Sent to The Mental Sludge (Node 10).`);
+          setOperators((ops) =>
+            ops.map((item, idx) => (idx === opIndex ? { ...item, currentPosition: currentPos } : item))
+          );
         } else {
-          updatedOps = updatedOps.map((item, idx) => idx === opIndex ? { ...item, currentPosition: newPos } : item);
-          addLedger(`${op.name} repositioned via Tactical Card to Node ${newPos}.`);
-        }
-      }
-    } else if (landedTile.id === 30) {
-      newPos = 10;
-      updatedOps = updatedOps.map((item, idx) => idx === opIndex ? { ...item, currentPosition: 10, inMentalSludge: true, mentalSludgeTurns: 2 } : item);
-      addLedger(`${op.name} hit System Overload! Routed directly to The Mental Sludge (Node 10).`);
-    } else if (landedTile.price > 0) {
-      if (!landedTile.ownerId) {
-        if (!op.isAI && newCapital >= landedTile.price) {
-          addLedger(`${op.name} landed on ${landedTile.name} ($${landedTile.price} KC). Available for acquisition.`);
-        } else if (op.isAI && newCapital >= landedTile.price + difficulty.aiPurchaseReserve) {
-          updatedBoard = updatedBoard.map(b => b.id === landedTile.id ? { ...b, ownerId: op.operatorID } : b);
-          newCapital -= landedTile.price;
-          updatedOps = updatedOps.map((item, idx) => idx === opIndex ? { ...item, kineticCapital: newCapital, ownedAssets: [...item.ownedAssets, landedTile.id] } : item);
-          addLedger(`${op.name} acquired ${landedTile.name} for $${landedTile.price} KC.`);
-        }
-      } else if (landedTile.ownerId !== op.operatorID) {
-        const ownerOp = updatedOps.find(o => o.operatorID === landedTile.ownerId);
-        const rentAmount = calculateRent(landedTile, updatedBoard, rollTotal);
-        newCapital = Math.max(0, newCapital - rentAmount);
-        
-        updatedOps = updatedOps.map((item, idx) => {
-          if (idx === opIndex) return { ...item, kineticCapital: newCapital };
-          if (item.operatorID === landedTile.ownerId) return { ...item, kineticCapital: item.kineticCapital + rentAmount };
-          return item;
-        });
-        addLedger(`${op.name} paid $${rentAmount} KC rent for ${landedTile.name} to ${ownerOp?.name || "Owner"}.`);
-      }
-    }
+          window.clearInterval(stepInterval);
+          setIsMovingToken(false);
 
-    updatedOps = updatedOps.map((item, idx) => idx === opIndex ? { ...item, kineticCapital: newCapital } : item);
+          // Landed space processing
+          let newPos = currentPos;
+          let newCapital = op.kineticCapital;
+          if (passedGo) {
+            newCapital += 200;
+            addLedger(`${op.name} passed Point Protocol Initiation (Node 0) and collected +$200 KC.`);
+          }
 
-    setBoard(updatedBoard);
-    setOperators(updatedOps);
-    setTurnState("rolled");
-    saveGame(updatedBoard, updatedOps, opIndex, turnCount, ledger);
+          const landedTile = currentBoard[newPos];
+          setSelectedTileId(newPos);
+
+          let updatedOps = currentOps.map((item, idx) => {
+            if (idx === opIndex) {
+              return { ...item, currentPosition: newPos, kineticCapital: newCapital };
+            }
+            return item;
+          });
+
+          let updatedBoard = [...currentBoard];
+
+          if (landedTile.category === "tactical") {
+            const card = TACTICAL_CARDS[Math.floor(Math.random() * TACTICAL_CARDS.length)];
+            if (!op.isAI) {
+              setActiveModalCard(card);
+            }
+            if (card.cardType === "reward" && card.amount) {
+              newCapital += card.amount;
+              playSound("buy");
+              addLedger(`${op.name} drew Tactical Reward: "${card.description}" (+${card.amount} KC)`);
+            } else if (card.cardType === "penalty" && card.amount) {
+              newCapital = Math.max(0, newCapital - card.amount);
+              playSound("rent");
+              addLedger(`${op.name} drew Tactical Penalty: "${card.description}" (-${card.amount} KC)`);
+            } else if (card.cardType === "movement" && card.targetPosition !== undefined) {
+              newPos = card.targetPosition;
+              if (newPos === 10) {
+                updatedOps = updatedOps.map((item, idx) => idx === opIndex ? { ...item, currentPosition: 10, inMentalSludge: true, mentalSludgeTurns: 2 } : item);
+                addLedger(`${op.name} got caught in System Overload! Sent to The Mental Sludge (Node 10).`);
+              } else {
+                updatedOps = updatedOps.map((item, idx) => idx === opIndex ? { ...item, currentPosition: newPos } : item);
+                addLedger(`${op.name} repositioned via Tactical Card to Node ${newPos}.`);
+              }
+            }
+          } else if (landedTile.id === 30) {
+            newPos = 10;
+            updatedOps = updatedOps.map((item, idx) => idx === opIndex ? { ...item, currentPosition: 10, inMentalSludge: true, mentalSludgeTurns: 2 } : item);
+            addLedger(`${op.name} hit System Overload! Routed directly to The Mental Sludge (Node 10).`);
+          } else if (landedTile.price > 0) {
+            if (!landedTile.ownerId) {
+              if (!op.isAI && newCapital >= landedTile.price) {
+                addLedger(`${op.name} landed on ${landedTile.name} ($${landedTile.price} KC). Available for acquisition.`);
+              } else if (op.isAI && newCapital >= landedTile.price + difficulty.aiPurchaseReserve) {
+                updatedBoard = updatedBoard.map(b => b.id === landedTile.id ? { ...b, ownerId: op.operatorID } : b);
+                newCapital -= landedTile.price;
+                playSound("buy");
+                updatedOps = updatedOps.map((item, idx) => idx === opIndex ? { ...item, kineticCapital: newCapital, ownedAssets: [...item.ownedAssets, landedTile.id] } : item);
+                addLedger(`${op.name} acquired ${landedTile.name} for $${landedTile.price} KC.`);
+              }
+            } else if (landedTile.ownerId !== op.operatorID) {
+              const ownerOp = updatedOps.find(o => o.operatorID === landedTile.ownerId);
+              const rentAmount = calculateRent(landedTile, updatedBoard, rollTotal);
+              newCapital = Math.max(0, newCapital - rentAmount);
+              playSound("rent");
+              
+              updatedOps = updatedOps.map((item, idx) => {
+                if (idx === opIndex) return { ...item, kineticCapital: newCapital };
+                if (item.operatorID === landedTile.ownerId) return { ...item, kineticCapital: item.kineticCapital + rentAmount };
+                return item;
+              });
+              addLedger(`${op.name} paid $${rentAmount} KC rent for ${landedTile.name} to ${ownerOp?.name || "Owner"}.`);
+            }
+          }
+
+          updatedOps = updatedOps.map((item, idx) => idx === opIndex ? { ...item, kineticCapital: newCapital } : item);
+
+          setBoard(updatedBoard);
+          setOperators(updatedOps);
+          setTurnState("rolled");
+          saveGame(updatedBoard, updatedOps, opIndex, turnCount, ledger);
+
+          // If AI, automatically end turn after a short pause
+          if (op.isAI) {
+            window.setTimeout(() => {
+              handleEndTurn();
+            }, 800);
+          }
+        }
+      }, 320);
+    }, 600);
   };
 
   const handleRollDice = () => {
@@ -387,15 +482,12 @@ export default function TorontoGame() {
 
   useEffect(() => {
     const op = operators[activeOperatorIndex];
-    if (op && op.isAI) {
+    if (op && op.isAI && turnState === "rolled") {
       setTurnState("waiting");
       if (aiTimerRef.current !== null) window.clearTimeout(aiTimerRef.current);
       aiTimerRef.current = window.setTimeout(() => {
         aiTimerRef.current = null;
         executeTurnMovement(activeOperatorIndex, board, operators);
-        setTimeout(() => {
-          handleEndTurn();
-        }, 900);
       }, difficulty.aiTurnDelayMs);
     }
     return () => {
@@ -403,7 +495,7 @@ export default function TorontoGame() {
         window.clearTimeout(aiTimerRef.current);
       }
     };
-  }, [activeOperatorIndex, operators]);
+  }, [activeOperatorIndex, turnState]);
 
   return (
     <main className="gta-game-shell">
@@ -413,9 +505,22 @@ export default function TorontoGame() {
           <img className="gta-logo-img" src={PACINGPOLY_LOGO} alt="PacinPoly Logo" />
           <span>PACINPOLY <b>GTA EDITION</b></span>
         </div>
-        <button type="button" className="gta-setup-btn" onClick={() => setSetupMode(!setupMode)}>
-          {setupMode ? "Close Setup" : "New Simulation"}
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            className="px-3 py-1.5 text-xs font-semibold rounded bg-neutral-800 text-orange-400 border border-orange-500/30 hover:bg-neutral-700 transition"
+            onClick={() => {
+              const next = !soundEnabled;
+              setSoundEnabled(next);
+              localStorage.setItem("pacinpoly:sound", String(next));
+            }}
+          >
+            {soundEnabled ? "🔊 Sound: ON" : "🔇 Sound: OFF"}
+          </button>
+          <button type="button" className="gta-setup-btn" onClick={() => setSetupMode(!setupMode)}>
+            {setupMode ? "Close Setup" : "New Simulation"}
+          </button>
+        </div>
       </header>
 
       {setupMode ? (
