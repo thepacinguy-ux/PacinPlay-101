@@ -49,14 +49,19 @@ export default function PacePoint() {
         const result = dropPacePointToken(current, column, "Saboteur");
         if (!result) { setIsAiThinking(false); return current; }
         const nextWinner = hasPacePointFour(result.grid, result.row, column, "Saboteur") ? "Saboteur" : result.grid[0].every(Boolean) ? "Gridlock" : null;
-        if (nextWinner) { setWinner(nextWinner); setMessage(nextWinner === "Gridlock" ? "Suspended gridlock. No vertical lock secured." : `${opponent.name} secured a four-point lock.`); }
-        else { setTurn("Operator"); setMessage(`Your move against ${opponent.name}. Cut off the momentum.`); }
+        if (nextWinner) {
+          setWinner(nextWinner);
+          setMessage(nextWinner === "Gridlock" ? "Suspended gridlock. No vertical lock secured." : `${opponent.name} secured a four-point lock.`);
+        } else {
+          setTurn("Operator");
+          setMessage(`Your move against ${opponent.name}. Cut off the momentum.`);
+        }
         setIsAiThinking(false);
         return result.grid;
       });
     }, delay);
     return () => window.clearTimeout(timer);
-  }, [turn, winner, selectedOpponent, playMode, isAiThinking, opponent.name]);
+  }, [turn, winner, playMode]);
 
   const dropToken = (column: number) => {
     if ((playMode === "ai" && turn !== "Operator") || winner || grid[0][column]) return;
