@@ -38,3 +38,7 @@ export const startLogin = () => {
 
   window.location.href = url.toString();
 };
+
+export const PACINGRID_LOGO = "/manus-storage/pacingrid-logo_c9c95b98.jpg";
+export const PACINPERIMETER_LOGO = "/manus-storage/pacinperimeter-logo_43d0db4f.jpg";
+export const PACEPOINT_LOGO = "/manus-storage/pacepoint-logo_3765d1da.jpg";

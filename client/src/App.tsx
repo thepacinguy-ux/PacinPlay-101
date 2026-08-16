@@ -11,6 +11,9 @@ import PacinGameHub from "./pages/PacinGameHub";
 import OfflineGame from "./pages/OfflineGame";
 import TorontoGame from "./pages/TorontoGame";
 import MyMyGame from "./pages/MyMyGame";
+import PacinGrid from "./pages/PacinGrid";
+import PacinPerimeter from "./pages/PacinPerimeter";
+import PacePoint from "./pages/PacePoint";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -23,6 +26,9 @@ function Router() {
       <Route path={"/offline"} component={OfflineGame} />
       <Route path={"/toronto"} component={TorontoGame} />
       <Route path={"/mymy"} component={MyMyGame} />
+      <Route path={"/pacingrid"} component={PacinGrid} />
+      <Route path={"/pacinperimeter"} component={PacinPerimeter} />
+      <Route path={"/pacepoint"} component={PacePoint} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />

@@ -1,7 +1,7 @@
 import { Link, useLocation } from "wouter";
 import { useState } from "react";
-import { Zap, Swords, MapPin, Sparkles, Trophy, ArrowUpRight } from "lucide-react";
-import { PACINGAME_HUB_ART, PACICHESS_LOGO, PACINPOLY_HUB_ART, MYMY123_HUB_ART } from "@/const";
+import { Zap, Swords, MapPin, Sparkles, Trophy, ArrowUpRight, Grid3X3, Radar, CircleDot } from "lucide-react";
+import { PACINGAME_HUB_ART, PACICHESS_LOGO, PACINPOLY_HUB_ART, MYMY123_HUB_ART, PACINGRID_LOGO, PACINPERIMETER_LOGO, PACEPOINT_LOGO } from "@/const";
 import ProductionCredit from "@/components/ProductionCredit";
 import UserProfileEditor from "@/components/UserProfileEditor";
 import { getUserAvatar, readUserProfile, type UserProfile } from "@shared/userProfile";
@@ -90,6 +90,39 @@ export default function PacinGameHub() {
           <button type="button" className="hub-launch-btn toronto-btn" onClick={() => navigate("/toronto")}>
             <MapPin size={18} /> Open PacingPoly <ArrowUpRight size={18} />
           </button>
+        </div>
+
+        <div className="hub-card grid-card">
+          <div className="hub-card-art-wrap">
+            <img className="hub-card-art" src={PACINGRID_LOGO} alt="PacinGrid" />
+            <span className="card-tag">MODULE 4</span>
+          </div>
+          <div className="hub-card-header"><span className="card-kicker">3×3 TACTICAL LOCK</span><Grid3X3 size={24} color="#16a34a" /></div>
+          <h2>PacinGrid</h2>
+          <p>A clean Tic Tac Toe baseline-control drill. Secure three aligned nodes before the Crimson Saboteur blocks your perimeter.</p>
+          <button type="button" className="hub-launch-btn grid-btn" onClick={() => navigate("/pacingrid")}><Grid3X3 size={18} /> Open PacinGrid <ArrowUpRight size={18} /></button>
+        </div>
+
+        <div className="hub-card perimeter-card">
+          <div className="hub-card-art-wrap">
+            <img className="hub-card-art" src={PACINPERIMETER_LOGO} alt="PacinPerimeter" />
+            <span className="card-tag">MODULE 6</span>
+          </div>
+          <div className="hub-card-header"><span className="card-kicker">10×10 FOG OF WAR</span><Radar size={24} color="#7c3aed" /></div>
+          <h2>PacinPerimeter</h2>
+          <p>Search the blind perimeter, locate hidden hardware, and secure all 17 occupied nodes with precise coordinate strikes.</p>
+          <button type="button" className="hub-launch-btn perimeter-btn" onClick={() => navigate("/pacinperimeter")}><Radar size={18} /> Open PacinPerimeter <ArrowUpRight size={18} /></button>
+        </div>
+
+        <div className="hub-card pacepoint-card">
+          <div className="hub-card-art-wrap">
+            <img className="hub-card-art" src={PACEPOINT_LOGO} alt="PacePoint" />
+            <span className="card-tag">MODULE 5</span>
+          </div>
+          <div className="hub-card-header"><span className="card-kicker">4-POINT HARD-LOCK</span><CircleDot size={24} color="#ea580c" /></div>
+          <h2>PacePoint</h2>
+          <p>Drop heavy tokens into a gravitational array and cut the Saboteur’s momentum before four points align.</p>
+          <button type="button" className="hub-launch-btn pacepoint-btn" onClick={() => navigate("/pacepoint")}><CircleDot size={18} /> Open PacePoint <ArrowUpRight size={18} /></button>
         </div>
       </section>
 

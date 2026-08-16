@@ -326,3 +326,11 @@
 - [x] Animate token movement around the board with low-res bounce effects.
 - [x] Configure traditional Monopoly Free Parking rules with the Macro State dividend pot at Node 20.
 - [x] Run full tests, save checkpoint, and update offline bundles.
+
+## New PacinGame Modules
+- [x] Add PacinGrid 3x3 Tic Tac Toe with supplied PacinGrid logo.
+- [x] Add PacinPerimeter Battleship-style module with supplied PacinPerimeter logo.
+- [x] Add PacePoint Connect 4 module with supplied PacePoint logo.
+- [x] Add routes and main-hub cards for all three modules.
+- [x] Run tests, responsive verification, and save checkpoint.
+- [x] Extract new module rules into shared pure helpers and add deterministic tests for PacinGrid, PacePoint, and PacinPerimeter.
