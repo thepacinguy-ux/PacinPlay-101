@@ -344,3 +344,9 @@
 - [x] Replace complex multi-timer animations and audio loops with crash-resistant basic token movement and single audio cues.
 - [x] Add user-selectable Fast, Medium, and Slow game speeds.
 - [x] Verify production build, TypeScript checks, and full Vitest suite.
+
+## PacinGame Ecosystem Enhancements
+- [x] Implement local-first cross-module leaderboard modal.
+- [x] Add mobile sound and vibration feedback ecosystem helpers.
+- [x] Build comprehensive six-game rules manual modal.
+- [x] Verify production build, TypeScript checks, and full Vitest suite.

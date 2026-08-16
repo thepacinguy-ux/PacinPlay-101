@@ -880,3 +880,10 @@
 .control-group { display: flex; flex-direction: column; gap: .3rem; font-size: .75rem; font-weight: 800; text-transform: uppercase; color: #334155; }
 .control-group select { padding: .5rem .8rem; border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; font-weight: 700; border-radius: 4px; }
 .whatsapp-share-btn { display: inline-flex; align-items: center; gap: .4rem; background: #22c55e; color: #ffffff; border: none; padding: .6rem 1rem; font-weight: 900; text-transform: uppercase; font-size: .75rem; cursor: pointer; border-radius: 4px; }
+
+/* PacinPoly Mobile Portfolio & Layout Optimization */
+@media (max-width: 900px) {
+  .gta-sidebar { max-height: none; overflow-y: visible; }
+  .gta-control-panel { max-height: none; overflow-y: visible; }
+  .space-y-1.5.max-h-36 { max-height: 220px !important; overflow-y: auto !important; }
+}
