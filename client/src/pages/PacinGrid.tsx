@@ -1,9 +1,8 @@
-import { useState, useEffect, useMemo } from "react";
-import { ArrowLeft, RotateCcw, Grid3X3, Sparkles, Award, Clock, Activity, ShieldAlert } from "lucide-react";
+import { useState } from "react";
+import { ArrowLeft, RotateCcw, Grid3X3, Sparkles } from "lucide-react";
 import { useLocation } from "wouter";
 import ProductionCredit from "@/components/ProductionCredit";
 import { evaluatePacinGrid, PacinGridAI, type GridMark } from "@shared/miniGames";
-import { generateWellnessReport, getRandomOperatorAffirmation, type TimePeriod } from "@shared/wellnessReporting";
 
 const LOGO = "/manus-storage/pacingrid-logo_c9c95b98.jpg";
 type Mark = GridMark;
@@ -21,85 +20,53 @@ export default function PacinGrid() {
   const [board, setBoard] = useState<Array<Mark | null>>(() => Array(9).fill(null));
   const [turn, setTurn] = useState<Mark>("X");
   const [winner, setWinner] = useState<Mark | "Gridlock" | null>(null);
-  const [isAiThinking, setIsAiThinking] = useState(false);
-
-  // Match metrics tracking for wellness debrief
-  const [startTime] = useState<number>(() => Date.now());
-  const [matchEndedTime, setMatchEndedTime] = useState<number | null>(null);
-  const [totalMoves, setTotalMoves] = useState<number>(0);
-  const [wellnessModalOpen, setWellnessModalOpen] = useState<boolean>(false);
-  const [wellnessPeriod, setWellnessPeriod] = useState<TimePeriod>("session");
 
   const opponent = PACINGRID_OPPONENTS.find((o) => o.id === selectedOpponent) || PACINGRID_OPPONENTS[0];
 
-  useEffect(() => {
-    if (turn !== "O" || winner || isAiThinking) return;
-    setIsAiThinking(true);
-    const delay = selectedOpponent === "aye_gee" || selectedOpponent === "tee" ? 550 : 380;
-    const timer = window.setTimeout(() => {
-      setBoard((current) => {
-        const ai = new PacinGridAI();
-        const move = ai.executeAIOperation(current, opponent.name);
-        if (move < 0 || current[move] !== null) {
-          setIsAiThinking(false);
-          return current;
-        }
-        const next = [...current];
-        next[move] = "O";
-        const result = evaluatePacinGrid(next);
-        setTotalMoves((m) => m + 1);
-        if (result) {
-          setWinner(result as Mark | "Gridlock");
-          setMatchEndedTime(Date.now());
-          setWellnessModalOpen(true);
-        } else {
-          setTurn("X");
-        }
-        setIsAiThinking(false);
-        return next;
-      });
-    }, delay);
-    return () => window.clearTimeout(timer);
-  }, [turn, winner, selectedOpponent, opponent.name, isAiThinking]);
-
   const executeStrike = (index: number) => {
-    if (turn !== "X" || board[index] || winner || isAiThinking) return;
+    if (turn !== "X" || board[index] || winner !== null) return;
     const next = [...board];
     next[index] = "X";
     const result = evaluatePacinGrid(next);
     setBoard(next);
-    setTotalMoves((m) => m + 1);
+
     if (result) {
       setWinner(result as Mark | "Gridlock");
-      setMatchEndedTime(Date.now());
-      setWellnessModalOpen(true);
-    } else {
-      setTurn("O");
+      return;
     }
+
+    setTurn("O");
+    // Trigger AI response immediately and safely without async timer race
+    setTimeout(() => {
+      setBoard((currentBoard) => {
+        const currentResult = evaluatePacinGrid(currentBoard);
+        if (currentResult) return currentBoard;
+
+        const ai = new PacinGridAI();
+        const move = ai.executeAIOperation(currentBoard, opponent.name);
+        if (move < 0 || move >= 9 || currentBoard[move] !== null) {
+          setTurn("X");
+          return currentBoard;
+        }
+
+        const aiNext = [...currentBoard];
+        aiNext[move] = "O";
+        const aiResult = evaluatePacinGrid(aiNext);
+        if (aiResult) {
+          setWinner(aiResult as Mark | "Gridlock");
+        } else {
+          setTurn("X");
+        }
+        return aiNext;
+      });
+    }, 250);
   };
 
   const reset = () => {
     setBoard(Array(9).fill(null));
     setWinner(null);
     setTurn("X");
-    setMatchEndedTime(null);
-    setWellnessModalOpen(false);
-    setTotalMoves(0);
   };
-
-  const playDurationSeconds = Math.round(((matchEndedTime || Date.now()) - startTime) / 1000);
-  const randomAffirmation = useMemo(() => getRandomOperatorAffirmation(totalMoves * 17 + playDurationSeconds), [totalMoves, playDurationSeconds]);
-
-  // Mood and play observation based on speed, skill, and length
-  const moodObservation = useMemo(() => {
-    if (playDurationSeconds < 25) {
-      return "Rapid kinetic tempo observed. You executed decisions swiftly, favoring high-frequency tactical strikes under time pressure.";
-    } else if (playDurationSeconds < 60) {
-      return "Balanced operational pacing observed. You maintained steady concentration and evaluated board structures deliberately before committing strikes.";
-    } else {
-      return "Deep positional grinding observed. You maintained intense cognitive stamina across an extended tactical exchange against the adversary.";
-    }
-  }, [playDurationSeconds]);
 
   return (
     <main className="mini-game-shell pacin-grid-shell">
@@ -117,8 +84,7 @@ export default function PacinGrid() {
         <p>Audit your baseline tactical control against the tiered adversary matrix. Select your opponent below.</p>
       </section>
 
-      {/* Visibly Clear Opponent Selection Cards */}
-      <section className="mini-game-controls" style={{ marginBottom: "1.5rem" }}>
+      <section className="mini-game-opponents" style={{ padding: "0 1.5rem", marginBottom: "1.5rem" }}>
         <h3 style={{ fontSize: "0.95rem", fontWeight: "700", marginBottom: "0.75rem", letterSpacing: "0.05em", color: "#f97316" }}>
           SELECT TACTICAL ADVERSARY:
         </h3>
@@ -164,7 +130,7 @@ export default function PacinGrid() {
           ) : turn === "X" ? (
             <span>Your turn (X) against {opponent.name}. Strike the perimeter.</span>
           ) : (
-            <span className="animate-pulse">{opponent.name} is calculating grid vector...</span>
+            <span className="animate-pulse">{opponent.name} is executing grid strike...</span>
           )}
         </div>
 
@@ -186,105 +152,8 @@ export default function PacinGrid() {
           <button type="button" className="mini-reset-btn" onClick={reset}>
             <RotateCcw size={16} /> RESET GRID
           </button>
-          {winner && (
-            <button
-              type="button"
-              className="mini-reset-btn"
-              style={{ background: "#f97316", color: "#000", fontWeight: "700" }}
-              onClick={() => setWellnessModalOpen(true)}
-            >
-              <Sparkles size={16} /> VIEW DEBRIEF REPORT
-            </button>
-          )}
         </div>
       </section>
-
-      {/* End-of-Match Wellness Report Modal */}
-      {wellnessModalOpen && (() => {
-        const wellness = generateWellnessReport(
-          wellnessPeriod,
-          Math.max(1, totalMoves),
-          winner === "X" ? 3 : 1,
-          opponent.id === "aye_gee" ? 4 : opponent.id === "tee" ? 3 : 2,
-          Math.max(1, Math.round(playDurationSeconds / 60))
-        );
-        return (
-          <div className="mymy-modal-backdrop" role="dialog" aria-modal="true" aria-label="PacinGrid Wellness and Tactical Debrief">
-            <div className="mymy-modal-card" style={{ maxWidth: "600px" }}>
-              <div className="mymy-modal-header">
-                <div>
-                  <span className="modal-badge"><Sparkles size={13} /> Operator-Grade Wellness & Debrief</span>
-                  <h3>PacinGrid Tactical Audit</h3>
-                </div>
-                <button type="button" className="mymy-modal-close" onClick={() => setWellnessModalOpen(false)}>×</button>
-              </div>
-
-              <div className="mymy-period-tabs">
-                {(["session", "today", "week", "month"] as TimePeriod[]).map((p) => (
-                  <button
-                    key={p}
-                    type="button"
-                    className={wellnessPeriod === p ? "is-active" : ""}
-                    onClick={() => setWellnessPeriod(p)}
-                  >
-                    {p.toUpperCase()}
-                  </button>
-                ))}
-              </div>
-
-              <div className="mymy-wellness-grid">
-                <div className="wellness-metric-card">
-                  <small><Clock size={12} /> ENGAGEMENT DURATION</small>
-                  <strong>{playDurationSeconds}s</strong>
-                  <span>Time spent on PacinGrid match</span>
-                </div>
-                <div className="wellness-metric-card">
-                  <small><Activity size={12} /> EST. CALORIES Kcal</small>
-                  <strong>{wellness.estimatedCaloriesKcal} kcal</strong>
-                  <span>Cognitive expenditure</span>
-                </div>
-                <div className="wellness-metric-card">
-                  <small><Award size={12} /> ADVERSARY TIER</small>
-                  <strong>{opponent.name}</strong>
-                  <span>{opponent.difficulty}</span>
-                </div>
-                <div className="wellness-metric-card">
-                  <small><ShieldAlert size={12} /> TOTAL STRIKES</small>
-                  <strong>{totalMoves}</strong>
-                  <span>Nodes locked</span>
-                </div>
-              </div>
-
-              <div className="mymy-benefit-section" style={{ marginTop: "1rem" }}>
-                <h4>Mood & Behavioral Observation</h4>
-                <p style={{ fontSize: "0.85rem", color: "rgba(255,255,255,0.85)", lineHeight: "1.4", background: "rgba(249,115,22,0.08)", padding: "0.75rem", borderRadius: "8px", borderLeft: "3px solid #f97316" }}>
-                  {moodObservation}
-                </p>
-              </div>
-
-              <div className="mymy-benefit-section" style={{ marginTop: "1rem" }}>
-                <h4>Randomized Tactical Affirmation (Hard-Lock)</h4>
-                <p style={{ fontSize: "0.9rem", fontWeight: "700", color: "#f97316", background: "rgba(0,0,0,0.3)", padding: "0.75rem", borderRadius: "8px", border: "1px solid rgba(249,115,22,0.3)" }}>
-                  "{randomAffirmation}"
-                </p>
-              </div>
-
-              <div className="mymy-feedback-box" style={{ marginTop: "1rem" }}>
-                <h4>Performance Insights & Mental Care</h4>
-                <p>{wellness.tailoredFeedback}</p>
-              </div>
-
-              <p className="mymy-wellness-disclaimer">{wellness.disclaimer}</p>
-
-              <div className="mymy-modal-footer">
-                <button type="button" className="mymy-primary-btn" onClick={() => { setWellnessModalOpen(false); reset(); }}>
-                  Play Again
-                </button>
-              </div>
-            </div>
-          </div>
-        );
-      })()}
 
       <ProductionCredit />
     </main>

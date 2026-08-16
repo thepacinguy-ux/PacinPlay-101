@@ -350,4 +350,4 @@
 - [x] Add mobile sound and vibration feedback ecosystem helpers.
 - [x] Build comprehensive six-game rules manual modal.
 - [x] Verify production build, TypeScript checks, and full Vitest suite.
-- [ ] Investigate and fix publishing crash and ensure stable production builds.
+- [x] Investigate and fix publishing crash and ensure stable production builds.
