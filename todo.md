@@ -336,6 +336,6 @@
 - [x] Extract new module rules into shared pure helpers and add deterministic tests for PacinGrid, PacePoint, and PacinPerimeter.
 
 ## PacinPoly AI Turn Crash Fix
-- [ ] Prevent AI movement completion from retriggering the same operator before handoff.
-- [ ] Track and cancel dice, movement, and delayed handoff timers safely.
-- [ ] Verify AI and human turn sequencing after the animation fix.
+- [x] Prevent AI movement completion from retriggering the same operator before handoff.
+- [x] Track and cancel dice, movement, and delayed handoff timers safely.
+- [x] Verify AI and human turn sequencing after the animation fix.

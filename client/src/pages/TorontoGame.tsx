@@ -137,58 +137,31 @@ export default function TorontoGame() {
     if (typeof window === "undefined") return true;
     return localStorage.getItem("pacinpoly:sound") !== "false";
   });
+  const [gameSpeed, setGameSpeed] = useState<"fast" | "med" | "slow">("med");
 
   const [diceResult, setDiceResult] = useState<[number, number] | null>(null);
   const [isRollingDice, setIsRollingDice] = useState(false);
   const [isMovingToken, setIsMovingToken] = useState(false);
   const [turnState, setTurnState] = useState<"rolled" | "decided" | "waiting">("rolled");
 
-  const playSound = (type: "dice" | "move" | "buy" | "rent" | "victory") => {
+  const playSound = (_type: string) => {
     if (!soundEnabled) return;
     try {
-      const ctx = new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
+      const AudioContextClass = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      if (!AudioContextClass) return;
+      const ctx = new AudioContextClass();
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.connect(gain);
       gain.connect(ctx.destination);
-
       const now = ctx.currentTime;
-      if (type === "dice") {
-        osc.frequency.setValueAtTime(220, now);
-        osc.frequency.exponentialRampToValueAtTime(440, now + 0.15);
-        gain.gain.setValueAtTime(0.12, now);
-        gain.gain.linearRampToValueAtTime(0.01, now + 0.18);
-        osc.start(now);
-        osc.stop(now + 0.18);
-      } else if (type === "move") {
-        osc.frequency.setValueAtTime(320, now);
-        osc.frequency.setValueAtTime(380, now + 0.08);
-        gain.gain.setValueAtTime(0.08, now);
-        gain.gain.linearRampToValueAtTime(0.01, now + 0.15);
-        osc.start(now);
-        osc.stop(now + 0.15);
-      } else if (type === "buy" || type === "rent") {
-        osc.frequency.setValueAtTime(523.25, now);
-        osc.frequency.setValueAtTime(659.25, now + 0.12);
-        gain.gain.setValueAtTime(0.15, now);
-        gain.gain.linearRampToValueAtTime(0.01, now + 0.25);
-        osc.start(now);
-        osc.stop(now + 0.25);
-      } else if (type === "victory") {
-        [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
-          const o = ctx.createOscillator();
-          const g = ctx.createGain();
-          o.connect(g);
-          g.connect(ctx.destination);
-          o.frequency.setValueAtTime(freq, now + idx * 0.12);
-          g.gain.setValueAtTime(0.12, now + idx * 0.12);
-          g.gain.linearRampToValueAtTime(0.01, now + idx * 0.12 + 0.2);
-          o.start(now + idx * 0.12);
-          o.stop(now + idx * 0.12 + 0.2);
-        });
-      }
+      osc.frequency.setValueAtTime(350, now);
+      gain.gain.setValueAtTime(0.05, now);
+      gain.gain.linearRampToValueAtTime(0.01, now + 0.1);
+      osc.start(now);
+      osc.stop(now + 0.1);
     } catch {
-      // AudioContext unavailable or blocked
+      // AudioContext unavailable
     }
   };
   const [selectedTileId, setSelectedTileId] = useState<number>(0);
@@ -290,10 +263,11 @@ export default function TorontoGame() {
     setIsRollingDice(true);
     playSound("dice");
 
-    // Animate rolling dice for 600ms
     const r1 = Math.floor(Math.random() * 6) + 1;
     const r2 = Math.floor(Math.random() * 6) + 1;
     setDiceResult([r1, r2]);
+
+    const stepMs = gameSpeed === "fast" ? 100 : gameSpeed === "med" ? 220 : 380;
 
     rollTimerRef.current = window.setTimeout(() => {
       rollTimerRef.current = null;
@@ -305,7 +279,6 @@ export default function TorontoGame() {
       let currentPos = op.currentPosition;
       let passedGo = false;
 
-      // Slow step-by-step token movement around the board
       movementIntervalRef.current = window.setInterval(() => {
         if (stepsRemaining > 0) {
           currentPos = (currentPos + 1) % 40;
@@ -323,7 +296,6 @@ export default function TorontoGame() {
           }
           setIsMovingToken(false);
 
-          // Landed space processing
           let newPos = currentPos;
           let newCapital = op.kineticCapital;
           if (passedGo) {
@@ -403,16 +375,15 @@ export default function TorontoGame() {
           setTurnState("decided");
           saveGame(updatedBoard, updatedOps, opIndex, turnCount, ledger);
 
-          // If AI, hand off exactly once after landing resolution completes.
           if (op.isAI && aiHandoffTimerRef.current === null) {
             aiHandoffTimerRef.current = window.setTimeout(() => {
               aiHandoffTimerRef.current = null;
               handleEndTurn();
-            }, 800);
+            }, gameSpeed === "fast" ? 250 : gameSpeed === "med" ? 500 : 800);
           }
         }
-      }, 320);
-    }, 600);
+      }, stepMs);
+    }, 400);
   };
 
   const handleRollDice = () => {
@@ -533,6 +504,29 @@ export default function TorontoGame() {
           <span>PACINPOLY <b>GTA EDITION</b></span>
         </div>
         <div className="flex items-center gap-2">
+          <div className="flex items-center bg-neutral-900 border border-neutral-700 rounded p-0.5 text-xs">
+            <button
+              type="button"
+              className={`px-2 py-1 rounded font-bold transition ${gameSpeed === "fast" ? "bg-orange-500 text-white" : "text-neutral-400 hover:text-white"}`}
+              onClick={() => setGameSpeed("fast")}
+            >
+              Fast
+            </button>
+            <button
+              type="button"
+              className={`px-2 py-1 rounded font-bold transition ${gameSpeed === "med" ? "bg-orange-500 text-white" : "text-neutral-400 hover:text-white"}`}
+              onClick={() => setGameSpeed("med")}
+            >
+              Med
+            </button>
+            <button
+              type="button"
+              className={`px-2 py-1 rounded font-bold transition ${gameSpeed === "slow" ? "bg-orange-500 text-white" : "text-neutral-400 hover:text-white"}`}
+              onClick={() => setGameSpeed("slow")}
+            >
+              Slow
+            </button>
+          </div>
           <button
             type="button"
             className="px-3 py-1.5 text-xs font-semibold rounded bg-neutral-800 text-orange-400 border border-orange-500/30 hover:bg-neutral-700 transition"
@@ -542,7 +536,7 @@ export default function TorontoGame() {
               localStorage.setItem("pacinpoly:sound", String(next));
             }}
           >
-            {soundEnabled ? "🔊 Sound: ON" : "🔇 Sound: OFF"}
+            {soundEnabled ? "🔊 ON" : "🔇 OFF"}
           </button>
           <button type="button" className="gta-setup-btn" onClick={() => setSetupMode(!setupMode)}>
             {setupMode ? "Close Setup" : "New Simulation"}
