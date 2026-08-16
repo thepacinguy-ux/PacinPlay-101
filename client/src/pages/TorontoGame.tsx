@@ -214,6 +214,9 @@ export default function TorontoGame() {
     return localStorage.getItem(AVATAR_STORAGE_KEY) || readUserProfile().avatarId;
   });
   const aiTimerRef = useRef<number | null>(null);
+  const rollTimerRef = useRef<number | null>(null);
+  const movementIntervalRef = useRef<number | null>(null);
+  const aiHandoffTimerRef = useRef<number | null>(null);
 
   const saveGame = useCallback((newBoard: PropertyNode[], newOps: Operator[], newIndex: number, newTurns: number, newLedger: string[]) => {
     if (typeof window === "undefined") return;
@@ -282,7 +285,7 @@ export default function TorontoGame() {
 
   const executeTurnMovement = (opIndex: number, currentBoard: PropertyNode[], currentOps: Operator[]) => {
     const op = currentOps[opIndex];
-    if (isRollingDice || isMovingToken) return;
+    if (!op || isRollingDice || isMovingToken || rollTimerRef.current !== null || movementIntervalRef.current !== null) return;
 
     setIsRollingDice(true);
     playSound("dice");
@@ -292,7 +295,8 @@ export default function TorontoGame() {
     const r2 = Math.floor(Math.random() * 6) + 1;
     setDiceResult([r1, r2]);
 
-    window.setTimeout(() => {
+    rollTimerRef.current = window.setTimeout(() => {
+      rollTimerRef.current = null;
       setIsRollingDice(false);
       setIsMovingToken(true);
 
@@ -302,7 +306,7 @@ export default function TorontoGame() {
       let passedGo = false;
 
       // Slow step-by-step token movement around the board
-      const stepInterval = window.setInterval(() => {
+      movementIntervalRef.current = window.setInterval(() => {
         if (stepsRemaining > 0) {
           currentPos = (currentPos + 1) % 40;
           if (currentPos === 0) passedGo = true;
@@ -313,7 +317,10 @@ export default function TorontoGame() {
             ops.map((item, idx) => (idx === opIndex ? { ...item, currentPosition: currentPos } : item))
           );
         } else {
-          window.clearInterval(stepInterval);
+          if (movementIntervalRef.current !== null) {
+            window.clearInterval(movementIntervalRef.current);
+            movementIntervalRef.current = null;
+          }
           setIsMovingToken(false);
 
           // Landed space processing
@@ -393,12 +400,13 @@ export default function TorontoGame() {
 
           setBoard(updatedBoard);
           setOperators(updatedOps);
-          setTurnState("rolled");
+          setTurnState("decided");
           saveGame(updatedBoard, updatedOps, opIndex, turnCount, ledger);
 
-          // If AI, automatically end turn after a short pause
-          if (op.isAI) {
-            window.setTimeout(() => {
+          // If AI, hand off exactly once after landing resolution completes.
+          if (op.isAI && aiHandoffTimerRef.current === null) {
+            aiHandoffTimerRef.current = window.setTimeout(() => {
+              aiHandoffTimerRef.current = null;
               handleEndTurn();
             }, 800);
           }
@@ -470,6 +478,11 @@ export default function TorontoGame() {
   };
 
   const handleEndTurn = () => {
+    if (isRollingDice || isMovingToken) return;
+    if (aiHandoffTimerRef.current !== null) {
+      window.clearTimeout(aiHandoffTimerRef.current);
+      aiHandoffTimerRef.current = null;
+    }
     const nextIndex = (activeOperatorIndex + 1) % operators.length;
     const nextTurnCount = nextIndex === 0 ? turnCount + 1 : turnCount;
     setActiveOperatorIndex(nextIndex);
@@ -493,9 +506,23 @@ export default function TorontoGame() {
     return () => {
       if (aiTimerRef.current !== null) {
         window.clearTimeout(aiTimerRef.current);
+        aiTimerRef.current = null;
       }
     };
   }, [activeOperatorIndex, turnState]);
+
+  useEffect(() => {
+    return () => {
+      if (aiTimerRef.current !== null) window.clearTimeout(aiTimerRef.current);
+      if (rollTimerRef.current !== null) window.clearTimeout(rollTimerRef.current);
+      if (movementIntervalRef.current !== null) window.clearInterval(movementIntervalRef.current);
+      if (aiHandoffTimerRef.current !== null) window.clearTimeout(aiHandoffTimerRef.current);
+      aiTimerRef.current = null;
+      rollTimerRef.current = null;
+      movementIntervalRef.current = null;
+      aiHandoffTimerRef.current = null;
+    };
+  }, []);
 
   return (
     <main className="gta-game-shell">

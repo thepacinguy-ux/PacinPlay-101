@@ -334,3 +334,8 @@
 - [x] Add routes and main-hub cards for all three modules.
 - [x] Run tests, responsive verification, and save checkpoint.
 - [x] Extract new module rules into shared pure helpers and add deterministic tests for PacinGrid, PacePoint, and PacinPerimeter.
+
+## PacinPoly AI Turn Crash Fix
+- [ ] Prevent AI movement completion from retriggering the same operator before handoff.
+- [ ] Track and cancel dice, movement, and delayed handoff timers safely.
+- [ ] Verify AI and human turn sequencing after the animation fix.
