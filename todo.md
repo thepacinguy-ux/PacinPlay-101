@@ -365,3 +365,8 @@
 - [x] Create production-safe service worker `client/public/sw.js` with static shell precaching and offline navigation fallback.
 - [x] Add service-worker registration and network-status indicator to `client/index.html` and `client/src/App.tsx`.
 - [x] Add offline support verification tests, run checks and production build, and checkpoint.
+## Kinetic Oracle Artwork Integration
+
+- [x] Upload supplied Kinetic Oracle artwork asset (`90185.jpg`) via webdev static storage.
+- [x] Feature the new artwork on the Kinetic Oracle module page (`/oracle`) and the PacinGame ecosystem hub card (`/`).
+- [x] Run automated tests, production build, and save published checkpoint.

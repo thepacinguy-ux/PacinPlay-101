@@ -1,7 +1,7 @@
 import { Link, useLocation } from "wouter";
 import { useState } from "react";
 import { Zap, Swords, MapPin, Sparkles, Trophy, ArrowUpRight, Grid3X3, Radar, CircleDot, BookOpen, Volume2, VolumeX, Compass } from "lucide-react";
-import { PACINGAME_HUB_ART, PACICHESS_LOGO, PACINPOLY_HUB_ART, MYMY123_HUB_ART, PACINGRID_LOGO, PACINPERIMETER_LOGO, PACEPOINT_LOGO } from "@/const";
+import { PACINGAME_HUB_ART, PACICHESS_LOGO, PACINPOLY_HUB_ART, MYMY123_HUB_ART, PACINGRID_LOGO, PACINPERIMETER_LOGO, PACEPOINT_LOGO, KINETIC_ORACLE_ART } from "@/const";
 import ProductionCredit from "@/components/ProductionCredit";
 import UserProfileEditor from "@/components/UserProfileEditor";
 import LeaderboardModal from "@/components/LeaderboardModal";
@@ -156,7 +156,7 @@ export default function PacinGameHub() {
 
         <div className="hub-card oracle-card">
           <div className="hub-card-art-wrap">
-            <img className="hub-card-art" src={PACINGAME_HUB_ART} alt="The Kinetic Oracle" />
+            <img className="hub-card-art" src={KINETIC_ORACLE_ART} alt="The Kinetic Oracle" />
             <span className="card-tag">NEW ORACLE NODE</span>
           </div>
           <div className="hub-card-header"><span className="card-kicker">TELEMETRY & HARD-LOCK</span><Compass size={24} color="#ff6600" /></div>

@@ -3,8 +3,9 @@ import { ArrowLeft, Sparkles, Zap, Activity, Cpu, Compass } from "lucide-react";
 import { useLocation } from "wouter";
 import ProductionCredit from "@/components/ProductionCredit";
 import { calculateOracleTelemetry, type OracleTelemetry } from "@shared/kineticOracle";
+import { KINETIC_ORACLE_ART } from "@/const";
 
-const LOGO = "/manus-storage/pacinggame-logo_d77e4367.jpg";
+const LOGO = KINETIC_ORACLE_ART;
 
 export default function KineticOracle() {
   const [, navigate] = useLocation();
