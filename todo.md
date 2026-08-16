@@ -358,3 +358,10 @@
 - [x] Register `/oracle` route and add Kinetic Oracle card to PacinGame hub (`/`).
 - [x] Add unit tests for telemetry calculations and Pace Factor scaling.
 - [x] Verify production build, TypeScript checks, and responsive mobile rendering.
+## Progressive Web App (PWA) & Offline Architecture Upgrade
+
+- [x] Audit manifest, HTML shell, and storage asset references.
+- [x] Update `client/public/manifest.webmanifest` with PacinGame ecosystem branding and proper icon definitions.
+- [x] Create production-safe service worker `client/public/sw.js` with static shell precaching and offline navigation fallback.
+- [x] Add service-worker registration and network-status indicator to `client/index.html` and `client/src/App.tsx`.
+- [x] Add offline support verification tests, run checks and production build, and checkpoint.
