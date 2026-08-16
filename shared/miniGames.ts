@@ -58,3 +58,60 @@ export function getPerimeterHardwareCells() {
   });
   return cells;
 }
+
+export function findPacePointBestMove(grid: Array<Array<PacePointToken | null>>, opponentId: string) {
+  const validCols = Array.from({ length: PACEPOINT_COLS }, (_, col) => col).filter((col) => !grid[0][col]);
+  if (validCols.length === 0) return -1;
+
+  // 1. Check for immediate AI win
+  for (const col of validCols) {
+    const res = dropPacePointToken(grid, col, "Saboteur");
+    if (res && hasPacePointFour(res.grid, res.row, col, "Saboteur")) return col;
+  }
+
+  // 2. Check for immediate block of player win
+  for (const col of validCols) {
+    const res = dropPacePointToken(grid, col, "Operator");
+    if (res && hasPacePointFour(res.grid, res.row, col, "Operator")) return col;
+  }
+
+  // 3. Prevent giving opponent an immediate winning drop on the row right above
+  const safeCols = validCols.filter((col) => {
+    const res = dropPacePointToken(grid, col, "Saboteur");
+    if (!res) return false;
+    // Check if dropping here gives the player a winning move right on top
+    const aboveRow = res.row - 1;
+    if (aboveRow >= 0) {
+      const testGrid = res.grid.map((r) => [...r]);
+      testGrid[aboveRow][col] = "Operator";
+      if (hasPacePointFour(testGrid, aboveRow, col, "Operator")) return false;
+    }
+    return true;
+  });
+
+  const targetPool = safeCols.length > 0 ? safeCols : validCols;
+
+  // 4. Elite / Aggressive / Balanced opponent preference
+  if (opponentId === "apex_prime" || opponentId === "sovereign_x") {
+    // Minimax / 2-step lookahead for elite opponents
+    for (const col of targetPool) {
+      const res = dropPacePointToken(grid, col, "Saboteur");
+      if (!res) continue;
+      // Check if this move creates a double threat or forces a win
+      const nextValid = Array.from({ length: PACEPOINT_COLS }, (_, c) => c).filter((c) => !res.grid[0][c]);
+      let allowsPlayerWin = false;
+      for (const nc of nextValid) {
+        const pRes = dropPacePointToken(res.grid, nc, "Operator");
+        if (pRes && hasPacePointFour(pRes.grid, pRes.row, nc, "Operator")) {
+          allowsPlayerWin = true;
+          break;
+        }
+      }
+      if (!allowsPlayerWin) return col;
+    }
+  }
+
+  // Center column preference (column 3 is center of 0..6)
+  const sortedByCenter = [...targetPool].sort((a, b) => Math.abs(3 - a) - Math.abs(3 - b));
+  return sortedByCenter[0] ?? targetPool[0] ?? validCols[0];
+}

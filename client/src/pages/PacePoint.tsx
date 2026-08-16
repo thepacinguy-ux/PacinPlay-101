@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { ArrowLeft, RotateCcw, CircleDot } from "lucide-react";
 import { useLocation } from "wouter";
 import ProductionCredit from "@/components/ProductionCredit";
-import { dropPacePointToken, hasPacePointFour, PACEPOINT_COLS, PACEPOINT_ROWS, type PacePointToken } from "@shared/miniGames";
+import { dropPacePointToken, hasPacePointFour, findPacePointBestMove, PACEPOINT_COLS, PACEPOINT_ROWS, type PacePointToken } from "@shared/miniGames";
 
 const LOGO = "/manus-storage/pacepoint-logo_3765d1da.jpg";
 type Token = PacePointToken;
@@ -35,16 +35,7 @@ export default function PacePoint() {
     const delay = selectedOpponent === "apex_prime" || selectedOpponent === "sovereign_x" ? 650 : 450;
     const timer = window.setTimeout(() => {
       setGrid((current) => {
-        const winningColumn = Array.from({ length: PACEPOINT_COLS }, (_, col) => col).find((col) => {
-          const result = dropPacePointToken(current, col, "Saboteur");
-          return result && hasPacePointFour(result.grid, result.row, col, "Saboteur");
-        });
-        const blockColumn = Array.from({ length: PACEPOINT_COLS }, (_, col) => col).find((col) => {
-          const result = dropPacePointToken(current, col, "Operator");
-          return result && hasPacePointFour(result.grid, result.row, col, "Operator");
-        });
-        const fallback = [3, 2, 4, 1, 5, 0, 6].find((col) => !current[0][col]) ?? -1;
-        const column = winningColumn ?? blockColumn ?? fallback;
+        const column = findPacePointBestMove(current, selectedOpponent);
         if (column < 0) { setIsAiThinking(false); return current; }
         const result = dropPacePointToken(current, column, "Saboteur");
         if (!result) { setIsAiThinking(false); return current; }
