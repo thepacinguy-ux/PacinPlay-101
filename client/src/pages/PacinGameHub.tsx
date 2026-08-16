@@ -21,7 +21,7 @@ export default function PacinGameHub() {
         </div>
         <div className="hub-header-actions">
           <button type="button" className="hub-profile-btn" onClick={() => setProfileOpen(true)} aria-label="Open player profile">
-            <span className="hub-profile-avatar" style={{ borderColor: profileAvatar.color, backgroundColor: `${profileAvatar.color}18` }}>{profileAvatar.emoji}</span>
+            <span className="hub-profile-avatar" style={{ borderColor: profile.badgeColor, backgroundColor: `${profile.badgeColor}18` }}>{profileAvatar.emoji}</span>
             <span>{profile.name}</span>
           </button>
           <span className="hub-badge">OFFLINE READY</span>

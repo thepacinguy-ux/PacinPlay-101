@@ -2,21 +2,29 @@ import { describe, expect, it } from "vitest";
 import {
   DEFAULT_USER_PROFILE,
   getUserAvatar,
+  PROFILE_BADGE_COLORS,
   PROFILE_AVATARS,
   saveUserProfile,
 } from "@shared/userProfile";
 import { PACINPOLY_AI_ROSTER, createPacinPolyOperators } from "@shared/torontoBoard";
+import { getPacinPolyDifficulty, PACINPOLY_DIFFICULTIES } from "@shared/pacinPoly";
 
 describe("player profile and PacinPoly setup", () => {
   it("provides a default profile and a broad avatar catalog", () => {
-    expect(DEFAULT_USER_PROFILE).toEqual({ name: "Player", avatarId: "fox" });
+    expect(DEFAULT_USER_PROFILE).toEqual({ name: "Player", avatarId: "fox", badgeColor: "#f97316" });
     expect(PROFILE_AVATARS.length).toBeGreaterThanOrEqual(8);
     expect(getUserAvatar("missing").id).toBe("fox");
   });
 
   it("sanitizes names and keeps valid avatars", () => {
-    const profile = saveUserProfile({ name: "   Alex Toronto   ", avatarId: "robot" });
-    expect(profile).toEqual({ name: "Alex Toronto", avatarId: "robot" });
+    const profile = saveUserProfile({ name: "   Alex Toronto   ", avatarId: "robot", badgeColor: PROFILE_BADGE_COLORS[1].value });
+    expect(profile).toEqual({ name: "Alex Toronto", avatarId: "robot", badgeColor: "#0ea5e9" });
+  });
+
+  it("exposes forgiving, standard, and hardcore PacinPoly presets", () => {
+    expect(PACINPOLY_DIFFICULTIES.map((preset) => preset.id)).toEqual(["casual", "standard", "hardcore"]);
+    expect(getPacinPolyDifficulty("casual").startingCapital).toBe(2000);
+    expect(getPacinPolyDifficulty("hardcore").aiTurnDelayMs).toBeLessThan(getPacinPolyDifficulty("standard").aiTurnDelayMs);
   });
 
   it("creates a human plus any selected opponent count from two through six", () => {

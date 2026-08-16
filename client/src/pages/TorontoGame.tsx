@@ -5,6 +5,7 @@ import { PACINGPOLY_LOGO } from "@/const";
 import ProductionCredit from "@/components/ProductionCredit";
 import UserProfileEditor from "@/components/UserProfileEditor";
 import { readUserProfile, type UserProfile } from "@shared/userProfile";
+import { getPacinPolyDifficulty, PACINPOLY_DIFFICULTIES, type PacinPolyDifficultyId } from "@shared/pacinPoly";
 import {
   PACINPOLY_BOARD,
   PropertyNode,
@@ -45,6 +46,17 @@ const getOperatorColor = (operatorID: string, tokenEmoji?: string) => {
 
 const DEFAULT_OPPONENT_IDS = PACINPOLY_AI_ROSTER.slice(0, 4).map((profile) => profile.operatorID);
 
+function readSavedDifficultyId(): PacinPolyDifficultyId {
+  if (typeof window === "undefined") return "standard";
+  try {
+    const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
+    const parsed = saved ? JSON.parse(saved) : null;
+    return getPacinPolyDifficulty(parsed?.difficultyId).id;
+  } catch {
+    return "standard";
+  }
+}
+
 function readSavedOpponentIds(): string[] | undefined {
   if (typeof window === "undefined") return undefined;
   try {
@@ -59,6 +71,8 @@ function readSavedOpponentIds(): string[] | undefined {
 
 export default function TorontoGame() {
   const [playerProfile, setPlayerProfile] = useState<UserProfile>(() => readUserProfile());
+  const [difficultyId, setDifficultyId] = useState<PacinPolyDifficultyId>(() => readSavedDifficultyId());
+  const difficulty = getPacinPolyDifficulty(difficultyId);
   const [selectedOpponentIds, setSelectedOpponentIds] = useState<string[]>(() => readSavedOpponentIds() || DEFAULT_OPPONENT_IDS);
   const [board, setBoard] = useState<PropertyNode[]>(() => {
     if (typeof window === "undefined") return PACINPOLY_BOARD;
@@ -76,13 +90,14 @@ export default function TorontoGame() {
 
   const [operators, setOperators] = useState<Operator[]>(() => {
     const profile = readUserProfile();
+    const savedDifficulty = typeof window === "undefined" ? getPacinPolyDifficulty("standard") : getPacinPolyDifficulty(readSavedDifficultyId());
     const selectedAvatar = typeof window === "undefined" ? "fox" : localStorage.getItem(AVATAR_STORAGE_KEY) || profile.avatarId;
     if (typeof window === "undefined") return createPacinPolyOperators(selectedAvatar);
     try {
       const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (parsed.operators) return migratePacinPolyOperators(parsed.operators, parsed.humanAvatarId || selectedAvatar, parsed.humanName || profile.name, Array.isArray(parsed.selectedOpponentIds) ? parsed.selectedOpponentIds : undefined);
+        if (parsed.operators) return migratePacinPolyOperators(parsed.operators, parsed.humanAvatarId || selectedAvatar, parsed.humanName || profile.name, Array.isArray(parsed.selectedOpponentIds) ? parsed.selectedOpponentIds : undefined, { startingCapital: savedDifficulty.startingCapital, humanBadgeColor: parsed.playerProfile?.badgeColor || profile.badgeColor });
       }
     } catch {
       // fallback
@@ -136,6 +151,7 @@ export default function TorontoGame() {
   });
 
   const [activeModalCard, setActiveModalCard] = useState<TacticalCard | null>(null);
+  const [simulationOver, setSimulationOver] = useState(false);
   const [setupMode, setSetupMode] = useState<boolean>(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("setup") === "1");
   const [chosenAvatarId, setChosenAvatarId] = useState<string>(() => {
     if (typeof window === "undefined") return "fox";
@@ -148,12 +164,12 @@ export default function TorontoGame() {
     try {
       localStorage.setItem(
         LOCAL_STORAGE_KEY,
-        JSON.stringify({ board: newBoard, operators: newOps, humanAvatarId: chosenAvatarId, humanName: playerProfile.name, playerProfile, selectedOpponentIds, activeOperatorIndex: newIndex, turnCount: newTurns, ledger: newLedger })
+        JSON.stringify({ board: newBoard, operators: newOps, humanAvatarId: chosenAvatarId, humanName: playerProfile.name, playerProfile, selectedOpponentIds, difficultyId, activeOperatorIndex: newIndex, turnCount: newTurns, ledger: newLedger })
       );
     } catch {
       // storage blocked
     }
-  }, [chosenAvatarId, playerProfile, selectedOpponentIds]);
+  }, [chosenAvatarId, playerProfile, selectedOpponentIds, difficultyId]);
 
   const addLedger = (msg: string) => {
     setLedger(prev => [msg, ...prev.slice(0, 39)]);
@@ -161,6 +177,16 @@ export default function TorontoGame() {
 
   const activeOp = operators[activeOperatorIndex] || operators[0];
   const selectedTile = board.find(b => b.id === selectedTileId) || board[0];
+  const getOperatorNetWorth = (operator: Operator) => operator.kineticCapital + operator.ownedAssets.reduce((total, assetId) => total + (board.find((tile) => tile.id === assetId)?.price || 0), 0);
+  const winner = operators.reduce((best, operator) => getOperatorNetWorth(operator) > getOperatorNetWorth(best) ? operator : best, operators[0]);
+
+  const handleEndSimulation = () => {
+    if (!winner) return;
+    const finalLedger = [`${winner.name} won the simulation with $${getOperatorNetWorth(winner).toLocaleString()} KC net worth.`, ...ledger];
+    setLedger(finalLedger);
+    saveGame(board, operators, activeOperatorIndex, turnCount, finalLedger);
+    setSimulationOver(true);
+  };
 
   const handleProfileSaved = (profile: UserProfile) => {
     setPlayerProfile(profile);
@@ -182,7 +208,8 @@ export default function TorontoGame() {
   };
 
   const startNewGame = () => {
-    const freshOps = createPacinPolyOperators(chosenAvatarId, playerProfile.name, selectedOpponentIds);
+    setSimulationOver(false);
+    const freshOps = createPacinPolyOperators(chosenAvatarId, playerProfile.name, selectedOpponentIds, { startingCapital: difficulty.startingCapital, humanBadgeColor: playerProfile.badgeColor });
     const freshBoard = PACINPOLY_BOARD.map(b => ({ ...b, ownerId: null, solarNodes: 0, hasApexCommandCenter: false }));
     setBoard(freshBoard);
     setOperators(freshOps);
@@ -191,7 +218,7 @@ export default function TorontoGame() {
     setDiceResult(null);
     setTurnState("rolled");
     setSelectedTileId(0);
-    const initialLedger = [`New simulation initialized for ${playerProfile.name}. ${selectedOpponentIds.length} AI operators deployed with $1,500 KC.`];
+    const initialLedger = [`New ${difficulty.name} simulation initialized for ${playerProfile.name}. ${selectedOpponentIds.length} AI operators deployed with $${difficulty.startingCapital.toLocaleString()} KC.`];
     setLedger(initialLedger);
     setSetupMode(false);
     saveGame(freshBoard, freshOps, 0, 1, initialLedger);
@@ -257,7 +284,7 @@ export default function TorontoGame() {
       if (!landedTile.ownerId) {
         if (!op.isAI && newCapital >= landedTile.price) {
           addLedger(`${op.name} landed on ${landedTile.name} ($${landedTile.price} KC). Available for acquisition.`);
-        } else if (op.isAI && newCapital >= landedTile.price + 200) {
+        } else if (op.isAI && newCapital >= landedTile.price + difficulty.aiPurchaseReserve) {
           updatedBoard = updatedBoard.map(b => b.id === landedTile.id ? { ...b, ownerId: op.operatorID } : b);
           newCapital -= landedTile.price;
           updatedOps = updatedOps.map((item, idx) => idx === opIndex ? { ...item, kineticCapital: newCapital, ownedAssets: [...item.ownedAssets, landedTile.id] } : item);
@@ -369,7 +396,7 @@ export default function TorontoGame() {
         setTimeout(() => {
           handleEndTurn();
         }, 900);
-      }, 900);
+      }, difficulty.aiTurnDelayMs);
     }
     return () => {
       if (aiTimerRef.current !== null) {
@@ -404,6 +431,31 @@ export default function TorontoGame() {
             </div>
 
             <UserProfileEditor compact onSaved={handleProfileSaved} />
+
+            <div className="gta-difficulty-setup">
+              <div className="gta-opponent-heading">
+                <div>
+                  <h3>Choose table difficulty</h3>
+                  <p>Difficulty changes starting capital, AI purchase reserves, and the tempo of AI turns.</p>
+                </div>
+                <span>{difficulty.subtitle}</span>
+              </div>
+              <div className="gta-difficulty-grid">
+                {PACINPOLY_DIFFICULTIES.map((preset) => (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    className={`gta-difficulty-card ${difficultyId === preset.id ? "is-selected" : ""}`}
+                    onClick={() => setDifficultyId(preset.id)}
+                    aria-pressed={difficultyId === preset.id}
+                  >
+                    <strong>{preset.name}</strong>
+                    <span>{preset.subtitle}</span>
+                    <small>{preset.description}</small>
+                  </button>
+                ))}
+              </div>
+            </div>
 
             <div className="gta-opponent-setup">
               <div className="gta-opponent-heading">
@@ -494,8 +546,8 @@ export default function TorontoGame() {
                   <p className="tile-subtitle">{tile.subtitle}</p>
 
                   {owner && (
-                      <div className="tile-owner-badge" style={{ borderColor: getOperatorColor(owner.operatorID, owner.tokenEmoji) }}>
-                      <span className="owner-pip" style={{ backgroundColor: getOperatorColor(owner.operatorID, owner.tokenEmoji) }} />
+                      <div className="tile-owner-badge" style={{ borderColor: owner.tokenColor || getOperatorColor(owner.operatorID, owner.tokenEmoji) }}>
+                      <span className="owner-pip" style={{ backgroundColor: owner.tokenColor || getOperatorColor(owner.operatorID, owner.tokenEmoji) }} />
                       {owner.tokenEmoji} {owner.name}
                     </div>
                   )}
@@ -517,7 +569,7 @@ export default function TorontoGame() {
                           key={o.operatorID}
                           className="occupant-token"
                           title={o.name}
-                          style={{ borderColor: getOperatorColor(o.operatorID, o.tokenEmoji), color: getOperatorColor(o.operatorID, o.tokenEmoji), backgroundColor: `${getOperatorColor(o.operatorID, o.tokenEmoji)}18` }}
+                          style={{ borderColor: o.tokenColor || getOperatorColor(o.operatorID, o.tokenEmoji), color: o.tokenColor || getOperatorColor(o.operatorID, o.tokenEmoji), backgroundColor: `${o.tokenColor || getOperatorColor(o.operatorID, o.tokenEmoji)}18` }}
                         >
                           {o.tokenEmoji}
                         </span>
@@ -574,6 +626,9 @@ export default function TorontoGame() {
                   <button type="button" className="gta-secondary-btn" onClick={handleEndTurn}>
                     End Turn
                   </button>
+                  <button type="button" className="gta-ceremony-btn" onClick={handleEndSimulation}>
+                    Crown Winner & End Simulation
+                  </button>
                 </>
               )}
               {activeOp.isAI && (
@@ -604,8 +659,8 @@ export default function TorontoGame() {
             <h4>Operator Standings ($KC)</h4>
             <div className="standings-list">
               {operators.map(op => (
-                <div key={op.operatorID} className={`standing-row ${op.operatorID === activeOp.operatorID ? "active" : ""}`} style={{ borderLeftColor: getOperatorColor(op.operatorID, op.tokenEmoji) }}>
-                  <span className="standing-identity"><span className="standing-avatar" style={{ backgroundColor: `${getOperatorColor(op.operatorID, op.tokenEmoji)}20`, borderColor: getOperatorColor(op.operatorID, op.tokenEmoji) }}>{op.tokenEmoji}</span> <b>{op.name}</b></span>
+                <div key={op.operatorID} className={`standing-row ${op.operatorID === activeOp.operatorID ? "active" : ""}`} style={{ borderLeftColor: op.tokenColor || getOperatorColor(op.operatorID, op.tokenEmoji) }}>
+                  <span className="standing-identity"><span className="standing-avatar" style={{ backgroundColor: `${op.tokenColor || getOperatorColor(op.operatorID, op.tokenEmoji)}20`, borderColor: op.tokenColor || getOperatorColor(op.operatorID, op.tokenEmoji) }}>{op.tokenEmoji}</span> <b>{op.name}</b></span>
                   <span>${op.kineticCapital} KC</span>
                 </div>
               ))}
@@ -622,6 +677,27 @@ export default function TorontoGame() {
           </div>
         </div>
       </section>
+
+      {simulationOver && winner && (
+        <div className="victory-ceremony-overlay" role="dialog" aria-modal="true" aria-label="PacinPoly victory ceremony">
+          <div className="victory-ceremony-card">
+            <span className="victory-crown">🏆</span>
+            <span className="victory-kicker">SIMULATION COMPLETE · {difficulty.name.toUpperCase()}</span>
+            <h2>{winner.name} takes the table</h2>
+            <div className="victory-avatar" style={{ borderColor: winner.tokenColor || getOperatorColor(winner.operatorID, winner.tokenEmoji), backgroundColor: `${winner.tokenColor || getOperatorColor(winner.operatorID, winner.tokenEmoji)}18` }}>{winner.tokenEmoji}</div>
+            <p className="victory-copy">A decisive PacinPoly run across {selectedOpponentIds.length} AI rivals. The winning operator finishes with the strongest combined Kinetic Capital and owned-property value.</p>
+            <div className="victory-stats">
+              <span><small>Winner</small><strong>{winner.name}</strong></span>
+              <span><small>Net worth</small><strong>${getOperatorNetWorth(winner).toLocaleString()} KC</strong></span>
+              <span><small>Properties</small><strong>{winner.ownedAssets.length}</strong></span>
+            </div>
+            <div className="victory-actions">
+              <button type="button" className="gta-primary-btn" onClick={() => { setSimulationOver(false); setSetupMode(true); }}>Configure Rematch</button>
+              <button type="button" className="gta-secondary-btn" onClick={() => setSimulationOver(false)}>Review Board</button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {activeModalCard && (
         <div className="tactical-modal-overlay">

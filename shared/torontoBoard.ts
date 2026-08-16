@@ -18,6 +18,7 @@ export interface Operator {
   name: string;
   tokenEmoji: string;
   tokenName: string;
+  tokenColor?: string;
   kineticCapital: number;
   currentPosition: number;
   ownedAssets: number[];
@@ -72,28 +73,35 @@ export type PacinPolyAIProfile = (typeof PACINPOLY_AI_ROSTER)[number];
 
 const getAvatar = (avatarId: string) => PACINPOLY_AVATARS.find((avatar) => avatar.id === avatarId) || PACINPOLY_AVATARS[0];
 
-export function createPacinPolyOperators(humanAvatarId = "fox", humanName = "You", selectedOpponentIds?: string[]): Operator[] {
+export type PacinPolyOperatorOptions = {
+  startingCapital?: number;
+  humanBadgeColor?: string;
+};
+
+export function createPacinPolyOperators(humanAvatarId = "fox", humanName = "You", selectedOpponentIds?: string[], options: PacinPolyOperatorOptions = {}): Operator[] {
   const humanAvatar = getAvatar(humanAvatarId);
+  const startingCapital = options.startingCapital ?? 1500;
   const selectedRoster = selectedOpponentIds?.length
     ? PACINPOLY_AI_ROSTER.filter((profile) => selectedOpponentIds.includes(profile.operatorID))
     : PACINPOLY_AI_ROSTER;
   return [
-    { operatorID: "human", name: humanName.trim().slice(0, 32) || "You", tokenEmoji: humanAvatar.emoji, tokenName: `${humanAvatar.name} Avatar`, kineticCapital: 1500, currentPosition: 0, ownedAssets: [], inMentalSludge: false, mentalSludgeTurns: 0, isAI: false },
+    { operatorID: "human", name: humanName.trim().slice(0, 32) || "You", tokenEmoji: humanAvatar.emoji, tokenName: `${humanAvatar.name} Avatar`, tokenColor: options.humanBadgeColor || humanAvatar.color, kineticCapital: startingCapital, currentPosition: 0, ownedAssets: [], inMentalSludge: false, mentalSludgeTurns: 0, isAI: false },
     ...selectedRoster.map((profile) => {
       const avatar = getAvatar(profile.avatarId);
-      return { operatorID: profile.operatorID, name: profile.name, tokenEmoji: avatar.emoji, tokenName: `${avatar.name} Avatar`, kineticCapital: 1500, currentPosition: 0, ownedAssets: [], inMentalSludge: false, mentalSludgeTurns: 0, isAI: true };
+      return { operatorID: profile.operatorID, name: profile.name, tokenEmoji: avatar.emoji, tokenName: `${avatar.name} Avatar`, tokenColor: avatar.color, kineticCapital: startingCapital, currentPosition: 0, ownedAssets: [], inMentalSludge: false, mentalSludgeTurns: 0, isAI: true };
     }),
   ];
 }
 
-export function migratePacinPolyOperators(savedOperators: any[], humanAvatarId = "fox", humanName = "You", selectedOpponentIds?: string[]): Operator[] {
-  const fresh = createPacinPolyOperators(humanAvatarId, humanName, selectedOpponentIds);
+export function migratePacinPolyOperators(savedOperators: any[], humanAvatarId = "fox", humanName = "You", selectedOpponentIds?: string[], options: PacinPolyOperatorOptions = {}): Operator[] {
+  const fresh = createPacinPolyOperators(humanAvatarId, humanName, selectedOpponentIds, options);
   if (!Array.isArray(savedOperators)) return fresh;
   return fresh.map((operator, index) => {
     const saved = savedOperators.find((candidate: any) => candidate?.operatorID === operator.operatorID) || (index > 0 ? savedOperators[index] : savedOperators[0]);
     if (!saved) return operator;
     return {
       ...operator,
+      tokenColor: typeof saved.tokenColor === "string" ? saved.tokenColor : operator.tokenColor,
       kineticCapital: typeof saved.kineticCapital === "number" ? saved.kineticCapital : operator.kineticCapital,
       currentPosition: typeof saved.currentPosition === "number" ? saved.currentPosition : operator.currentPosition,
       ownedAssets: Array.isArray(saved.ownedAssets) ? saved.ownedAssets : operator.ownedAssets,

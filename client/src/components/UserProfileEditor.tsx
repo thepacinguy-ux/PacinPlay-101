@@ -3,6 +3,7 @@ import { Check, UserRound } from "lucide-react";
 import {
   DEFAULT_USER_PROFILE,
   PROFILE_AVATARS,
+  PROFILE_BADGE_COLORS,
   getUserAvatar,
   readUserProfile,
   saveUserProfile,
@@ -18,13 +19,15 @@ export default function UserProfileEditor({ onSaved, compact = false }: UserProf
   const initial = readUserProfile();
   const [name, setName] = useState(initial.name || DEFAULT_USER_PROFILE.name);
   const [avatarId, setAvatarId] = useState(initial.avatarId);
+  const [badgeColor, setBadgeColor] = useState(initial.badgeColor);
   const [savedNotice, setSavedNotice] = useState(false);
   const selectedAvatar = getUserAvatar(avatarId);
 
   const handleSave = () => {
-    const profile = saveUserProfile({ name, avatarId });
+    const profile = saveUserProfile({ name, avatarId, badgeColor });
     setName(profile.name);
     setAvatarId(profile.avatarId);
+    setBadgeColor(profile.badgeColor);
     setSavedNotice(true);
     onSaved?.(profile);
     window.setTimeout(() => setSavedNotice(false), 1800);
@@ -38,7 +41,7 @@ export default function UserProfileEditor({ onSaved, compact = false }: UserProf
           <h3>Make the suite yours</h3>
           <p>Your name and avatar stay on this device and appear on supported game boards.</p>
         </div>
-        <span className="profile-preview" style={{ borderColor: selectedAvatar.color, backgroundColor: `${selectedAvatar.color}18` }} aria-label={`${name || "Player"} avatar preview`}>
+        <span className="profile-preview" style={{ borderColor: badgeColor, backgroundColor: `${badgeColor}18` }} aria-label={`${name || "Player"} avatar preview`}>
           {selectedAvatar.emoji}
         </span>
       </div>
@@ -68,6 +71,23 @@ export default function UserProfileEditor({ onSaved, compact = false }: UserProf
             <span>{avatar.emoji}</span>
             <small>{avatar.name}</small>
             {avatarId === avatar.id && <Check size={12} />}
+          </button>
+        ))}
+      </div>
+
+      <div className="profile-avatar-heading"><span>Choose a badge color</span><small>{PROFILE_BADGE_COLORS.find((color) => color.value === badgeColor)?.name || "Custom"}</small></div>
+      <div className="profile-color-grid">
+        {PROFILE_BADGE_COLORS.map((color) => (
+          <button
+            key={color.id}
+            type="button"
+            className={`profile-color-option ${badgeColor === color.value ? "is-selected" : ""}`}
+            onClick={() => setBadgeColor(color.value)}
+            style={{ backgroundColor: color.value }}
+            aria-label={`Choose ${color.name} badge color`}
+            aria-pressed={badgeColor === color.value}
+          >
+            {badgeColor === color.value ? <Check size={14} /> : null}
           </button>
         ))}
       </div>

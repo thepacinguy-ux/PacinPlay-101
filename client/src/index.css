@@ -793,3 +793,30 @@
 .gta-opponent-card.is-selected .gta-opponent-select-state { color: #0284c7; }
 @media (max-width: 700px) { .hub-header-actions { gap: .35rem; } .hub-profile-btn > span:last-child { display: none; } .gta-setup-title-row, .gta-opponent-heading { flex-direction: column; } .gta-opponent-grid { grid-template-columns: 1fr; } .profile-avatar-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 @media (max-width: 430px) { .profile-avatar-grid { grid-template-columns: repeat(5, minmax(2.2rem, 1fr)); } .profile-avatar-option { min-height: 3.5rem; } .profile-avatar-option small { display: none; } }
+
+.profile-color-grid { display: flex; flex-wrap: wrap; gap: .5rem; }
+.profile-color-option { width: 2rem; height: 2rem; display: grid; place-items: center; border: 2px solid #0f172a; border-radius: 50%; color: #ffffff; cursor: pointer; }
+.profile-color-option.is-selected { outline: 3px solid #0f172a; outline-offset: 2px; }
+.gta-difficulty-setup { display: grid; gap: .75rem; border-top: 2px solid #bae6fd; padding-top: 1rem; }
+.gta-difficulty-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem; }
+.gta-difficulty-card { display: grid; gap: .3rem; text-align: left; border: 2px solid #cbd5e1; background: #ffffff; color: #0f172a; padding: .75rem; cursor: pointer; }
+.gta-difficulty-card:hover { border-color: #0284c7; transform: translateY(-1px); }
+.gta-difficulty-card.is-selected { border-color: #0ea5e9; background: #f0f9ff; box-shadow: 3px 3px 0 #0f172a; }
+.gta-difficulty-card strong { font: 900 .78rem var(--font-display, Arial Black, sans-serif); }
+.gta-difficulty-card span { color: #0284c7; font: 900 .65rem var(--font-display, Arial Black, sans-serif); }
+.gta-difficulty-card small { color: #475569; font-size: .67rem; line-height: 1.35; }
+.gta-ceremony-btn { border: 2px solid #0f172a; background: #fef3c7; color: #92400e; padding: .55rem .75rem; font: 900 .65rem var(--font-display, Arial Black, sans-serif); text-transform: uppercase; cursor: pointer; }
+.gta-ceremony-btn:hover { background: #fde68a; }
+.victory-ceremony-overlay { position: fixed; inset: 0; z-index: 140; display: grid; place-items: center; padding: 1rem; background: rgba(15, 23, 42, .78); backdrop-filter: blur(5px); }
+.victory-ceremony-card { width: min(520px, 100%); border: 4px solid #0f172a; background: linear-gradient(160deg, #fff7ed 0%, #ffffff 55%, #fef3c7 100%); color: #0f172a; box-shadow: 12px 12px 0 #0f172a; padding: 2rem; text-align: center; }
+.victory-crown { display: block; font-size: 3rem; margin-bottom: .25rem; }
+.victory-kicker { color: #b45309; font: 900 .65rem var(--font-display, Arial Black, sans-serif); letter-spacing: .14em; }
+.victory-ceremony-card h2 { margin: .5rem 0 .8rem; font: 900 clamp(1.6rem, 5vw, 2.5rem) var(--font-display, Arial Black, sans-serif); }
+.victory-avatar { display: grid; place-items: center; width: 5rem; height: 5rem; margin: 0 auto 1rem; border: 4px solid; border-radius: 50%; font-size: 3rem; box-shadow: 0 0 0 5px #ffffff, 0 0 0 7px #fbbf24; }
+.victory-copy { margin: 0 auto 1rem; max-width: 34rem; color: #475569; font-size: .82rem; line-height: 1.5; }
+.victory-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin-bottom: 1.25rem; }
+.victory-stats span { display: grid; gap: .25rem; border: 2px solid #fed7aa; background: #ffffff; padding: .6rem .35rem; }
+.victory-stats small { color: #64748b; font-size: .6rem; text-transform: uppercase; letter-spacing: .08em; }
+.victory-stats strong { font: 900 .8rem var(--font-display, Arial Black, sans-serif); }
+.victory-actions { display: flex; justify-content: center; gap: .6rem; flex-wrap: wrap; }
+@media (max-width: 700px) { .gta-difficulty-grid { grid-template-columns: 1fr; } .victory-stats { grid-template-columns: 1fr; } .victory-ceremony-card { padding: 1.35rem; } }

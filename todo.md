@@ -312,3 +312,10 @@
 - [x] Create a reusable User Profile component/modal for naming and choosing icons/avatars across the ecosystem.
 - [x] Expand PacinPoly setup to allow 2 to 6 opponent selection with rich AI profile cards.
 - [x] Run automated tests, production build, and save checkpoint.
+
+## Next Steps and Offline Packaging
+- [x] Add PacinPoly difficulty presets (Casual $2,000 KC vs Standard $1,500 KC vs Hardcore $1,000 KC).
+- [x] Add a custom avatar creator allowing players to combine any profile emoji and badge color.
+- [x] Add a PacinPoly victory ceremony celebrating the winning operator's profile avatar and net worth.
+- [x] Build a standalone offline HTML bundle for the entire PacinGame ecosystem and verify execution.
+- [x] Save final checkpoint and deliver download link.
