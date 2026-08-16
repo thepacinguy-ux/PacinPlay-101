@@ -31,18 +31,24 @@ export default function PacinGrid() {
       setBoard((current) => {
         const ai = new PacinGridAI();
         const move = ai.executeAIOperation(current, opponent.name);
-        if (move < 0 || current[move] !== null) { setIsAiThinking(false); return current; }
+        if (move < 0 || current[move] !== null) {
+          setIsAiThinking(false);
+          return current;
+        }
         const next = [...current];
         next[move] = "O";
         const result = evaluatePacinGrid(next);
-        if (result) setWinner(result as Mark | "Gridlock");
-        setTurn("X");
+        if (result) {
+          setWinner(result as Mark | "Gridlock");
+        } else {
+          setTurn("X");
+        }
         setIsAiThinking(false);
         return next;
       });
     }, delay);
     return () => window.clearTimeout(timer);
-  }, [turn, winner, selectedOpponent, opponent.name, isAiThinking]);
+  }, [turn, winner]);
 
   const executeStrike = (index: number) => {
     if (turn !== "X" || board[index] || winner || isAiThinking) return;
