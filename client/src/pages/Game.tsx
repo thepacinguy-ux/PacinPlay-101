@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useRoute } from "wouter";
 import { Copy, Crown, ExternalLink, LoaderCircle, Plus, RotateCcw, Send, Share2, Swords } from "lucide-react";
 import { toast } from "sonner";
-import { PACICHESS_LOGO, PACINGUY_PRODUCTIONS_LOGO } from "@/const";
+import { PACICHESS_LOGO, PACINGUY_PRODUCTIONS_LOGO, PACINGUY_PRODUCTIONS_GIF } from "@/const";
 import MoveSuggestions from "@/components/MoveSuggestions";
 import { readPacingStorage, writePacingStorage } from "../../../shared/storage";
 import { PIECE_STYLES, DEFAULT_PIECE_STYLE, type PieceStyleId, type PieceStyleOption } from "../../../shared/pieceStyles";
@@ -264,5 +264,25 @@ function MemphisField() {
 }
 
 function LoadingScene({ label }: { label: string }) {
-  return <main className="app-shell loading-scene"><MemphisField /><div className="loading-card"><LoaderCircle className="spin" size={30} /><strong>{label}</strong></div></main>;
+  return (
+    <main className="app-shell loading-scene" style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", background: "#0a0a0a", color: "#fff" }}>
+      <MemphisField />
+      <div className="loading-card" style={{ background: "#161616", border: "3px solid #ff6600", borderRadius: "16px", padding: "2rem", maxWidth: "420px", width: "100%", textAlign: "center", boxShadow: "0 12px 40px rgba(255,102,0,0.3)" }}>
+        <div style={{ marginBottom: "1.2rem", borderRadius: "10px", overflow: "hidden", border: "2px solid rgba(255,102,0,0.5)", background: "#000" }}>
+          <img
+            src={PACINGUY_PRODUCTIONS_GIF}
+            alt="PacinGuy Productions animation"
+            style={{ width: "100%", height: "auto", display: "block", maxHeight: "220px", objectFit: "cover" }}
+          />
+        </div>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "0.75rem", marginBottom: "0.5rem" }}>
+          <LoaderCircle className="spin" size={22} style={{ color: "#ff6600" }} />
+          <strong style={{ fontSize: "1.05rem", color: "#fff", letterSpacing: "0.05em" }}>{label}</strong>
+        </div>
+        <p style={{ fontSize: "0.75rem", color: "#ff9933", margin: 0, textTransform: "uppercase", fontWeight: 700 }}>
+          PacinGuy Productions Ecosystem
+        </p>
+      </div>
+    </main>
+  );
 }
