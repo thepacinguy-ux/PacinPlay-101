@@ -298,3 +298,142 @@ export function findPacePointBestMoveAdvanced(grid: Array<Array<PacePointToken |
   const engine = new PacepointAIEngine(PACEPOINT_ROWS, PACEPOINT_COLS);
   return engine.executeAIOperation(grid, opponentId);
 }
+
+export class PacinGridAI {
+  operator: GridMark;
+  saboteur: GridMark;
+  empty: null;
+
+  constructor() {
+    this.operator = "X";
+    this.saboteur = "O";
+    this.empty = null;
+  }
+
+  executeAIOperation(grid: Array<GridMark | null>, profileName: string): number {
+    switch (profileName) {
+      case "Jalisa Gee":
+        return this.getJalisaMove(grid);
+      case "Demmy":
+        return this.getDemmyMove(grid);
+      case "Tee":
+        return this.getTeeMove(grid);
+      default:
+        return this.getDemmyMove(grid);
+    }
+  }
+
+  getAvailableNodes(grid: Array<GridMark | null>): number[] {
+    const nodes: number[] = [];
+    for (let i = 0; i < grid.length; i++) {
+      if (grid[i] === this.empty) nodes.push(i);
+    }
+    return nodes;
+  }
+
+  findImmediateThreat(grid: Array<GridMark | null>, playerPiece: GridMark): number | null {
+    for (const [a, b, c] of GRID_WIN_LINES) {
+      const line = [grid[a], grid[b], grid[c]];
+      if (line.filter((cell) => cell === playerPiece).length === 2 && line.includes(this.empty)) {
+        if (grid[a] === this.empty) return a;
+        if (grid[b] === this.empty) return b;
+        if (grid[c] === this.empty) return c;
+      }
+    }
+    return null;
+  }
+
+  checkGridLock(grid: Array<GridMark | null>): GridMark | "Gridlock" | null {
+    for (const [a, b, c] of GRID_WIN_LINES) {
+      if (grid[a] !== this.empty && grid[a] === grid[b] && grid[a] === grid[c]) {
+        return grid[a];
+      }
+    }
+    if (!grid.includes(this.empty)) return "Gridlock";
+    return null;
+  }
+
+  getJalisaMove(grid: Array<GridMark | null>): number {
+    const available = this.getAvailableNodes(grid);
+    if (available.length === 0) return -1;
+    if (Math.random() > 0.7) {
+      const block = this.findImmediateThreat(grid, this.operator);
+      if (block !== null) return block;
+    }
+    if (grid[4] === this.empty) return 4;
+    return available[Math.floor(Math.random() * available.length)]!;
+  }
+
+  getDemmyMove(grid: Array<GridMark | null>): number {
+    const available = this.getAvailableNodes(grid);
+    if (available.length === 0) return -1;
+
+    const winMove = this.findImmediateThreat(grid, this.saboteur);
+    if (winMove !== null) return winMove;
+
+    const blockMove = this.findImmediateThreat(grid, this.operator);
+    if (blockMove !== null) return blockMove;
+
+    if (grid[4] === this.empty) return 4;
+
+    const corners = [0, 2, 6, 8].filter((i) => grid[i] === this.empty);
+    if (corners.length > 0) return corners[Math.floor(Math.random() * corners.length)]!;
+
+    return available[Math.floor(Math.random() * available.length)]!;
+  }
+
+  getTeeMove(grid: Array<GridMark | null>): number {
+    const available = this.getAvailableNodes(grid);
+    if (available.length === 0) return -1;
+    if (available.length === 9) return 4;
+
+    let bestScore = -Infinity;
+    let move: number | null = null;
+
+    for (let i = 0; i < grid.length; i++) {
+      if (grid[i] === this.empty) {
+        grid[i] = this.saboteur;
+        const score = this.minimax(grid, 0, false);
+        grid[i] = this.empty;
+        if (score > bestScore) {
+          bestScore = score;
+          move = i;
+        }
+      }
+    }
+    return move !== null ? move : available[0]!;
+  }
+
+  minimax(grid: Array<GridMark | null>, depth: number, isMaximizing: boolean): number {
+    const res = this.checkGridLock(grid);
+    if (res !== null) {
+      if (res === this.saboteur) return 10 - depth;
+      if (res === this.operator) return depth - 10;
+      return 0;
+    }
+
+    if (isMaximizing) {
+      let bestScore = -Infinity;
+      for (let i = 0; i < grid.length; i++) {
+        if (grid[i] === this.empty) {
+          grid[i] = this.saboteur;
+          const score = this.minimax(grid, depth + 1, false);
+          grid[i] = this.empty;
+          bestScore = Math.max(score, bestScore);
+        }
+      }
+      return bestScore;
+    } else {
+      let bestScore = Infinity;
+      for (let i = 0; i < grid.length; i++) {
+        if (grid[i] === this.empty) {
+          grid[i] = this.operator;
+          const score = this.minimax(grid, depth + 1, true);
+          grid[i] = this.empty;
+          bestScore = Math.min(score, bestScore);
+        }
+      }
+      return bestScore;
+    }
+  }
+}
