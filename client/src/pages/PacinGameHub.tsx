@@ -1,14 +1,20 @@
 import { Link, useLocation } from "wouter";
 import { useState } from "react";
-import { Zap, Swords, MapPin, Sparkles, Trophy, ArrowUpRight, Grid3X3, Radar, CircleDot } from "lucide-react";
+import { Zap, Swords, MapPin, Sparkles, Trophy, ArrowUpRight, Grid3X3, Radar, CircleDot, BookOpen, Volume2, VolumeX } from "lucide-react";
 import { PACINGAME_HUB_ART, PACICHESS_LOGO, PACINPOLY_HUB_ART, MYMY123_HUB_ART, PACINGRID_LOGO, PACINPERIMETER_LOGO, PACEPOINT_LOGO } from "@/const";
 import ProductionCredit from "@/components/ProductionCredit";
 import UserProfileEditor from "@/components/UserProfileEditor";
+import LeaderboardModal from "@/components/LeaderboardModal";
+import RulesManualModal from "@/components/RulesManualModal";
 import { getUserAvatar, readUserProfile, type UserProfile } from "@shared/userProfile";
+import { playEcosystemSound, triggerHapticFeedback } from "@shared/leaderboardAndFeedback";
 
 export default function PacinGameHub() {
   const [, navigate] = useLocation();
   const [profileOpen, setProfileOpen] = useState(false);
+  const [leaderboardOpen, setLeaderboardOpen] = useState(false);
+  const [rulesOpen, setRulesOpen] = useState(false);
+  const [soundOn, setSoundOn] = useState<boolean>(() => localStorage.getItem("pacingame:sound") !== "false");
   const [profile, setProfile] = useState<UserProfile>(() => readUserProfile());
   const profileAvatar = getUserAvatar(profile.avatarId);
 
@@ -19,8 +25,28 @@ export default function PacinGameHub() {
           <img className="hub-logo-img" src={PACINGAME_HUB_ART} alt="PacinGame crowned mascot logo" />
           <span>PACINGAME <b>ECOSYSTEM</b></span>
         </div>
-        <div className="hub-header-actions">
-          <button type="button" className="hub-profile-btn" onClick={() => setProfileOpen(true)} aria-label="Open player profile">
+        <div className="hub-header-actions flex items-center gap-2">
+          <button type="button" className="px-3 py-1.5 text-xs font-bold bg-neutral-100 hover:bg-neutral-200 text-neutral-800 border-2 border-black rounded-lg shadow-[2px_2px_0px_#000] flex items-center gap-1.5 transition" onClick={() => { setLeaderboardOpen(true); playEcosystemSound("click"); triggerHapticFeedback("light"); }}>
+            <Trophy size={14} className="text-amber-500" /> Leaderboard
+          </button>
+          <button type="button" className="px-3 py-1.5 text-xs font-bold bg-neutral-100 hover:bg-neutral-200 text-neutral-800 border-2 border-black rounded-lg shadow-[2px_2px_0px_#000] flex items-center gap-1.5 transition" onClick={() => { setRulesOpen(true); playEcosystemSound("click"); triggerHapticFeedback("light"); }}>
+            <BookOpen size={14} className="text-orange-600" /> Rules
+          </button>
+          <button
+            type="button"
+            className="px-2.5 py-1.5 text-xs font-bold bg-neutral-100 hover:bg-neutral-200 text-neutral-800 border-2 border-black rounded-lg shadow-[2px_2px_0px_#000] flex items-center gap-1 transition"
+            onClick={() => {
+              const next = !soundOn;
+              setSoundOn(next);
+              localStorage.setItem("pacingame:sound", String(next));
+              if (next) playEcosystemSound("success");
+              triggerHapticFeedback("light");
+            }}
+            title={soundOn ? "Mute Ecosystem Audio" : "Enable Ecosystem Audio"}
+          >
+            {soundOn ? <Volume2 size={14} className="text-orange-600" /> : <VolumeX size={14} className="text-neutral-400" />}
+          </button>
+          <button type="button" className="hub-profile-btn" onClick={() => { setProfileOpen(true); playEcosystemSound("click"); triggerHapticFeedback("light"); }} aria-label="Open player profile">
             <span className="hub-profile-avatar" style={{ borderColor: profile.badgeColor, backgroundColor: `${profile.badgeColor}18` }}>{profileAvatar.emoji}</span>
             <span>{profile.name}</span>
           </button>
@@ -32,10 +58,13 @@ export default function PacinGameHub() {
         <div className="hub-profile-overlay" role="dialog" aria-modal="true" aria-label="Player profile">
           <div className="hub-profile-card">
             <button type="button" className="hub-profile-close" onClick={() => setProfileOpen(false)} aria-label="Close player profile">×</button>
-            <UserProfileEditor compact onSaved={(nextProfile) => { setProfile(nextProfile); setProfileOpen(false); }} />
+            <UserProfileEditor compact onSaved={(nextProfile) => { setProfile(nextProfile); setProfileOpen(false); playEcosystemSound("success"); triggerHapticFeedback("success"); }} />
           </div>
         </div>
       )}
+
+      {leaderboardOpen && <LeaderboardModal onClose={() => setLeaderboardOpen(false)} />}
+      {rulesOpen && <RulesManualModal onClose={() => setRulesOpen(false)} />}
 
       <section className="hub-hero">
         <div className="hub-hero-badge"><Sparkles size={14} /> Official Game Suite</div>
