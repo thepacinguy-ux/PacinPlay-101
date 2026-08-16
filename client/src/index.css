@@ -867,3 +867,16 @@
 .grid-card { border-color: #16a34a; } .perimeter-card { border-color: #7c3aed; } .pacepoint-card { border-color: #ea580c; }
 .grid-btn { background: #16a34a; color: #052e16; } .perimeter-btn { background: #7c3aed; color: #fff; } .pacepoint-btn { background: #ea580c; color: #fff; }
 @media (max-width: 840px) { .grid-game-layout, .perimeter-layout, .pacepoint-layout { grid-template-columns: 1fr; } .mini-game-hero { padding-top: 2.5rem; } .mini-game-topbar { min-height: 68px; } .mini-game-logo { width: 54px; height: 54px; border-radius: 14px; } .mini-game-badge { font-size: .58rem; } .hub-grid { grid-template-columns: 1fr; } }
+
+/* PacePoint white-canvas theme & opponent controls */
+.white-canvas-theme { background: #f8fafc !important; color: #0f172a !important; }
+.white-canvas-theme .mini-game-topbar { border-bottom: 1px solid rgba(15,23,42,.14); }
+.white-canvas-theme .mini-back-btn { background: #ffffff; color: #0f172a; border-color: rgba(15,23,42,.22); }
+.white-canvas-theme .pacepoint-panel { background: #ffffff; border: 2px solid #cbd5e1; box-shadow: 8px 8px 0 #fb923c; }
+.white-canvas-theme .pacepoint-status { border-bottom: 1px solid #e2e8f0; color: #334155; }
+.white-canvas-theme .pacepoint-board { background: #0f172a; border: 2px solid #fb923c; }
+.white-canvas-theme .pacepoint-cell { border-color: #334155; background: #1e293b; }
+.pacepoint-controls-bar { max-width: 1180px; margin: 0 auto 1.5rem; display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; background: #ffffff; border: 2px solid #cbd5e1; padding: 1rem; box-shadow: 4px 4px 0 rgba(0,0,0,.08); }
+.control-group { display: flex; flex-direction: column; gap: .3rem; font-size: .75rem; font-weight: 800; text-transform: uppercase; color: #334155; }
+.control-group select { padding: .5rem .8rem; border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; font-weight: 700; border-radius: 4px; }
+.whatsapp-share-btn { display: inline-flex; align-items: center; gap: .4rem; background: #22c55e; color: #ffffff; border: none; padding: .6rem 1rem; font-weight: 900; text-transform: uppercase; font-size: .75rem; cursor: pointer; border-radius: 4px; }
