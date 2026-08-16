@@ -1,0 +1,155 @@
+import { useState } from "react";
+import { ArrowLeft, Sparkles, Zap, Activity, Cpu, Compass } from "lucide-react";
+import { useLocation } from "wouter";
+import ProductionCredit from "@/components/ProductionCredit";
+import { calculateOracleTelemetry, type OracleTelemetry } from "@shared/kineticOracle";
+
+const LOGO = "/manus-storage/pacinggame-logo_d77e4367.jpg";
+
+export default function KineticOracle() {
+  const [, navigate] = useLocation();
+  const [isQuerying, setIsQuerying] = useState(false);
+  const [telemetry, setTelemetry] = useState<OracleTelemetry | null>(null);
+  const [coreLabel, setCoreLabel] = useState<string>("8");
+  const [coreColor, setCoreColor] = useState<string>("#00ff00");
+
+  const executeOracleQuery = () => {
+    if (isQuerying) return;
+    setIsQuerying(true);
+    setCoreLabel("LOCK");
+    setCoreColor("#ff6600");
+
+    setTimeout(() => {
+      const data = calculateOracleTelemetry(Date.now());
+      setTelemetry(data);
+      setIsQuerying(false);
+      setCoreLabel("8");
+      setCoreColor("#00ff00");
+    }, 650);
+  };
+
+  return (
+    <main className="mini-game-shell kinetic-oracle-shell" style={{ background: "#121212", color: "#fff", minHeight: "100vh", display: "flex", flexDirection: "column" }}>
+      <header className="mini-game-topbar" style={{ padding: "1rem 1.5rem", borderBottom: "1px solid rgba(255,102,0,0.2)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <button type="button" className="mini-back-btn" onClick={() => navigate("/")} style={{ background: "none", border: "none", color: "#ff6600", cursor: "pointer", display: "flex", alignItems: "center", gap: "0.5rem", fontWeight: "bold" }}>
+          <ArrowLeft size={17} /> PacinGame Hub
+        </button>
+        <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+          <img src={LOGO} alt="PacinGame" style={{ width: "28px", height: "28px", borderRadius: "50%", objectFit: "cover" }} />
+          <span style={{ fontSize: "0.85rem", fontWeight: "700", letterSpacing: "0.05em" }}>KINETIC ORACLE</span>
+        </div>
+        <span className="mini-game-badge" style={{ background: "rgba(255,102,0,0.15)", color: "#ff6600", padding: "0.2rem 0.5rem", borderRadius: "4px", fontSize: "0.7rem", fontWeight: "700" }}>TELEMETRY NODE</span>
+      </header>
+
+      <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "2rem 1rem", maxWidth: "500px", margin: "0 auto", width: "100%" }}>
+        <div className="mini-game-hero" style={{ textAlign: "center", marginBottom: "2rem" }}>
+          <div style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", color: "#ff6600", marginBottom: "0.5rem" }}>
+            <Compass size={24} />
+            <h1 style={{ fontSize: "1.5rem", fontWeight: "900", margin: 0, textTransform: "uppercase", letterSpacing: "0.05em" }}>The Kinetic Oracle</h1>
+          </div>
+          <p style={{ fontSize: "0.85rem", color: "rgba(255,255,255,0.7)", margin: 0, lineHeight: "1.4" }}>
+            Tap the Macro Node below to audit your cognitive telemetry and receive a sovereign tactical hard-lock affirmation.
+          </p>
+        </div>
+
+        {/* The Macro Node (8-ball replacement) */}
+        <div
+          id="macroNode"
+          onClick={executeOracleQuery}
+          style={{
+            width: "200px",
+            height: "200px",
+            background: "radial-gradient(circle at 30% 30%, #333, #000)",
+            border: "4px solid #ff6600",
+            borderRadius: "50%",
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            cursor: "pointer",
+            boxShadow: isQuerying ? "0 0 50px rgba(255, 102, 0, 0.6)" : "0 0 30px rgba(255, 102, 0, 0.2)",
+            transform: isQuerying ? "scale(0.95)" : "scale(1)",
+            transition: "transform 0.1s ease, box-shadow 0.2s ease",
+            userSelect: "none",
+            margin: "0 auto 1.5rem auto",
+          }}
+        >
+          <div
+            id="oracleCore"
+            style={{
+              width: "90px",
+              height: "90px",
+              backgroundColor: "#121212",
+              border: `2px solid ${coreColor}`,
+              borderRadius: "50%",
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+              color: coreColor,
+              fontWeight: "bold",
+              fontSize: "28px",
+              textShadow: `0 0 10px ${coreColor === "#00ff00" ? "rgba(0, 255, 0, 0.5)" : "rgba(255, 102, 0, 0.5)"}`,
+              letterSpacing: "0.05em",
+            }}
+          >
+            {coreLabel}
+          </div>
+        </div>
+        <p style={{ color: "#888", marginTop: 0, marginBottom: "2rem", textTransform: "uppercase", letterSpacing: "2px", fontSize: "0.75rem", textAlign: "center" }}>
+          {isQuerying ? "Auditing Neural Grid..." : "Query The Macro Node"}
+        </p>
+
+        {/* Telemetry Debrief Report */}
+        {telemetry && (
+          <div
+            id="telemetryReport"
+            style={{
+              width: "100%",
+              backgroundColor: "#1a1a1a",
+              borderLeft: "4px solid #ff6600",
+              padding: "1.25rem",
+              borderRadius: "0 10px 10px 0",
+              boxShadow: "0 10px 30px rgba(0,0,0,0.5)",
+              animation: "fadeIn 0.4s ease-in-out",
+            }}
+          >
+            <div
+              id="affirmationOutput"
+              style={{
+                fontSize: "1rem",
+                color: "#ff6600",
+                fontWeight: "bold",
+                marginBottom: "1.25rem",
+                textTransform: "uppercase",
+                textAlign: "center",
+                borderBottom: "1px solid #333",
+                paddingBottom: "1rem",
+                lineHeight: "1.4",
+              }}
+            >
+              "{telemetry.affirmation}"
+            </div>
+
+            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.75rem", fontSize: "0.85rem" }}>
+              <span style={{ color: "#888", display: "flex", alignItems: "center", gap: "0.35rem" }}><Activity size={14} /> Operational Duration:</span>
+              <span style={{ color: "#00ff00", fontWeight: "bold" }}>{telemetry.sessionMinutes} MIN</span>
+            </div>
+            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.75rem", fontSize: "0.85rem" }}>
+              <span style={{ color: "#888", display: "flex", alignItems: "center", gap: "0.35rem" }}><Zap size={14} /> Metabolic Kinetic Burn:</span>
+              <span style={{ color: "#00ff00", fontWeight: "bold" }}>{telemetry.caloriesBurned} KCAL</span>
+            </div>
+            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.75rem", fontSize: "0.85rem" }}>
+              <span style={{ color: "#888", display: "flex", alignItems: "center", gap: "0.35rem" }}><Cpu size={14} /> Synaptic Expansion:</span>
+              <span style={{ color: "#00ff00", fontWeight: "bold" }}>+{telemetry.synapticNodesBoosted.toLocaleString()} NODES</span>
+            </div>
+            <div style={{ display: "flex", justifyContent: "space-between", marginTop: "1rem", paddingTop: "0.75rem", borderTop: "1px dashed #333", alignItems: "center" }}>
+              <span style={{ color: "#fff", fontWeight: "700", fontSize: "0.8rem", display: "flex", alignItems: "center", gap: "0.35rem" }}><Sparkles size={14} /> PACE FACTOR ($P_F$):</span>
+              <span style={{ color: "#ff6600", fontWeight: "900", fontSize: "1.25rem" }}>{telemetry.paceFactor}</span>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <ProductionCredit />
+    </main>
+  );
+}

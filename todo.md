@@ -351,3 +351,10 @@
 - [x] Build comprehensive six-game rules manual modal.
 - [x] Verify production build, TypeScript checks, and full Vitest suite.
 - [x] Investigate and fix publishing crash and ensure stable production builds.
+## The Kinetic Oracle Module
+
+- [x] Implement shared Oracle telemetry engine with Pace Factor ($P_F$) formula and 75 tactical hard-lock affirmations.
+- [x] Build client page `client/src/pages/KineticOracle.tsx` featuring the Macro Node (8-ball interaction) and Telemetry Debrief Report.
+- [x] Register `/oracle` route and add Kinetic Oracle card to PacinGame hub (`/`).
+- [x] Add unit tests for telemetry calculations and Pace Factor scaling.
+- [x] Verify production build, TypeScript checks, and responsive mobile rendering.

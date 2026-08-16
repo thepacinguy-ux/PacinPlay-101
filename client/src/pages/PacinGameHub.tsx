@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { useState } from "react";
-import { Zap, Swords, MapPin, Sparkles, Trophy, ArrowUpRight, Grid3X3, Radar, CircleDot, BookOpen, Volume2, VolumeX } from "lucide-react";
+import { Zap, Swords, MapPin, Sparkles, Trophy, ArrowUpRight, Grid3X3, Radar, CircleDot, BookOpen, Volume2, VolumeX, Compass } from "lucide-react";
 import { PACINGAME_HUB_ART, PACICHESS_LOGO, PACINPOLY_HUB_ART, MYMY123_HUB_ART, PACINGRID_LOGO, PACINPERIMETER_LOGO, PACEPOINT_LOGO } from "@/const";
 import ProductionCredit from "@/components/ProductionCredit";
 import UserProfileEditor from "@/components/UserProfileEditor";
@@ -152,6 +152,19 @@ export default function PacinGameHub() {
           <h2>PacePoint</h2>
           <p>Drop heavy tokens into a gravitational array and cut the Saboteur’s momentum before four points align.</p>
           <button type="button" className="hub-launch-btn pacepoint-btn" onClick={() => navigate("/pacepoint")}><CircleDot size={18} /> Open PacePoint <ArrowUpRight size={18} /></button>
+        </div>
+
+        <div className="hub-card oracle-card">
+          <div className="hub-card-art-wrap">
+            <img className="hub-card-art" src={PACINGAME_HUB_ART} alt="The Kinetic Oracle" />
+            <span className="card-tag">NEW ORACLE NODE</span>
+          </div>
+          <div className="hub-card-header"><span className="card-kicker">TELEMETRY & HARD-LOCK</span><Compass size={24} color="#ff6600" /></div>
+          <h2>The Kinetic Oracle</h2>
+          <p>Query the Macro Node for cognitive telemetry reports, metabolic kinetic burn metrics, synaptic node expansion, and hard-lock tactical affirmations.</p>
+          <button type="button" className="hub-launch-btn oracle-btn" onClick={() => navigate("/oracle")} style={{ backgroundColor: "#ff6600", color: "#000", fontWeight: "700" }}>
+            <Compass size={18} /> Launch Oracle <ArrowUpRight size={18} />
+          </button>
         </div>
       </section>
 
