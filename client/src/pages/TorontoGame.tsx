@@ -378,8 +378,10 @@ export default function TorontoGame() {
           if (op.isAI && aiHandoffTimerRef.current === null) {
             aiHandoffTimerRef.current = window.setTimeout(() => {
               aiHandoffTimerRef.current = null;
-              handleEndTurn();
-            }, gameSpeed === "fast" ? 250 : gameSpeed === "med" ? 500 : 800);
+              if (typeof window !== "undefined") {
+                handleEndTurn();
+              }
+            }, gameSpeed === "fast" ? 200 : gameSpeed === "med" ? 350 : 500);
           }
         }
       }, stepMs);
@@ -728,15 +730,34 @@ export default function TorontoGame() {
               <span className="op-capital">${activeOp.kineticCapital} KC</span>
             </div>
 
-            <div className="dice-display-box">
-              {diceResult ? (
-                <div className="dice-rolls">
-                  <span className="dice-die">🎲 {diceResult[0]}</span>
-                  <span className="dice-die">🎲 {diceResult[1]}</span>
-                  <span className="dice-sum">Total: {diceResult[0] + diceResult[1]}</span>
+            <div className="dice-display-box" style={{ background: "rgba(0,0,0,0.4)", border: "2px solid #f97316", borderRadius: "10px", padding: "12px", textAlign: "center", margin: "10px 0" }}>
+              {isRollingDice ? (
+                <div className="dice-rolls" style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: "12px" }}>
+                  <div className="animate-spin text-2xl">🎲</div>
+                  <span className="text-sm font-bold text-orange-400 uppercase tracking-wider">Rolling Dice...</span>
+                </div>
+              ) : diceResult ? (
+                <div className="dice-rolls" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "8px" }}>
+                  <div style={{ display: "flex", gap: "12px", justifyContent: "center" }}>
+                    <div style={{ width: "45px", height: "45px", background: "#fff", color: "#000", border: "2px solid #000", borderRadius: "8px", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "22px", fontWeight: "900", boxShadow: "0 2px 8px rgba(0,0,0,0.3)" }}>
+                      {diceResult[0]}
+                    </div>
+                    <div style={{ width: "45px", height: "45px", background: "#fff", color: "#000", border: "2px solid #000", borderRadius: "8px", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "22px", fontWeight: "900", boxShadow: "0 2px 8px rgba(0,0,0,0.3)" }}>
+                      {diceResult[1]}
+                    </div>
+                  </div>
+                  <span className="text-xs font-black uppercase text-orange-400 tracking-wide bg-orange-500/10 px-3 py-1 rounded-full border border-orange-500/30">
+                    Total Advance: {diceResult[0] + diceResult[1]} Nodes
+                  </span>
                 </div>
               ) : (
-                <p className="dice-prompt">Ready to roll the dice and advance across the 40-node grid.</p>
+                <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "4px" }}>
+                  <div style={{ display: "flex", gap: "8px", justifyContent: "center", opacity: 0.6 }}>
+                    <div style={{ width: "36px", height: "36px", background: "#27272a", color: "#a1a1aa", border: "1px solid #3f3f46", borderRadius: "6px", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "16px", fontWeight: "700" }}>⚅</div>
+                    <div style={{ width: "36px", height: "36px", background: "#27272a", color: "#a1a1aa", border: "1px solid #3f3f46", borderRadius: "6px", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "16px", fontWeight: "700" }}>⚅</div>
+                  </div>
+                  <p className="text-xs text-neutral-300 font-medium m-0">Tap Roll Dice to advance across the 40-node grid.</p>
+                </div>
               )}
             </div>
 

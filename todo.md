@@ -391,8 +391,10 @@
 - [x] Add unit tests for local PvP win checking and state transitions.
 - [x] Run checks, build, and save published checkpoint.
 
-## PacinPoly Reference-Style Mobile Layout
+## PacinPoly Reference-Style Mobile Layout & Crash Fix
 
 - [x] Revise PacinPoly layout and styling (`TorontoGame.tsx` and `index.css`) to match the supplied wood-textured mobile reference format.
 - [x] Retain all 40 Toronto properties, sovereign hardware tokens, Free Parking rules, AI roster, trade tools, speed controls, audio, and offline behavior.
+- [x] Harden AI turn handoffs and unmounted timer cleanups to eliminate simulation crashes.
+- [x] Add prominent visual dice display boxes with rolling animation and distinct dice values.
 - [x] Run full test suite, TypeScript checks, and production build verification.
