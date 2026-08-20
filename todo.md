@@ -377,3 +377,10 @@
 - [x] Update `client/src/pages/PacePoint.tsx` with mode selection and customizable profiles.
 - [x] Add unit tests for local PvP win checking and state transitions.
 - [x] Run checks, build, and save published checkpoint.
+## PacinGrid Local PvP & Customization
+
+- [x] Add same-device local PvP mode with 2-player setup (names and emoji tokens).
+- [x] Implement pass-and-play turn flow and win/draw evaluation for local Tic Tac Toe PvP.
+- [x] Update `client/src/pages/PacinGrid.tsx` with mode selection and customizable profiles.
+- [x] Add unit tests for local PvP win checking and state transitions.
+- [x] Run checks, build, and save published checkpoint.
