@@ -632,7 +632,7 @@ export default function TorontoGame() {
         <p>Deploy Solar Nodes, command transit stations, extract Kinetic Capital, and outmaneuver rival operators across Greater Toronto.</p>
       </section>
 
-      <section className="gta-layout">
+      <section className="gta-layout" style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
         <div className="gta-board-container">
           <div className="gta-board-header">
             <span>PACINPOLY 40-NODE GRID</span>
