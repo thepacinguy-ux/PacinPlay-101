@@ -370,3 +370,10 @@
 - [x] Upload supplied Kinetic Oracle artwork asset (`90185.jpg`) via webdev static storage.
 - [x] Feature the new artwork on the Kinetic Oracle module page (`/oracle`) and the PacinGame ecosystem hub card (`/`).
 - [x] Run automated tests, production build, and save published checkpoint.
+## PacePoint Local PvP & Customization
+
+- [x] Add same-device local PvP mode with 2-player setup (names and emoji tokens).
+- [x] Implement pass-and-play turn flow and win/draw evaluation for local PvP.
+- [x] Update `client/src/pages/PacePoint.tsx` with mode selection and customizable profiles.
+- [x] Add unit tests for local PvP win checking and state transitions.
+- [x] Run checks, build, and save published checkpoint.
