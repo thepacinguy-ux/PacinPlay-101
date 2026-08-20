@@ -6,6 +6,8 @@ import ProductionCredit from "@/components/ProductionCredit";
 import UserProfileEditor from "@/components/UserProfileEditor";
 import LeaderboardModal from "@/components/LeaderboardModal";
 import RulesManualModal from "@/components/RulesManualModal";
+import OfflineInstallModal from "@/components/OfflineInstallModal";
+import { Download } from "lucide-react";
 import { getUserAvatar, readUserProfile, type UserProfile } from "@shared/userProfile";
 import { playEcosystemSound, triggerHapticFeedback } from "@shared/leaderboardAndFeedback";
 
@@ -14,6 +16,7 @@ export default function PacinGameHub() {
   const [profileOpen, setProfileOpen] = useState(false);
   const [leaderboardOpen, setLeaderboardOpen] = useState(false);
   const [rulesOpen, setRulesOpen] = useState(false);
+  const [installModalOpen, setInstallModalOpen] = useState(false);
   const [soundOn, setSoundOn] = useState<boolean>(() => localStorage.getItem("pacingame:sound") !== "false");
   const [profile, setProfile] = useState<UserProfile>(() => readUserProfile());
   const profileAvatar = getUserAvatar(profile.avatarId);
@@ -31,6 +34,9 @@ export default function PacinGameHub() {
           </button>
           <button type="button" className="px-3 py-1.5 text-xs font-bold bg-neutral-100 hover:bg-neutral-200 text-neutral-800 border-2 border-black rounded-lg shadow-[2px_2px_0px_#000] flex items-center gap-1.5 transition" onClick={() => { setRulesOpen(true); playEcosystemSound("click"); triggerHapticFeedback("light"); }}>
             <BookOpen size={14} className="text-orange-600" /> Rules
+          </button>
+          <button type="button" className="px-3 py-1.5 text-xs font-bold bg-orange-500 hover:bg-orange-600 text-black border-2 border-black rounded-lg shadow-[2px_2px_0px_#000] flex items-center gap-1.5 transition" onClick={() => { setInstallModalOpen(true); playEcosystemSound("click"); triggerHapticFeedback("light"); }} title="Download App for Offline Device Play">
+            <Download size={14} /> Download App
           </button>
           <button
             type="button"
@@ -65,6 +71,7 @@ export default function PacinGameHub() {
 
       {leaderboardOpen && <LeaderboardModal onClose={() => setLeaderboardOpen(false)} />}
       {rulesOpen && <RulesManualModal onClose={() => setRulesOpen(false)} />}
+      {installModalOpen && <OfflineInstallModal onClose={() => setInstallModalOpen(false)} />}
 
       <section className="hub-hero">
         <div className="hub-hero-badge"><Sparkles size={14} /> Official Game Suite</div>

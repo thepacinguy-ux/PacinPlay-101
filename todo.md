@@ -377,6 +377,12 @@
 - [x] Update `client/src/pages/PacePoint.tsx` with mode selection and customizable profiles.
 - [x] Add unit tests for local PvP win checking and state transitions.
 - [x] Run checks, build, and save published checkpoint.
+
+## Kinetic Oracle Phrase Additions & Offline Download Link
+
+- [x] Add the requested phrases ("yes", "maybe", "no", "probably", "maybe NOT!", "Never?", "soon?", "better try harder!!") to the Kinetic Oracle response bank.
+- [x] Add a prominent "Download App" offline installation modal and hub button for device installation.
+- [x] Run full test suite, TypeScript checks, and production build verification.
 ## PacinGrid Local PvP & Customization
 
 - [x] Add same-device local PvP mode with 2-player setup (names and emoji tokens).

@@ -150,7 +150,15 @@ export const OPERATOR_AFFIRMATIONS = [
   "You project unbreakable kinetic authority.",
   "The mental real estate is entirely yours.",
   "You stand heavy on the board.",
-  "You are the sole architect of your own momentum."
+  "You are the sole architect of your own momentum.",
+  "yes",
+  "maybe",
+  "no",
+  "probably",
+  "maybe NOT!",
+  "Never?",
+  "soon?",
+  "better try harder!!"
 ];
 
 export function getRandomOperatorAffirmation(seed: number): string {
