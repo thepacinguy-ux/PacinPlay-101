@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Check, Download, RotateCcw, Sparkles } from "lucide-react";
+import { PACINGLEICH_LOGO } from "@/const";
 import { Link } from "wouter";
 import OfflineInstallModal from "@/components/OfflineInstallModal";
 import {
@@ -76,8 +77,9 @@ export default function MatchingGame() {
       </header>
 
       <section className="mx-auto w-full max-w-5xl pt-7 text-center">
-        <div className="mx-auto mb-3 inline-flex items-center gap-2 rounded-full border border-sky-300/60 bg-sky-300/10 px-3 py-1 text-[10px] font-black uppercase tracking-[0.22em] text-sky-300"><Sparkles size={13} /> Match Protocol</div>
-        <h1 className="text-4xl font-black uppercase tracking-tight sm:text-6xl">Memory <span className="text-sky-300">Lock</span></h1>
+        <div className="mx-auto mb-3 inline-flex items-center gap-2 rounded-full border border-orange-300/60 bg-orange-300/10 px-3 py-1 text-[10px] font-black uppercase tracking-[0.22em] text-orange-300"><Sparkles size={13} /> PacinGleich Protocol</div>
+        <div className="mx-auto mb-4 w-28 overflow-hidden rounded-2xl border-2 border-orange-400 bg-slate-950 shadow-[4px_4px_0_#000] sm:w-36"><img src={PACINGLEICH_LOGO} alt="PacinGleich logo" className="h-auto w-full" /></div>
+        <h1 className="text-4xl font-black uppercase tracking-tight sm:text-6xl">Pacin<span className="text-orange-400">Gleich</span></h1>
         <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-slate-300">Pair standard emojis and the supplied PacinGuy Productions artwork across up to sixteen image slots. Flip two cards, secure the match, and clear the board with disciplined recall.</p>
       </section>
 

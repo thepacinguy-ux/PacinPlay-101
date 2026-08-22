@@ -452,3 +452,9 @@
 - [x] Add the additional icons to the shared Memory Lock hard-level content pool and preserve pair construction.
 - [x] Update responsive board sizing and asset labels for the expanded matching deck.
 - [x] Re-run tests, production build, and mobile/desktop verification before checkpoint.
+## PacinGleich Rename & Branding
+
+- [x] Upload the supplied PacinGleich logo through managed static storage.
+- [x] Replace Memory Lock branding with PacinGleich on the game page and main hub card.
+- [x] Preserve the /matching route while updating page title, alt text, and install/offline copy.
+- [x] Run tests, production build, and mobile/desktop visual verification before checkpoint.

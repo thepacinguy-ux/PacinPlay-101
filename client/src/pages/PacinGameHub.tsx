@@ -1,7 +1,7 @@
 import { Link, useLocation } from "wouter";
 import { useState } from "react";
 import { Zap, Swords, MapPin, Sparkles, Trophy, ArrowUpRight, Grid3X3, Radar, CircleDot, BookOpen, Volume2, VolumeX, Compass, Puzzle, Download } from "lucide-react";
-import { PACINGAME_HUB_ART, PACICHESS_LOGO, PACINPOLY_HUB_ART, MYMY123_HUB_ART, PACINGRID_LOGO, PACINPERIMETER_LOGO, PACEPOINT_LOGO, KINETIC_ORACLE_ART } from "@/const";
+import { PACINGAME_HUB_ART, PACICHESS_LOGO, PACINPOLY_HUB_ART, MYMY123_HUB_ART, PACINGRID_LOGO, PACINPERIMETER_LOGO, PACEPOINT_LOGO, KINETIC_ORACLE_ART, PACINGLEICH_LOGO } from "@/const";
 import ProductionCredit from "@/components/ProductionCredit";
 import UserProfileEditor from "@/components/UserProfileEditor";
 import LeaderboardModal from "@/components/LeaderboardModal";
@@ -164,13 +164,13 @@ export default function PacinGameHub() {
 
         <div className="hub-card matching-card">
           <div className="hub-card-art-wrap">
-            <div className="matching-card-art" aria-label="Emoji and artwork matching preview"><span>🧩</span><span>🦊</span><span>🍁</span></div>
+            <img className="hub-card-art" src={PACINGLEICH_LOGO} alt="PacinGleich logo" />
             <span className="card-tag">NEW MODULE</span>
           </div>
           <div className="hub-card-header"><span className="card-kicker">IMAGE & EMOJI RECALL</span><Puzzle size={24} color="#0ea5e9" /></div>
-          <h2>Memory Lock</h2>
-          <p>Match standard emojis and supplied PacinGuy Productions artwork across three escalating levels, built for quick offline play.</p>
-          <button type="button" className="hub-launch-btn matching-btn" onClick={() => navigate("/matching")}><Puzzle size={18} /> Launch Memory Lock <ArrowUpRight size={18} /></button>
+          <h2>PacinGleich</h2>
+          <p>Pair standard emojis and supplied PacinGuy Productions artwork across three escalating levels, built for quick offline play.</p>
+          <button type="button" className="hub-launch-btn matching-btn" onClick={() => navigate("/matching")}><Puzzle size={18} /> Launch PacinGleich <ArrowUpRight size={18} /></button>
         </div>
 
         <div className="hub-card oracle-card">
