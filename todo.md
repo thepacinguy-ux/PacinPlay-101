@@ -398,3 +398,45 @@
 - [x] Harden AI turn handoffs and unmounted timer cleanups to eliminate simulation crashes.
 - [x] Add prominent visual dice display boxes with rolling animation and distinct dice values.
 - [x] Run full test suite, TypeScript checks, and production build verification.
+## Image & Emoji Matching Game
+
+- [x] Upload the supplied JPEG artwork assets through managed static storage and reference them by returned URLs.
+- [x] Implement shared deterministic matching-game rules for Easy, Medium, and Hard levels with emoji and image pairs.
+- [x] Add unit tests for deck construction, pair matching, mismatch reset, move counts, and level completion.
+- [x] Build and register a mobile-first Matching Game module with the supplied artwork and standard emojis.
+- [x] Add a prominent offline play/download icon and install guidance to the PacinGame main screen.
+- [x] Verify responsive gameplay, asset loading, PWA entry point, tests, production build, and publish checkpoint.
+- [x] Fix PacinGame hub mobile header overflow so utility controls remain accessible on narrow screens.
+
+- [x] Investigate and fix PacinPoly crash during AI turn and verify dice display.
+
+- [x] Add visual dice display with rolling state and final dice values to PacinPoly.
+
+- [x] Verify PacinPoly AI turn lifecycle, mobile layout, and production stability.
+
+- [x] Add same-device local PvP mode to PacinGrid with customizable player names and emoji tokens.
+
+- [x] Verify PacinGrid local PvP state transitions and production stability.
+
+- [x] Add same-device local PvP mode to PacePoint with customizable player names and emoji tokens.
+
+- [x] Verify PacePoint local PvP state transitions and production stability.
+
+- [x] Integrate the supplied Kinetic Oracle artwork into the Oracle module and ecosystem hub.
+
+- [x] Add requested Kinetic Oracle response phrases and verify module behavior.
+
+- [x] Add PWA manifest, service worker, and offline install guidance.
+
+- [x] Remove the PacinGrid words-of-affirmation wellness module and harden AI turns.
+
+- [x] Replace loading-screen branding with PacinGuy Productions assets.
+
+- [x] Integrate PacinGuy Productions animated GIF into loading scenes and footer branding.
+
+- [x] Revise PacinPoly mobile layout to match supplied reference format.
+
+- [x] Verify all PacinGame modules on mobile and desktop layouts before publishing.
+
+- [x] Add prominent offline download/install access to the main PacinGame screen.
+- [x] Fix PacinGame hub mobile header overflow so utility controls remain accessible on narrow screens.

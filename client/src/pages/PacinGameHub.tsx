@@ -1,13 +1,12 @@
 import { Link, useLocation } from "wouter";
 import { useState } from "react";
-import { Zap, Swords, MapPin, Sparkles, Trophy, ArrowUpRight, Grid3X3, Radar, CircleDot, BookOpen, Volume2, VolumeX, Compass } from "lucide-react";
+import { Zap, Swords, MapPin, Sparkles, Trophy, ArrowUpRight, Grid3X3, Radar, CircleDot, BookOpen, Volume2, VolumeX, Compass, Puzzle, Download } from "lucide-react";
 import { PACINGAME_HUB_ART, PACICHESS_LOGO, PACINPOLY_HUB_ART, MYMY123_HUB_ART, PACINGRID_LOGO, PACINPERIMETER_LOGO, PACEPOINT_LOGO, KINETIC_ORACLE_ART } from "@/const";
 import ProductionCredit from "@/components/ProductionCredit";
 import UserProfileEditor from "@/components/UserProfileEditor";
 import LeaderboardModal from "@/components/LeaderboardModal";
 import RulesManualModal from "@/components/RulesManualModal";
 import OfflineInstallModal from "@/components/OfflineInstallModal";
-import { Download } from "lucide-react";
 import { getUserAvatar, readUserProfile, type UserProfile } from "@shared/userProfile";
 import { playEcosystemSound, triggerHapticFeedback } from "@shared/leaderboardAndFeedback";
 
@@ -56,6 +55,7 @@ export default function PacinGameHub() {
             <span className="hub-profile-avatar" style={{ borderColor: profile.badgeColor, backgroundColor: `${profile.badgeColor}18` }}>{profileAvatar.emoji}</span>
             <span>{profile.name}</span>
           </button>
+          <button type="button" className="hub-offline-cta" onClick={() => { setInstallModalOpen(true); playEcosystemSound("click"); triggerHapticFeedback("light"); }} title="Install PacinGame for offline play"><Download size={15} /> <span>Offline Play</span></button>
           <span className="hub-badge">OFFLINE READY</span>
         </div>
       </header>
@@ -76,7 +76,8 @@ export default function PacinGameHub() {
       <section className="hub-hero">
         <div className="hub-hero-badge"><Sparkles size={14} /> Official Game Suite</div>
         <h1>PLAY THE <span>PACINGAME</span> UNIVERSE</h1>
-        <p>Choose your module. Fast-paced cognitive drills, shareable group-chat chess, and Toronto property trading.</p>
+        <p>Choose your module. Fast-paced cognitive drills, shareable group-chat chess, Toronto property trading, and recall training.</p>
+        <button type="button" className="hub-offline-hero-cta" onClick={() => { setInstallModalOpen(true); playEcosystemSound("click"); triggerHapticFeedback("light"); }}><Download size={17} /> Install for offline play</button>
       </section>
 
       <section className="hub-grid">
@@ -159,6 +160,17 @@ export default function PacinGameHub() {
           <h2>PacePoint</h2>
           <p>Drop heavy tokens into a gravitational array and cut the Saboteur’s momentum before four points align.</p>
           <button type="button" className="hub-launch-btn pacepoint-btn" onClick={() => navigate("/pacepoint")}><CircleDot size={18} /> Open PacePoint <ArrowUpRight size={18} /></button>
+        </div>
+
+        <div className="hub-card matching-card">
+          <div className="hub-card-art-wrap">
+            <div className="matching-card-art" aria-label="Emoji and artwork matching preview"><span>🧩</span><span>🦊</span><span>🍁</span></div>
+            <span className="card-tag">NEW MODULE</span>
+          </div>
+          <div className="hub-card-header"><span className="card-kicker">IMAGE & EMOJI RECALL</span><Puzzle size={24} color="#0ea5e9" /></div>
+          <h2>Memory Lock</h2>
+          <p>Match standard emojis and supplied PacinGuy Productions artwork across three escalating levels, built for quick offline play.</p>
+          <button type="button" className="hub-launch-btn matching-btn" onClick={() => navigate("/matching")}><Puzzle size={18} /> Launch Memory Lock <ArrowUpRight size={18} /></button>
         </div>
 
         <div className="hub-card oracle-card">

@@ -887,3 +887,26 @@
   .gta-control-panel { max-height: none; overflow-y: visible; }
   .space-y-1.5.max-h-36 { max-height: 220px !important; overflow-y: auto !important; }
 }
+
+/* Memory Lock matching module + offline install emphasis */
+.matching-card { border-color: #38bdf8; }
+.matching-card-art { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.55rem; align-items: center; justify-items: center; min-height: 146px; padding: 1rem; background: linear-gradient(135deg, #0f172a, #172554); color: #e0f2fe; font-size: clamp(2.25rem, 8vw, 4rem); }
+.matching-card-art span { display: grid; place-items: center; aspect-ratio: 1; width: 100%; max-width: 84px; border: 2px solid rgba(125, 211, 252, 0.65); border-radius: 14px; background: rgba(15, 23, 42, 0.8); box-shadow: 3px 3px 0 #000; }
+.matching-btn { background: #38bdf8; color: #0f172a; }
+.hub-offline-cta, .hub-offline-hero-cta { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; border: 2px solid #0f172a; background: #f97316; color: #0f172a; font-weight: 900; text-transform: uppercase; letter-spacing: 0.06em; box-shadow: 3px 3px 0 #0f172a; transition: transform 160ms ease-out, box-shadow 160ms ease-out; }
+.hub-offline-cta { padding: 0.42rem 0.7rem; border-radius: 0.7rem; font-size: 0.68rem; }
+.hub-offline-hero-cta { margin: 1.1rem auto 0; padding: 0.7rem 1rem; border-radius: 0.8rem; font-size: 0.75rem; }
+.hub-offline-cta:hover, .hub-offline-hero-cta:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 #0f172a; }
+.hub-offline-cta:active, .hub-offline-hero-cta:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #0f172a; }
+@media (max-width: 760px) { .hub-offline-cta span { display: none; } .hub-offline-cta { width: 2.25rem; height: 2.25rem; padding: 0; border-radius: 999px; } .matching-card-art { min-height: 118px; } }
+@media (prefers-reduced-motion: reduce) { .hub-offline-cta, .hub-offline-hero-cta { transition: none; } }
+
+@media (max-width: 760px) {
+  .hub-topbar { align-items: flex-start; flex-wrap: wrap; gap: 0.65rem; }
+  .hub-wordmark { min-width: 0; flex: 1 1 100%; }
+  .hub-wordmark span { font-size: 0.9rem; }
+  .hub-header-actions { width: 100%; min-width: 0; overflow-x: auto; padding-bottom: 0.35rem; scrollbar-width: none; }
+  .hub-header-actions::-webkit-scrollbar { display: none; }
+  .hub-header-actions > button, .hub-header-actions > span { flex: 0 0 auto; white-space: nowrap; }
+  .hub-header-actions .hub-profile-btn { max-width: 8rem; }
+}

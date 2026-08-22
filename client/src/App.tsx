@@ -15,6 +15,7 @@ import PacinGrid from "./pages/PacinGrid";
 import PacinPerimeter from "./pages/PacinPerimeter";
 import PacePoint from "./pages/PacePoint";
 import KineticOracle from "./pages/KineticOracle";
+import MatchingGame from "./pages/MatchingGame";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -31,6 +32,7 @@ function Router() {
       <Route path={"/pacinperimeter"} component={PacinPerimeter} />
       <Route path={"/pacepoint"} component={PacePoint} />
       <Route path={"/oracle"} component={KineticOracle} />
+      <Route path={"/matching"} component={MatchingGame} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />
