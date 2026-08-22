@@ -78,7 +78,7 @@ export default function MatchingGame() {
       <section className="mx-auto w-full max-w-5xl pt-7 text-center">
         <div className="mx-auto mb-3 inline-flex items-center gap-2 rounded-full border border-sky-300/60 bg-sky-300/10 px-3 py-1 text-[10px] font-black uppercase tracking-[0.22em] text-sky-300"><Sparkles size={13} /> Match Protocol</div>
         <h1 className="text-4xl font-black uppercase tracking-tight sm:text-6xl">Memory <span className="text-sky-300">Lock</span></h1>
-        <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-slate-300">Pair standard emojis and the supplied PacinGuy Productions artwork. Flip two cards, secure the match, and clear the board with disciplined recall.</p>
+        <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-slate-300">Pair standard emojis and the supplied PacinGuy Productions artwork across up to sixteen image slots. Flip two cards, secure the match, and clear the board with disciplined recall.</p>
       </section>
 
       <section className="mx-auto mt-6 w-full max-w-5xl rounded-2xl border-2 border-sky-300/50 bg-slate-900/80 p-4 shadow-[5px_5px_0_rgba(56,189,248,0.25)] sm:p-6">
@@ -98,7 +98,7 @@ export default function MatchingGame() {
           </div>
         </div>
 
-        <div className={`mx-auto mt-6 grid max-w-[620px] gap-2.5 sm:gap-3 ${level === "hard" ? "grid-cols-6" : "grid-cols-4"}`} aria-label={`${levelConfig.label} matching board`}>
+        <div className={`mx-auto mt-6 grid max-w-[720px] gap-2 sm:gap-3 ${level === "hard" ? "grid-cols-4 sm:grid-cols-8" : "grid-cols-4"}`} aria-label={`${levelConfig.label} matching board`}>
           {deck.map((card) => {
             const visible = isVisible(card);
             return <button key={card.cardId} type="button" onClick={() => toggleCard(card)} aria-label={visible ? `Reveal ${card.label}` : "Hidden matching card"} className={`relative aspect-square min-h-[62px] overflow-hidden rounded-xl border-2 transition duration-200 sm:min-h-[78px] ${matchedIds.includes(card.id) ? "scale-[0.96] border-emerald-300 bg-emerald-400/80" : visible ? "rotate-y-180 border-sky-300 bg-slate-700" : "border-slate-600 bg-slate-800 hover:-translate-y-1 hover:border-sky-300"}`}>

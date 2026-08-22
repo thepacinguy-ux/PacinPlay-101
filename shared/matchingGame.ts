@@ -11,24 +11,35 @@ export type MatchingCard = MatchingContent & {
   cardId: string;
 };
 
-export const MATCHING_EMOJIS = ["🦁", "🐼", "🦊", "🐸", "🐙", "🦄", "🍕", "🚀", "🌈"] as const;
+export const MATCHING_EMOJIS = ["🦁", "🐼", "🦊", "🐸", "🐙", "🦄", "🍕", "🚀", "🌈", "🐶", "🐱", "🍩", "⚽", "🎸", "🍓", "⭐"] as const;
+
+const suppliedIcon = (id: string, label: string, src: string): MatchingContent => ({ id, label, kind: "image", src });
 
 export const MATCHING_IMAGES: MatchingContent[] = [
-  { id: "runner", label: "Runner artwork", kind: "image", src: "/manus-storage/91560_062b9f8b.jpg" },
-  { id: "princess", label: "Princess artwork", kind: "image", src: "/manus-storage/91557_13be57eb.jpg" },
-  { id: "streamer", label: "Mini Streamer MyMy artwork", kind: "image", src: "/manus-storage/91558_265f7444.jpg" },
-  { id: "host", label: "Host artwork", kind: "image", src: "/manus-storage/91559_55d76bf0.jpg" },
-  { id: "brand", label: "PacinGuy Productions artwork", kind: "image", src: "/manus-storage/91550_3ed39c9d.jpg" },
-  { id: "j-emblem", label: "J Emeanor emblem", kind: "image", src: "/manus-storage/91549_3d3d1d88.jpg" },
-  { id: "blue-host", label: "Blue-haired host artwork", kind: "image", src: "/manus-storage/91548_c7c39e45.jpg" },
-  { id: "rykei", label: "RyKeii Therapy artwork", kind: "image", src: "/manus-storage/91546_b4ce1b2d.jpg" },
-  { id: "productions", label: "PacinGuy Productions seal", kind: "image", src: "/manus-storage/91547_bf82417d.jpg" },
+  suppliedIcon("pixai", "PIXAI artwork", "/manus-storage/91570_95ef2388.jpg"),
+  suppliedIcon("pacinguy-art", "PacinGuy artwork", "/manus-storage/91569_15d4ae01.jpg"),
+  suppliedIcon("afex-harvest", "The Afex Harvest artwork", "/manus-storage/91568_763cba9d.jpg"),
+  suppliedIcon("obsidean", "The Obsidean Orchestra artwork", "/manus-storage/91567_b50a7c3f.jpg"),
+  suppliedIcon("dishin", "Dishin with Daylynn artwork", "/manus-storage/91564_5d1d585a.jpg"),
+  suppliedIcon("carm-a", "C.A.R.M.A Chronicles artwork", "/manus-storage/91565_2850a903.jpg"),
+  suppliedIcon("steward", "Steward Versatile artwork", "/manus-storage/91566_1942b559.jpg"),
+  suppliedIcon("hot-boxed", "Hot Boxed with Electro Jen artwork", "/manus-storage/91563_4dbce35d.jpg"),
+  suppliedIcon("rye-elle", "Rye & Elle artwork", "/manus-storage/91562_f5a41a5c.jpg"),
+  suppliedIcon("woe-is-it", "Woe Is It artwork", "/manus-storage/91561_4aa0f21a.jpg"),
+  suppliedIcon("runner", "Runner artwork", "/manus-storage/91560_062b9f8b.jpg"),
+  suppliedIcon("princess", "Princess artwork", "/manus-storage/91557_13be57eb.jpg"),
+  suppliedIcon("streamer", "Mini Streamer MyMy artwork", "/manus-storage/91558_265f7444.jpg"),
+  suppliedIcon("host", "Host artwork", "/manus-storage/91559_55d76bf0.jpg"),
+  suppliedIcon("brand", "PacinGuy Productions artwork", "/manus-storage/91550_3ed39c9d.jpg"),
+  suppliedIcon("j-emblem", "J Emeanor emblem", "/manus-storage/91549_3d3d1d88.jpg"),
 ];
 
+const emojiContents = (start: number, count: number): MatchingContent[] => MATCHING_EMOJIS.slice(start, start + count).map((emoji, index): MatchingContent => ({ id: `emoji-${start + index}`, label: emoji, kind: "emoji" }));
+
 export const MATCHING_LEVELS: Record<MatchingLevel, { label: string; pairs: number; contents: MatchingContent[]; columns: number }> = {
-  easy: { label: "Easy", pairs: 4, columns: 4, contents: MATCHING_EMOJIS.slice(0, 4).map((emoji, index): MatchingContent => ({ id: `emoji-${index}`, label: emoji, kind: "emoji" })) },
-  medium: { label: "Medium", pairs: 6, columns: 4, contents: [...MATCHING_IMAGES.slice(0, 3), ...MATCHING_EMOJIS.slice(0, 3).map((emoji, index): MatchingContent => ({ id: `emoji-${index}`, label: emoji, kind: "emoji" }))] },
-  hard: { label: "Hard", pairs: 9, columns: 6, contents: MATCHING_IMAGES },
+  easy: { label: "Easy", pairs: 4, columns: 4, contents: emojiContents(0, 4) },
+  medium: { label: "Medium", pairs: 8, columns: 4, contents: [...MATCHING_IMAGES.slice(0, 4), ...emojiContents(0, 4)] },
+  hard: { label: "Hard", pairs: 16, columns: 8, contents: MATCHING_IMAGES },
 };
 
 export function buildMatchingDeck(level: MatchingLevel, random: () => number = Math.random): MatchingCard[] {
