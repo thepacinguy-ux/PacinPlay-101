@@ -1,7 +1,7 @@
 import { Link, useLocation } from "wouter";
 import { useState } from "react";
 import { Zap, Swords, MapPin, Sparkles, Trophy, ArrowUpRight, Grid3X3, Radar, CircleDot, BookOpen, Volume2, VolumeX, Compass, Puzzle, Download } from "lucide-react";
-import { PACINGAME_HUB_ART, PACICHESS_LOGO, PACINPOLY_HUB_ART, MYMY123_HUB_ART, PACINGRID_LOGO, PACINPERIMETER_LOGO, PACEPOINT_LOGO, KINETIC_ORACLE_ART, PACINGLEICH_LOGO } from "@/const";
+import { PACINGAME_HUB_ART, PACICHESS_LOGO, PACINPOLY_HUB_ART, MYMY123_HUB_ART, PACINGRID_LOGO, PACINPERIMETER_LOGO, PACEPOINT_LOGO, KINETIC_ORACLE_ART, PACINGLEICH_LOGO, PACIN_RIPOSTE_LOGO } from "@/const";
 import ProductionCredit from "@/components/ProductionCredit";
 import UserProfileEditor from "@/components/UserProfileEditor";
 import LeaderboardModal from "@/components/LeaderboardModal";
@@ -171,6 +171,17 @@ export default function PacinGameHub() {
           <h2>PacinGleich</h2>
           <p>Pair standard emojis and supplied PacinGuy Productions artwork across three escalating levels, built for quick offline play.</p>
           <button type="button" className="hub-launch-btn matching-btn" onClick={() => navigate("/matching")}><Puzzle size={18} /> Launch PacinGleich <ArrowUpRight size={18} /></button>
+        </div>
+
+        <div className="hub-card riposte-hub-card">
+          <div className="hub-card-art-wrap">
+            <img className="hub-card-art" src={PACIN_RIPOSTE_LOGO} alt="PacinRiposte swipe fencing" />
+            <span className="card-tag">MODULE 9</span>
+          </div>
+          <div className="hub-card-header"><span className="card-kicker">REAL-TIME SWIPE FENCING</span><Swords size={24} color="#ff6600" /></div>
+          <h2>PacinRiposte</h2>
+          <p>Read the incoming line, then swipe to block or strike. Fast local rounds turn familiar mobile gestures into a focused fencing drill.</p>
+          <button type="button" className="hub-launch-btn" onClick={() => navigate("/riposte")} style={{ backgroundColor: "#ff6600", color: "#000", fontWeight: "700" }}><Swords size={18} /> Launch PacinRiposte <ArrowUpRight size={18} /></button>
         </div>
 
         <div className="hub-card oracle-card">

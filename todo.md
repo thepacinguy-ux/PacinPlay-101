@@ -474,3 +474,11 @@
 - [x] Include all module cards and labels, including PacinGleich and Kinetic Oracle.
 - [x] Inline the complete hub JavaScript/CSS bundle and all image assets as base64 data URIs.
 - [x] Validate no `/assets` or `/manus-storage` image paths remain and attach the standalone `index.html`.
+## Ninth Module: PacinRiposte Swipe Fencing
+
+- [x] Define six canonical swipe directions: three defense blocks and three attack strikes, resolving duplicate/ambiguous directions into distinct gestures.
+- [x] Upload the supplied fencing/podcast artwork through managed static storage and offer up to five avatar/opponent selections plus standard emoji fallbacks.
+- [x] Implement deterministic round logic with live timer, attack prompts, block windows, score, streak, and safe reset behavior.
+- [x] Build and register a mobile-first PacinRiposte module with touch/pointer swipe recognition and accessible action buttons.
+- [x] Add unit tests for swipe classification, successful blocks/strikes, misses, round transitions, and completion.
+- [x] Verify mobile gameplay, reduced-motion behavior, tests, production build, and published checkpoint.

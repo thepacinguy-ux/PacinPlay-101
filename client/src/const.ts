@@ -46,3 +46,12 @@ export const PACINPERIMETER_LOGO = "/manus-storage/pacinperimeter-logo_43d0db4f.
 export const PACEPOINT_LOGO = "/manus-storage/pacepoint-logo_3765d1da.jpg";
 export const KINETIC_ORACLE_ART = "/manus-storage/90185_bb413ca3.jpg";
 export const PACINGLEICH_LOGO = "/manus-storage/91580_a170b9f7.jpg";
+
+export const PACIN_RIPOSTE_AVATARS = [
+  { id: "electro-jen", name: "Electro Jen", image: "/manus-storage/92174_dcd97127.jpg", fallback: "⚡" },
+  { id: "daylynn", name: "Daylynn", image: "/manus-storage/92201_6f9e84bc.jpg", fallback: "🌊" },
+  { id: "kay-gee", name: "Kay Gee", image: "/manus-storage/92171_3be44abd.jpg", fallback: "🛡️" },
+  { id: "mymy", name: "MyMy", image: "/manus-storage/92203_fd0967b7.jpg", fallback: "👑" },
+  { id: "ry-the-pacinguy", name: "Ry the PacinGuy", image: "/manus-storage/92165_f43d7c68.jpg", fallback: "🔥" },
+] as const;
+export const PACIN_RIPOSTE_LOGO = "/manus-storage/92159_4c098322.jpg";
