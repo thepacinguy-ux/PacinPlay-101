@@ -458,3 +458,19 @@
 - [x] Replace Memory Lock branding with PacinGleich on the game page and main hub card.
 - [x] Preserve the /matching route while updating page title, alt text, and install/offline copy.
 - [x] Run tests, production build, and mobile/desktop visual verification before checkpoint.
+## Netlify Static ZIP Export
+
+- [x] Create a normal static-site ZIP with root `index.html` and an `assets/` directory for Netlify drag-and-drop deployment.
+- [x] Validate archive structure and attach the ZIP to the user.
+## Standalone Base64 HTML Export
+
+- [x] Build a standalone `index.html` with JavaScript and CSS inlined.
+- [x] Convert all local and managed image references to embedded base64 data URIs.
+- [x] Remove external `/assets` and `/manus-storage` image dependencies from the standalone artifact.
+- [x] Validate the file and attach it for download.
+## Full PacinGame Hub Standalone Export
+
+- [x] Build the main PacinGame Ecosystem Hub entry instead of the offline chess-only entry.
+- [x] Include all module cards and labels, including PacinGleich and Kinetic Oracle.
+- [x] Inline the complete hub JavaScript/CSS bundle and all image assets as base64 data URIs.
+- [x] Validate no `/assets` or `/manus-storage` image paths remain and attach the standalone `index.html`.
