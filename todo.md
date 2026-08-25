@@ -482,3 +482,10 @@
 - [x] Build and register a mobile-first PacinRiposte module with touch/pointer swipe recognition and accessible action buttons.
 - [x] Add unit tests for swipe classification, successful blocks/strikes, misses, round transitions, and completion.
 - [x] Verify mobile gameplay, reduced-motion behavior, tests, production build, and published checkpoint.
+## PacinRiposte Character, Audio & Outcome Revision
+
+- [x] Remap current Electro Jen to Mighty MyMy, Ry the PacinGuy to Devastating Daylynn, and Daylynn to Tenacious Tee.
+- [x] Apply a darker hair treatment to Kay Gee while preserving the supplied character artwork.
+- [x] Add lightweight local Kung Fu-style strike and block sound cues with an audio toggle or graceful fallback.
+- [x] Add distinct congratulations win and Devastating loss outcome graphics/copy.
+- [x] Run tests, build, responsive verification, and save a published checkpoint.
