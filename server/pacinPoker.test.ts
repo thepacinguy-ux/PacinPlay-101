@@ -39,19 +39,27 @@ describe("PacinPoker", () => {
     expect(evaluateBestHand([...pair]).category).toBe(1);
   });
 
-  it("applies play-money fold, call, and raise actions", () => {
+  it("applies traditional play-money fold, check, call, bet, and raise actions", () => {
     const initial = createPokerState("texas", 2, true, 4);
-    const called = applyPokerAction(initial, "call");
-    expect(called.pot).toBe(100);
-    const raised = applyPokerAction(initial, "raise");
-    expect(raised.pot).toBe(300);
+    const checked = applyPokerAction(initial, "check");
+    expect(checked.pot).toBe(0);
+    expect(checked.lastAction).toBe("check");
+    const bet = applyPokerAction(initial, "bet");
+    expect(bet.pot).toBe(100);
+    expect(bet.lastAction).toBe("bet");
+    const called = applyPokerAction({ ...bet, currentPlayer: 1 }, "call");
+    expect(called.pot).toBe(200);
+    expect(called.lastAction).toBe("call");
+    const raised = applyPokerAction({ ...bet, currentPlayer: 1 }, "raise");
+    expect(raised.pot).toBe(500);
+    expect(raised.lastAction).toBe("raise");
     expect(applyPokerAction(initial, "fold").players[0].folded).toBe(true);
   });
 
   it("provides learner guidance and deterministic AI actions", () => {
     const state = createPokerState("texas", 4, true, 10);
-    expect(advisorForHand(state)).toContain("Capital");
-    expect(["fold", "call", "raise"]).toContain(choosePokerAIMove({ ...state, currentPlayer: 1 }, 1));
+    expect(advisorForHand(state)).toContain("raise");
+    expect(["fold", "check", "call", "bet", "raise"]).toContain(choosePokerAIMove({ ...state, currentPlayer: 1 }, 1));
     expect(AI_POKER_ROSTER).toHaveLength(7);
   });
 });

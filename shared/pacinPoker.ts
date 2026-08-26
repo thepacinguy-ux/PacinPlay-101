@@ -2,7 +2,7 @@ export const POKER_VARIANTS = ["texas", "draw", "omaha", "stud", "short"] as con
 export type PokerVariant = (typeof POKER_VARIANTS)[number];
 export type PokerRank = "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "J" | "Q" | "K" | "A";
 export type PokerSuit = "♠" | "♥" | "♦" | "♣";
-export type PokerAction = "fold" | "call" | "raise";
+export type PokerAction = "fold" | "check" | "call" | "bet" | "raise";
 export type PokerStreet = "preflop" | "flop" | "turn" | "river" | "showdown";
 export type PokerTell = "strong" | "weak" | "bluffing";
 export type PokerCard = { rank: PokerRank; suit: PokerSuit };
@@ -93,11 +93,15 @@ function revealForStreet(state: PokerState): PokerState {
 export function applyPokerAction(state: PokerState, action: PokerAction): PokerState {
   if (state.street === "showdown" || state.players[state.currentPlayer]?.folded) return state;
   const players = state.players.map((player) => ({ ...player })); const active = players[state.currentPlayer]; let pot = state.pot; let currentBet = state.currentBet;
-  if (action === "fold") active.folded = true;
-  if (action === "call") { const amount = Math.min(active.stack, Math.max(0, currentBet - active.currentBet) || 100); active.stack -= amount; active.currentBet += amount; pot += amount; }
-  if (action === "raise") { const target = Math.max(300, currentBet + 300); const amount = Math.min(active.stack, Math.max(0, target - active.currentBet)); active.stack -= amount; active.currentBet += amount; pot += amount; currentBet = Math.max(currentBet, active.currentBet); }
+  const effectiveAction: PokerAction = action === "check" && currentBet > active.currentBet ? "call" : action === "bet" && currentBet > 0 ? "raise" : action;
+  if (effectiveAction === "fold") active.folded = true;
+  if (effectiveAction === "check") { /* No chips move when the current bet is already matched. */ }
+  if (effectiveAction === "call") { const amount = Math.min(active.stack, Math.max(0, currentBet - active.currentBet)); active.stack -= amount; active.currentBet += amount; pot += amount; }
+  if (effectiveAction === "bet") { const target = Math.max(100, currentBet + 100); const amount = Math.min(active.stack, Math.max(0, target - active.currentBet)); active.stack -= amount; active.currentBet += amount; pot += amount; currentBet = Math.max(currentBet, active.currentBet); }
+  if (effectiveAction === "raise") { const target = Math.max(300, currentBet + 300); const amount = Math.min(active.stack, Math.max(0, target - active.currentBet)); active.stack -= amount; active.currentBet += amount; pot += amount; currentBet = Math.max(currentBet, active.currentBet); }
   active.acted = true;
-  let next: PokerState = { ...state, players, pot, currentBet, lastAction: action, log: [...state.log, `${active.name}: ${action === "fold" ? "Tactical Retreat" : action === "call" ? "Baseline Match" : "Kinetic Override"}.`] };
+  const actionLabel = effectiveAction === "fold" ? "Fold" : effectiveAction === "check" ? "Check" : effectiveAction === "call" ? "Call" : effectiveAction === "bet" ? "Bet" : "Raise";
+  let next: PokerState = { ...state, players, pot, currentBet, lastAction: effectiveAction, log: [...state.log, `${active.name}: ${actionLabel}.`] };
   const alive = alivePlayers(next); if (alive.length <= 1) return { ...next, street: "showdown", winners: alive.map((player) => player.id), log: [...next.log, `${alive[0]?.name ?? "No operator"} controls the matrix.`] };
   const roundDone = alive.every((player) => player.acted && player.currentBet === currentBet);
   if (roundDone) { if (state.street === "river") return { ...next, street: "showdown", winners: resolveWinners(next), log: [...next.log, "Macro Grid revealed. Showdown protocol engaged."] }; next = revealForStreet(next); }
@@ -111,21 +115,22 @@ export function resolveWinners(state: PokerState): number[] {
 export function choosePokerAIMove(state: PokerState, playerId = state.currentPlayer): PokerAction {
   const player = state.players[playerId]; const roster = AI_POKER_ROSTER[(playerId - 1) % AI_POKER_ROSTER.length]; const rank = evaluateBestHand([...player.hand, ...state.community]);
   const random = nextRandom(state.seed + playerId * 17).value; const threshold = roster.bias === "tight" ? 1 : roster.bias === "loose" ? 0 : roster.bias === "maniac" ? 0 : 0.55;
+  const contextAction = (choice: PokerAction): PokerAction => choice === "call" && state.currentBet === player.currentBet ? "check" : choice === "raise" && state.currentBet === player.currentBet ? "bet" : choice;
   if (rank.category === 0 && random < threshold) return "fold";
-  if (roster.bias === "bluff" && random < 0.36) return "raise";
-  if (roster.bias === "maniac" || rank.category >= 2 || (rank.category === 1 && random > 0.28)) return "raise";
-  return "call";
+  if (roster.bias === "bluff" && random < 0.36) return contextAction("raise");
+  if (roster.bias === "maniac" || rank.category >= 2 || (rank.category === 1 && random > 0.28)) return contextAction("raise");
+  return contextAction("call");
 }
 
 export function advisorForHand(state: PokerState, playerId = 0): string {
   const player = state.players[playerId]; const rank = evaluateBestHand([...player.hand, ...state.community]);
-  if (rank.category >= 2) return `${rank.name} detected. Kinetic Capital has structural support; raise with discipline and watch the response pattern.`;
-  if (rank.category === 1) return `A ${rank.name.toLowerCase()} is a viable baseline. Match selectively, then retreat if the perimeter applies sustained pressure.`;
-  return `High-card sludge detected. Protect your stack: Tactical Retreat is often stronger than paying to chase a low-probability node.`;
+  if (rank.category >= 2) return `${rank.name} detected. Your hand has structural support; consider a disciplined raise and watch the response pattern.`;
+  if (rank.category === 1) return `A ${rank.name.toLowerCase()} is a viable baseline. Call selectively, then fold if the table applies sustained pressure.`;
+  return `High-card sludge detected. Protect your stack: folding is often stronger than paying to chase a low-probability draw.`;
 }
 
 export function tellForAIAction(action: PokerAction, playerId: number, seed: number): PokerTell {
-  if (action === "raise") return "strong";
+  if (action === "raise" || action === "bet") return "strong";
   if (action === "fold") return "weak";
   return (nextRandom(seed + playerId).value > 0.5 ? "bluffing" : "weak");
 }

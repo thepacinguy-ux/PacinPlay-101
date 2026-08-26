@@ -575,3 +575,15 @@
 - [x] Add a visible Share App link/button to the PacinGame home screen that shares or copies the current site URL for another device.
 - [x] Add a safe clipboard fallback and user-visible copied/shared state without requiring login or external services.
 - [x] Verify the share control on mobile and desktop and include it in the final regression/build checks.
+
+## PacinPoker Traditional Action Terms
+- [ ] Replace branded action labels and guidance with traditional poker terminology: Bet, Raise, Call, Check, and Fold.
+- [ ] Ensure the action controls distinguish Check from Call and display the current bet context clearly.
+- [ ] Add terminology regression coverage and verify the updated responsive table, tests, build, and checkpoint.
+
+## New Module: Kinetic Progress Report
+- [x] Add an offline-safe Kinetic Progress Report route and home-screen access point.
+- [x] Implement deterministic illustrative activity-time rows for today, week, month, and year.
+- [x] Add validation, synaptic diagnostics, non-medical energy-estimate copy, affirmation, and tactical directive cards.
+- [x] Build a mobile-first report layout with readable tables, panels, and Return to Main Grid navigation.
+- [x] Add regression tests for report data, safe wording, routing helper behavior, responsive visual verification, full test suite, production build, and checkpoint.
