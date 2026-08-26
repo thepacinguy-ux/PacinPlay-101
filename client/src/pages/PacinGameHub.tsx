@@ -59,6 +59,9 @@ export default function PacinGameHub() {
           <button type="button" className="px-3 py-1.5 text-xs font-bold bg-neutral-100 hover:bg-neutral-200 text-neutral-800 border-2 border-black rounded-lg shadow-[2px_2px_0px_#000] flex items-center gap-1.5 transition" onClick={() => { setRulesOpen(true); playEcosystemSound("click"); triggerHapticFeedback("light"); }}>
             <BookOpen size={14} className="text-orange-600" /> Rules
           </button>
+          <button type="button" className="hub-progress-nav-btn" onClick={() => { navigate("/progress"); playEcosystemSound("click"); triggerHapticFeedback("light"); }} title="Open Kinetic Progress Report">
+            <Activity size={14} /> Progress Report
+          </button>
           <button type="button" className="px-3 py-1.5 text-xs font-bold bg-sky-100 hover:bg-sky-200 text-neutral-900 border-2 border-black rounded-lg shadow-[2px_2px_0px_#000] flex items-center gap-1.5 transition" onClick={() => { shareAppLink(); playEcosystemSound("click"); triggerHapticFeedback("light"); }} title="Share PacinGame with another device"><Share2 size={14} /> Share App</button>
           <button type="button" className="px-3 py-1.5 text-xs font-bold bg-orange-500 hover:bg-orange-600 text-black border-2 border-black rounded-lg shadow-[2px_2px_0px_#000] flex items-center gap-1.5 transition" onClick={() => { setInstallModalOpen(true); playEcosystemSound("click"); triggerHapticFeedback("light"); }} title="Download App for Offline Device Play">
             <Download size={14} /> Download App

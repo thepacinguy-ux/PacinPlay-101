@@ -577,9 +577,9 @@
 - [x] Verify the share control on mobile and desktop and include it in the final regression/build checks.
 
 ## PacinPoker Traditional Action Terms
-- [ ] Replace branded action labels and guidance with traditional poker terminology: Bet, Raise, Call, Check, and Fold.
-- [ ] Ensure the action controls distinguish Check from Call and display the current bet context clearly.
-- [ ] Add terminology regression coverage and verify the updated responsive table, tests, build, and checkpoint.
+- [x] Replace branded action labels and guidance with traditional poker terminology: Bet, Raise, Call, Check, and Fold.
+- [x] Ensure the action controls distinguish Check from Call and display the current bet context clearly.
+- [x] Add terminology regression coverage and verify the updated responsive table, tests, build, and checkpoint.
 
 ## New Module: Kinetic Progress Report
 - [x] Add an offline-safe Kinetic Progress Report route and home-screen access point.
@@ -587,3 +587,8 @@
 - [x] Add validation, synaptic diagnostics, non-medical energy-estimate copy, affirmation, and tactical directive cards.
 - [x] Build a mobile-first report layout with readable tables, panels, and Return to Main Grid navigation.
 - [x] Add regression tests for report data, safe wording, routing helper behavior, responsive visual verification, full test suite, production build, and checkpoint.
+
+## Home Navigation Progress Report Button
+- [x] Add a prominent Kinetic Progress Report button to the PacinGame home-screen top navigation linking to /progress.
+- [x] Make the new navigation control responsive and preserve the existing share/install/offline actions.
+- [x] Verify the navigation update together with pending PacinPoker terminology checks, tests, build, and checkpoint.
