@@ -1,7 +1,7 @@
 import { Link, useLocation } from "wouter";
 import { useState } from "react";
 import { Zap, Swords, MapPin, Sparkles, Trophy, ArrowUpRight, Grid3X3, Radar, CircleDot, BookOpen, Volume2, VolumeX, Compass, Puzzle, Download, TrendingUp, Crown, Share2, Coins, Activity } from "lucide-react";
-import { PACINGAME_HUB_ART, PACICHESS_LOGO, PACINPOLY_HUB_ART, MYMY123_HUB_ART, PACINGRID_LOGO, PACINPERIMETER_LOGO, PACEPOINT_LOGO, KINETIC_ORACLE_ART, PACINGLEICH_LOGO, PACIN_RIPOSTE_LOGO, PACINPONG_LOGO, PACINGROUNDS_LOGO, PACINLEAP_LOGO, PACIN_GROUNDS_ARBITRAGE_LOGO, PACINPRESIDENTS_LOGO, PACINPOKER_LOGO } from "@/const";
+import { PACINGAME_HUB_ART, PACICHESS_LOGO, PACINPOLY_HUB_ART, MYMY123_HUB_ART, PACINGRID_LOGO, PACINPERIMETER_LOGO, PACEPOINT_LOGO, KINETIC_ORACLE_ART, PACINGLEICH_LOGO, PACIN_RIPOSTE_LOGO, PACINPONG_LOGO, PACINGROUNDS_LOGO, PACINLEAP_LOGO, PACIN_GROUNDS_ARBITRAGE_LOGO, PACINPRESIDENTS_LOGO, PACINPOKER_LOGO, PACINPATH_LOGO } from "@/const";
 import ProductionCredit from "@/components/ProductionCredit";
 import UserProfileEditor from "@/components/UserProfileEditor";
 import LeaderboardModal from "@/components/LeaderboardModal";
@@ -266,6 +266,14 @@ export default function PacinGameHub() {
           <h2>Kinetic Progress Report</h2>
           <p>Review illustrative activity time, training diagnostics, exertion signals, and one practical next directive across the PacinGame suite.</p>
           <button type="button" className="hub-launch-btn" onClick={() => navigate("/progress")} style={{ backgroundColor: "#16a34a", color: "#06120a", fontWeight: "700" }}><Activity size={18} /> Open Progress Report <ArrowUpRight size={18} /></button>
+        </div>
+
+        <div className="hub-card path-hub-card">
+          <div className="hub-card-art-wrap"><img className="hub-card-art" src={PACINPATH_LOGO} alt="PacinPath kinetic maze" /><span className="card-tag">MODULE 16</span></div>
+          <div className="hub-card-header"><span className="card-kicker">KINETIC MAZE / GTA NODE</span><Zap size={24} color="#ff6f31" /></div>
+          <h2>PacinPath</h2>
+          <p>Swipe through a 19×19 operational maze, collect Kinetic Nodes, trigger System Overrides, and outmaneuver four Saboteur Matrix agents.</p>
+          <button type="button" className="hub-launch-btn" onClick={() => navigate("/path")} style={{ backgroundColor: "#ff6f31", color: "#050505", fontWeight: "700" }}><Zap size={18} /> Launch PacinPath <ArrowUpRight size={18} /></button>
         </div>
 
         <div className="hub-card oracle-card">

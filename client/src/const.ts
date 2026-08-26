@@ -77,3 +77,5 @@ export const PACINLEAP_LOGO = "/manus-storage/pacinleap-logo_6f10bb43.jpg";
 export const PACINPRESIDENTS_LOGO = "/manus-storage/pacinpresidents-logo_a71610bc.jpg";
 
 export const PACINPOKER_LOGO = "/manus-storage/pacinpoker-logo_e67ab21e.jpg";
+
+export const PACINPATH_LOGO = "/manus-storage/pacinpath-logo_dffbc5f4.jpg";

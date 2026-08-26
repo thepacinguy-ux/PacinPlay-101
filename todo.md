@@ -598,3 +598,12 @@
 - [x] Update manifest.json, favicon, Apple touch icon, theme color, and document title to the requested PacinGame metadata.
 - [x] Remove any visible Manus-facing branding from application-rendered UI without unsafe runtime DOM deletion.
 - [x] Add metadata/icon regression coverage and verify install links, responsive branding, tests, production build, and checkpoint.
+
+## New Module: PacinPath
+- [x] Upload and register the supplied PacinPath artwork through managed static storage.
+- [x] Implement a deterministic 19x19 maze with walls, kinetic nodes, system overrides, wrap tunnels, and collectible capital.
+- [x] Add operator swipe/keyboard movement, four saboteurs, collision handling, overload mode, integrity, reset positions, and terminal defeat state.
+- [x] Build the mobile-first PacinPath canvas screen with HUD, terminal log, accessible directional controls, and game reset.
+- [x] Register PacinPath in the PacinGame hub with an offline-safe route and supplied branding.
+- [x] Add deterministic unit tests for movement, walls, collection, overload, collisions, wrap tunnels, reset, and terminal state.
+- [x] Verify responsive gameplay, full regression suite, production build, and checkpoint.
