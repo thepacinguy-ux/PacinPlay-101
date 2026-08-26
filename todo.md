@@ -563,13 +563,13 @@
 - [x] Verify responsive gameplay, full regression suite, production build, and checkpoint.
 
 ## New Module: PacinPoker
-- [ ] Upload and register the supplied PacinPoker logo through managed static storage.
-- [ ] Implement local play-money poker for 2–8 operators across Texas Hold’em, 5-Card Draw, Omaha, 7-Card Stud, and Short Deck Hold’em.
-- [ ] Add deterministic deck dealing, hand evaluation, Kinetic Capital actions, pots, rounds, folds, calls, raises, and showdowns.
-- [ ] Add existing AI opponent profiles with distinct decision styles and learner-mode Tactical Advisor guidance.
-- [ ] Add Psychological Telemetry tells with safe timed expression animations for AI nodes and operator overrides.
-- [ ] Build the mobile-first poker table, setup controls, community cards, hand cards, action bar, event log, and offline-safe route.
-- [ ] Register PacinPoker in the PacinGame hub and add deterministic tests, responsive visual verification, full regression suite, production build, and checkpoint.
+- [x] Upload and register the supplied PacinPoker logo through managed static storage.
+- [x] Implement local play-money poker for 2–8 operators across Texas Hold’em, 5-Card Draw, Omaha, 7-Card Stud, and Short Deck Hold’em.
+- [x] Add deterministic deck dealing, hand evaluation, Kinetic Capital actions, pots, rounds, folds, calls, raises, and showdowns.
+- [x] Add existing AI opponent profiles with distinct decision styles and learner-mode Tactical Advisor guidance.
+- [x] Add Psychological Telemetry tells with safe timed expression animations for AI nodes and operator overrides.
+- [x] Build the mobile-first poker table, setup controls, community cards, hand cards, action bar, event log, and offline-safe route.
+- [x] Register PacinPoker in the PacinGame hub and add deterministic tests, responsive visual verification, full regression suite, production build, and checkpoint.
 
 ## Home Screen Share Link
 - [x] Add a visible Share App link/button to the PacinGame home screen that shares or copies the current site URL for another device.

@@ -1,7 +1,7 @@
 import { Link, useLocation } from "wouter";
 import { useState } from "react";
-import { Zap, Swords, MapPin, Sparkles, Trophy, ArrowUpRight, Grid3X3, Radar, CircleDot, BookOpen, Volume2, VolumeX, Compass, Puzzle, Download, TrendingUp, Crown, Share2 } from "lucide-react";
-import { PACINGAME_HUB_ART, PACICHESS_LOGO, PACINPOLY_HUB_ART, MYMY123_HUB_ART, PACINGRID_LOGO, PACINPERIMETER_LOGO, PACEPOINT_LOGO, KINETIC_ORACLE_ART, PACINGLEICH_LOGO, PACIN_RIPOSTE_LOGO, PACINPONG_LOGO, PACINGROUNDS_LOGO, PACINLEAP_LOGO, PACIN_GROUNDS_ARBITRAGE_LOGO, PACINPRESIDENTS_LOGO } from "@/const";
+import { Zap, Swords, MapPin, Sparkles, Trophy, ArrowUpRight, Grid3X3, Radar, CircleDot, BookOpen, Volume2, VolumeX, Compass, Puzzle, Download, TrendingUp, Crown, Share2, Coins } from "lucide-react";
+import { PACINGAME_HUB_ART, PACICHESS_LOGO, PACINPOLY_HUB_ART, MYMY123_HUB_ART, PACINGRID_LOGO, PACINPERIMETER_LOGO, PACEPOINT_LOGO, KINETIC_ORACLE_ART, PACINGLEICH_LOGO, PACIN_RIPOSTE_LOGO, PACINPONG_LOGO, PACINGROUNDS_LOGO, PACINLEAP_LOGO, PACIN_GROUNDS_ARBITRAGE_LOGO, PACINPRESIDENTS_LOGO, PACINPOKER_LOGO } from "@/const";
 import ProductionCredit from "@/components/ProductionCredit";
 import UserProfileEditor from "@/components/UserProfileEditor";
 import LeaderboardModal from "@/components/LeaderboardModal";
@@ -247,6 +247,14 @@ export default function PacinGameHub() {
           <h2>PacinPresidents</h2>
           <p>Deploy kinetic assets, flush the sludge with a System Override, and climb from Sludge to Sovereign across a local card table.</p>
           <button type="button" className="hub-launch-btn" onClick={() => navigate("/presidents")} style={{ backgroundColor: "#f59e0b", color: "#111827", fontWeight: "700" }}><Crown size={18} /> Launch PacinPresidents <ArrowUpRight size={18} /></button>
+        </div>
+
+        <div className="hub-card poker-hub-card">
+          <div className="hub-card-art-wrap"><img className="hub-card-art" src={PACINPOKER_LOGO} alt="PacinPoker Kinetic Capital Management" /><span className="card-tag">MODULE 13</span></div>
+          <div className="hub-card-header"><span className="card-kicker">PLAY-MONEY TRAINING TABLE</span><Coins size={24} color="#f59e0b" /></div>
+          <h2>PacinPoker</h2>
+          <p>Practice five poker variants with local AI Saboteurs, disciplined learner guidance, and psychological telemetry tells.</p>
+          <button type="button" className="hub-launch-btn" onClick={() => navigate("/poker")} style={{ backgroundColor: "#f59e0b", color: "#111827", fontWeight: "700" }}><Coins size={18} /> Launch PacinPoker <ArrowUpRight size={18} /></button>
         </div>
 
         <div className="hub-card oracle-card">
