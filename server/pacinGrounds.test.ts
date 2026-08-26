@@ -1,0 +1,45 @@
+import { describe, expect, it } from "vitest";
+import { applyGroundsMove, decodeGrounds, encodeGrounds, getGroundsAIMove, getGroundsMoves, getGroundsWinner, GROUNDS_AI_PROFILES, initializeGrounds, type GroundsBoard } from "@shared/pacinGrounds";
+
+const emptyBoard = (): GroundsBoard => Array.from({ length: 8 }, () => Array(8).fill(0));
+
+describe("PacinGrounds leap engine", () => {
+  it("initializes and round-trips the 8x8 state string", () => {
+    const board = initializeGrounds();
+    expect(board).toHaveLength(8);
+    expect(board.flat()).toHaveLength(64);
+    expect(decodeGrounds(encodeGrounds(board))).toEqual(board);
+  });
+
+  it("forces a capture when a jump is available", () => {
+    const board = emptyBoard();
+    board[5][0] = 1;
+    board[4][1] = 2;
+    board[5][2] = 1;
+    const moves = getGroundsMoves(board, 1);
+    expect(moves).toHaveLength(2);
+    expect(moves).toContainEqual({ from: [5, 0], to: [3, 2], capture: [4, 1] });
+  });
+
+  it("promotes an operator to a sovereign on the far baseline", () => {
+    const board = emptyBoard();
+    board[1][2] = 1;
+    const next = applyGroundsMove(board, { from: [1, 2], to: [0, 1] });
+    expect(next[0][1]).toBe(3);
+  });
+
+  it("returns legal deterministic moves for all five adversary tiers", () => {
+    const board = initializeGrounds();
+    for (const profile of GROUNDS_AI_PROFILES) {
+      const move = getGroundsAIMove(board, profile.id);
+      expect(move).toBeDefined();
+      expect(getGroundsMoves(board, 2)).toContainEqual(move);
+    }
+  });
+
+  it("detects a blocked or eliminated side as the winner", () => {
+    const board = emptyBoard();
+    board[7][0] = 2;
+    expect(getGroundsWinner(board, 1)).toBe(1);
+  });
+});

@@ -956,3 +956,65 @@
 .pong-ai-note { display: block; color: #0284c7; font-size: .62rem; font-weight: 800; }
 @media (max-width: 700px) { .pong-opponent-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pong-difficulty-options { grid-template-columns: repeat(5, minmax(3.2rem, 1fr)); overflow-x: auto; } .pong-difficulty-options button { min-width: 3.2rem; } }
 @media (max-width: 430px) { .pong-mode-panel { padding: .75rem; } .pong-opponent-grid { gap: .35rem; } .pong-opponent-card { grid-template-columns: 2rem minmax(0, 1fr); padding: .35rem; } .pong-opponent-art { width: 1.85rem; height: 1.85rem; } .pong-opponent-card strong { font-size: .6rem; } .pong-opponent-card small { font-size: .5rem; } }
+
+
+/* PacinGrounds / PacinLeap tactical override */
+.grounds-shell { min-height: 100dvh; background: #f8fafc; color: #0f172a; padding: 0 1rem 2rem; font-family: var(--font-body, Arial, sans-serif); }
+.grounds-topbar, .grounds-intro, .grounds-control-panel, .grounds-layout { width: min(1120px, 100%); margin-inline: auto; }
+.grounds-topbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .75rem 0; border-bottom: 2px solid #0f172a; }
+.grounds-back { display: inline-flex; align-items: center; gap: .35rem; color: #0f172a; text-decoration: none; border: 2px solid #0f172a; padding: .5rem .7rem; font: 900 .7rem var(--font-display, Arial Black, sans-serif); text-transform: uppercase; box-shadow: 2px 2px 0 #f97316; }
+.grounds-brand { display: inline-flex; align-items: center; gap: .5rem; font: 950 .95rem var(--font-display, Arial Black, sans-serif); letter-spacing: .1em; }
+.grounds-brand img { width: 3rem; height: 3rem; object-fit: cover; border: 2px solid #f97316; border-radius: .8rem; }
+.grounds-brand > span > span { color: #f97316; }
+.grounds-online { color: #f97316; font: 900 .63rem var(--font-display, Arial Black, sans-serif); letter-spacing: .12em; }
+.grounds-intro { padding: 2.4rem 0 1.1rem; }
+.grounds-eyebrow, .grounds-panel-label { display: inline-flex; align-items: center; gap: .35rem; color: #0284c7; font: 900 .65rem var(--font-display, Arial Black, sans-serif); letter-spacing: .14em; text-transform: uppercase; }
+.grounds-intro h1 { margin: .6rem 0 .5rem; font: 950 clamp(2.5rem, 8vw, 5.8rem)/.9 var(--font-display, Arial Black, sans-serif); letter-spacing: -.07em; }
+.grounds-intro h1 strong { color: #f97316; }
+.grounds-intro p { max-width: 680px; color: #475569; line-height: 1.55; }
+.grounds-control-panel { display: grid; gap: .8rem; padding: .9rem; background: #ffffff; border: 2px solid #0f172a; box-shadow: 5px 5px 0 #f97316; }
+.grounds-mode-tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: .45rem; }
+.grounds-mode-tabs button, .grounds-actions button { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; border: 2px solid #0f172a; background: #fff; color: #0f172a; padding: .55rem .7rem; font: 900 .68rem var(--font-display, Arial Black, sans-serif); text-transform: uppercase; cursor: pointer; }
+.grounds-mode-tabs button.is-selected { background: #f97316; color: #0f172a; box-shadow: 2px 2px 0 #0f172a; }
+.grounds-ai-select { display: grid; gap: .5rem; border-top: 1px solid #e2e8f0; padding-top: .75rem; }
+.grounds-ai-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .45rem; }
+.grounds-ai-card { display: grid; gap: .18rem; min-height: 5.5rem; padding: .55rem; text-align: left; border: 2px solid #cbd5e1; background: #f8fafc; color: #0f172a; cursor: pointer; }
+.grounds-ai-card:hover, .grounds-ai-card.is-selected { border-color: #f97316; background: #fff7ed; box-shadow: 2px 2px 0 #0f172a; }
+.grounds-ai-card b { font: 900 .72rem var(--font-display, Arial Black, sans-serif); }
+.grounds-ai-card small { color: #0284c7; font-size: .52rem; font-weight: 900; letter-spacing: .05em; }
+.grounds-ai-card span { color: #475569; font-size: .58rem; line-height: 1.25; }
+.grounds-actions { display: flex; flex-wrap: wrap; gap: .45rem; }
+.grounds-actions button { background: #0f172a; color: #fff; }
+.grounds-actions button:first-child { background: #22c55e; color: #052e16; }
+.grounds-mode-tabs button:active, .grounds-actions button:active { transform: translate(1px, 1px); }
+.grounds-mode-copy { margin: 0; color: #475569; font-size: .72rem; line-height: 1.45; }
+.grounds-layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(250px, .75fr); gap: 1.25rem; align-items: start; padding-top: 1.4rem; }
+.grounds-board-wrap { background: #0b1220; border: 3px solid #0f172a; box-shadow: 8px 8px 0 #f97316; padding: .75rem; }
+.grounds-board-head { display: flex; justify-content: space-between; gap: .5rem; color: #fff; padding: .35rem .2rem .7rem; font: 900 .68rem var(--font-display, Arial Black, sans-serif); text-transform: uppercase; }
+.grounds-board-head small { color: #f97316; font-size: .55rem; }
+.grounds-board { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); aspect-ratio: 1; border: 2px solid #475569; }
+.grounds-square { position: relative; display: grid; place-items: center; border: 0; padding: 0; cursor: pointer; }
+.grounds-square.is-light { background: #dbeafe; }
+.grounds-square.is-dark { background: #1e3a5f; }
+.grounds-square.is-selected { box-shadow: inset 0 0 0 4px #f97316; }
+.grounds-square.is-target { box-shadow: inset 0 0 0 3px #fbbf24; }
+.grounds-piece { position: relative; z-index: 1; display: grid; place-items: center; width: 62%; height: 62%; border-radius: 50%; font-size: clamp(1.15rem, 4vw, 2.5rem); line-height: 1; text-shadow: 0 2px 2px #0008; box-shadow: inset 0 -5px 0 #0003, 0 3px 0 #0008; }
+.operator-piece { color: #d1fae5; background: #16a34a; border: 3px solid #86efac; }
+.saboteur-piece { color: #fee2e2; background: #dc2626; border: 3px solid #fca5a5; }
+.sovereign-piece { background: #f59e0b; color: #fff7ed; border-color: #fde68a; }
+.move-hint, .capture-hint { position: absolute; z-index: 2; display: grid; place-items: center; width: 28%; height: 28%; border-radius: 50%; background: #fff; color: #0f172a; font: 900 .75rem var(--font-display, Arial Black, sans-serif); box-shadow: 0 0 0 3px #ffffff88; }
+.capture-hint { width: 48%; height: 48%; background: transparent; color: #fff; border: 3px solid #fbbf24; box-shadow: none; font-size: 1rem; }
+.grounds-legend { display: flex; flex-wrap: wrap; gap: .8rem; padding: .75rem .15rem .15rem; color: #cbd5e1; font-size: .62rem; font-weight: 800; }
+.legend-node { display: inline-grid; place-items: center; width: 1.25rem; height: 1.25rem; margin-right: .2rem; border-radius: 50%; font-style: normal; }
+.operator-node { background: #16a34a; color: #d1fae5; } .saboteur-node { background: #dc2626; color: #fee2e2; } .sovereign-node { background: #f59e0b; color: #fff7ed; }
+.grounds-report { display: grid; gap: .75rem; background: #fff; border: 2px solid #0f172a; padding: 1rem; box-shadow: 6px 6px 0 #38bdf8; }
+.grounds-report h2 { margin: 0; font: 950 1.45rem var(--font-display, Arial Black, sans-serif); }
+.grounds-report > p { margin: 0; color: #475569; font-size: .78rem; line-height: 1.5; min-height: 3.5rem; }
+.grounds-stat { display: flex; justify-content: space-between; border-top: 1px solid #e2e8f0; padding-top: .55rem; color: #475569; font: 900 .62rem var(--font-display, Arial Black, sans-serif); letter-spacing: .08em; }
+.grounds-stat b { color: #f97316; font-size: 1.1rem; }
+.grounds-rules { border-top: 2px solid #bae6fd; padding-top: .75rem; }
+.grounds-rules strong { font: 900 .75rem var(--font-display, Arial Black, sans-serif); }
+.grounds-rules p { margin: .35rem 0 0; color: #475569; font-size: .7rem; line-height: 1.45; }
+.grounds-footer { width: min(1120px, 100%); margin: 2rem auto 0; color: #64748b; font-size: .62rem; letter-spacing: .08em; text-transform: uppercase; }
+@media (max-width: 800px) { .grounds-layout { grid-template-columns: 1fr; } .grounds-ai-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grounds-report { order: -1; } }
+@media (max-width: 480px) { .grounds-topbar { flex-wrap: wrap; } .grounds-brand { order: -1; width: 100%; } .grounds-online { display: none; } .grounds-intro { padding-top: 1.6rem; } .grounds-ai-grid { grid-template-columns: 1fr; max-height: 20rem; overflow-y: auto; } .grounds-ai-card { min-height: auto; } .grounds-actions button { flex: 1 1 8rem; } .grounds-board-wrap { padding: .45rem; } .grounds-piece { border-width: 2px; } }

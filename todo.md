@@ -505,3 +505,12 @@
 - [x] Show opponent graphics and persona descriptions in the PacinPong setup selector.
 - [x] Add deterministic tests for AI difficulty policy, opponent selection, and local mode state.
 - [x] Verify mobile/desktop setup UI, gameplay input ownership, full tests, production build, and checkpoint.
+
+## New Module: PacinGrounds (PacinLeap)
+- [x] Upload and register the supplied PacinGrounds logo artwork.
+- [x] Implement an 8x8 diagonal leap board with standard pieces, forced jumps, captures, turn handling, and sovereign promotion.
+- [x] Add five selectable adversary tiers: The Sludge, Jalisa Gee, Demmy, Apex Prime, and Tee.
+- [x] Add local play controls, AI opponent selection, move hints, restart flow, and visible game status.
+- [x] Add compressed board-state sharing for WhatsApp invitations and receiving-state URL hydration.
+- [x] Register PacinGrounds in the PacinGame hub with offline-safe routing and artwork.
+- [x] Add deterministic unit tests, responsive visual verification, production build, and checkpoint.

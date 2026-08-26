@@ -69,3 +69,5 @@ export const PACINPONG_OPPONENTS = [
   { id: "onyx", name: "Onyx", subtitle: "The Endgame Technician", description: "Conservative lines and precise conversion.", image: "/manus-storage/91567_b50a7c3f.jpg", fallback: "◼️", accent: "#475569" },
   { id: "electrojen", name: "Electro Jen", subtitle: "The Initiative Player", description: "Fast forcing responses and tempo control.", image: "/manus-storage/91563_4dbce35d.jpg", fallback: "⚙️", accent: "#14b8a6" },
 ] as const;
+
+export const PACINGROUNDS_LOGO = "/manus-storage/pacingrounds-logo_999db8a0.jpg";
