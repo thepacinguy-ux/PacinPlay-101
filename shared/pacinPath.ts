@@ -79,7 +79,9 @@ function resetPositions(state: PacinPathState): PacinPathState {
 }
 
 function moveSaboteur(state: PacinPathState, saboteur: PacinPathSaboteur, random: () => number): PacinPathSaboteur {
-  const possible = DIRECTIONS.filter((move) => !isPacinPathWall(state, saboteur.x + move.vx, saboteur.y + move.vy) && !(move.vx === -saboteur.vx && move.vy === -saboteur.vy));
+  const legalMoves = DIRECTIONS.filter((move) => !isPacinPathWall(state, saboteur.x + move.vx, saboteur.y + move.vy));
+  const forwardMoves = legalMoves.filter((move) => !(move.vx === -saboteur.vx && move.vy === -saboteur.vy));
+  const possible = forwardMoves.length ? forwardMoves : legalMoves;
   if (!possible.length) return saboteur;
   const move = possible[Math.min(possible.length - 1, Math.floor(Math.max(0, Math.min(0.999999, random())) * possible.length))];
   return { ...saboteur, vx: move.vx, vy: move.vy, x: wrapX(saboteur.x + move.vx, state.map[0].length), y: saboteur.y + move.vy };

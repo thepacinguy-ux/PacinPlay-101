@@ -41,6 +41,15 @@ describe("PacinPath engine", () => {
     expect(next.operator.y).toBe(9);
   });
 
+  it("uses a legal reverse fallback when a Saboteur reaches a dead end", () => {
+    const base = createPacinPathState();
+    const map = base.map.map((row) => row.map(() => 1 as const));
+    map[1][0] = 0; map[1][1] = 0;
+    const state = { ...base, map, saboteurs: base.saboteurs.map((saboteur, index) => index === 0 ? { ...saboteur, x: 1, y: 1, vx: 1 as const, vy: 0 as const } : { ...saboteur, x: 9, y: 9, vx: 0 as const, vy: 0 as const }) };
+    const next = stepPacinPath(state, () => 0.5);
+    expect(next.saboteurs[0]).toMatchObject({ x: 0, y: 1, vx: -1, vy: 0 });
+  });
+
   it("loses integrity and resets positions after a saboteur collision", () => {
     const base = createPacinPathState();
     const state = { ...base, operator: { ...base.operator, x: 9, y: 9, vx: 0, vy: 0, nextVx: 0, nextVy: 0 }, saboteurs: base.saboteurs.map((saboteur, index) => index === 0 ? { ...saboteur, x: 8, y: 9, vx: 0 as const, vy: 0 as const } : { ...saboteur, x: 0, y: 0, vx: 0 as const, vy: 0 as const }) };

@@ -617,3 +617,9 @@
 - [x] Add deterministic tests for quadrant locking, idempotency, delayed activation, reset, completion state, and breathing-cycle status.
 - [x] Verify responsive interaction, full regression suite, production build, and checkpoint.
 - [x] Reorder the PacinGame modules alphabetically in the home-screen module grid.
+
+## PacinPath Contrast and Predatory Mode Fix
+- [x] Brighten the PacinPath maze walls, walkable background, nodes, operator, and Saboteurs for stronger contrast.
+- [x] Fix Predatory Mode Saboteur pathing with legal-neighbor fallback and no-stuck movement behavior.
+- [x] Replace the loose operator control row with a square directional pad with directional edge buttons.
+- [x] Add regression coverage for Saboteur movement fallback and verify mobile accessibility, tests, production build, and checkpoint.
