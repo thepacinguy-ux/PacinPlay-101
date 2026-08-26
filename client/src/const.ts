@@ -54,7 +54,7 @@ export const PACIN_RIPOSTE_AVATARS = [
   { id: "kay-gee", name: "Kay Gee", image: "/manus-storage/92171_3be44abd.jpg", fallback: "🛡️" },
   { id: "electro-jen", name: "Electro Jen", image: "/manus-storage/92174_dcd97127.jpg", fallback: "⚡" },
 ] as const;
-export const PACIN_RIPOSTE_LOGO = "/manus-storage/92159_4c098322.jpg";
+export const PACIN_RIPOSTE_LOGO = "/manus-storage/pacinriposte-logo_830b9731.jpg";
 
 export const PACINPONG_LOGO = "/manus-storage/92772_529718b2.jpg";
 

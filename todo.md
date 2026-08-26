@@ -542,3 +542,8 @@
 - [x] Upload the supplied PacinLeap logo through managed static storage.
 - [x] Replace the existing leap board page and hub card branding with the supplied PacinLeap artwork while preserving PacinGrounds Kinetic Arbitrage branding.
 - [x] Verify the PacinLeap and Kinetic Arbitrage logos render correctly on mobile and desktop after the update.
+
+## PacinRiposte Logo Update
+- [x] Upload the supplied PacinRiposte logo through managed static storage.
+- [x] Replace PacinRiposte logo references on the module page and PacinGame hub card without changing game logic.
+- [x] Verify responsive logo rendering, tests, production build, and checkpoint.
