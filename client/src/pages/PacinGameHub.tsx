@@ -1,7 +1,7 @@
 import { Link, useLocation } from "wouter";
 import { useState } from "react";
 import { Zap, Swords, MapPin, Sparkles, Trophy, ArrowUpRight, Grid3X3, Radar, CircleDot, BookOpen, Volume2, VolumeX, Compass, Puzzle, Download } from "lucide-react";
-import { PACINGAME_HUB_ART, PACICHESS_LOGO, PACINPOLY_HUB_ART, MYMY123_HUB_ART, PACINGRID_LOGO, PACINPERIMETER_LOGO, PACEPOINT_LOGO, KINETIC_ORACLE_ART, PACINGLEICH_LOGO, PACIN_RIPOSTE_LOGO } from "@/const";
+import { PACINGAME_HUB_ART, PACICHESS_LOGO, PACINPOLY_HUB_ART, MYMY123_HUB_ART, PACINGRID_LOGO, PACINPERIMETER_LOGO, PACEPOINT_LOGO, KINETIC_ORACLE_ART, PACINGLEICH_LOGO, PACIN_RIPOSTE_LOGO, PACINPONG_LOGO } from "@/const";
 import ProductionCredit from "@/components/ProductionCredit";
 import UserProfileEditor from "@/components/UserProfileEditor";
 import LeaderboardModal from "@/components/LeaderboardModal";
@@ -182,6 +182,17 @@ export default function PacinGameHub() {
           <h2>PacinRiposte</h2>
           <p>Read the incoming line, then swipe to block or strike. Fast local rounds turn familiar mobile gestures into a focused fencing drill.</p>
           <button type="button" className="hub-launch-btn" onClick={() => navigate("/riposte")} style={{ backgroundColor: "#ff6600", color: "#000", fontWeight: "700" }}><Swords size={18} /> Launch PacinRiposte <ArrowUpRight size={18} /></button>
+        </div>
+
+        <div className="hub-card pong-hub-card">
+          <div className="hub-card-art-wrap">
+            <img className="hub-card-art" src={PACINPONG_LOGO} alt="PacinPong logo" />
+            <span className="card-tag">MODULE 10</span>
+          </div>
+          <div className="hub-card-header"><span className="card-kicker">KINETIC DEFENSE / LOCAL PVP</span><CircleDot size={24} color="#ff7a18" /></div>
+          <h2>PacinPong</h2>
+          <p>Defend the baseline in a portrait air-hockey arena. Two operators can drag their neon shields at once on the same device.</p>
+          <button type="button" className="hub-launch-btn" onClick={() => navigate("/pong")} style={{ backgroundColor: "#ff7a18", color: "#050505", fontWeight: "700" }}><CircleDot size={18} /> Launch PacinPong <ArrowUpRight size={18} /></button>
         </div>
 
         <div className="hub-card oracle-card">

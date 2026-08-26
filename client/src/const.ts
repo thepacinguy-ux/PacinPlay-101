@@ -55,3 +55,5 @@ export const PACIN_RIPOSTE_AVATARS = [
   { id: "electro-jen", name: "Electro Jen", image: "/manus-storage/92174_dcd97127.jpg", fallback: "⚡" },
 ] as const;
 export const PACIN_RIPOSTE_LOGO = "/manus-storage/92159_4c098322.jpg";
+
+export const PACINPONG_LOGO = "/manus-storage/92772_529718b2.jpg";

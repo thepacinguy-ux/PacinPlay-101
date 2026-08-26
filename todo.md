@@ -489,3 +489,11 @@
 - [x] Add lightweight local Kung Fu-style strike and block sound cues with an audio toggle or graceful fallback.
 - [x] Add distinct congratulations win and Devastating loss outcome graphics/copy.
 - [x] Run tests, build, responsive verification, and save a published checkpoint.
+## Next Module: PacinPong Kinetic Defense
+
+- [x] Upload the supplied PacinPong logo through managed static storage.
+- [x] Implement deterministic portrait air-hockey physics with neon-green bottom and crimson top paddles, puck acceleration, wall bounce, and scoring.
+- [x] Add simultaneous multi-touch/pointer paddle controls with touch-action protection and accessible fallback controls.
+- [x] Build and register PacinPong as the next PacinGame module with the supplied logo and offline-safe route.
+- [x] Add unit tests for paddle bounds, collisions, scoring, velocity increase, reset, and two-player input ownership.
+- [x] Verify portrait mobile gameplay, desktop layout, tests, production build, and published checkpoint.
