@@ -1018,3 +1018,19 @@
 .grounds-footer { width: min(1120px, 100%); margin: 2rem auto 0; color: #64748b; font-size: .62rem; letter-spacing: .08em; text-transform: uppercase; }
 @media (max-width: 800px) { .grounds-layout { grid-template-columns: 1fr; } .grounds-ai-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grounds-report { order: -1; } }
 @media (max-width: 480px) { .grounds-topbar { flex-wrap: wrap; } .grounds-brand { order: -1; width: 100%; } .grounds-online { display: none; } .grounds-intro { padding-top: 1.6rem; } .grounds-ai-grid { grid-template-columns: 1fr; max-height: 20rem; overflow-y: auto; } .grounds-ai-card { min-height: auto; } .grounds-actions button { flex: 1 1 8rem; } .grounds-board-wrap { padding: .45rem; } .grounds-piece { border-width: 2px; } }
+
+
+/* PacinGrounds pass-and-play identity controls */
+.grounds-local-players { display: grid; gap: .55rem; border-top: 1px solid #e2e8f0; padding-top: .75rem; }
+.grounds-player-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+.grounds-player-card { display: grid; gap: .45rem; padding: .65rem; background: #f8fafc; border: 2px solid #cbd5e1; }
+.grounds-player-card.operator-card { border-bottom: 4px solid #22c55e; }
+.grounds-player-card.saboteur-card { border-bottom: 4px solid #ef4444; }
+.grounds-player-card label { font: 900 .6rem var(--font-display, Arial Black, sans-serif); letter-spacing: .1em; }
+.grounds-player-card input { width: 100%; min-width: 0; border: 2px solid #94a3b8; background: #fff; color: #0f172a; padding: .45rem; font: 800 .75rem var(--font-display, Arial Black, sans-serif); }
+.grounds-player-card input:focus { outline: 3px solid #38bdf8; outline-offset: 1px; }
+.grounds-emoji-row { display: flex; flex-wrap: wrap; gap: .28rem; }
+.grounds-emoji-row button { display: grid; place-items: center; width: 2rem; height: 2rem; padding: 0; border: 2px solid #cbd5e1; background: #fff; font-size: 1.15rem; cursor: pointer; }
+.grounds-emoji-row button:hover, .grounds-emoji-row button.is-selected { border-color: #f97316; background: #fff7ed; box-shadow: 2px 2px 0 #0f172a; transform: translateY(-1px); }
+.grounds-turn-chip { display: inline-flex; align-items: center; width: fit-content; gap: .35rem; padding: .4rem .55rem; border: 2px solid #0f172a; background: #eff6ff; color: #0f172a; font: 900 .62rem var(--font-display, Arial Black, sans-serif); }
+@media (max-width: 560px) { .grounds-player-grid { grid-template-columns: 1fr; } .grounds-actions button { min-height: 2.25rem; } }

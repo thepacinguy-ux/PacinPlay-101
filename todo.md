@@ -514,3 +514,11 @@
 - [x] Add compressed board-state sharing for WhatsApp invitations and receiving-state URL hydration.
 - [x] Register PacinGrounds in the PacinGame hub with offline-safe routing and artwork.
 - [x] Add deterministic unit tests, responsive visual verification, production build, and checkpoint.
+
+## PacinGrounds Local Pass-and-Play Fix
+- [x] Reproduce and harden local 1v1 pass-and-play turn transitions so no AI timer or stale callback can crash the screen.
+- [x] Add explicit pass-to-next-player controls and a safe waiting state between local turns.
+- [x] Add standard emoji selection for both local operators using the existing app avatar set.
+- [x] Display selected emoji identities in the local setup, board legend, and turn/status messaging.
+- [x] Add regression tests for pass-and-play state transitions and emoji identity persistence.
+- [x] Verify local 1v1 on mobile, AI mode regression safety, full tests, production build, and checkpoint.

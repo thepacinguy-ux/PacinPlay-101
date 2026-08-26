@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Link } from "wouter";
 import { ArrowLeft, Check, Copy, RotateCcw, Share2, Sparkles } from "lucide-react";
 import { PACINGROUNDS_LOGO } from "@/const";
-import { applyGroundsMove, cloneGrounds, decodeGrounds, encodeGrounds, getGroundsAIMove, getGroundsMoves, getGroundsWinner, initializeGrounds, GROUNDS_AI_PROFILES, type GroundsAIProfile, type GroundsBoard, type GroundsMove, type GroundsPiece, type GroundsPlayer } from "@shared/pacinGrounds";
+import { getUserAvatar, PROFILE_AVATARS } from "@shared/userProfile";
+import { applyGroundsMove, cloneGrounds, decodeGrounds, encodeGrounds, getGroundsAIMove, getGroundsMoves, getGroundsWinner, initializeGrounds, nextGroundsPlayer, GROUNDS_AI_PROFILES, type GroundsAIProfile, type GroundsBoard, type GroundsMove, type GroundsPiece, type GroundsPlayer } from "@shared/pacinGrounds";
 
 type GroundsMode = "ai" | "pvp";
 const PLAYER_LABEL: Record<GroundsPlayer, string> = { 1: "Operator", 2: "Saboteur" };
@@ -25,21 +26,31 @@ export default function PacinGrounds() {
   });
   const [turn, setTurn] = useState<GroundsPlayer>(() => new URLSearchParams(window.location.search).get("turn") === "2" ? 2 : 1);
   const [selected, setSelected] = useState<[number, number] | null>(null);
-  const [mode, setMode] = useState<GroundsMode>("ai");
+  const [mode, setMode] = useState<GroundsMode>(() => new URLSearchParams(window.location.search).get("mode") === "pvp" ? "pvp" : "ai");
   const [profile, setProfile] = useState<GroundsAIProfile>("demmy");
-  const [status, setStatus] = useState("Select a green asset to reveal its legal leap paths.");
+  const [status, setStatus] = useState("Select an active asset to reveal its legal leap paths.");
+  const [playerOneName, setPlayerOneName] = useState("Operator 1");
+  const [playerTwoName, setPlayerTwoName] = useState("Operator 2");
+  const [playerOneAvatarId, setPlayerOneAvatarId] = useState("fox");
+  const [playerTwoAvatarId, setPlayerTwoAvatarId] = useState("lion");
+  const gameGeneration = useRef(0);
   const [copied, setCopied] = useState(false);
   const winner = getGroundsWinner(board, turn);
   const legalMoves = useMemo(() => getGroundsMoves(board, turn), [board, turn]);
   const selectedMoves = selected ? legalMoves.filter((move) => move.from[0] === selected[0] && move.from[1] === selected[1]) : [];
   const aiProfile = GROUNDS_AI_PROFILES.find((item) => item.id === profile) ?? GROUNDS_AI_PROFILES[2];
+  const playerOneAvatar = getUserAvatar(playerOneAvatarId);
+  const playerTwoAvatar = getUserAvatar(playerTwoAvatarId);
+  const activeName = turn === 1 ? playerOneName : mode === "ai" ? aiProfile.name : playerTwoName;
+  const activeAvatar = turn === 1 ? playerOneAvatar : playerTwoAvatar;
 
-  const restart = () => {
+  const restart = (nextMode: GroundsMode = mode) => {
+    gameGeneration.current += 1;
     setBoard(initializeGrounds());
     setTurn(1);
     setSelected(null);
     setCopied(false);
-    setStatus("Baseline restored. Operator initiative is live.");
+    setStatus(nextMode === "pvp" ? `${playerOneName} starts. Select an active asset.` : "Baseline restored. Operator initiative is live.");
   };
 
   const executeMove = (move: GroundsMove, actor: GroundsPlayer) => {
@@ -47,9 +58,11 @@ export default function PacinGrounds() {
     const promoted = actor === 1 && move.to[0] === 0 || actor === 2 && move.to[0] === 7;
     setBoard(nextBoard);
     setSelected(null);
-    const nextTurn: GroundsPlayer = actor === 1 ? 2 : 1;
+    const nextTurn: GroundsPlayer = nextGroundsPlayer(actor);
     setTurn(nextTurn);
-    setStatus(move.capture ? `${PLAYER_LABEL[actor]} executed a kinetic override.` : promoted ? `${PLAYER_LABEL[actor]} breached the baseline and became Sovereign.` : `${PLAYER_LABEL[nextTurn]} initiative.`);
+    const actorName = actor === 1 ? playerOneName : mode === "ai" ? aiProfile.name : playerTwoName;
+    const nextName = nextTurn === 1 ? playerOneName : mode === "ai" ? aiProfile.name : playerTwoName;
+    setStatus(move.capture ? `${actorName} executed a kinetic override.` : promoted ? `${actorName} breached the baseline and became Sovereign.` : `${nextName} initiative.`);
   };
 
   const chooseSquare = (row: number, col: number) => {
@@ -57,21 +70,33 @@ export default function PacinGrounds() {
     const chosenMove = selectedMoves.find((move) => move.to[0] === row && move.to[1] === col);
     if (chosenMove) { executeMove(chosenMove, turn); return; }
     if (selected && selected[0] === row && selected[1] === col) { setSelected(null); return; }
-    if (board[row][col] === 1 || board[row][col] === 3) {
+    const belongsToTurn = turn === 1 ? board[row][col] === 1 || board[row][col] === 3 : board[row][col] === 2 || board[row][col] === 4;
+    if (belongsToTurn) {
       const hasMove = legalMoves.some((move) => move.from[0] === row && move.from[1] === col);
       setSelected(hasMove ? [row, col] : null);
-      setStatus(hasMove ? "Leap path locked. Choose a highlighted landing node." : "That asset is gridlocked. Select another green asset.");
+      setStatus(hasMove ? "Leap path locked. Choose a highlighted landing node." : "That asset is gridlocked. Select another active asset.");
     } else setSelected(null);
   };
 
   useEffect(() => {
     if (mode !== "ai" || turn !== 2 || winner) return;
+    const generation = gameGeneration.current;
     const timer = window.setTimeout(() => {
+      if (generation !== gameGeneration.current) return;
       const move = getGroundsAIMove(board, profile);
       if (move) executeMove(move, 2);
     }, 650);
     return () => window.clearTimeout(timer);
   }, [mode, turn, winner, board, profile]);
+
+  const passDevice = () => {
+    if (mode !== "pvp" || winner) return;
+    gameGeneration.current += 1;
+    setSelected(null);
+    const nextTurn: GroundsPlayer = nextGroundsPlayer(turn);
+    setTurn(nextTurn);
+    setStatus(`${nextTurn === 1 ? playerOneName : playerTwoName} initiative. Device passed safely.`);
+  };
 
   const shareWhatsApp = () => {
     const url = `${window.location.origin}/grounds?state=${encodeGrounds(board)}&turn=${turn}`;
@@ -89,13 +114,14 @@ export default function PacinGrounds() {
       <header className="grounds-topbar"><Link href="/" className="grounds-back"><ArrowLeft size={16} /> Hub</Link><div className="grounds-brand"><img src={PACINGROUNDS_LOGO} alt="PacinGrounds" /><span>PACIN<span>GROUNDS</span></span></div><span className="grounds-online">8×8 / LOCAL</span></header>
       <section className="grounds-intro"><div className="grounds-eyebrow"><Sparkles size={14} /> PACINLEAP / TACTICAL OVERRIDE</div><h1>Own the <strong>ground.</strong></h1><p>Jump opposing assets across the operational matrix. Capture by leaping, breach the far baseline, and promote standard nodes into Sovereign Assets.</p></section>
       <section className="grounds-control-panel">
-        <div className="grounds-mode-tabs"><button type="button" className={mode === "ai" ? "is-selected" : ""} onClick={() => { setMode("ai"); restart(); }}>Practice vs AI</button><button type="button" className={mode === "pvp" ? "is-selected" : ""} onClick={() => { setMode("pvp"); restart(); }}>Local 1-on-1</button></div>
+        <div className="grounds-mode-tabs"><button type="button" className={mode === "ai" ? "is-selected" : ""} onClick={() => { setMode("ai"); restart("ai"); }}>Practice vs AI</button><button type="button" className={mode === "pvp" ? "is-selected" : ""} onClick={() => { setMode("pvp"); restart("pvp"); }}>Local 1-on-1</button></div>
         {mode === "ai" && <div className="grounds-ai-select"><span className="grounds-panel-label">5-TIER ADVERSARY MATRIX</span><div className="grounds-ai-grid">{GROUNDS_AI_PROFILES.map((item) => <button type="button" key={item.id} className={profile === item.id ? "grounds-ai-card is-selected" : "grounds-ai-card"} onClick={() => { setProfile(item.id); restart(); }}><b>{item.name}</b><small>DEPTH {item.depth} / {item.subtitle}</small><span>{item.description}</span></button>)}</div></div>}
-        <div className="grounds-actions"><button type="button" onClick={shareWhatsApp}><Share2 size={15} /> WhatsApp state</button><button type="button" onClick={copyStateLink}>{copied ? <Check size={15} /> : <Copy size={15} />} {copied ? "Copied" : "Copy state link"}</button><button type="button" onClick={restart}><RotateCcw size={15} /> Restart</button></div>
+        {mode === "pvp" && <div className="grounds-local-players"><span className="grounds-panel-label">PASS-AND-PLAY IDENTITIES</span><p className="grounds-mode-copy">Choose a name and a standard PacinGame emoji for each operator. After every move, use Pass device to hand the same screen to the next player.</p><div className="grounds-player-grid"><div className="grounds-player-card operator-card"><label htmlFor="grounds-player-one">GREEN OPERATOR</label><input id="grounds-player-one" value={playerOneName} maxLength={20} onChange={(event) => setPlayerOneName(event.target.value || "Operator 1")} /><div className="grounds-emoji-row">{PROFILE_AVATARS.map((avatar) => <button type="button" key={avatar.id} title={avatar.name} aria-label={`Choose ${avatar.name} for ${playerOneName}`} className={playerOneAvatarId === avatar.id ? "is-selected" : ""} onClick={() => setPlayerOneAvatarId(avatar.id)}>{avatar.emoji}</button>)}</div></div><div className="grounds-player-card saboteur-card"><label htmlFor="grounds-player-two">CRIMSON OPERATOR</label><input id="grounds-player-two" value={playerTwoName} maxLength={20} onChange={(event) => setPlayerTwoName(event.target.value || "Operator 2")} /><div className="grounds-emoji-row">{PROFILE_AVATARS.map((avatar) => <button type="button" key={avatar.id} title={avatar.name} aria-label={`Choose ${avatar.name} for ${playerTwoName}`} className={playerTwoAvatarId === avatar.id ? "is-selected" : ""} onClick={() => setPlayerTwoAvatarId(avatar.id)}>{avatar.emoji}</button>)}</div></div></div></div>}
+        <div className="grounds-actions"><button type="button" onClick={shareWhatsApp}><Share2 size={15} /> WhatsApp state</button><button type="button" onClick={copyStateLink}>{copied ? <Check size={15} /> : <Copy size={15} />} {copied ? "Copied" : "Copy state link"}</button>{mode === "pvp" && <button type="button" onClick={passDevice}>Pass device</button>}<button type="button" onClick={() => restart()}><RotateCcw size={15} /> Restart</button></div>
       </section>
       <section className="grounds-layout">
-        <div className="grounds-board-wrap"><div className="grounds-board-head"><span>{winner ? `${PLAYER_LABEL[winner]} wins the matrix.` : `${PLAYER_LABEL[turn]} initiative`}</span><small>{legalMoves.some((move) => move.capture) ? "FORCED JUMPS ACTIVE" : "DIAGONAL STEPS ACTIVE"}</small></div><div className="grounds-board" role="grid" aria-label="PacinGrounds 8 by 8 leap board">{board.map((row, rowIndex) => row.map((piece, colIndex) => { const isDark = (rowIndex + colIndex) % 2 === 1; const isSelected = selected?.[0] === rowIndex && selected?.[1] === colIndex; const move = selectedMoves.find((candidate) => candidate.to[0] === rowIndex && candidate.to[1] === colIndex); const pieceOwner = piece === 1 || piece === 3 ? 1 : piece === 2 || piece === 4 ? 2 : null; return <button type="button" role="gridcell" key={`${rowIndex}-${colIndex}`} className={`grounds-square ${isDark ? "is-dark" : "is-light"} ${isSelected ? "is-selected" : ""} ${move ? "is-target" : ""}`} onClick={() => chooseSquare(rowIndex, colIndex)} aria-label={`${rowIndex + 1}, ${colIndex + 1}${pieceOwner ? ` ${PLAYER_LABEL[pieceOwner]}` : " empty"}`}>{piece > 0 && <span className={`grounds-piece ${pieceOwner === 1 ? "operator-piece" : "saboteur-piece"} ${piece === 3 || piece === 4 ? "sovereign-piece" : ""}`}>{pieceGlyph(piece)}</span>}{move && <i className={move.capture ? "capture-hint" : "move-hint"}>{move.capture ? "×" : ""}</i>}</button>; }))}</div><div className="grounds-legend"><span><i className="legend-node operator-node">●</i> Operator</span><span><i className="legend-node saboteur-node">●</i> {mode === "ai" ? aiProfile.name : "Operator 2"}</span><span><i className="legend-node sovereign-node">✦</i> Sovereign</span></div></div>
-        <aside className="grounds-report"><span className="grounds-panel-label">OPERATIONAL REPORT</span><h2>{winner ? "Matrix resolved" : "Leap protocol"}</h2><p>{status}</p><div className="grounds-stat"><span>GREEN ASSETS</span><b>{board.flat().filter((piece) => piece === 1 || piece === 3).length}</b></div><div className="grounds-stat"><span>CRIMSON ASSETS</span><b>{board.flat().filter((piece) => piece === 2 || piece === 4).length}</b></div><div className="grounds-rules"><strong>Rules of engagement</strong><p>Diagonal steps move one node. A jump over an opposing asset captures it, and any available jump is mandatory. Reach the far baseline to become a Sovereign that can move in either direction.</p></div></aside>
+        <div className="grounds-board-wrap"><div className="grounds-board-head"><span>{winner ? `${winner === 1 ? playerOneName : mode === "ai" ? aiProfile.name : playerTwoName} wins the matrix.` : `${activeAvatar.emoji} ${activeName} initiative`}</span><small>{legalMoves.some((move) => move.capture) ? "FORCED JUMPS ACTIVE" : "DIAGONAL STEPS ACTIVE"}</small></div><div className="grounds-board" role="grid" aria-label="PacinGrounds 8 by 8 leap board">{board.map((row, rowIndex) => row.map((piece, colIndex) => { const isDark = (rowIndex + colIndex) % 2 === 1; const isSelected = selected?.[0] === rowIndex && selected?.[1] === colIndex; const move = selectedMoves.find((candidate) => candidate.to[0] === rowIndex && candidate.to[1] === colIndex); const pieceOwner = piece === 1 || piece === 3 ? 1 : piece === 2 || piece === 4 ? 2 : null; return <button type="button" role="gridcell" key={`${rowIndex}-${colIndex}`} className={`grounds-square ${isDark ? "is-dark" : "is-light"} ${isSelected ? "is-selected" : ""} ${move ? "is-target" : ""}`} onClick={() => chooseSquare(rowIndex, colIndex)} aria-label={`${rowIndex + 1}, ${colIndex + 1}${pieceOwner ? ` ${PLAYER_LABEL[pieceOwner]}` : " empty"}`}>{piece > 0 && <span className={`grounds-piece ${pieceOwner === 1 ? "operator-piece" : "saboteur-piece"} ${piece === 3 || piece === 4 ? "sovereign-piece" : ""}`}>{pieceGlyph(piece)}</span>}{move && <i className={move.capture ? "capture-hint" : "move-hint"}>{move.capture ? "×" : ""}</i>}</button>; }))}</div><div className="grounds-legend"><span><i className="legend-node operator-node">{playerOneAvatar.emoji}</i> {playerOneName}</span><span><i className="legend-node saboteur-node">{playerTwoAvatar.emoji}</i> {mode === "ai" ? aiProfile.name : playerTwoName}</span><span><i className="legend-node sovereign-node">✦</i> Sovereign</span></div></div>
+        <aside className="grounds-report"><span className="grounds-panel-label">OPERATIONAL REPORT</span><h2>{winner ? "Matrix resolved" : "Leap protocol"}</h2><p>{status}</p><div className="grounds-turn-chip">{activeAvatar.emoji} {activeName}{mode === "pvp" ? " · pass-and-play" : " · local AI"}</div><div className="grounds-stat"><span>GREEN ASSETS</span><b>{board.flat().filter((piece) => piece === 1 || piece === 3).length}</b></div><div className="grounds-stat"><span>CRIMSON ASSETS</span><b>{board.flat().filter((piece) => piece === 2 || piece === 4).length}</b></div><div className="grounds-rules"><strong>Rules of engagement</strong><p>Diagonal steps move one node. A jump over an opposing asset captures it, and any available jump is mandatory. Reach the far baseline to become a Sovereign that can move in either direction.</p></div></aside>
       </section>
       <footer className="grounds-footer">PacinGrounds / PacinLeap · state compression is local and share-ready</footer>
     </main>

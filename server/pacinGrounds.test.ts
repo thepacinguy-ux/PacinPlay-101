@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { applyGroundsMove, decodeGrounds, encodeGrounds, getGroundsAIMove, getGroundsMoves, getGroundsWinner, GROUNDS_AI_PROFILES, initializeGrounds, type GroundsBoard } from "@shared/pacinGrounds";
+import { applyGroundsMove, decodeGrounds, encodeGrounds, getGroundsAIMove, getGroundsMoves, getGroundsWinner, GROUNDS_AI_PROFILES, initializeGrounds, nextGroundsPlayer, type GroundsBoard } from "@shared/pacinGrounds";
+import { PROFILE_AVATARS, getUserAvatar } from "@shared/userProfile";
 
 const emptyBoard = (): GroundsBoard => Array.from({ length: 8 }, () => Array(8).fill(0));
 
@@ -35,6 +36,22 @@ describe("PacinGrounds leap engine", () => {
       expect(move).toBeDefined();
       expect(getGroundsMoves(board, 2)).toContainEqual(move);
     }
+  });
+
+  it("alternates pass-and-play initiative without mutable board coupling", () => {
+    expect(nextGroundsPlayer(1)).toBe(2);
+    expect(nextGroundsPlayer(2)).toBe(1);
+    const board = initializeGrounds();
+    const afterMove = applyGroundsMove(board, { from: [5, 0], to: [4, 1] });
+    expect(board[5][0]).toBe(1);
+    expect(afterMove[5][0]).toBe(0);
+    expect(afterMove[4][1]).toBe(1);
+  });
+
+  it("reuses the standard emoji avatar set for local identities", () => {
+    expect(PROFILE_AVATARS.length).toBeGreaterThanOrEqual(10);
+    expect(getUserAvatar("fox").emoji).toBe("🦊");
+    expect(getUserAvatar("robot").emoji).toBe("🤖");
   });
 
   it("detects a blocked or eliminated side as the winner", () => {

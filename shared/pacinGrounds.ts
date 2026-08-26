@@ -65,9 +65,10 @@ export function applyGroundsMove(board: GroundsBoard, move: GroundsMove): Ground
   return next;
 }
 
+export function nextGroundsPlayer(player: GroundsPlayer): GroundsPlayer { return player === 1 ? 2 : 1; }
 export function countGroundsPieces(board: GroundsBoard, player: GroundsPlayer): number { return board.flat().filter((piece) => owner(piece) === player).length; }
 export function getGroundsWinner(board: GroundsBoard, currentPlayer: GroundsPlayer): GroundsPlayer | null {
-  const other: GroundsPlayer = currentPlayer === 1 ? 2 : 1;
+  const other: GroundsPlayer = nextGroundsPlayer(currentPlayer);
   if (countGroundsPieces(board, other) === 0 || getGroundsMoves(board, other).length === 0) return currentPlayer;
   if (countGroundsPieces(board, currentPlayer) === 0 || getGroundsMoves(board, currentPlayer).length === 0) return other;
   return null;
