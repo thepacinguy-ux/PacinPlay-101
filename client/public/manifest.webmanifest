@@ -1,23 +1,23 @@
 {
-  "name": "PacinGame: Tactical Training Facility & Ecosystem Hub",
+  "name": "PacinGame",
   "short_name": "PacinGame",
-  "description": "High-voltage cognitive pacing drills, shareable group-chat chess, Toronto property trading, and offline kinetic training.",
+  "description": "PacinGame by PacinGuy Productions: a mobile-first offline game ecosystem.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#121212",
-  "theme_color": "#ff6600",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
   "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "/manus-storage/pacinggame-logo_d77e4367.jpg",
+      "src": "/manus-storage/icon-192_bd6612b0.png",
       "sizes": "192x192",
-      "type": "image/jpeg",
+      "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "/manus-storage/pacinggame-logo_d77e4367.jpg",
+      "src": "/manus-storage/icon-512_e1cec293.png",
       "sizes": "512x512",
-      "type": "image/jpeg",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]

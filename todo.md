@@ -592,3 +592,9 @@
 - [x] Add a prominent Kinetic Progress Report button to the PacinGame home-screen top navigation linking to /progress.
 - [x] Make the new navigation control responsive and preserve the existing share/install/offline actions.
 - [x] Verify the navigation update together with pending PacinPoker terminology checks, tests, build, and checkpoint.
+
+## PacinGame PWA Branding Update
+- [x] Convert and register the supplied PacinGame logo as managed 192px and 512px PWA icons.
+- [x] Update manifest.json, favicon, Apple touch icon, theme color, and document title to the requested PacinGame metadata.
+- [x] Remove any visible Manus-facing branding from application-rendered UI without unsafe runtime DOM deletion.
+- [x] Add metadata/icon regression coverage and verify install links, responsive branding, tests, production build, and checkpoint.
