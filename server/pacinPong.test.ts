@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { advancePong, createPongState, hasPongWinner, movePaddle, resetPuck } from "@shared/pacinPong";
+import { advancePong, createPongState, getPongAITargetCenter, hasPongWinner, movePaddle, PONG_DIFFICULTIES, resetPuck, type PongDifficulty, type PongOpponentId } from "@shared/pacinPong";
 
 describe("PacinPong physics", () => {
   it("keeps paddles inside the playfield", () => {
@@ -20,6 +20,17 @@ describe("PacinPong physics", () => {
     const next = advancePong({ ...state, puck: { ...state.puck, x: 18, y: -20, vy: -6 } }, 1);
     expect(next.bottomScore).toBe(1);
     expect(next.puck.y).toBe(320);
+  });
+
+  it("supports five deterministic AI pressure levels", () => {
+    expect(PONG_DIFFICULTIES.map((item) => item.level)).toEqual([1, 2, 3, 4, 5]);
+    const state = { ...createPongState(320, 640), puck: { ...createPongState(320, 640).puck, x: 250, y: 360, vx: 4.8, vy: -5.4 } };
+    const opponents: PongOpponentId[] = ["demmy", "ohelle", "ryegee", "kaygee", "jalissagee", "ayegee", "onyx", "electrojen"];
+    for (const opponent of opponents) {
+      const targets = ([1, 2, 3, 4, 5] as PongDifficulty[]).map((level) => getPongAITargetCenter(state, level, opponent));
+      expect(targets.every((target) => Number.isFinite(target) && target >= 0 && target <= state.width)).toBe(true);
+      expect(getPongAITargetCenter(state, 3, opponent)).toBe(getPongAITargetCenter(state, 3, opponent));
+    }
   });
 
   it("resets toward the scoring player and detects the score limit", () => {

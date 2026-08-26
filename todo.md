@@ -497,3 +497,11 @@
 - [x] Build and register PacinPong as the next PacinGame module with the supplied logo and offline-safe route.
 - [x] Add unit tests for paddle bounds, collisions, scoring, velocity increase, reset, and two-player input ownership.
 - [x] Verify portrait mobile gameplay, desktop layout, tests, production build, and published checkpoint.
+
+## PacinPong Local PvP & AI Opponents
+- [x] Add a same-device live 1-on-1 human-versus-human mode with clear paddle ownership.
+- [x] Add local human-versus-AI mode using the eight existing illustrated AI opponent personas.
+- [x] Add five selectable AI difficulty levels with distinct reaction, prediction, and error behavior.
+- [x] Show opponent graphics and persona descriptions in the PacinPong setup selector.
+- [x] Add deterministic tests for AI difficulty policy, opponent selection, and local mode state.
+- [x] Verify mobile/desktop setup UI, gameplay input ownership, full tests, production build, and checkpoint.

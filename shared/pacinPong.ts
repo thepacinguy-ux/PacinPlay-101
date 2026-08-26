@@ -18,7 +18,18 @@ export type PongState = {
   bottomScore: number;
 };
 
+export type PongDifficulty = 1 | 2 | 3 | 4 | 5;
+export type PongOpponentId = "demmy" | "ohelle" | "ryegee" | "kaygee" | "jalissagee" | "ayegee" | "onyx" | "electrojen";
+
 export const DEFAULT_PONG_SCORE_LIMIT = 7;
+
+export const PONG_DIFFICULTIES: ReadonlyArray<{ level: PongDifficulty; name: string; description: string }> = [
+  { level: 1, name: "Warm-up", description: "Slower reads and wide recovery windows." },
+  { level: 2, name: "Cadet", description: "Basic tracking with deliberate reaction gaps." },
+  { level: 3, name: "Operator", description: "Balanced tracking and modest puck prediction." },
+  { level: 4, name: "Tactical", description: "Fast reactions with sharper angle reading." },
+  { level: 5, name: "Apex", description: "Near-perfect tracking and minimal hesitation." },
+];
 
 export function createPongState(width: number, height: number): PongState {
   const paddleWidth = Math.max(88, width * 0.26);
@@ -97,4 +108,38 @@ export function hasPongWinner(state: PongState, scoreLimit = DEFAULT_PONG_SCORE_
   if (state.topScore >= scoreLimit) return "top";
   if (state.bottomScore >= scoreLimit) return "bottom";
   return null;
+}
+
+const OPPONENT_BIAS: Record<PongOpponentId, number> = {
+  demmy: 0,
+  ohelle: 0.08,
+  ryegee: -0.05,
+  kaygee: 0.02,
+  jalissagee: -0.1,
+  ayegee: 0.14,
+  onyx: -0.02,
+  electrojen: 0.1,
+};
+
+function reflectedXAtY(state: PongState, targetY: number): number {
+  if (state.puck.vy >= 0) return state.width / 2;
+  const travel = Math.max(0, (state.puck.y - targetY) / Math.abs(state.puck.vy));
+  const projected = state.puck.x + state.puck.vx * travel;
+  const span = state.width - state.puckRadius * 2;
+  const wrapped = ((projected - state.puckRadius) % (span * 2) + span * 2) % (span * 2);
+  return state.puckRadius + (wrapped <= span ? wrapped : span * 2 - wrapped);
+}
+
+export function getPongAITargetCenter(state: PongState, difficulty: PongDifficulty, opponentId: PongOpponentId): number {
+  const normalizedDifficulty = Math.max(1, Math.min(5, difficulty));
+  const paddleCenter = state.top.x + state.top.width / 2;
+  const targetY = state.paddleHeight + state.puckRadius;
+  const trackingTarget = reflectedXAtY(state, targetY);
+  const homeTarget = state.width / 2;
+  const threatWeight = state.puck.vy < 0 ? 0.58 + normalizedDifficulty * 0.08 : 0.12 + normalizedDifficulty * 0.03;
+  const bias = OPPONENT_BIAS[opponentId] * state.width * (6 - normalizedDifficulty) / 5;
+  const ideal = homeTarget + (trackingTarget - homeTarget) * threatWeight + bias;
+  const maxStep = (1.6 + normalizedDifficulty * 1.45) * Math.max(0.5, state.puck.speed / 7.2);
+  const delta = Math.max(-maxStep, Math.min(maxStep, ideal - paddleCenter));
+  return paddleCenter + delta;
 }

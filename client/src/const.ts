@@ -57,3 +57,15 @@ export const PACIN_RIPOSTE_AVATARS = [
 export const PACIN_RIPOSTE_LOGO = "/manus-storage/92159_4c098322.jpg";
 
 export const PACINPONG_LOGO = "/manus-storage/92772_529718b2.jpg";
+
+
+export const PACINPONG_OPPONENTS = [
+  { id: "demmy", name: "Demmy", subtitle: "The Solid Profiler", description: "Balanced tracking and fundamental pressure.", image: "/manus-storage/92203_fd0967b7.jpg", fallback: "🧭", accent: "#f59e0b" },
+  { id: "ohelle", name: "OhElle", subtitle: "The Tactical Attacker", description: "Sharp angles and immediate kinetic pressure.", image: "/manus-storage/92165_f43d7c68.jpg", fallback: "🔥", accent: "#ef4444" },
+  { id: "ryegee", name: "Rye Gee", subtitle: "The Prophylactic Defender", description: "Patient perimeter coverage and denial.", image: "/manus-storage/92201_6f9e84bc.jpg", fallback: "🛡️", accent: "#0ea5e9" },
+  { id: "kaygee", name: "Kay Gee", subtitle: "The Positional Master", description: "Quiet positioning with disciplined recovery.", image: "/manus-storage/92171_3be44abd.jpg", fallback: "♟️", accent: "#8b5cf6" },
+  { id: "jalissagee", name: "Jalisa Gee", subtitle: "The Gambit Player", description: "Unorthodox reads and deceptive timing.", image: "/manus-storage/92174_dcd97127.jpg", fallback: "🃏", accent: "#ec4899" },
+  { id: "ayegee", name: "Aye Gee", subtitle: "The Romantic Attacker", description: "High-variance movement and relentless initiative.", image: "/manus-storage/91561_4aa0f21a.jpg", fallback: "⚡", accent: "#f97316" },
+  { id: "onyx", name: "Onyx", subtitle: "The Endgame Technician", description: "Conservative lines and precise conversion.", image: "/manus-storage/91567_b50a7c3f.jpg", fallback: "◼️", accent: "#475569" },
+  { id: "electrojen", name: "Electro Jen", subtitle: "The Initiative Player", description: "Fast forcing responses and tempo control.", image: "/manus-storage/91563_4dbce35d.jpg", fallback: "⚙️", accent: "#14b8a6" },
+] as const;
