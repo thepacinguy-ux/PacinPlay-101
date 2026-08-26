@@ -1,6 +1,6 @@
 export type GroundsPiece = 0 | 1 | 2 | 3 | 4;
 export type GroundsPlayer = 1 | 2;
-export type GroundsAIProfile = "sludge" | "jalissagee" | "demmy" | "apexprime" | "tee";
+export type GroundsAIProfile = "sludge" | "jalissagee" | "demmy" | "apexprime" | "tee" | "qi";
 
 export type GroundsMove = { from: [number, number]; to: [number, number]; capture?: [number, number] };
 export type GroundsBoard = GroundsPiece[][];
@@ -11,6 +11,7 @@ export const GROUNDS_AI_PROFILES: ReadonlyArray<{ id: GroundsAIProfile; name: st
   { id: "demmy", name: "Demmy", subtitle: "The Fundamentalist", depth: 4, description: "Values material, forward progress, and stable structure." },
   { id: "apexprime", name: "Apex Prime", subtitle: "The Deep Calculator", depth: 6, description: "Calculates exchanges and prioritizes baseline control." },
   { id: "tee", name: "Tee", subtitle: "The Sovereign", depth: 8, description: "Uses the strongest available line with no wasted momentum." },
+  { id: "qi", name: "Qi", subtitle: "The Chess Character", depth: 7, description: "Reads the whole matrix with calm positional pressure and precise counters." },
 ];
 
 const DIRECTIONS: Record<GroundsPlayer, [number, number]> = { 1: [-1, -1], 2: [1, 1] };
@@ -113,7 +114,7 @@ export function getGroundsAIMove(board: GroundsBoard, profile: GroundsAIProfile)
   if (moves.length === 0) return null;
   if (profile === "sludge") return moves[0];
   if (profile === "jalissagee") return [...moves].sort((a, b) => moveScore(board, b, 2) - moveScore(board, a, 2))[0];
-  const depth = profile === "demmy" ? 3 : profile === "apexprime" ? 4 : 5;
+  const depth = profile === "demmy" ? 3 : profile === "apexprime" ? 4 : profile === "qi" ? 6 : 5;
   const budget = { nodes: 0 };
   let bestMove = moves[0]; let bestScore = -Infinity;
   for (const move of moves) {

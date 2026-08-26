@@ -29,13 +29,17 @@ describe("PacinGrounds leap engine", () => {
     expect(next[0][1]).toBe(3);
   });
 
-  it("returns legal deterministic moves for all five adversary tiers", () => {
+  it("returns legal deterministic moves for all six adversary tiers", () => {
     const board = initializeGrounds();
     for (const profile of GROUNDS_AI_PROFILES) {
       const move = getGroundsAIMove(board, profile.id);
       expect(move).toBeDefined();
       expect(getGroundsMoves(board, 2)).toContainEqual(move);
     }
+  });
+
+  it("includes the Qi chess character as a selectable opponent", () => {
+    expect(GROUNDS_AI_PROFILES.find((profile) => profile.id === "qi")).toMatchObject({ name: "Qi", depth: 7 });
   });
 
   it("alternates pass-and-play initiative without mutable board coupling", () => {

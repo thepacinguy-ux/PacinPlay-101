@@ -522,3 +522,10 @@
 - [x] Display selected emoji identities in the local setup, board legend, and turn/status messaging.
 - [x] Add regression tests for pass-and-play state transitions and emoji identity persistence.
 - [x] Verify local 1v1 on mobile, AI mode regression safety, full tests, production build, and checkpoint.
+
+## PacinGrounds Board and Qi Opponent Fix
+- [x] Preserve a true 1:1 aspect ratio for every PacinGrounds board square on narrow and wide screens.
+- [x] Add a safe take-back-last-move action for local play and AI play without corrupting turn state.
+- [x] Add the existing Qi chess character and artwork to the PacinGrounds opponent roster.
+- [x] Add regression tests for board geometry assumptions, undo state restoration, and Qi roster selection.
+- [x] Verify mobile and desktop visuals, local and AI gameplay, full tests, production build, and checkpoint.

@@ -1034,3 +1034,18 @@
 .grounds-emoji-row button:hover, .grounds-emoji-row button.is-selected { border-color: #f97316; background: #fff7ed; box-shadow: 2px 2px 0 #0f172a; transform: translateY(-1px); }
 .grounds-turn-chip { display: inline-flex; align-items: center; width: fit-content; gap: .35rem; padding: .4rem .55rem; border: 2px solid #0f172a; background: #eff6ff; color: #0f172a; font: 900 .62rem var(--font-display, Arial Black, sans-serif); }
 @media (max-width: 560px) { .grounds-player-grid { grid-template-columns: 1fr; } .grounds-actions button { min-height: 2.25rem; } }
+
+
+/* PacinGrounds geometry and illustrated roster polish */
+.grounds-board { width: 100%; max-width: 620px; margin-inline: auto; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); grid-template-rows: repeat(8, minmax(0, 1fr)); aspect-ratio: 1 / 1; overflow: hidden; }
+.grounds-square { aspect-ratio: 1 / 1; min-width: 0; min-height: 0; }
+.grounds-ai-card { grid-template-columns: 2.5rem minmax(0, 1fr); align-items: center; column-gap: .45rem; }
+.grounds-ai-card > img { width: 2.35rem; height: 2.35rem; object-fit: cover; border: 2px solid #0f172a; border-radius: 50%; background: #0f172a; }
+.grounds-ai-copy { display: grid; gap: .15rem; min-width: 0; }
+.grounds-ai-copy > span { display: block; }
+.grounds-actions button:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+@media (max-width: 480px) { .grounds-board-wrap { padding: .45rem; } .grounds-board { width: 100%; } .grounds-ai-card { grid-template-columns: 2.1rem minmax(0, 1fr); } .grounds-ai-card > img { width: 2rem; height: 2rem; } }
+
+
+/* Keep every PacinGrounds adversary card discoverable on mobile, including Qi. */
+@media (max-width: 480px) { .grounds-ai-grid { max-height: none; overflow: visible; } }
