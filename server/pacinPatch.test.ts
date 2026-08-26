@@ -1,0 +1,55 @@
+import { describe, expect, it } from "vitest";
+import { beginPacinPatchBreathing, countLockedPacinPatchQuadrants, createPacinPatchState, getPacinPatchBreathingLabel, isPacinPatchComplete, lockPacinPatchQuadrant, resetPacinPatch } from "@shared/pacinPatch";
+
+describe("PacinPatch Alignment Grid", () => {
+  it("starts with four unlocked sectors and standby state", () => {
+    const state = createPacinPatchState();
+    expect(countLockedPacinPatchQuadrants(state)).toBe(0);
+    expect(state.isFullyLocked).toBe(false);
+    expect(state.breathingStartedAt).toBeNull();
+  });
+
+  it("locks a sector once and ignores duplicate taps", () => {
+    const state = createPacinPatchState();
+    const locked = lockPacinPatchQuadrant(state, 1, "DREAM / DESIRE");
+    const duplicate = lockPacinPatchQuadrant(locked, 1, "DREAM / DESIRE");
+    expect(countLockedPacinPatchQuadrants(locked)).toBe(1);
+    expect(duplicate).toBe(locked);
+  });
+
+  it("only fully arms after all four sectors are locked", () => {
+    let state = createPacinPatchState();
+    state = lockPacinPatchQuadrant(state, 1, "DREAM / DESIRE");
+    state = lockPacinPatchQuadrant(state, 2, "POSITIVE");
+    state = lockPacinPatchQuadrant(state, 3, "NOW");
+    expect(state.isFullyLocked).toBe(false);
+    state = lockPacinPatchQuadrant(state, 4, "REAL");
+    expect(state.isFullyLocked).toBe(true);
+    expect(state.log).toContain("4-4-4");
+  });
+
+  it("delays breathing activation until an explicit start timestamp", () => {
+    let state = createPacinPatchState();
+    for (const [id, label] of [[1, "DREAM / DESIRE"], [2, "POSITIVE"], [3, "NOW"], [4, "REAL"]] as const) state = lockPacinPatchQuadrant(state, id, label);
+    expect(isPacinPatchComplete(state)).toBe(false);
+    const breathing = beginPacinPatchBreathing(state, 1234);
+    expect(breathing.breathingStartedAt).toBe(1234);
+    expect(isPacinPatchComplete(breathing)).toBe(true);
+    expect(beginPacinPatchBreathing(breathing, 9999)).toBe(breathing);
+  });
+
+  it("cycles through the 4-4-4 breathing labels", () => {
+    expect(getPacinPatchBreathingLabel(0)).toBe("INHALE · 4");
+    expect(getPacinPatchBreathingLabel(4000)).toBe("HOLD · 4");
+    expect(getPacinPatchBreathingLabel(8000)).toBe("EXHALE · 4");
+    expect(getPacinPatchBreathingLabel(12000)).toBe("HOLD · 4");
+    expect(getPacinPatchBreathingLabel(16000)).toBe("INHALE · 4");
+  });
+
+  it("reset returns to a clean protocol state", () => {
+    let state = createPacinPatchState();
+    state = lockPacinPatchQuadrant(state, 1, "DREAM / DESIRE");
+    expect(resetPacinPatch()).toEqual(createPacinPatchState());
+    expect(countLockedPacinPatchQuadrants(state)).toBe(1);
+  });
+});

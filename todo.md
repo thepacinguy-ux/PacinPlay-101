@@ -607,3 +607,13 @@
 - [x] Register PacinPath in the PacinGame hub with an offline-safe route and supplied branding.
 - [x] Add deterministic unit tests for movement, walls, collection, overload, collisions, wrap tunnels, reset, and terminal state.
 - [x] Verify responsive gameplay, full regression suite, production build, and checkpoint.
+
+## New Module: PacinPatch — The Alignment Grid
+- [x] Upload and register the supplied PacinPatch artwork through managed static storage.
+- [x] Implement four tappable quadrants: Dream/Desire, Positive, Now, and Real, bounded by the Truth perimeter.
+- [x] Activate the central node after all four locks and run the 16-second 4-4-4 breathing cycle.
+- [x] Build a mobile-first accessible screen with large touch targets, keyboard support, terminal log, status, reduced-motion handling, and reset.
+- [x] Register PacinPatch in the PacinGame hub with an offline-safe route and supplied branding.
+- [x] Add deterministic tests for quadrant locking, idempotency, delayed activation, reset, completion state, and breathing-cycle status.
+- [x] Verify responsive interaction, full regression suite, production build, and checkpoint.
+- [x] Reorder the PacinGame modules alphabetically in the home-screen module grid.
