@@ -20,6 +20,7 @@ import PacinRiposte from "./pages/PacinRiposte";
 import PacinPong from "./pages/PacinPong";
 import PacinGrounds from "./pages/PacinGrounds";
 import KineticArbitrage from "./pages/KineticArbitrage";
+import PacinPresidents from "./pages/PacinPresidents";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -42,6 +43,7 @@ function Router() {
       <Route path={"/grounds"} component={PacinGrounds} />
       <Route path={"/leap"} component={PacinGrounds} />
       <Route path={"/arbitrage"} component={KineticArbitrage} />
+      <Route path={"/presidents"} component={PacinPresidents} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />

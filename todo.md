@@ -552,3 +552,12 @@
 - [x] Upload the supplied PacePoint and PacinPerimeter logos through managed static storage.
 - [x] Replace PacePoint and PacinPerimeter logo references on their module screens and PacinGame hub cards without changing gameplay logic.
 - [x] Verify both logo updates at responsive widths, with tests, production build, and checkpoint.
+
+## New Module: PacinPresidents
+- [x] Upload and register the supplied PacinPresidents logo through managed static storage.
+- [x] Implement deterministic 52-card dealing for 2–7 operators, single and multi-card legal strikes, passes, 2-card system overrides, and turn progression.
+- [x] Add hierarchy roles, round completion, and best-asset taxation between the Sovereign and Sludge operators.
+- [x] Build the mobile-first card table with operator count selection, AI badges, selectable hand, active pile, strike/pass controls, and event log.
+- [x] Register PacinPresidents in the PacinGame hub with an offline-safe route and supplied branding.
+- [x] Add deterministic unit tests for dealing, strike validation, passes, overrides, roles, taxation, and terminal states.
+- [x] Verify responsive gameplay, full regression suite, production build, and checkpoint.

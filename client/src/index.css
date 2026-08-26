@@ -1101,3 +1101,56 @@
 .arbitrage-footer { padding: 1.4rem 0; color: #666; font-size: .62rem; letter-spacing: .08em; text-transform: uppercase; }
 @media (max-width: 700px) { .arbitrage-hero { grid-template-columns: 1fr; } .arbitrage-hero > img { width: 7rem; } .arbitrage-stats { grid-template-columns: repeat(2, 1fr); } .arbitrage-stats > div:last-child { grid-column: span 2; } .arbitrage-market-row { grid-template-columns: 1.35fr .65fr .35fr 1.5fr; font-size: .68rem; } .arbitrage-trade-buttons button { padding-inline: .35rem; } }
 @media (max-width: 430px) { .arbitrage-shell { padding: .6rem; } .arbitrage-topbar { gap: .5rem; } .arbitrage-code { display: none; } .arbitrage-market-row { grid-template-columns: 1.25fr .65fr .35fr 1.6fr; padding-inline: .35rem; } .arbitrage-trade-buttons { gap: .2rem; } .arbitrage-trade-buttons button { font-size: .55rem; } .arbitrage-transit { grid-template-columns: 1fr; } }
+
+/* PacinPresidents — Sovereign Hierarchy card table */
+.presidents-shell { min-height: 100vh; background: #10131b; color: #f5f7fb; padding: 18px clamp(14px, 4vw, 54px) 42px; font-family: "IBM Plex Mono", "Courier New", monospace; }
+.presidents-topbar { max-width: 1180px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 14px; border-bottom: 2px solid #f59e0b; padding-bottom: 14px; }
+.presidents-back { color: #fff; text-decoration: none; border: 1px solid #596273; padding: 9px 12px; display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 800; text-transform: uppercase; }
+.presidents-brand { display: flex; align-items: center; gap: 10px; color: #fff; font-size: 15px; font-weight: 900; letter-spacing: .12em; }
+.presidents-brand > img { width: 44px; height: 44px; object-fit: cover; border: 2px solid #f59e0b; }
+.presidents-brand > span > span { color: #f59e0b; }
+.presidents-status { color: #f59e0b; font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; gap: 6px; }
+.status-dot { width: 7px; height: 7px; border-radius: 99px; background: #22c55e; box-shadow: 0 0 10px #22c55e; }
+.presidents-hero { max-width: 1180px; margin: 42px auto 22px; }
+.presidents-kicker, .presidents-label { color: #f59e0b; font-size: 11px; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; }
+.presidents-kicker { display: inline-flex; align-items: center; gap: 7px; }
+.presidents-hero h1 { margin: 12px 0 8px; font-family: Inter, Arial, sans-serif; font-size: clamp(34px, 6vw, 72px); line-height: .96; letter-spacing: -.06em; }
+.presidents-hero h1 strong { color: #f59e0b; }
+.presidents-hero p { color: #aeb8c8; max-width: 680px; line-height: 1.65; margin: 0; }
+.presidents-control-panel, .presidents-board, .presidents-hand-panel { max-width: 1180px; margin: 16px auto; border: 1px solid #3a4353; background: #171c27; }
+.presidents-control-panel { display: flex; align-items: end; justify-content: space-between; gap: 18px; padding: 16px; }
+.presidents-control-panel select { display: block; margin-top: 7px; min-width: 230px; padding: 10px; background: #0d1016; color: #fff; border: 1px solid #687386; font: inherit; font-size: 12px; }
+.presidents-deploy, .presidents-actions button, .presidents-result button { border: 2px solid #f59e0b; background: #f59e0b; color: #15171c; padding: 11px 15px; font: inherit; font-size: 11px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+.presidents-board { padding: 18px; background: radial-gradient(circle at 50% 32%, #222b3b, #11151e 62%); }
+.presidents-board-head, .presidents-hand-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.presidents-board h2, .presidents-hand h2 { margin: 7px 0 0; font-family: Inter, Arial, sans-serif; font-size: 21px; }
+.presidents-turn-chip, .presidents-selection { border: 1px solid #f59e0b; padding: 8px 10px; color: #f59e0b; font-size: 10px; font-weight: 900; white-space: nowrap; }
+.presidents-ai-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin: 18px 0; }
+.presidents-ai-badge { display: flex; align-items: center; gap: 8px; padding: 9px; background: #0b0f16; border: 1px solid #303a4c; min-width: 0; }
+.presidents-ai-badge.is-active { border-color: #22c55e; box-shadow: 0 0 0 1px #22c55e; }
+.presidents-ai-orb { display: grid; place-items: center; flex: 0 0 25px; height: 25px; background: #f59e0b; color: #111827; font-weight: 900; border-radius: 50%; }
+.presidents-ai-badge b, .presidents-ai-badge small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.presidents-ai-badge b { font-size: 11px; }
+.presidents-ai-badge small { margin-top: 3px; color: #8d98aa; font-size: 9px; }
+.presidents-pile { min-height: 178px; border: 1px dashed #556174; display: grid; place-items: center; align-content: center; gap: 7px; color: #8994a5; }
+.presidents-pile strong { color: #f5f7fb; font: 900 68px/1 Inter, Arial, sans-serif; }
+.presidents-pile small { color: #f59e0b; font-size: 10px; font-weight: 900; }
+.presidents-feed { display: flex; gap: 8px; overflow-x: auto; margin-top: 14px; padding-bottom: 2px; }
+.presidents-feed span { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px; padding: 7px 9px; background: #0d1119; color: #aeb8c8; border-left: 2px solid #f59e0b; font-size: 10px; }
+.presidents-hand-panel { padding: 18px; background: #1a202b; }
+.presidents-hand { display: flex; gap: 8px; overflow-x: auto; padding: 20px 4px 15px; }
+.president-card { flex: 0 0 64px; height: 92px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 6px; border: 1px solid #e6eaf0; background: #05070b; color: #fff; cursor: pointer; transition: transform .16s ease, border-color .16s ease; }
+.president-card:hover:not(:disabled), .president-card.is-selected { transform: translateY(-9px); border-color: #f59e0b; color: #f59e0b; }
+.president-card:disabled { opacity: .55; cursor: not-allowed; }
+.president-card span { font: 900 24px/1 Inter, Arial, sans-serif; }
+.president-card small { font-size: 8px; color: #8d98aa; }
+.president-card.rank-12 { border-color: #f59e0b; color: #f59e0b; }
+.presidents-actions { display: flex; flex-wrap: wrap; gap: 9px; }
+.presidents-actions button:disabled { opacity: .38; cursor: not-allowed; }
+.presidents-pass { background: transparent !important; color: #f87171 !important; border-color: #f87171 !important; }
+.presidents-reset { background: transparent !important; color: #c3cbd7 !important; border-color: #687386 !important; display: inline-flex; align-items: center; gap: 6px; }
+.presidents-wait { color: #aeb8c8; font-size: 11px; margin: 13px 0 0; }
+.presidents-result { margin-top: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; border: 1px solid #f59e0b; padding: 14px; color: #f8d38a; }
+.presidents-result strong { margin-right: auto; }
+.presidents-footer { max-width: 1180px; margin: 22px auto 0; color: #7e899b; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; }
+@media (max-width: 760px) { .presidents-shell { padding: 12px 10px 30px; } .presidents-topbar { flex-wrap: wrap; } .presidents-brand { order: -1; width: 100%; } .presidents-status { margin-left: auto; } .presidents-control-panel { align-items: stretch; flex-direction: column; } .presidents-control-panel select { width: 100%; min-width: 0; } .presidents-ai-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .presidents-board-head, .presidents-hand-head { align-items: flex-start; flex-direction: column; } .presidents-turn-chip, .presidents-selection { align-self: flex-start; } .presidents-pile { min-height: 150px; } .presidents-actions button { flex: 1 1 calc(50% - 9px); } .presidents-result button { width: 100%; } }
