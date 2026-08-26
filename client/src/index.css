@@ -1154,3 +1154,9 @@
 .presidents-result strong { margin-right: auto; }
 .presidents-footer { max-width: 1180px; margin: 22px auto 0; color: #7e899b; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; }
 @media (max-width: 760px) { .presidents-shell { padding: 12px 10px 30px; } .presidents-topbar { flex-wrap: wrap; } .presidents-brand { order: -1; width: 100%; } .presidents-status { margin-left: auto; } .presidents-control-panel { align-items: stretch; flex-direction: column; } .presidents-control-panel select { width: 100%; min-width: 0; } .presidents-ai-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .presidents-board-head, .presidents-hand-head { align-items: flex-start; flex-direction: column; } .presidents-turn-chip, .presidents-selection { align-self: flex-start; } .presidents-pile { min-height: 150px; } .presidents-actions button { flex: 1 1 calc(50% - 9px); } .presidents-result button { width: 100%; } }
+
+.hub-hero-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.hub-share-hero-cta { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 2px solid #111827; background: #dbeafe; color: #111827; padding: 10px 14px; font-size: 12px; font-weight: 900; box-shadow: 3px 3px 0 #111827; text-transform: uppercase; }
+.hub-share-hero-cta:hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 #111827; }
+.hub-share-feedback { width: fit-content; margin: 12px auto 0; padding: 7px 11px; border: 2px solid #111827; background: #fef3c7; color: #111827; font-size: 11px; font-weight: 800; box-shadow: 2px 2px 0 #111827; }
+@media (max-width: 560px) { .hub-hero-actions { align-items: stretch; flex-direction: column; } .hub-hero-actions button { width: 100%; } }

@@ -561,3 +561,17 @@
 - [x] Register PacinPresidents in the PacinGame hub with an offline-safe route and supplied branding.
 - [x] Add deterministic unit tests for dealing, strike validation, passes, overrides, roles, taxation, and terminal states.
 - [x] Verify responsive gameplay, full regression suite, production build, and checkpoint.
+
+## New Module: PacinPoker
+- [ ] Upload and register the supplied PacinPoker logo through managed static storage.
+- [ ] Implement local play-money poker for 2–8 operators across Texas Hold’em, 5-Card Draw, Omaha, 7-Card Stud, and Short Deck Hold’em.
+- [ ] Add deterministic deck dealing, hand evaluation, Kinetic Capital actions, pots, rounds, folds, calls, raises, and showdowns.
+- [ ] Add existing AI opponent profiles with distinct decision styles and learner-mode Tactical Advisor guidance.
+- [ ] Add Psychological Telemetry tells with safe timed expression animations for AI nodes and operator overrides.
+- [ ] Build the mobile-first poker table, setup controls, community cards, hand cards, action bar, event log, and offline-safe route.
+- [ ] Register PacinPoker in the PacinGame hub and add deterministic tests, responsive visual verification, full regression suite, production build, and checkpoint.
+
+## Home Screen Share Link
+- [x] Add a visible Share App link/button to the PacinGame home screen that shares or copies the current site URL for another device.
+- [x] Add a safe clipboard fallback and user-visible copied/shared state without requiring login or external services.
+- [x] Verify the share control on mobile and desktop and include it in the final regression/build checks.

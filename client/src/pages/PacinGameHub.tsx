@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { useState } from "react";
-import { Zap, Swords, MapPin, Sparkles, Trophy, ArrowUpRight, Grid3X3, Radar, CircleDot, BookOpen, Volume2, VolumeX, Compass, Puzzle, Download, TrendingUp, Crown } from "lucide-react";
+import { Zap, Swords, MapPin, Sparkles, Trophy, ArrowUpRight, Grid3X3, Radar, CircleDot, BookOpen, Volume2, VolumeX, Compass, Puzzle, Download, TrendingUp, Crown, Share2 } from "lucide-react";
 import { PACINGAME_HUB_ART, PACICHESS_LOGO, PACINPOLY_HUB_ART, MYMY123_HUB_ART, PACINGRID_LOGO, PACINPERIMETER_LOGO, PACEPOINT_LOGO, KINETIC_ORACLE_ART, PACINGLEICH_LOGO, PACIN_RIPOSTE_LOGO, PACINPONG_LOGO, PACINGROUNDS_LOGO, PACINLEAP_LOGO, PACIN_GROUNDS_ARBITRAGE_LOGO, PACINPRESIDENTS_LOGO } from "@/const";
 import ProductionCredit from "@/components/ProductionCredit";
 import UserProfileEditor from "@/components/UserProfileEditor";
@@ -9,6 +9,7 @@ import RulesManualModal from "@/components/RulesManualModal";
 import OfflineInstallModal from "@/components/OfflineInstallModal";
 import { getUserAvatar, readUserProfile, type UserProfile } from "@shared/userProfile";
 import { playEcosystemSound, triggerHapticFeedback } from "@shared/leaderboardAndFeedback";
+import { buildPacinGameSharePayload } from "@shared/shareLink";
 
 export default function PacinGameHub() {
   const [, navigate] = useLocation();
@@ -18,7 +19,31 @@ export default function PacinGameHub() {
   const [installModalOpen, setInstallModalOpen] = useState(false);
   const [soundOn, setSoundOn] = useState<boolean>(() => localStorage.getItem("pacingame:sound") !== "false");
   const [profile, setProfile] = useState<UserProfile>(() => readUserProfile());
+  const [shareMessage, setShareMessage] = useState("");
   const profileAvatar = getUserAvatar(profile.avatarId);
+
+  const shareAppLink = async () => {
+    const url = window.location.href;
+    const payload = buildPacinGameSharePayload(url);
+    try {
+      if (navigator.share) {
+        await navigator.share(payload);
+        setShareMessage("Share sheet ready");
+      } else {
+        await navigator.clipboard.writeText(url);
+        setShareMessage("Link copied");
+      }
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") return;
+      try {
+        await navigator.clipboard.writeText(url);
+        setShareMessage("Link copied");
+      } catch {
+        setShareMessage("Copy the address bar link");
+      }
+    }
+    window.setTimeout(() => setShareMessage(""), 2400);
+  };
 
   return (
     <main className="hub-game-shell">
@@ -34,6 +59,7 @@ export default function PacinGameHub() {
           <button type="button" className="px-3 py-1.5 text-xs font-bold bg-neutral-100 hover:bg-neutral-200 text-neutral-800 border-2 border-black rounded-lg shadow-[2px_2px_0px_#000] flex items-center gap-1.5 transition" onClick={() => { setRulesOpen(true); playEcosystemSound("click"); triggerHapticFeedback("light"); }}>
             <BookOpen size={14} className="text-orange-600" /> Rules
           </button>
+          <button type="button" className="px-3 py-1.5 text-xs font-bold bg-sky-100 hover:bg-sky-200 text-neutral-900 border-2 border-black rounded-lg shadow-[2px_2px_0px_#000] flex items-center gap-1.5 transition" onClick={() => { shareAppLink(); playEcosystemSound("click"); triggerHapticFeedback("light"); }} title="Share PacinGame with another device"><Share2 size={14} /> Share App</button>
           <button type="button" className="px-3 py-1.5 text-xs font-bold bg-orange-500 hover:bg-orange-600 text-black border-2 border-black rounded-lg shadow-[2px_2px_0px_#000] flex items-center gap-1.5 transition" onClick={() => { setInstallModalOpen(true); playEcosystemSound("click"); triggerHapticFeedback("light"); }} title="Download App for Offline Device Play">
             <Download size={14} /> Download App
           </button>
@@ -77,7 +103,8 @@ export default function PacinGameHub() {
         <div className="hub-hero-badge"><Sparkles size={14} /> Official Game Suite</div>
         <h1>PLAY THE <span>PACINGAME</span> UNIVERSE</h1>
         <p>Choose your module. Fast-paced cognitive drills, shareable group-chat chess, Toronto property trading, and recall training.</p>
-        <button type="button" className="hub-offline-hero-cta" onClick={() => { setInstallModalOpen(true); playEcosystemSound("click"); triggerHapticFeedback("light"); }}><Download size={17} /> Install for offline play</button>
+          <div className="hub-hero-actions"><button type="button" className="hub-offline-hero-cta" onClick={() => { setInstallModalOpen(true); playEcosystemSound("click"); triggerHapticFeedback("light"); }}><Download size={17} /> Install for offline play</button><button type="button" className="hub-share-hero-cta" onClick={() => { shareAppLink(); playEcosystemSound("click"); triggerHapticFeedback("light"); }}><Share2 size={17} /> Share App Link</button></div>
+          {shareMessage && <div className="hub-share-feedback" role="status">{shareMessage}</div>}
       </section>
 
       <section className="hub-grid">
