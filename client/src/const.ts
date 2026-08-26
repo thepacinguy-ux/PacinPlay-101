@@ -42,8 +42,8 @@ export const startLogin = () => {
 };
 
 export const PACINGRID_LOGO = "/manus-storage/pacingrid-logo_c9c95b98.jpg";
-export const PACINPERIMETER_LOGO = "/manus-storage/pacinperimeter-logo_43d0db4f.jpg";
-export const PACEPOINT_LOGO = "/manus-storage/pacepoint-logo_3765d1da.jpg";
+export const PACINPERIMETER_LOGO = "/manus-storage/pacinperimeter-logo_7bed76bb.jpg";
+export const PACEPOINT_LOGO = "/manus-storage/pacepoint-logo_f36c1334.jpg";
 export const KINETIC_ORACLE_ART = "/manus-storage/90185_bb413ca3.jpg";
 export const PACINGLEICH_LOGO = "/manus-storage/91580_a170b9f7.jpg";
 

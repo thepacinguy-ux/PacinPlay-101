@@ -547,3 +547,8 @@
 - [x] Upload the supplied PacinRiposte logo through managed static storage.
 - [x] Replace PacinRiposte logo references on the module page and PacinGame hub card without changing game logic.
 - [x] Verify responsive logo rendering, tests, production build, and checkpoint.
+
+## PacePoint and PacinPerimeter Logo Update
+- [x] Upload the supplied PacePoint and PacinPerimeter logos through managed static storage.
+- [x] Replace PacePoint and PacinPerimeter logo references on their module screens and PacinGame hub cards without changing gameplay logic.
+- [x] Verify both logo updates at responsive widths, with tests, production build, and checkpoint.
