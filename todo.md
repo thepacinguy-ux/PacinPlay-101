@@ -529,3 +529,16 @@
 - [x] Add the existing Qi chess character and artwork to the PacinGrounds opponent roster.
 - [x] Add regression tests for board geometry assumptions, undo state restoration, and Qi roster selection.
 - [x] Verify mobile and desktop visuals, local and AI gameplay, full tests, production build, and checkpoint.
+
+## New Module: PacinGrounds Kinetic Arbitrage
+- [x] Add a distinct Kinetic Arbitrage route and module card without replacing the existing PacinGrounds leap game.
+- [x] Implement deterministic GTA grid nodes, 30-day travel, Kinetic Capital, compounding debt, inventory, market prices, Sludge Decay, and TTC Algorithmic Auditor events.
+- [x] Build a touch-friendly mobile dashboard with asset buy/sell actions, transit selector, operational log, and final-cycle outcome.
+- [x] Integrate the supplied PacinGrounds artwork through managed static storage and preserve offline-safe navigation.
+- [x] Add deterministic tests for market actions, travel, decay, auditor penalties, debt progression, and day-30 completion.
+- [x] Verify responsive visuals, full regression suite, production build, and checkpoint.
+
+## PacinLeap Branding Update
+- [x] Upload the supplied PacinLeap logo through managed static storage.
+- [x] Replace the existing leap board page and hub card branding with the supplied PacinLeap artwork while preserving PacinGrounds Kinetic Arbitrage branding.
+- [x] Verify the PacinLeap and Kinetic Arbitrage logos render correctly on mobile and desktop after the update.

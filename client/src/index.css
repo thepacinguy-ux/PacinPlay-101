@@ -1049,3 +1049,55 @@
 
 /* Keep every PacinGrounds adversary card discoverable on mobile, including Qi. */
 @media (max-width: 480px) { .grounds-ai-grid { max-height: none; overflow: visible; } }
+
+
+/* PacinGrounds: Kinetic Arbitrage / Node 13 */
+.arbitrage-shell { min-height: 100vh; padding: 1rem; background: #121212; color: #fff; font-family: "Courier New", monospace; }
+.arbitrage-topbar, .arbitrage-hero, .arbitrage-dashboard, .arbitrage-footer { width: min(1120px, 100%); margin-inline: auto; }
+.arbitrage-topbar { display: flex; align-items: center; gap: 1rem; padding-bottom: .8rem; border-bottom: 2px solid #ff6600; }
+.arbitrage-back { display: inline-flex; align-items: center; gap: .35rem; color: #00ff00; text-decoration: none; font-weight: 800; }
+.arbitrage-brand { display: flex; align-items: center; gap: .55rem; margin-inline: auto; font-weight: 900; letter-spacing: .08em; }
+.arbitrage-brand img { width: 2.7rem; height: 2.7rem; object-fit: cover; border: 2px solid #ff6600; border-radius: .65rem; }
+.arbitrage-brand span span { color: #ff6600; }
+.arbitrage-code { color: #ff6600; font-size: .68rem; font-weight: 900; }
+.arbitrage-hero { display: grid; grid-template-columns: 1fr 180px; gap: 1.25rem; align-items: center; padding: 2rem 0 1.2rem; }
+.arbitrage-eyebrow, .arbitrage-section-head, .arbitrage-log-head { display: flex; align-items: center; gap: .4rem; color: #ff6600; font-size: .72rem; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
+.arbitrage-hero h1 { margin: .5rem 0; font-size: clamp(2rem, 7vw, 4.6rem); line-height: .95; text-transform: uppercase; }
+.arbitrage-hero h1 strong { color: #00ff00; }
+.arbitrage-hero p { max-width: 680px; color: #aaa; line-height: 1.55; }
+.arbitrage-hero > img { width: 100%; aspect-ratio: 1; object-fit: cover; border: 2px solid #ff6600; border-radius: 1rem; box-shadow: 7px 7px 0 #00ff00; }
+.arbitrage-dashboard { border: 2px solid #ff6600; padding: 1rem; background: #1a1a1a; }
+.arbitrage-stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: .55rem; margin-bottom: 1rem; }
+.arbitrage-stats > div { border: 1px solid #333; padding: .65rem; background: #101010; }
+.arbitrage-stats span { display: block; color: #888; font-size: .58rem; font-weight: 900; }
+.arbitrage-stats b { display: block; margin-top: .28rem; color: #00ff00; font-size: .95rem; overflow-wrap: anywhere; }
+.arbitrage-stats b.is-crimson { color: #ff4545; }
+.arbitrage-stats small { color: #888; font-size: .7rem; }
+.arbitrage-section-head { justify-content: space-between; margin-top: 1rem; padding: .6rem 0; border-top: 1px solid #444; }
+.arbitrage-section-head small { color: #888; font-size: .58rem; }
+.arbitrage-market { border: 1px solid #333; }
+.arbitrage-market-row { display: grid; grid-template-columns: 1.6fr .7fr .45fr 1.4fr; gap: .45rem; align-items: center; min-height: 3rem; padding: .45rem .6rem; border-top: 1px solid #292929; color: #ddd; font-size: .75rem; }
+.arbitrage-market-row:first-child { border-top: 0; }
+.arbitrage-market-header { min-height: 2rem; background: #333; color: #ff6600; font-size: .6rem; font-weight: 900; }
+.arbitrage-market-row > b { color: #00ff00; }
+.arbitrage-trade-buttons { display: flex; gap: .35rem; }
+.arbitrage-trade-buttons button, .arbitrage-log-head button { display: inline-flex; align-items: center; justify-content: center; gap: .25rem; min-height: 2rem; border: 1px solid #00ff00; background: #1a1a1a; color: #00ff00; padding: .25rem .5rem; font: 900 .62rem "Courier New", monospace; cursor: pointer; }
+.arbitrage-trade-buttons button:last-child { color: #ff6600; border-color: #ff6600; }
+.arbitrage-trade-buttons button:active, .arbitrage-log-head button:active { background: #00ff00; color: #000; }
+.arbitrage-transit { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.arbitrage-transit select { min-height: 2.8rem; border: 1px solid #444; background: #000; color: #fff; padding: .5rem; font: 700 .8rem "Courier New", monospace; }
+.arbitrage-travel { min-height: 2.8rem; border: 1px solid #ff6600; background: #1a1a1a; color: #ff6600; font: 900 .75rem "Courier New", monospace; text-transform: uppercase; cursor: pointer; }
+.arbitrage-travel:active { background: #ff6600; color: #000; }
+.arbitrage-travel:disabled, .arbitrage-transit select:disabled { opacity: .45; cursor: not-allowed; }
+.arbitrage-log-head { justify-content: space-between; margin-top: 1rem; }
+.arbitrage-log-head button { color: #fff; border-color: #555; }
+.arbitrage-log { min-height: 10rem; max-height: 16rem; margin-top: .55rem; overflow-y: auto; border: 1px solid #333; background: #000; padding: .7rem; }
+.arbitrage-log-line { padding: .28rem 0; color: #aaa; font-size: .72rem; line-height: 1.4; }
+.arbitrage-log-line > span { margin-right: .45rem; color: #555; }
+.arbitrage-log-line.success { color: #00ff00; }
+.arbitrage-log-line.alert { color: #ff3b30; font-weight: 800; }
+.arbitrage-complete { display: grid; grid-template-columns: auto 1fr; gap: .25rem .55rem; align-items: center; margin-top: .9rem; padding: .7rem; border: 2px solid #00ff00; background: #061b06; color: #00ff00; }
+.arbitrage-complete span { grid-column: 2; color: #fff; font-size: .72rem; }
+.arbitrage-footer { padding: 1.4rem 0; color: #666; font-size: .62rem; letter-spacing: .08em; text-transform: uppercase; }
+@media (max-width: 700px) { .arbitrage-hero { grid-template-columns: 1fr; } .arbitrage-hero > img { width: 7rem; } .arbitrage-stats { grid-template-columns: repeat(2, 1fr); } .arbitrage-stats > div:last-child { grid-column: span 2; } .arbitrage-market-row { grid-template-columns: 1.35fr .65fr .35fr 1.5fr; font-size: .68rem; } .arbitrage-trade-buttons button { padding-inline: .35rem; } }
+@media (max-width: 430px) { .arbitrage-shell { padding: .6rem; } .arbitrage-topbar { gap: .5rem; } .arbitrage-code { display: none; } .arbitrage-market-row { grid-template-columns: 1.25fr .65fr .35fr 1.6fr; padding-inline: .35rem; } .arbitrage-trade-buttons { gap: .2rem; } .arbitrage-trade-buttons button { font-size: .55rem; } .arbitrage-transit { grid-template-columns: 1fr; } }

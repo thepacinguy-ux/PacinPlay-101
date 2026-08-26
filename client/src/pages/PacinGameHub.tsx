@@ -1,7 +1,7 @@
 import { Link, useLocation } from "wouter";
 import { useState } from "react";
-import { Zap, Swords, MapPin, Sparkles, Trophy, ArrowUpRight, Grid3X3, Radar, CircleDot, BookOpen, Volume2, VolumeX, Compass, Puzzle, Download } from "lucide-react";
-import { PACINGAME_HUB_ART, PACICHESS_LOGO, PACINPOLY_HUB_ART, MYMY123_HUB_ART, PACINGRID_LOGO, PACINPERIMETER_LOGO, PACEPOINT_LOGO, KINETIC_ORACLE_ART, PACINGLEICH_LOGO, PACIN_RIPOSTE_LOGO, PACINPONG_LOGO, PACINGROUNDS_LOGO } from "@/const";
+import { Zap, Swords, MapPin, Sparkles, Trophy, ArrowUpRight, Grid3X3, Radar, CircleDot, BookOpen, Volume2, VolumeX, Compass, Puzzle, Download, TrendingUp } from "lucide-react";
+import { PACINGAME_HUB_ART, PACICHESS_LOGO, PACINPOLY_HUB_ART, MYMY123_HUB_ART, PACINGRID_LOGO, PACINPERIMETER_LOGO, PACEPOINT_LOGO, KINETIC_ORACLE_ART, PACINGLEICH_LOGO, PACIN_RIPOSTE_LOGO, PACINPONG_LOGO, PACINGROUNDS_LOGO, PACINLEAP_LOGO, PACIN_GROUNDS_ARBITRAGE_LOGO } from "@/const";
 import ProductionCredit from "@/components/ProductionCredit";
 import UserProfileEditor from "@/components/UserProfileEditor";
 import LeaderboardModal from "@/components/LeaderboardModal";
@@ -197,13 +197,21 @@ export default function PacinGameHub() {
 
         <div className="hub-card grounds-card">
           <div className="hub-card-art-wrap">
-            <img className="hub-card-art" src={PACINGROUNDS_LOGO} alt="PacinGrounds orange and blue leap mascots" />
+            <img className="hub-card-art" src={PACINLEAP_LOGO} alt="PacinLeap orange and blue leap mascots" />
             <span className="card-tag">MODULE 11</span>
           </div>
           <div className="hub-card-header"><span className="card-kicker">8×8 TACTICAL OVERRIDE</span><Sparkles size={24} color="#f97316" /></div>
-          <h2>PacinGrounds</h2>
+          <h2>PacinLeap</h2>
           <p>Leap across the operational matrix, capture opposing assets, and promote standard nodes into Sovereign Assets.</p>
-          <button type="button" className="hub-launch-btn grounds-btn" onClick={() => navigate("/grounds")}><Sparkles size={18} /> Launch PacinGrounds <ArrowUpRight size={18} /></button>
+          <button type="button" className="hub-launch-btn grounds-btn" onClick={() => navigate("/grounds")}><Sparkles size={18} /> Launch PacinLeap <ArrowUpRight size={18} /></button>
+        </div>
+
+        <div className="hub-card arbitrage-hub-card">
+          <div className="hub-card-art-wrap"><img className="hub-card-art" src={PACIN_GROUNDS_ARBITRAGE_LOGO} alt="PacinGrounds Kinetic Arbitrage" /><span className="card-tag">NODE 13</span></div>
+          <div className="hub-card-header"><span className="card-kicker">GTA MARKET SURVIVAL</span><TrendingUp size={24} color="#ff6600" /></div>
+          <h2>Kinetic Arbitrage</h2>
+          <p>Trade volatile grid-node assets, outrun Sludge Decay, manage compounding debt, and survive the TTC Algorithmic Auditor across a 30-day cycle.</p>
+          <button type="button" className="hub-launch-btn" onClick={() => navigate("/arbitrage")} style={{ backgroundColor: "#ff6600", color: "#000", fontWeight: "700" }}><TrendingUp size={18} /> Launch Kinetic Arbitrage <ArrowUpRight size={18} /></button>
         </div>
 
         <div className="hub-card oracle-card">
