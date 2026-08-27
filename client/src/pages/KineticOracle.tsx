@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { ArrowLeft, Sparkles, Zap, Activity, Cpu, Compass } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, Sparkles, Zap, Activity, Cpu, Compass, Volume2, VolumeX } from "lucide-react";
 import { useLocation } from "wouter";
 import ProductionCredit from "@/components/ProductionCredit";
 import { calculateOracleTelemetry, type OracleTelemetry } from "@shared/kineticOracle";
@@ -13,19 +13,51 @@ export default function KineticOracle() {
   const [telemetry, setTelemetry] = useState<OracleTelemetry | null>(null);
   const [coreLabel, setCoreLabel] = useState<string>("8");
   const [coreColor, setCoreColor] = useState<string>("#00ff00");
+  const [muted, setMuted] = useState(false);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const queryTimerRef = useRef<number | null>(null);
+
+  const playCue = (frequency: number, duration = 0.12) => {
+    if (muted || typeof window === "undefined") return;
+    try {
+      const AudioContextCtor = window.AudioContext || (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!AudioContextCtor) return;
+      const ctx = audioCtxRef.current ?? new AudioContextCtor();
+      audioCtxRef.current = ctx;
+      if (ctx.state === "suspended") void ctx.resume();
+      const oscillator = ctx.createOscillator();
+      const gain = ctx.createGain();
+      oscillator.type = "sine";
+      oscillator.frequency.value = frequency;
+      gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.08, ctx.currentTime + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+      oscillator.connect(gain).connect(ctx.destination);
+      oscillator.start();
+      oscillator.stop(ctx.currentTime + duration + 0.02);
+    } catch { /* audio remains optional */ }
+  };
+
+  useEffect(() => () => {
+    if (queryTimerRef.current !== null) window.clearTimeout(queryTimerRef.current);
+    audioCtxRef.current?.close().catch(() => undefined);
+  }, []);
 
   const executeOracleQuery = () => {
     if (isQuerying) return;
     setIsQuerying(true);
+    playCue(440);
     setCoreLabel("LOCK");
     setCoreColor("#ff6600");
 
-    setTimeout(() => {
+    queryTimerRef.current = window.setTimeout(() => {
       const data = calculateOracleTelemetry(Date.now());
       setTelemetry(data);
       setIsQuerying(false);
       setCoreLabel("8");
       setCoreColor("#00ff00");
+      playCue(660, 0.18);
+      queryTimerRef.current = null;
     }, 650);
   };
 
@@ -40,6 +72,7 @@ export default function KineticOracle() {
           <span style={{ fontSize: "0.85rem", fontWeight: "700", letterSpacing: "0.05em" }}>KINETIC ORACLE</span>
         </div>
         <span className="mini-game-badge" style={{ background: "rgba(255,102,0,0.15)", color: "#ff6600", padding: "0.2rem 0.5rem", borderRadius: "4px", fontSize: "0.7rem", fontWeight: "700" }}>TELEMETRY NODE</span>
+        <button type="button" onClick={() => setMuted((value) => !value)} aria-label={muted ? "Enable Oracle sound" : "Mute Oracle sound"} style={{ background: "transparent", border: "1px solid rgba(255,102,0,0.35)", color: "#ff6600", borderRadius: "999px", padding: "0.45rem", cursor: "pointer" }}>{muted ? <VolumeX size={15} /> : <Volume2 size={15} />}</button>
       </header>
 
       <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "2rem 1rem", maxWidth: "500px", margin: "0 auto", width: "100%" }}>

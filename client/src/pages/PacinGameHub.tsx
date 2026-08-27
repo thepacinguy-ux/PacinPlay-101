@@ -237,11 +237,11 @@ export default function PacinGameHub() {
         </div>
 
         <div className="hub-card arbitrage-hub-card">
-          <div className="hub-card-art-wrap"><img className="hub-card-art" src={PACIN_GROUNDS_ARBITRAGE_LOGO} alt="PacinGrounds Kinetic Arbitrage" /><span className="card-tag">NODE 13</span></div>
+          <div className="hub-card-art-wrap"><img className="hub-card-art" src={PACIN_GROUNDS_ARBITRAGE_LOGO} alt="PacinGrounds" /><span className="card-tag">NODE 13</span></div>
           <div className="hub-card-header"><span className="card-kicker">GTA MARKET SURVIVAL</span><TrendingUp size={24} color="#ff6600" /></div>
-          <h2>Kinetic Arbitrage</h2>
+          <h2>PacinGrounds</h2>
           <p>Trade volatile grid-node assets, outrun Sludge Decay, manage compounding debt, and survive the TTC Algorithmic Auditor across a 30-day cycle.</p>
-          <button type="button" className="hub-launch-btn" onClick={() => navigate("/arbitrage")} style={{ backgroundColor: "#ff6600", color: "#000", fontWeight: "700" }}><TrendingUp size={18} /> Launch Kinetic Arbitrage <ArrowUpRight size={18} /></button>
+          <button type="button" className="hub-launch-btn" onClick={() => navigate("/arbitrage")} style={{ backgroundColor: "#ff6600", color: "#000", fontWeight: "700" }}><TrendingUp size={18} /> Launch PacinGrounds <ArrowUpRight size={18} /></button>
         </div>
 
         <div className="hub-card presidents-hub-card">

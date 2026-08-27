@@ -635,3 +635,17 @@
 - [x] Keep the player’s deployed hardware nodes visibly marked on the Operator Grid during setup and battle.
 - [x] Add distinct node-cell graphics and accessible asset-placement labels without exposing hidden Target Grid assets.
 - [x] Verify the operator placement display responsively, with tests, production build, and checkpoint.
+
+## Multi-Module Interaction and Audio Update
+- [x] Replace PacinPerimeter text-only deployment entries with matching visual unit badges, brighten the play background to white, and add tap-reactive feedback.
+- [x] Change the visible GTA Kinetic Arbitrage title to PacinGrounds without changing its route or game identity.
+- [x] Add lightweight Kinetic Oracle sound cues with a mute-safe lifecycle.
+- [x] Add PacinPatch visual timer, progress bar, voice cues for begin/end, and side start/end controls with cleanup.
+- [x] Add focused regression coverage and verify all four modules, responsive visuals, full tests, production build, and checkpoint.
+
+## Final Polish — PacinGrounds, Kinetic Oracle, and PacinPatch
+- [x] Rename every remaining visible Kinetic Arbitrage label in the GTA module to PacinGrounds.
+- [x] Add optional, user-triggered Oracle sound cues with a mute toggle and safe cleanup.
+- [x] Add PacinPatch begin/end controls, visual timer, progress bar, and optional begin/end voice cues.
+- [x] Run the full regression suite, TypeScript checks, production build, and responsive screenshots.
+- [x] Save and deliver the final checkpoint.
