@@ -630,3 +630,8 @@
 - [x] Implement turn-based strikes with hit/miss states, remaining asset count, delayed AI response, victory/defeat, and reset behavior.
 - [x] Add Synthesized Operator Matrix auditory feedback with a user-controlled mute option and readable terminal log.
 - [x] Verify responsive dual-grid interaction, deterministic rule tests, full regression suite, production build, and checkpoint.
+
+## PacinPerimeter Operator Grid Graphics
+- [x] Keep the player’s deployed hardware nodes visibly marked on the Operator Grid during setup and battle.
+- [x] Add distinct node-cell graphics and accessible asset-placement labels without exposing hidden Target Grid assets.
+- [x] Verify the operator placement display responsively, with tests, production build, and checkpoint.
