@@ -332,10 +332,10 @@
 .hub-hero h1 span { color: #ff6600; }
 .hub-hero p { color: #a3a3a3; font-size: 1rem; margin: .6rem auto 0; max-width: 620px; }
 .hub-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
-.hub-card { background: #141414; border: 3px solid #333; box-shadow: 8px 8px 0 #000; padding: 1.75rem; display: flex; flex-direction: column; transition: transform .18s ease, border-color .18s ease; }
+.hub-card { background: #141414; border: 3px solid #333; box-shadow: 8px 8px 0 #000; padding: 1.75rem; display: flex; flex-direction: column; transition: transform .18s ease, border-color .18s ease; position: relative; }
 .hub-card:hover { transform: translateY(-3px); border-color: #ff6600; }
 .hub-card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; }
-.card-tag { font-size: .62rem; font-weight: 950; letter-spacing: .15em; color: #888; background: #222; padding: .3rem .5rem; border-radius: 4px; }
+.card-tag { font-size: .62rem; font-weight: 950; letter-spacing: .15em; color: #888; background: #222; padding: .3rem .5rem; border-radius: 4px; } .module-counter { position: absolute; top: .7rem; right: .7rem; z-index: 4; display: grid; place-items: center; width: 2.35rem; height: 2.35rem; border: 2px solid #0b0b0b; border-radius: .55rem; background: #ff6600; color: #0b0b0b; box-shadow: 3px 3px 0 #ffffff; font: 950 .9rem/1 var(--font-display, Arial Black, sans-serif); letter-spacing: .04em; } .module-counter::before { content: "#"; display: block; font: 900 .48rem/1 var(--font-body, Arial, sans-serif); opacity: .7; }
 .mymy-card { border-color: #ff6600; }
 .chess-card { border-color: #3b82f6; }
 .toronto-card { border-color: #da291c; }
@@ -349,7 +349,7 @@
 .hub-game-shell > .production-credit { width: min(1080px, 100%); margin-inline: auto; margin-top: 2rem; background: #141414; color: #fff; border-color: #ff6600; box-shadow: 4px 4px 0 #ff6600; }
 .hub-game-shell > .production-credit .production-credit-logo-wrap { background: #1c1c1c; border-color: #ff6600; }
 .hub-game-shell > .production-credit .production-marquee-track span:nth-child(2), .hub-game-shell > .production-credit .production-marquee-track span:nth-child(4) { color: #ff6600; }
-@media (max-width: 900px) { .hub-grid { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .hub-grid { grid-template-columns: 1fr; } .module-counter { top: .55rem; right: .55rem; width: 2.15rem; height: 2.15rem; font-size: .8rem; } }
 
 /* PacinPoly: GTA Edition Real-Estate Engine Styling */
 .gta-game-shell { min-height: 100vh; background: #0c0c0e; color: #f3f4f6; padding: 0 1rem 2rem; font-family: var(--font-body, Arial, sans-serif); display: flex; flex-direction: column; align-items: center; }

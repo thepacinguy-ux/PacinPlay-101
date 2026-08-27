@@ -111,7 +111,7 @@ export default function PacinGameHub() {
       </section>
 
       <section className="hub-grid">
-        <div className="hub-card mymy-card">
+        <div className="hub-card mymy-card"><span className="module-counter" aria-label="Module 4 of 17">04</span>
           <div className="hub-card-art-wrap">
             <img className="hub-card-art" src={MYMY123_HUB_ART} alt="MyMy123 crowned orange mascot" />
             <span className="card-tag">NEW MODULE</span>
@@ -127,7 +127,7 @@ export default function PacinGameHub() {
           </button>
         </div>
 
-        <div className="hub-card chess-card">
+        <div className="hub-card chess-card"><span className="module-counter" aria-label="Module 17 of 17">17</span>
           <div className="hub-card-art-wrap hub-card-art-wrap-chess">
             <img className="hub-card-art hub-card-art-chess" src={PACICHESS_LOGO} alt="PacingChess" />
             <span className="card-tag">MULTIPLIER & AI</span>
@@ -143,7 +143,7 @@ export default function PacinGameHub() {
           </button>
         </div>
 
-        <div className="hub-card toronto-card">
+        <div className="hub-card toronto-card"><span className="module-counter" aria-label="Module 13 of 17">13</span>
           <div className="hub-card-art-wrap hub-card-art-wrap-poly">
             <img className="hub-card-art" src={PACINPOLY_HUB_ART} alt="PacinPoly geometric orange mascot" />
             <span className="card-tag">TORONTO EDITION</span>
@@ -159,7 +159,7 @@ export default function PacinGameHub() {
           </button>
         </div>
 
-        <div className="hub-card grid-card">
+        <div className="hub-card grid-card"><span className="module-counter" aria-label="Module 7 of 17">07</span>
           <div className="hub-card-art-wrap">
             <img className="hub-card-art" src={PACINGRID_LOGO} alt="PacinGrid" />
             <span className="card-tag">MODULE 4</span>
@@ -170,7 +170,7 @@ export default function PacinGameHub() {
           <button type="button" className="hub-launch-btn grid-btn" onClick={() => navigate("/pacingrid")}><Grid3X3 size={18} /> Open PacinGrid <ArrowUpRight size={18} /></button>
         </div>
 
-        <div className="hub-card perimeter-card">
+        <div className="hub-card perimeter-card"><span className="module-counter" aria-label="Module 11 of 17">11</span>
           <div className="hub-card-art-wrap">
             <img className="hub-card-art" src={PACINPERIMETER_LOGO} alt="PacinPerimeter" />
             <span className="card-tag">MODULE 6</span>
@@ -181,7 +181,7 @@ export default function PacinGameHub() {
           <button type="button" className="hub-launch-btn perimeter-btn" onClick={() => navigate("/pacinperimeter")}><Radar size={18} /> Open PacinPerimeter <ArrowUpRight size={18} /></button>
         </div>
 
-        <div className="hub-card pacepoint-card">
+        <div className="hub-card pacepoint-card"><span className="module-counter" aria-label="Module 5 of 17">05</span>
           <div className="hub-card-art-wrap">
             <img className="hub-card-art" src={PACEPOINT_LOGO} alt="PacePoint" />
             <span className="card-tag">MODULE 5</span>
@@ -192,7 +192,7 @@ export default function PacinGameHub() {
           <button type="button" className="hub-launch-btn pacepoint-btn" onClick={() => navigate("/pacepoint")}><CircleDot size={18} /> Open PacePoint <ArrowUpRight size={18} /></button>
         </div>
 
-        <div className="hub-card matching-card">
+        <div className="hub-card matching-card"><span className="module-counter" aria-label="Module 6 of 17">06</span>
           <div className="hub-card-art-wrap">
             <img className="hub-card-art" src={PACINGLEICH_LOGO} alt="PacinGleich logo" />
             <span className="card-tag">NEW MODULE</span>
@@ -203,7 +203,7 @@ export default function PacinGameHub() {
           <button type="button" className="hub-launch-btn matching-btn" onClick={() => navigate("/matching")}><Puzzle size={18} /> Launch PacinGleich <ArrowUpRight size={18} /></button>
         </div>
 
-        <div className="hub-card riposte-hub-card">
+        <div className="hub-card riposte-hub-card"><span className="module-counter" aria-label="Module 16 of 17">16</span>
           <div className="hub-card-art-wrap">
             <img className="hub-card-art" src={PACIN_RIPOSTE_LOGO} alt="PacinRiposte swipe fencing" />
             <span className="card-tag">MODULE 9</span>
@@ -214,7 +214,7 @@ export default function PacinGameHub() {
           <button type="button" className="hub-launch-btn" onClick={() => navigate("/riposte")} style={{ backgroundColor: "#ff6600", color: "#000", fontWeight: "700" }}><Swords size={18} /> Launch PacinRiposte <ArrowUpRight size={18} /></button>
         </div>
 
-        <div className="hub-card pong-hub-card">
+        <div className="hub-card pong-hub-card"><span className="module-counter" aria-label="Module 14 of 17">14</span>
           <div className="hub-card-art-wrap">
             <img className="hub-card-art" src={PACINPONG_LOGO} alt="PacinPong logo" />
             <span className="card-tag">MODULE 10</span>
@@ -225,7 +225,7 @@ export default function PacinGameHub() {
           <button type="button" className="hub-launch-btn" onClick={() => navigate("/pong")} style={{ backgroundColor: "#ff7a18", color: "#050505", fontWeight: "700" }}><CircleDot size={18} /> Launch PacinPong <ArrowUpRight size={18} /></button>
         </div>
 
-        <div className="hub-card grounds-card">
+        <div className="hub-card grounds-card"><span className="module-counter" aria-label="Module 8 of 17">08</span>
           <div className="hub-card-art-wrap">
             <img className="hub-card-art" src={PACINLEAP_LOGO} alt="PacinLeap orange and blue leap mascots" />
             <span className="card-tag">MODULE 11</span>
@@ -236,7 +236,7 @@ export default function PacinGameHub() {
           <button type="button" className="hub-launch-btn grounds-btn" onClick={() => navigate("/grounds")}><Sparkles size={18} /> Launch PacinLeap <ArrowUpRight size={18} /></button>
         </div>
 
-        <div className="hub-card arbitrage-hub-card">
+        <div className="hub-card arbitrage-hub-card"><span className="module-counter" aria-label="Module 1 of 17">01</span>
           <div className="hub-card-art-wrap"><img className="hub-card-art" src={PACIN_GROUNDS_ARBITRAGE_LOGO} alt="PacinGrounds" /><span className="card-tag">NODE 13</span></div>
           <div className="hub-card-header"><span className="card-kicker">GTA MARKET SURVIVAL</span><TrendingUp size={24} color="#ff6600" /></div>
           <h2>PacinGrounds</h2>
@@ -244,7 +244,7 @@ export default function PacinGameHub() {
           <button type="button" className="hub-launch-btn" onClick={() => navigate("/arbitrage")} style={{ backgroundColor: "#ff6600", color: "#000", fontWeight: "700" }}><TrendingUp size={18} /> Launch PacinGrounds <ArrowUpRight size={18} /></button>
         </div>
 
-        <div className="hub-card presidents-hub-card">
+        <div className="hub-card presidents-hub-card"><span className="module-counter" aria-label="Module 15 of 17">15</span>
           <div className="hub-card-art-wrap"><img className="hub-card-art" src={PACINPRESIDENTS_LOGO} alt="PacinPresidents Sovereign Hierarchy" /><span className="card-tag">MODULE 12</span></div>
           <div className="hub-card-header"><span className="card-kicker">SOVEREIGN CARD HIERARCHY</span><Crown size={24} color="#f59e0b" /></div>
           <h2>PacinPresidents</h2>
@@ -252,7 +252,7 @@ export default function PacinGameHub() {
           <button type="button" className="hub-launch-btn" onClick={() => navigate("/presidents")} style={{ backgroundColor: "#f59e0b", color: "#111827", fontWeight: "700" }}><Crown size={18} /> Launch PacinPresidents <ArrowUpRight size={18} /></button>
         </div>
 
-        <div className="hub-card poker-hub-card">
+        <div className="hub-card poker-hub-card"><span className="module-counter" aria-label="Module 12 of 17">12</span>
           <div className="hub-card-art-wrap"><img className="hub-card-art" src={PACINPOKER_LOGO} alt="PacinPoker Kinetic Capital Management" /><span className="card-tag">MODULE 13</span></div>
           <div className="hub-card-header"><span className="card-kicker">PLAY-MONEY TRAINING TABLE</span><Coins size={24} color="#f59e0b" /></div>
           <h2>PacinPoker</h2>
@@ -260,7 +260,7 @@ export default function PacinGameHub() {
           <button type="button" className="hub-launch-btn" onClick={() => navigate("/poker")} style={{ backgroundColor: "#f59e0b", color: "#111827", fontWeight: "700" }}><Coins size={18} /> Launch PacinPoker <ArrowUpRight size={18} /></button>
         </div>
 
-        <div className="hub-card progress-hub-card">
+        <div className="hub-card progress-hub-card"><span className="module-counter" aria-label="Module 3 of 17">03</span>
           <div className="hub-card-art-wrap"><div className="progress-hub-art"><Activity size={42} /></div><span className="card-tag">AAR DASHBOARD</span></div>
           <div className="hub-card-header"><span className="card-kicker">TIMELOG & VALIDATION</span><Activity size={24} color="#16a34a" /></div>
           <h2>Kinetic Progress Report</h2>
@@ -268,7 +268,7 @@ export default function PacinGameHub() {
           <button type="button" className="hub-launch-btn" onClick={() => navigate("/progress")} style={{ backgroundColor: "#16a34a", color: "#06120a", fontWeight: "700" }}><Activity size={18} /> Open Progress Report <ArrowUpRight size={18} /></button>
         </div>
 
-        <div className="hub-card path-hub-card">
+        <div className="hub-card path-hub-card"><span className="module-counter" aria-label="Module 10 of 17">10</span>
           <div className="hub-card-art-wrap"><img className="hub-card-art" src={PACINPATH_LOGO} alt="PacinPath kinetic maze" /><span className="card-tag">MODULE 16</span></div>
           <div className="hub-card-header"><span className="card-kicker">KINETIC MAZE / GTA NODE</span><Zap size={24} color="#ff6f31" /></div>
           <h2>PacinPath</h2>
@@ -276,7 +276,7 @@ export default function PacinGameHub() {
           <button type="button" className="hub-launch-btn" onClick={() => navigate("/path")} style={{ backgroundColor: "#ff6f31", color: "#050505", fontWeight: "700" }}><Zap size={18} /> Launch PacinPath <ArrowUpRight size={18} /></button>
         </div>
 
-        <div className="hub-card patch-hub-card">
+        <div className="hub-card patch-hub-card"><span className="module-counter" aria-label="Module 9 of 17">09</span>
           <div className="hub-card-art-wrap"><img className="hub-card-art" src={PACINPATCH_LOGO} alt="PacinPatch Alignment Grid" /><span className="card-tag">NODE 17</span></div>
           <div className="hub-card-header"><span className="card-kicker">TRUTH PERIMETER / 4-4-4</span><CircleDot size={24} color="#06b6d4" /></div>
           <h2>PacinPatch</h2>
@@ -284,7 +284,7 @@ export default function PacinGameHub() {
           <button type="button" className="hub-launch-btn" onClick={() => navigate("/patch")} style={{ backgroundColor: "#06b6d4", color: "#031318", fontWeight: "700" }}><CircleDot size={18} /> Launch PacinPatch <ArrowUpRight size={18} /></button>
         </div>
 
-        <div className="hub-card oracle-card">
+        <div className="hub-card oracle-card"><span className="module-counter" aria-label="Module 2 of 17">02</span>
           <div className="hub-card-art-wrap">
             <img className="hub-card-art" src={KINETIC_ORACLE_ART} alt="The Kinetic Oracle" />
             <span className="card-tag">NEW ORACLE NODE</span>

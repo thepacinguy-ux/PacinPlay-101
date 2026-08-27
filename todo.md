@@ -649,3 +649,7 @@
 - [x] Add PacinPatch begin/end controls, visual timer, progress bar, and optional begin/end voice cues.
 - [x] Run the full regression suite, TypeScript checks, production build, and responsive screenshots.
 - [x] Save and deliver the final checkpoint.
+
+## Hub Module Counter Boxes
+- [x] Add visible, appropriately numbered counter boxes to every PacinGame module card while preserving alphabetical module order.
+- [x] Verify counter-box readability on mobile and desktop hub layouts, then run checks and save a checkpoint.
