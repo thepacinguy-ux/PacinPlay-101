@@ -12,11 +12,16 @@ export default function PacinPatch() {
   const [session, setSession] = useState<"idle" | "active" | "ended">("idle");
   const [muted, setMuted] = useState(false);
   const touchStart = useRef({ x: 0, y: 0 });
+  const voicePhaseRef = useRef(-1);
 
   const speak = (message: string) => {
-    if (muted || typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    if (muted || typeof window === "undefined" || !("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") return;
     window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(new SpeechSynthesisUtterance(message));
+    const utterance = new SpeechSynthesisUtterance(message);
+    utterance.volume = 0.28;
+    utterance.rate = 0.82;
+    utterance.pitch = 0.92;
+    window.speechSynthesis.speak(utterance);
   };
 
   const lock = (id: PacinPatchQuadrantId, label: string) => {
@@ -37,6 +42,7 @@ export default function PacinPatch() {
   };
 
   const reset = () => {
+    voicePhaseRef.current = -1;
     setSession("idle");
     setState(resetPacinPatch());
     setNow(Date.now());
@@ -89,8 +95,29 @@ export default function PacinPatch() {
   const remainingSeconds = breathing ? Math.max(0, 16 - Math.floor((breathingElapsed % 16000) / 1000)) : 16;
   const breathingLabel = breathing ? getPacinPatchBreathingLabel(breathingElapsed) : session === "ended" ? "SESSION ENDED" : "READY WHEN ALIGNED";
 
+  useEffect(() => {
+    if (muted) window.speechSynthesis?.cancel();
+  }, [muted]);
+
+  useEffect(() => () => {
+    window.speechSynthesis?.cancel();
+  }, []);
+
+  useEffect(() => {
+    if (!breathing) {
+      voicePhaseRef.current = -1;
+      return;
+    }
+    if (muted) return;
+    const phase = Math.floor((breathingElapsed % 16000) / 4000);
+    if (phase === voicePhaseRef.current) return;
+    voicePhaseRef.current = phase;
+    speak(["Breathe in", "Hold", "Breathe out", "Hold"][phase] ?? "Breathe");
+  }, [breathing, breathingElapsed, muted]);
+
   return (
     <main className="patch-shell">
+      <div className="patch-cosmos" aria-hidden="true"><span className="patch-star patch-star-a" /><span className="patch-star patch-star-b" /><span className="patch-star patch-star-c" /><span className="patch-star patch-star-d" /><span className="patch-star patch-star-e" /><span className="patch-star patch-star-f" /><span className="patch-star patch-star-g" /><span className="patch-star patch-star-h" /></div>
       <header className="patch-topbar">
         <Link href="/" className="patch-back"><ArrowLeft size={16} /> Hub</Link>
         <div className="patch-brand"><img src={PACINPATCH_LOGO} alt="PacinPatch" /><div><strong>PACIN<span>PATCH</span></strong><small>NODE 17 / THE ALIGNMENT GRID</small></div></div>

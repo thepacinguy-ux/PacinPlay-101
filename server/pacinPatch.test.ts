@@ -1,5 +1,8 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { beginPacinPatchBreathing, countLockedPacinPatchQuadrants, createPacinPatchState, getPacinPatchBreathingLabel, isPacinPatchComplete, lockPacinPatchQuadrant, resetPacinPatch } from "@shared/pacinPatch";
+
+const patchSource = readFileSync(new URL("../client/src/pages/PacinPatch.tsx", import.meta.url), "utf8");
 
 describe("PacinPatch Alignment Grid", () => {
   it("starts with four unlocked sectors and standby state", () => {
@@ -51,5 +54,12 @@ describe("PacinPatch Alignment Grid", () => {
     state = lockPacinPatchQuadrant(state, 1, "DREAM / DESIRE");
     expect(resetPacinPatch()).toEqual(createPacinPatchState());
     expect(countLockedPacinPatchQuadrants(state)).toBe(1);
+  });
+
+  it("keeps the soft breathing cue sequence and calming cosmos layer in the UI contract", () => {
+    expect(patchSource).toContain("[\"Breathe in\", \"Hold\", \"Breathe out\", \"Hold\"]");
+    expect(patchSource).toContain("muted");
+    expect(patchSource).toContain("patch-cosmos");
+    expect(patchSource).toContain("patch-star");
   });
 });

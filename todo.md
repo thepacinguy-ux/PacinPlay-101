@@ -653,3 +653,8 @@
 ## Hub Module Counter Boxes
 - [x] Add visible, appropriately numbered counter boxes to every PacinGame module card while preserving alphabetical module order.
 - [x] Verify counter-box readability on mobile and desktop hub layouts, then run checks and save a checkpoint.
+
+## PacinPatch Calm Guidance Layer
+- [x] Add softly spoken, synchronized inhale, hold, and exhale commands during the active 4-4-4 cycle, respecting the existing mute control.
+- [x] Add a lightweight slow cosmos-underwater background with tiny stars, gentle drift, and reduced-motion fallback.
+- [x] Add regression coverage and verify responsive accessibility, then save a checkpoint.
