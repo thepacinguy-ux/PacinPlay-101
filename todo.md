@@ -658,3 +658,8 @@
 - [x] Add softly spoken, synchronized inhale, hold, and exhale commands during the active 4-4-4 cycle, respecting the existing mute control.
 - [x] Add a lightweight slow cosmos-underwater background with tiny stars, gentle drift, and reduced-motion fallback.
 - [x] Add regression coverage and verify responsive accessibility, then save a checkpoint.
+
+## PacinGrounds Caribbean Hub Module
+- [x] Integrate the supplied Cricket, Dominoes, and Ludo blueprint as a new offline-ready PacinGame module.
+- [x] Resolve the visible-name and route conflict with the existing PacinGrounds GTA module before implementation.
+- [x] Add the supplied 93120 artwork through managed project storage and verify responsive gameplay, tests, and build.
