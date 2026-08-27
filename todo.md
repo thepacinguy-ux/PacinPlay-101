@@ -680,3 +680,9 @@
 - [x] Add Focus-mode Begin/End controls, male-voice instruction settings, expanding/contracting breathing dots, and hide the other graphic while Focus mode is active.
 - [x] Add variable-volume moving-star ambience and an end-session celebration sound with mute support.
 - [x] Add a cautious, non-diagnostic time-spent practice report with neurocognitive context and validation coverage.
+
+## PacingRounds Four-Player Dominoes Replacement
+- [x] Replace the current Caribbean Kinetic Chain flow with the supplied four-player 28-tile Dominoes rules.
+- [x] Add highest-double opening, chain placement, active-hand selection, pass enforcement, blocked-game winner handling, and four player hand display.
+- [x] Add Classic/Ice/Gold/Rose tile themes and offline-safe local save/restore behavior.
+- [x] Add deterministic engine tests, responsive verification, and publish the update.

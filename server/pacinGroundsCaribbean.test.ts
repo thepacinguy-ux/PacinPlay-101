@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { advanceCricket, createCaribbeanState, playDominoTile, resolveCricket, rollLudo, startCaribbeanProtocol, startCricketDelivery, tickDomino } from "@shared/pacinGroundsCaribbean";
+import { advanceCricket, createCaribbeanState, getDominoValidMoves, passDominoTurn, playDominoTile, resolveCricket, rollLudo, startCaribbeanProtocol, startCricketDelivery } from "@shared/pacinGroundsCaribbean";
 
 describe("PacinGrounds Caribbean Hub", () => {
   it("starts with shared capital and three available protocols", () => {
     const state = createCaribbeanState();
     expect(state.capital).toBe(50);
     expect(state.protocol).toBe("menu");
-    expect(state.domino.hands).toHaveLength(3);
-    expect(state.domino.hands[0]).toHaveLength(5);
+    expect(state.domino.hands).toHaveLength(4);
+    expect(state.domino.hands[0].length).toBeGreaterThanOrEqual(5);
     expect(state.ludo.saboteurPositions).toHaveLength(4);
   });
 
@@ -25,13 +25,15 @@ describe("PacinGrounds Caribbean Hub", () => {
     expect(resolveCricket(state, true).capital).toBe(56);
   });
 
-  it("returns a matching domino result and times out safely", () => {
+  it("opens the chain and advances a blocked player with pass logic", () => {
     const started = startCaribbeanProtocol(createCaribbeanState(), "domino");
-    expect(playDominoTile(started, 0, 0, "left").capital).toBe(40);
-    let state = started;
-    for (let index = 0; index < 7; index += 1) state = tickDomino(state);
-    expect(state.domino.outcome).toBe("failure");
-    expect(state.capital).toBe(40);
+    const passed = passDominoTurn(started);
+    const moves = getDominoValidMoves(passed.domino);
+    expect(moves.length).toBeGreaterThan(0);
+    const played = playDominoTile(passed, passed.domino.turn, moves[0].index, moves[0].side);
+    expect(played.capital).toBe(40);
+    expect(played.domino.chain).toHaveLength(2);
+    expect(played.domino.turn).toBe((passed.domino.turn + 1) % 4);
   });
 
   it("removes a Ludo saboteur when the operator lands on it", () => {
