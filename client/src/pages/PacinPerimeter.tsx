@@ -1,56 +1,51 @@
-import { useMemo, useState } from "react";
-import { ArrowLeft, Crosshair, RotateCcw, Radar } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ArrowLeft, Crosshair, Volume2, VolumeX, RotateCcw, Radar, ShieldCheck, Target } from "lucide-react";
 import { useLocation } from "wouter";
 import ProductionCredit from "@/components/ProductionCredit";
-import { getPerimeterHardwareCells } from "@shared/miniGames";
+import { PACINPERIMETER_LOGO } from "@/const";
+import { PERIMETER_ASSETS, PERIMETER_SIZE, beginPerimeterBattle, canPlacePerimeterAsset, countPerimeterCells, createPerimeterState, executePerimeterAiStrike, isPerimeterSetupComplete, isPerimeterTerminal, perimeterCoordinate, placePerimeterAsset, selectPerimeterAsset, strikePerimeterTarget, togglePerimeterOrientation, type PerimeterCell, type PerimeterState } from "@shared/pacinPerimeter";
 
-const LOGO = "/manus-storage/pacinperimeter-logo_43d0db4f.jpg";
-const GRID_SIZE = 10;
-const SHIPS = [
-  { name: "Master Command Center", size: 5 },
-  { name: "6-Panel Solar Array", size: 4 },
-  { name: "Sony Full-Frame Camera", size: 3 },
-  { name: "DJ Moving Head Light", size: 3 },
-  { name: "RC Tamiya Car", size: 2 },
-];
+function Cell({ value, phase, onClick, label }: { value: PerimeterCell; phase: PerimeterState["phase"]; onClick?: () => void; label: string }) {
+  const stateClass = value === 3 ? "hit" : value === 2 ? "miss" : value === 1 ? "asset" : "fog";
+  return <button type="button" className={`perimeter-cell cell-${stateClass}`} onClick={onClick} disabled={!onClick || isPerimeterTerminal({ phase } as PerimeterState)} aria-label={`${label} ${stateClass}`}>{value === 3 ? "×" : value === 2 ? "○" : value === 1 && phase === "setup" ? "•" : ""}</button>;
+}
 
-type Shot = "Fog" | "Miss" | "Hit";
+function Grid({ grid, phase, target, onCell }: { grid: PerimeterCell[][]; phase: PerimeterState["phase"]; target?: boolean; onCell?: (row: number, col: number) => void }) {
+  return <div className={`perimeter-board ${target ? "target-board" : "operator-board"}`} aria-label={target ? "PacinPerimeter Target Grid" : "PacinPerimeter Operator Grid"}>{grid.map((row, rowIndex) => row.map((cell, colIndex) => <Cell key={`${rowIndex}-${colIndex}`} value={cell} phase={phase} onClick={target && onCell ? () => onCell(rowIndex, colIndex) : undefined} label={`${target ? "Target" : "Operator"} ${perimeterCoordinate(rowIndex, colIndex)}`} />))}</div>;
+}
 
 export default function PacinPerimeter() {
   const [, navigate] = useLocation();
-  const hardware = useMemo(() => getPerimeterHardwareCells(), []);
-  const [shots, setShots] = useState<Shot[]>(() => Array(100).fill("Fog"));
-  const [hits, setHits] = useState(0);
-  const [message, setMessage] = useState("Select a fogged coordinate to execute a kinetic strike.");
+  const [state, setState] = useState<PerimeterState>(() => createPerimeterState());
+  const [muted, setMuted] = useState(false);
+  const [aiPending, setAiPending] = useState(false);
 
-  const executeCoordinates = (index: number) => {
-    if (shots[index] !== "Fog" || hits === 17) return;
-    const next = [...shots];
-    const isHit = hardware.has(index);
-    next[index] = isHit ? "Hit" : "Miss";
-    setShots(next);
-    if (isHit) {
-      const nextHits = hits + 1;
-      setHits(nextHits);
-      setMessage(nextHits === 17 ? "All enemy hardware neutralized. Perimeter secured." : `Kinetic strike confirmed at coordinate ${index + 1}.`);
-    } else setMessage(`Strike failed at coordinate ${index + 1}. Lost in the sludge.`);
-  };
+  const speak = (text: string) => { if (!muted && typeof window !== "undefined" && "speechSynthesis" in window) { window.speechSynthesis.cancel(); window.speechSynthesis.speak(new SpeechSynthesisUtterance(text)); } };
+  const update = (next: PerimeterState, voice?: string) => { setState(next); if (voice) speak(voice); };
 
-  const reset = () => {
-    setShots(Array(100).fill("Fog"));
-    setHits(0);
-    setMessage("Select a fogged coordinate to execute a kinetic strike.");
-  };
+  useEffect(() => () => { if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel(); }, []);
+  useEffect(() => {
+    if (state.phase !== "battle" || state.turn !== "saboteur") return;
+    setAiPending(true);
+    const timer = window.setTimeout(() => { setState((current) => executePerimeterAiStrike(current)); setAiPending(false); }, 850);
+    return () => window.clearTimeout(timer);
+  }, [state.phase, state.turn]);
 
-  return (
-    <main className="mini-game-shell pacin-perimeter-shell">
-      <header className="mini-game-topbar"><button type="button" className="mini-back-btn" onClick={() => navigate("/")}><ArrowLeft size={17} /> PacinGame</button><img className="mini-game-logo" src={LOGO} alt="PacinPerimeter" /><span className="mini-game-badge">OFFLINE READY</span></header>
-      <section className="mini-game-hero"><span className="mini-game-kicker"><Radar size={15} /> MODULE 6 · FOG OF WAR</span><h1>PacinPerimeter <span>10×10</span></h1><p>Locate hidden hardware across the blind perimeter. Use macro vision to secure all 17 occupied nodes.</p></section>
-      <section className="perimeter-layout">
-        <div className="perimeter-panel"><div className="perimeter-status"><span>{message}</span><b>{hits} / 17 HITS</b></div><div className="perimeter-board" aria-label="PacinPerimeter radar grid">{shots.map((shot, index) => <button key={index} type="button" className={`perimeter-cell cell-${shot.toLowerCase()}`} onClick={() => executeCoordinates(index)} aria-label={`Radar coordinate ${index + 1} ${shot}`}>{shot === "Hit" ? "×" : shot === "Miss" ? "•" : ""}</button>)}</div><div className="mini-game-actions"><button type="button" className="mini-primary-btn" onClick={reset}><RotateCcw size={16} /> Reset perimeter</button></div></div>
-        <aside className="mini-game-rules"><span className="rules-label">HARDWARE ASSETS</span><h2>Read the blind perimeter.</h2><p>Each strike reveals a Hit or Miss. The asset field contains 17 occupied nodes across five hidden hardware assets.</p>{SHIPS.map((ship) => <div key={ship.name} className="ship-row"><span><Crosshair size={14} /> {ship.name}</span><b>{ship.size}</b></div>)}</aside>
-      </section>
-      <ProductionCredit />
-    </main>
-  );
+  const placeAsset = (row: number, col: number) => update(placePerimeterAsset(state, row, col), "Asset placement updated.");
+  const strike = (row: number, col: number) => { if (state.turn !== "operator") return; const next = strikePerimeterTarget(state, row, col); update(next, next.hits > state.hits ? "Hit." : "Miss."); };
+  const startBattle = () => update(beginPerimeterBattle(state), "Kinetic phase active. Strike the target grid.");
+  const reset = () => { setAiPending(false); update(createPerimeterState()); };
+  const setupComplete = isPerimeterSetupComplete(state);
+  const terminal = state.phase === "operator_win" ? "PERIMETER SECURED" : state.phase === "saboteur_win" ? "OPERATOR GRID COMPROMISED" : state.phase === "battle" ? "OPERATOR INITIATIVE" : setupComplete ? "KINETIC READY" : "SETUP REQUIRED";
+
+  return <main className={`mini-game-shell pacin-perimeter-shell ${state.phase}-phase`}>
+    <header className="mini-game-topbar"><button type="button" className="mini-back-btn" onClick={() => navigate("/")}><ArrowLeft size={17} /> PacinGame</button><img className="mini-game-logo" src={PACINPERIMETER_LOGO} alt="PacinPerimeter" /><span className="mini-game-badge">OFFLINE READY</span><button type="button" className="perimeter-sound-btn" onClick={() => setMuted((value) => !value)} aria-label={muted ? "Enable auditory feedback" : "Mute auditory feedback"}>{muted ? <VolumeX size={16} /> : <Volume2 size={16} />}</button></header>
+    <section className="mini-game-hero"><span className="mini-game-kicker"><Radar size={15} /> MODULE 6 · BLIND GRID</span><h1>PacinPerimeter <span>TACTICAL STRIKE</span></h1><p>Deploy the five hardware assets, synchronize both 10×10 matrices, and clear the enemy perimeter through deliberate coordinate strikes.</p></section>
+    <section className="perimeter-status-bar"><div><span>STATUS</span><strong>{terminal}</strong></div><div><span>{state.phase === "setup" ? "ASSETS LOCKED" : "TARGET NODES"}</span><strong>{state.phase === "setup" ? `${state.operatorAssets.filter((asset) => asset.placed).length} / 5` : `${state.hits} / 17`}</strong></div><div><span>STRIKE RECORD</span><strong>{state.hits}H · {state.misses}M</strong></div></section>
+    {state.phase === "setup" && <section className="perimeter-setup-panel"><div><span className="rules-label">ASSET DEPLOYMENT PERIMETER</span><h2>Lock your hardware grid.</h2><p>Tap an open coordinate to place the selected asset. Rotate the orientation before each placement.</p></div><div className="perimeter-asset-controls">{state.operatorAssets.map((asset) => <button key={asset.key} type="button" className={`perimeter-asset-btn ${asset.placed ? "placed" : ""} ${state.selectedAsset === asset.key ? "selected" : ""}`} onClick={() => update(selectPerimeterAsset(state, asset.key))} disabled={asset.placed}><b>{asset.key}</b><span>{asset.name}</span><small>{asset.placed ? "LOCKED" : `${asset.size} NODES`}</small></button>)}</div><div className="perimeter-setup-actions"><button type="button" className="mini-secondary-btn" onClick={() => update(togglePerimeterOrientation(state))}>Orientation: {state.orientation}</button><button type="button" className="mini-primary-btn" onClick={startBattle} disabled={!setupComplete}><ShieldCheck size={16} /> Initiate Kinetic Phase</button></div></section>}
+    <section className="perimeter-layout"><div className="perimeter-panel"><div className="perimeter-grid-heading"><div><span className="rules-label">TARGET GRID</span><small>Blind enemy perimeter</small></div>{state.phase === "battle" && <Target size={18} />}</div><Grid grid={state.saboteurGrid} phase={state.phase} target={state.phase !== "setup"} onCell={state.phase === "battle" && state.turn === "operator" && !aiPending ? strike : undefined} /><div className="perimeter-grid-heading operator-heading"><div><span className="rules-label">OPERATOR GRID</span><small>Your deployed hardware</small></div><Crosshair size={18} /></div><Grid grid={state.operatorGrid} phase={state.phase} /></div><aside className="mini-game-rules"><span className="rules-label">TACTICAL READOUT</span><h2>{state.phase === "setup" ? "Deploy before you strike." : "Read the blind perimeter."}</h2><p>{state.message}</p>{PERIMETER_ASSETS.map((asset) => <div key={asset.key} className="ship-row"><span><Crosshair size={14} /> {asset.key} · {asset.name}</span><b>{asset.size}</b></div>)}<div className="perimeter-legend"><span><i className="legend-hit" /> Hit</span><span><i className="legend-miss" /> Miss</span><span><i className="legend-fog" /> Unexplored</span></div></aside></section>
+    <section className="perimeter-log"><div className="log-heading"><span>SYNTHESIZED OPERATOR MATRIX</span><small>{muted ? "AUDITORY FEEDBACK MUTED" : "AUDITORY FEEDBACK ACTIVE"}</small></div>{state.log.map((entry, index) => <p key={`${entry}-${index}`}>{entry}</p>)}{aiPending && <p className="ai-pending">&gt; SABOTEUR STRIKE PROCESSING...</p>}</section>
+    <div className="mini-game-actions"><button type="button" className="mini-primary-btn" onClick={reset}><RotateCcw size={16} /> Reset perimeter</button>{isPerimeterTerminal(state) && <span className="perimeter-outcome">{state.phase === "operator_win" ? "Operational victory. All enemy hardware neutralized." : "Operational defeat. Recalibrate and redeploy."}</span>}</div>
+    <ProductionCredit />
+  </main>;
 }

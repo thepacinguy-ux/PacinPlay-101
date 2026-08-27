@@ -623,3 +623,10 @@
 - [x] Fix Predatory Mode Saboteur pathing with legal-neighbor fallback and no-stuck movement behavior.
 - [x] Replace the loose operator control row with a square directional pad with directional edge buttons.
 - [x] Add regression coverage for Saboteur movement fallback and verify mobile accessibility, tests, production build, and checkpoint.
+
+## PacinPerimeter Tactical Strike Correction
+- [x] Align PacinPerimeter with the supplied dual 10x10 Target Grid and Operator Grid blueprint.
+- [x] Implement the five tactical assets with exact lengths, orientation, collision-safe deployment, and setup completion validation.
+- [x] Implement turn-based strikes with hit/miss states, remaining asset count, delayed AI response, victory/defeat, and reset behavior.
+- [x] Add Synthesized Operator Matrix auditory feedback with a user-controlled mute option and readable terminal log.
+- [x] Verify responsive dual-grid interaction, deterministic rule tests, full regression suite, production build, and checkpoint.
