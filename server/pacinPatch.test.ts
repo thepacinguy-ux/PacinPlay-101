@@ -63,5 +63,11 @@ describe("PacinPatch Alignment Grid", () => {
     expect(patchSource).toContain("patch-star");
     expect(patchSource).toContain("PacinPatch Truth Alignment Focus visual");
     expect(patchSource).toContain("PACINPATCH_TRUTH_FOCUS_ART");
+    expect(patchSource).toContain("sessionDurationMs");
+    expect(patchSource).toContain("patch-focus-controls");
+    expect(patchSource).toContain("patch-breath-dots");
+    expect(patchSource).toContain("patch-report");
+    expect(patchSource).toContain("celebrate");
+    expect(patchSource).toContain("preferredVoice");
   });
 });

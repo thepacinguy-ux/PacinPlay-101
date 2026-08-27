@@ -674,3 +674,9 @@
 - [x] Add the supplied Truth Alignment artwork through managed storage for PacinPatch Focus mode.
 - [x] Add an accessible Focus mode presentation with four Truth quadrants and a clear focus-state indicator.
 - [x] Preserve breathing, voice, mute, offline, reduced-motion, and responsive behavior; add tests and checkpoint the result.
+
+## PacinPatch Realtime Focus Session Upgrade
+- [x] Make the session timer track actual elapsed active time for the full session duration.
+- [x] Add Focus-mode Begin/End controls, male-voice instruction settings, expanding/contracting breathing dots, and hide the other graphic while Focus mode is active.
+- [x] Add variable-volume moving-star ambience and an end-session celebration sound with mute support.
+- [x] Add a cautious, non-diagnostic time-spent practice report with neurocognitive context and validation coverage.

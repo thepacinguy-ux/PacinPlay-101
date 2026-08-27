@@ -12,6 +12,8 @@ export default function PacinPatch() {
   const [session, setSession] = useState<"idle" | "active" | "ended">("idle");
   const [muted, setMuted] = useState(false);
   const [focusMode, setFocusMode] = useState(false);
+  const [sessionStartedAt, setSessionStartedAt] = useState<number | null>(null);
+  const [completedSessionMs, setCompletedSessionMs] = useState(0);
   const touchStart = useRef({ x: 0, y: 0 });
   const voicePhaseRef = useRef(-1);
 
@@ -22,7 +24,32 @@ export default function PacinPatch() {
     utterance.volume = 0.28;
     utterance.rate = 0.82;
     utterance.pitch = 0.92;
+    const preferredVoice = window.speechSynthesis.getVoices().find((voice) => /male|david|alex|daniel|mark|microsoft guy/i.test(`${voice.name} ${voice.voiceURI}`));
+    if (preferredVoice) utterance.voice = preferredVoice;
     window.speechSynthesis.speak(utterance);
+  };
+
+  const celebrate = () => {
+    if (muted || typeof window === "undefined") return;
+    try {
+      const AudioCtor = window.AudioContext || (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!AudioCtor) return;
+      const context = new AudioCtor();
+      [392, 523.25, 659.25, 783.99].forEach((frequency, index) => {
+        const oscillator = context.createOscillator();
+        const gain = context.createGain();
+        const start = context.currentTime + index * 0.11;
+        oscillator.type = "sine";
+        oscillator.frequency.value = frequency;
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(0.075, start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.22);
+        oscillator.connect(gain).connect(context.destination);
+        oscillator.start(start);
+        oscillator.stop(start + 0.25);
+      });
+      window.setTimeout(() => context.close().catch(() => undefined), 900);
+    } catch { /* optional browser audio */ }
   };
 
   const lock = (id: PacinPatchQuadrantId, label: string) => {
@@ -32,19 +59,27 @@ export default function PacinPatch() {
 
   const startSession = () => {
     if (session === "active") return;
+    const startedAt = Date.now();
     setSession("active");
-    speak("Begin");
+    setSessionStartedAt(startedAt);
+    setCompletedSessionMs(0);
+    speak("Begin. Breathe slowly and bring your attention to the alignment grid.");
   };
 
   const endSession = () => {
     if (session !== "active") return;
+    const duration = sessionStartedAt ? Math.max(0, Date.now() - sessionStartedAt) : 0;
+    setCompletedSessionMs(duration);
     setSession("ended");
-    speak("This session has ended");
+    speak("This session has ended. Notice what you are doing well.");
+    celebrate();
   };
 
   const reset = () => {
     voicePhaseRef.current = -1;
     setSession("idle");
+    setSessionStartedAt(null);
+    setCompletedSessionMs(0);
     setState(resetPacinPatch());
     setNow(Date.now());
   };
@@ -56,10 +91,10 @@ export default function PacinPatch() {
   }, [session, state.isFullyLocked, state.breathingStartedAt]);
 
   useEffect(() => {
-    if (session !== "active" || !state.breathingStartedAt) return;
+    if (session !== "active") return;
     const timer = window.setInterval(() => setNow(Date.now()), 250);
     return () => window.clearInterval(timer);
-  }, [session, state.breathingStartedAt]);
+  }, [session]);
 
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
@@ -93,8 +128,15 @@ export default function PacinPatch() {
   const breathing = session === "active" && isPacinPatchBreathing(state);
   const breathingElapsed = breathing ? Math.max(0, now - (state.breathingStartedAt ?? now)) : 0;
   const cycleProgress = breathing ? Math.min(100, ((breathingElapsed % 16000) / 16000) * 100) : (lockedCount / 4) * 100;
-  const remainingSeconds = breathing ? Math.max(0, 16 - Math.floor((breathingElapsed % 16000) / 1000)) : 16;
+  const sessionDurationMs = session === "ended" ? completedSessionMs : session === "active" && sessionStartedAt ? Math.max(0, now - sessionStartedAt) : 0;
+  const sessionSeconds = Math.floor(sessionDurationMs / 1000);
+  const sessionTimeLabel = `${String(Math.floor(sessionSeconds / 60)).padStart(2, "0")}:${String(sessionSeconds % 60).padStart(2, "0")}`;
+  const breathingPhase = breathing ? Math.floor((breathingElapsed % 16000) / 4000) : -1;
+  const phaseProgress = breathing ? (breathingElapsed % 4000) / 4000 : 0;
+  const breathScale = breathingPhase === 0 ? 0.72 + phaseProgress * 0.53 : breathingPhase === 1 ? 1.25 : breathingPhase === 2 ? 1.25 - phaseProgress * 0.53 : 0.72;
   const breathingLabel = breathing ? getPacinPatchBreathingLabel(breathingElapsed) : session === "ended" ? "SESSION ENDED" : "READY WHEN ALIGNED";
+  const reportMinutes = Math.floor(sessionDurationMs / 60000);
+  const reportSeconds = sessionSeconds % 60;
 
   useEffect(() => {
     if (muted) window.speechSynthesis?.cancel();
@@ -117,8 +159,8 @@ export default function PacinPatch() {
   }, [breathing, breathingElapsed, muted]);
 
   return (
-    <main className="patch-shell">
-      <div className="patch-cosmos" aria-hidden="true"><span className="patch-star patch-star-a" /><span className="patch-star patch-star-b" /><span className="patch-star patch-star-c" /><span className="patch-star patch-star-d" /><span className="patch-star patch-star-e" /><span className="patch-star patch-star-f" /><span className="patch-star patch-star-g" /><span className="patch-star patch-star-h" /></div>
+    <main className={`patch-shell ${focusMode ? "patch-focus-mode" : ""}`}>
+      {!focusMode && <div className="patch-cosmos" aria-hidden="true"><span className="patch-star patch-star-a" /><span className="patch-star patch-star-b" /><span className="patch-star patch-star-c" /><span className="patch-star patch-star-d" /><span className="patch-star patch-star-e" /><span className="patch-star patch-star-f" /><span className="patch-star patch-star-g" /><span className="patch-star patch-star-h" /></div>}
       <header className="patch-topbar">
         <Link href="/" className="patch-back"><ArrowLeft size={16} /> Hub</Link>
         <div className="patch-brand"><img src={PACINPATCH_LOGO} alt="PacinPatch" /><div><strong>PACIN<span>PATCH</span></strong><small>NODE 17 / THE ALIGNMENT GRID</small></div></div>
@@ -132,14 +174,14 @@ export default function PacinPatch() {
         <button type="button" className={`patch-focus-toggle ${focusMode ? "active" : ""}`} onClick={() => setFocusMode((value) => !value)} aria-pressed={focusMode}><Focus size={15} /> {focusMode ? "Exit Focus mode" : "Enter Focus mode"}</button>
       </section>
 
-      <section className="patch-status" aria-live="polite"><div className="patch-session-meter"><span>SESSION TIMER</span><strong>{String(Math.floor(remainingSeconds / 60)).padStart(2, "0")}:{String(remainingSeconds % 60).padStart(2, "0")}</strong><div className="patch-progress-track" role="progressbar" aria-label="PacinPatch session progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(cycleProgress)}><span style={{ width: `${cycleProgress}%` }} /></div></div>
+      <section className="patch-status" aria-live="polite"><div className="patch-session-meter"><span>SESSION TIMER</span><strong>{sessionTimeLabel}</strong><div className="patch-progress-track" role="progressbar" aria-label="PacinPatch session progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(cycleProgress)}><span style={{ width: `${cycleProgress}%` }} /></div></div>
         <div><span>SECTORS SECURED</span><strong>{lockedCount} / 4</strong></div>
         <div><span>CORE STATUS</span><strong className={breathing ? "active" : ""}>{breathing ? "IGNITED" : state.isFullyLocked ? "ARMING" : "STANDBY"}</strong></div>
         <div><span>BREATH CYCLE</span><strong>{breathingLabel}</strong></div>
       </section>
 
-      {focusMode && <section className="patch-focus-visual" aria-label="PacinPatch Truth Alignment Focus visual"><img src={PACINPATCH_TRUTH_FOCUS_ART} alt="Truth Alignment Grid with Dream, Positive, Now, and Real quadrants" /><div className="patch-focus-overlay"><span>FOCUS MODE</span><strong>TRUTH ALIGNMENT</strong><small>{breathing ? breathingLabel : "Quiet the perimeter. Hold one point of attention."}</small></div></section>}
-      <section className="patch-stage-wrap"><button type="button" className="patch-side-control patch-start-control" onClick={startSession} disabled={session === "active"} aria-label="Begin PacinPatch session"><Play size={16} /> Begin</button><button type="button" className="patch-side-control patch-end-control" onClick={endSession} disabled={session !== "active"} aria-label="End PacinPatch session"><Square size={15} /> End</button>
+      {focusMode && <section className="patch-focus-visual" aria-label="PacinPatch Truth Alignment Focus visual"><img src={PACINPATCH_TRUTH_FOCUS_ART} alt="Truth Alignment Grid with Dream, Positive, Now, and Real quadrants" /><div className="patch-focus-overlay"><span>FOCUS MODE</span><strong>TRUTH ALIGNMENT</strong><small>{breathing ? breathingLabel : "Quiet the perimeter. Hold one point of attention."}</small><div className="patch-breath-dots" aria-label={breathing ? `${breathingLabel} breathing phase` : "Breathing guide ready"}>{[0, 1, 2, 3].map((dot) => <span key={dot} className={breathingPhase === dot ? "active" : ""} style={{ transform: breathingPhase === dot ? `scale(${breathScale})` : "scale(.72)" }} />)}</div></div><div className="patch-focus-controls"><button type="button" className="patch-side-control patch-start-control" onClick={startSession} disabled={session === "active"} aria-label="Begin PacinPatch Focus session"><Play size={16} /> Begin</button><button type="button" className="patch-side-control patch-end-control" onClick={endSession} disabled={session !== "active"} aria-label="End PacinPatch Focus session"><Square size={15} /> End</button></div></section>}
+      {!focusMode && <section className="patch-stage-wrap"><button type="button" className="patch-side-control patch-start-control" onClick={startSession} disabled={session === "active"} aria-label="Begin PacinPatch session"><Play size={16} /> Begin</button><button type="button" className="patch-side-control patch-end-control" onClick={endSession} disabled={session !== "active"} aria-label="End PacinPatch session"><Square size={15} /> End</button>
         <div className="patch-terminal" aria-live="polite">&gt; {state.log}</div>
                   <div className={`patch-container ${breathing ? "is-breathing" : ""} ${session !== "active" ? "is-paused" : ""}`} onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd} role="group" aria-label="PacinPatch Alignment Grid">
           <span className="patch-truth patch-truth-top">TRUTH</span><span className="patch-truth patch-truth-bottom">TRUTH</span><span className="patch-truth patch-truth-left">TRUTH</span><span className="patch-truth patch-truth-right">TRUTH</span>
@@ -152,9 +194,10 @@ export default function PacinPatch() {
           })}
           <div className="patch-core" aria-hidden="true" />
         </div>
-      </section>
+      </section>}
 
       <section className="patch-instructions"><div><Wind size={16} /> {breathing ? "Follow the 4-4-4 rhythm: inhale, hold, exhale, hold." : session === "ended" ? "Session ended. Reset to run another alignment." : session === "idle" ? "Press Begin, then tap all four sectors or use keys 1–4." : "Tap all four sectors or use keys 1–4."}</div><button type="button" onClick={reset}><RotateCcw size={15} /> Reset grid</button></section>
+      {session === "ended" && <section className="patch-report" aria-label="PacinPatch practice report"><div className="patch-report-kicker">PRACTICE REPORT</div><h2>{reportMinutes}m {String(reportSeconds).padStart(2, "0")}s in PacinPatch</h2><p>You practiced sustained attention for the recorded session duration and secured {lockedCount} of 4 alignment sectors. Paced breathing and repeated attention shifts may support short-term calm and focus regulation for some people; this summary is not a medical measurement or diagnosis.</p><div className="patch-report-grid"><div><strong>{lockedCount}/4</strong><span>sectors secured</span></div><div><strong>{breathing ? "active" : "ready"}</strong><span>breathing state</span></div><div><strong>{focusMode ? "focus" : "grid"}</strong><span>presentation used</span></div></div></section>}
       <footer>pacinpatch // brought to you by the creative minds at PacinGuy Productions</footer>
     </main>
   );
