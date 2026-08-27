@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { advanceCricket, createCaribbeanState, playDomino, resolveCricket, rollLudo, startCaribbeanProtocol, startCricketDelivery, tickDomino } from "@shared/pacinGroundsCaribbean";
+import { advanceCricket, createCaribbeanState, playDominoTile, resolveCricket, rollLudo, startCaribbeanProtocol, startCricketDelivery, tickDomino } from "@shared/pacinGroundsCaribbean";
 
 describe("PacinGrounds Caribbean Hub", () => {
   it("starts with shared capital and three available protocols", () => {
     const state = createCaribbeanState();
     expect(state.capital).toBe(50);
     expect(state.protocol).toBe("menu");
-    expect(state.domino.hand).toHaveLength(3);
+    expect(state.domino.hands).toHaveLength(3);
+    expect(state.domino.hands[0]).toHaveLength(5);
     expect(state.ludo.saboteurPositions).toHaveLength(4);
   });
 
@@ -25,11 +26,12 @@ describe("PacinGrounds Caribbean Hub", () => {
   });
 
   it("returns a matching domino result and times out safely", () => {
-    let state = startCaribbeanProtocol(createCaribbeanState(), "domino");
-    expect(playDomino(state, 0).capital).toBe(60);
+    const started = startCaribbeanProtocol(createCaribbeanState(), "domino");
+    expect(playDominoTile(started, 0, 0, "left").capital).toBe(40);
+    let state = started;
     for (let index = 0; index < 7; index += 1) state = tickDomino(state);
     expect(state.domino.outcome).toBe("failure");
-    expect(state.capital).toBe(35);
+    expect(state.capital).toBe(40);
   });
 
   it("removes a Ludo saboteur when the operator lands on it", () => {

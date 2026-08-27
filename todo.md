@@ -663,3 +663,9 @@
 - [x] Integrate the supplied Cricket, Dominoes, and Ludo blueprint as a new offline-ready PacinGame module.
 - [x] Resolve the visible-name and route conflict with the existing PacinGrounds GTA module before implementation.
 - [x] Add the supplied 93120 artwork through managed project storage and verify responsive gameplay, tests, and build.
+
+## Caribbean Kinetic Chain Cutthroat Upgrade
+- [x] Replace the simple domino matching round with the supplied three-player 28-tile 6-Love Cutthroat engine.
+- [x] Add strict end matching, boneyard draws, All Fives scoring, AI turns, round wins, and saboteur streak resets.
+- [x] Add optional locally synthesized Kinetic Chain music with a clear music control and no rich media assets.
+- [x] Add regression coverage and verify the updated offline domino flow before checkpointing.
