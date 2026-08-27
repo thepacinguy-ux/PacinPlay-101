@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type TouchEvent } from "react";
-import { ArrowLeft, CircleDot, Play, RotateCcw, Square, Volume2, VolumeX, Wind } from "lucide-react";
+import { ArrowLeft, CircleDot, Focus, Play, RotateCcw, Square, Volume2, VolumeX, Wind } from "lucide-react";
 import { Link } from "wouter";
-import { PACINPATCH_LOGO } from "@/const";
+import { PACINPATCH_LOGO, PACINPATCH_TRUTH_FOCUS_ART } from "@/const";
 import { PACIN_PATCH_QUADRANTS, beginPacinPatchBreathing, countLockedPacinPatchQuadrants, createPacinPatchState, getPacinPatchBreathingLabel, isPacinPatchBreathing, lockPacinPatchQuadrant, resetPacinPatch, type PacinPatchQuadrantId, type PacinPatchState } from "@shared/pacinPatch";
 
 const QUADRANT_IDS: PacinPatchQuadrantId[] = [1, 2, 3, 4];
@@ -11,6 +11,7 @@ export default function PacinPatch() {
   const [now, setNow] = useState(() => Date.now());
   const [session, setSession] = useState<"idle" | "active" | "ended">("idle");
   const [muted, setMuted] = useState(false);
+  const [focusMode, setFocusMode] = useState(false);
   const touchStart = useRef({ x: 0, y: 0 });
   const voicePhaseRef = useRef(-1);
 
@@ -128,6 +129,7 @@ export default function PacinPatch() {
         <div className="patch-eyebrow"><CircleDot size={14} /> PACINPATCH PROTOCOL</div>
         <h1>Secure the <strong>perimeter.</strong></h1>
         <p>Tap Dream / Desire, Positive, Now, and Real to acknowledge every quadrant inside the boundary of Truth.</p>
+        <button type="button" className={`patch-focus-toggle ${focusMode ? "active" : ""}`} onClick={() => setFocusMode((value) => !value)} aria-pressed={focusMode}><Focus size={15} /> {focusMode ? "Exit Focus mode" : "Enter Focus mode"}</button>
       </section>
 
       <section className="patch-status" aria-live="polite"><div className="patch-session-meter"><span>SESSION TIMER</span><strong>{String(Math.floor(remainingSeconds / 60)).padStart(2, "0")}:{String(remainingSeconds % 60).padStart(2, "0")}</strong><div className="patch-progress-track" role="progressbar" aria-label="PacinPatch session progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(cycleProgress)}><span style={{ width: `${cycleProgress}%` }} /></div></div>
@@ -136,6 +138,7 @@ export default function PacinPatch() {
         <div><span>BREATH CYCLE</span><strong>{breathingLabel}</strong></div>
       </section>
 
+      {focusMode && <section className="patch-focus-visual" aria-label="PacinPatch Truth Alignment Focus visual"><img src={PACINPATCH_TRUTH_FOCUS_ART} alt="Truth Alignment Grid with Dream, Positive, Now, and Real quadrants" /><div className="patch-focus-overlay"><span>FOCUS MODE</span><strong>TRUTH ALIGNMENT</strong><small>{breathing ? breathingLabel : "Quiet the perimeter. Hold one point of attention."}</small></div></section>}
       <section className="patch-stage-wrap"><button type="button" className="patch-side-control patch-start-control" onClick={startSession} disabled={session === "active"} aria-label="Begin PacinPatch session"><Play size={16} /> Begin</button><button type="button" className="patch-side-control patch-end-control" onClick={endSession} disabled={session !== "active"} aria-label="End PacinPatch session"><Square size={15} /> End</button>
         <div className="patch-terminal" aria-live="polite">&gt; {state.log}</div>
                   <div className={`patch-container ${breathing ? "is-breathing" : ""} ${session !== "active" ? "is-paused" : ""}`} onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd} role="group" aria-label="PacinPatch Alignment Grid">

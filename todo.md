@@ -669,3 +669,8 @@
 - [x] Add strict end matching, boneyard draws, All Fives scoring, AI turns, round wins, and saboteur streak resets.
 - [x] Add optional locally synthesized Kinetic Chain music with a clear music control and no rich media assets.
 - [x] Add regression coverage and verify the updated offline domino flow before checkpointing.
+
+## PacinPatch Truth Focus Visual
+- [x] Add the supplied Truth Alignment artwork through managed storage for PacinPatch Focus mode.
+- [x] Add an accessible Focus mode presentation with four Truth quadrants and a clear focus-state indicator.
+- [x] Preserve breathing, voice, mute, offline, reduced-motion, and responsive behavior; add tests and checkpoint the result.

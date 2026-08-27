@@ -81,3 +81,4 @@ export const PACINPOKER_LOGO = "/manus-storage/pacinpoker-logo_e67ab21e.jpg";
 
 export const PACINPATH_LOGO = "/manus-storage/pacinpath-logo_dffbc5f4.jpg";
 export const PACINPATCH_LOGO = "/manus-storage/pacinpatch-logo_34e7d0ba.jpg";
+export const PACINPATCH_TRUTH_FOCUS_ART = "/manus-storage/pacinpatch-truth-focus_4bf8cb15.jpg";

@@ -61,5 +61,7 @@ describe("PacinPatch Alignment Grid", () => {
     expect(patchSource).toContain("muted");
     expect(patchSource).toContain("patch-cosmos");
     expect(patchSource).toContain("patch-star");
+    expect(patchSource).toContain("PacinPatch Truth Alignment Focus visual");
+    expect(patchSource).toContain("PACINPATCH_TRUTH_FOCUS_ART");
   });
 });
