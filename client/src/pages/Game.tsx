@@ -36,9 +36,9 @@ export default function Game() {
   });
   const [boardTheme, setBoardTheme] = useState<BoardThemeId>(() => {
     try {
-      return (readPacingStorage(window.localStorage, "board:theme") as BoardThemeId) ?? "futuristic";
+      return (readPacingStorage(window.localStorage, "board:theme") as BoardThemeId) ?? "traditional";
     } catch {
-      return "futuristic";
+      return "traditional";
     }
   });
 

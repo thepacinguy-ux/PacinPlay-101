@@ -45,6 +45,24 @@ export default function ChessPiece({ type, color, pieceStyle = "solid", classNam
     highlight = light ? "#e7d5b0" : "#4a3728";
     accent = light ? "#8a5a28" : "#e8d5b5";
     strokeWidth = 2.5;
+  } else if (pieceStyle === "steel") {
+    fill = light ? "#3a3a3a" : "#1a1a1a";
+    edge = "#ff6a00";
+    highlight = light ? "#666666" : "#2a2a2a";
+    accent = "#ff6a00";
+    strokeWidth = 3;
+  } else if (pieceStyle === "ceramic") {
+    fill = light ? "#ffffff" : "#e5e7eb";
+    edge = light ? "#e5e7eb" : "#64748b";
+    highlight = "#ffffff";
+    accent = light ? "#475569" : "#0f172a";
+    strokeWidth = 2.5;
+  } else if (pieceStyle === "holo") {
+    fill = light ? "#dffbff" : "#f0abfc";
+    edge = light ? "#22d3ee" : "#fde68a";
+    highlight = "#a5f3fc";
+    accent = "#f472b6";
+    strokeWidth = 3;
   } else if (pieceStyle === "futuristic") {
     fill = light ? "#f0faff" : "#07111f";
     edge = light ? "#ff6a00" : "#22d3ee";
@@ -65,7 +83,7 @@ export default function ChessPiece({ type, color, pieceStyle = "solid", classNam
       focusable="false"
     >
       <title>{`${light ? "White" : "Black"} ${pieceLabels[type]}`}</title>
-      <g {...common} filter={pieceStyle === "futuristic" ? "drop-shadow(0 0 3px #22d3ee)" : undefined}>
+      <g {...common} filter={pieceStyle === "futuristic" ? "drop-shadow(0 0 3px #22d3ee)" : pieceStyle === "steel" ? "drop-shadow(0 0 3px #ff6a00)" : pieceStyle === "holo" ? "drop-shadow(0 0 4px #f472b6)" : undefined}>
         {type === "p" && (
           <>
             <circle cx="50" cy="26" r={pieceStyle === "bold" ? 12 : 11} fill={highlight} />

@@ -15,7 +15,7 @@ type ChessBoardProps = {
   boardTheme?: BoardThemeId;
 };
 
-export default function ChessBoard({ fen, orientation, selected, animatingMove, onSquareClick, disabled, pieceStyle = "solid", boardTheme = "futuristic" }: ChessBoardProps) {
+export default function ChessBoard({ fen, orientation, selected, animatingMove, onSquareClick, disabled, pieceStyle = "solid", boardTheme = "traditional" }: ChessBoardProps) {
   const { board, legalTargets, captureTargets, checkedKing } = useMemo(() => {
     try {
       const chess = new Chess(fen);

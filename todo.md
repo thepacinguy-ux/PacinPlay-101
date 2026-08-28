@@ -924,3 +924,9 @@
 - [x] Align board selector labels and palette copy with Traditional Wood, Futuristic Blue, Optimal Parchment, and Dark Obsidian.
 - [x] Preserve existing legal move rendering, selection indicators, promotion, local preference persistence, and offline play.
 - [x] Add regression coverage, run the full suite and production build, and verify responsive chess presentation.
+
+## PacingChess Progressive Visual Ladder
+- [x] Add painted steel, ceramic minimal, holographic acrylic, and preserve Staunton, solid, bold, minimalist, and neon piece options.
+- [x] Add painted steel deck, concrete minimal, and glass lab board themes alongside wood, futuristic, parchment, and obsidian.
+- [x] Persist all visual selections and preserve legal move rendering, promotion, orientation, touch controls, and offline practice.
+- [x] Add regression coverage, run the full suite and production build, and verify responsive visual selectors.
