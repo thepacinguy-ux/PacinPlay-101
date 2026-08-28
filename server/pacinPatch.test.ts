@@ -69,5 +69,8 @@ describe("PacinPatch Alignment Grid", () => {
     expect(patchSource).toContain("patch-report");
     expect(patchSource).toContain("celebrate");
     expect(patchSource).toContain("preferredVoice");
+    expect(patchSource).toContain("sessionModeAtStart");
+    expect(patchSource).toContain("OVERALL DURATION");
+    expect(patchSource).toContain("session mode");
   });
 });

@@ -14,6 +14,7 @@ export default function PacinPatch() {
   const [focusMode, setFocusMode] = useState(false);
   const [sessionStartedAt, setSessionStartedAt] = useState<number | null>(null);
   const [completedSessionMs, setCompletedSessionMs] = useState(0);
+  const [sessionModeAtStart, setSessionModeAtStart] = useState<"calm" | "focus" | null>(null);
   const touchStart = useRef({ x: 0, y: 0 });
   const voicePhaseRef = useRef(-1);
 
@@ -62,6 +63,7 @@ export default function PacinPatch() {
     const startedAt = Date.now();
     setSession("active");
     setSessionStartedAt(startedAt);
+    setSessionModeAtStart(focusMode ? "focus" : "calm");
     setCompletedSessionMs(0);
     speak("Begin. Breathe slowly and bring your attention to the alignment grid.");
   };
@@ -79,6 +81,7 @@ export default function PacinPatch() {
     voicePhaseRef.current = -1;
     setSession("idle");
     setSessionStartedAt(null);
+    setSessionModeAtStart(null);
     setCompletedSessionMs(0);
     setState(resetPacinPatch());
     setNow(Date.now());
@@ -137,6 +140,7 @@ export default function PacinPatch() {
   const breathingLabel = breathing ? getPacinPatchBreathingLabel(breathingElapsed) : session === "ended" ? "SESSION ENDED" : "READY WHEN ALIGNED";
   const reportMinutes = Math.floor(sessionDurationMs / 60000);
   const reportSeconds = sessionSeconds % 60;
+  const sessionModeLabel = (sessionModeAtStart ?? (focusMode ? "focus" : "calm")).toUpperCase();
 
   useEffect(() => {
     if (muted) window.speechSynthesis?.cancel();
@@ -174,7 +178,7 @@ export default function PacinPatch() {
         <button type="button" className={`patch-focus-toggle ${focusMode ? "active" : ""}`} onClick={() => setFocusMode((value) => !value)} aria-pressed={focusMode}><Focus size={15} /> {focusMode ? "Exit Focus mode" : "Enter Focus mode"}</button>
       </section>
 
-      <section className="patch-status" aria-live="polite"><div className="patch-session-meter"><span>SESSION TIMER</span><strong>{sessionTimeLabel}</strong><div className="patch-progress-track" role="progressbar" aria-label="PacinPatch session progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(cycleProgress)}><span style={{ width: `${cycleProgress}%` }} /></div></div>
+      <section className="patch-status" aria-live="polite"><div className="patch-session-meter"><span>OVERALL DURATION · {sessionModeLabel}</span><strong>{sessionTimeLabel}</strong><div className="patch-progress-track" role="progressbar" aria-label="PacinPatch session progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(cycleProgress)}><span style={{ width: `${cycleProgress}%` }} /></div></div>
         <div><span>SECTORS SECURED</span><strong>{lockedCount} / 4</strong></div>
         <div><span>CORE STATUS</span><strong className={breathing ? "active" : ""}>{breathing ? "IGNITED" : state.isFullyLocked ? "ARMING" : "STANDBY"}</strong></div>
         <div><span>BREATH CYCLE</span><strong>{breathingLabel}</strong></div>
@@ -197,7 +201,7 @@ export default function PacinPatch() {
       </section>}
 
       <section className="patch-instructions"><div><Wind size={16} /> {breathing ? "Follow the 4-4-4 rhythm: inhale, hold, exhale, hold." : session === "ended" ? "Session ended. Reset to run another alignment." : session === "idle" ? "Press Begin, then tap all four sectors or use keys 1–4." : "Tap all four sectors or use keys 1–4."}</div><button type="button" onClick={reset}><RotateCcw size={15} /> Reset grid</button></section>
-      {session === "ended" && <section className="patch-report" aria-label="PacinPatch practice report"><div className="patch-report-kicker">PRACTICE REPORT</div><h2>{reportMinutes}m {String(reportSeconds).padStart(2, "0")}s in PacinPatch</h2><p>You practiced sustained attention for the recorded session duration and secured {lockedCount} of 4 alignment sectors. Paced breathing and repeated attention shifts may support short-term calm and focus regulation for some people; this summary is not a medical measurement or diagnosis.</p><div className="patch-report-grid"><div><strong>{lockedCount}/4</strong><span>sectors secured</span></div><div><strong>{breathing ? "active" : "ready"}</strong><span>breathing state</span></div><div><strong>{focusMode ? "focus" : "grid"}</strong><span>presentation used</span></div></div></section>}
+      {session === "ended" && <section className="patch-report" aria-label="PacinPatch practice report"><div className="patch-report-kicker">PRACTICE REPORT</div><h2>{sessionModeLabel} · {reportMinutes}m {String(reportSeconds).padStart(2, "0")}s</h2><p>You practiced sustained attention for the recorded session duration and secured {lockedCount} of 4 alignment sectors. Paced breathing and repeated attention shifts may support short-term calm and focus regulation for some people; this summary is not a medical measurement or diagnosis.</p><div className="patch-report-grid"><div><strong>{lockedCount}/4</strong><span>sectors secured</span></div><div><strong>{breathing ? "active" : "ready"}</strong><span>breathing state</span></div><div><strong>{sessionModeLabel.toLowerCase()}</strong><span>session mode</span></div></div></section>}
       <footer>pacinpatch // brought to you by the creative minds at PacinGuy Productions</footer>
     </main>
   );

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "wouter";
 import { ArrowLeft, Clock3, Crosshair, RotateCcw, Shield, Swords, Volume2, VolumeX, Zap } from "lucide-react";
 import { PACIN_RIPOSTE_AVATARS, PACIN_RIPOSTE_LOGO } from "@/const";
+import DynamicJoystick, { type JoystickVector } from "@/components/DynamicJoystick";
 import { classifySwipe, moveFor, nextPrompt, RIPOSTE_AVATAR_EMOJIS, RIPOSTE_MOVES, scoreResponse, type RiposteDirection, type RiposteMove } from "@shared/pacinRiposte";
 
 const ROUND_SECONDS = 30;
@@ -53,6 +54,7 @@ export default function PacinRiposte() {
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [lastResponse, setLastResponse] = useState<RiposteDirection | null>(null);
   const [swipeTrail, setSwipeTrail] = useState<string>("");
+  const [joystickEnabled, setJoystickEnabled] = useState(false);
   const sessionWon = score >= 12 || successfulBlocks + successfulStrikes >= 8;
   const pointerStart = useRef<{ x: number; y: number } | null>(null);
   const player = PACIN_RIPOSTE_AVATARS.find((avatar) => avatar.id === playerAvatarId) ?? PACIN_RIPOSTE_AVATARS[0];
@@ -115,6 +117,12 @@ export default function PacinRiposte() {
     setPrompt(nextPrompt(Date.now() + score + round, prompt.direction));
   };
 
+  const respondFromJoystick = (vector: JoystickVector) => {
+    if (phase !== "live" || Math.hypot(vector.x, vector.y) < 0.35) return;
+    const direction: RiposteDirection = vector.y < -0.35 ? (vector.x < -0.35 ? "up-left" : vector.x > 0.35 ? "up-right" : "up-center") : vector.y > 0.35 ? (vector.x < -0.35 ? "down-left" : vector.x > 0.35 ? "down-right" : "down-center") : vector.x < 0 ? "down-left" : "down-right";
+    respond(direction);
+  };
+
   const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     pointerStart.current = { x: event.clientX, y: event.clientY };
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -154,7 +162,7 @@ export default function PacinRiposte() {
           <div className="score-strip"><div><span>SCORE</span><b>{score}</b></div><div><span>STREAK</span><b>{streak}</b></div><div><span>BLOCKS</span><b>{successfulBlocks}</b></div><div><span>STRIKES</span><b>{successfulStrikes}</b></div></div>
           {phase === "complete" ? <div className={sessionWon ? "riposte-complete riposte-win" : "riposte-complete riposte-loss"}><div className="complete-icon">{sessionWon ? <span className="outcome-glyph">🏆</span> : <span className="outcome-glyph">💥</span>}</div><div><div className="eyebrow">{sessionWon ? "CONGRATULATIONS / CLEAN RIPOSTE" : "DEVASTATING RESULT / RESET STANCE"}</div><h2>{sessionWon ? "You held the line." : "The line broke."}</h2><p>You completed {roundsToPlay} rounds with {successfulBlocks} successful blocks and {successfulStrikes} successful strikes. This short activity records play performance only; it is not a medical assessment.</p></div><button type="button" className="riposte-primary" onClick={resetSession}><RotateCcw size={18} /> New session</button></div> : <div className="riposte-arena" onPointerDown={handlePointerDown} onPointerUp={handlePointerUp} role="application" aria-label="Swipe arena"><div className="arena-signal"><span className="signal-line" /><span className="signal-line" /><span className="signal-line" /></div><div className="arena-prompt"><small>{prompt.role === "defense" ? "DEFEND / BLOCK" : "ATTACK / STRIKE"}</small><strong>{prompt.label}</strong><span>{prompt.cue}</span></div><div className="arena-fencer"><img src={opponent.image} alt="Opponent in range" /><div className="attack-vector">{prompt.role === "defense" ? "INCOMING" : "OPENING"}</div></div><div className="swipe-hint">SWIPE ANYWHERE IN THE ARENA <span>↗</span></div></div>}
           <div className={phase === "complete" ? "riposte-feedback complete-feedback" : "riposte-feedback"}><span className={lastResponse ? "feedback-pip active" : "feedback-pip"} />{feedback}</div>
-          {phase === "live" && <div className="move-controls"><div className="control-heading"><span>MANUAL INPUT</span><small>Use buttons if swiping is unavailable</small></div><div className="move-grid">{RIPOSTE_MOVES.map((move) => <button type="button" key={move.direction} className={move.role === "defense" ? "move-button defense" : "move-button attack"} onClick={() => respond(move.direction)}><span>{move.direction === "up-left" ? "↖" : move.direction === "up-center" ? "↑" : move.direction === "up-right" ? "↗" : move.direction === "down-left" ? "↙" : move.direction === "down-center" ? "↓" : "↘"}</span><b>{move.label}</b><small>{move.role}</small></button>)}</div></div>}
+          {phase === "live" && <div className="move-controls"><div className="control-heading"><span>MANUAL INPUT</span><small>Use buttons if swiping is unavailable</small><button type="button" className={`riposte-joystick-toggle ${joystickEnabled ? "active" : ""}`} onClick={() => setJoystickEnabled((value) => !value)} aria-pressed={joystickEnabled}>JOYSTICK {joystickEnabled ? "ON" : "OFF"}</button></div><div className="move-grid">{RIPOSTE_MOVES.map((move) => <button type="button" key={move.direction} className={move.role === "defense" ? "move-button defense" : "move-button attack"} onClick={() => respond(move.direction)}><span>{move.direction === "up-left" ? "↖" : move.direction === "up-center" ? "↑" : move.direction === "up-right" ? "↗" : move.direction === "down-left" ? "↙" : move.direction === "down-center" ? "↓" : "↘"}</span><b>{move.label}</b><small>{move.role}</small></button>)}</div>{joystickEnabled && <div className="riposte-joystick-wrap"><DynamicJoystick onCommit={respondFromJoystick} label="PacinRiposte dynamic joystick. Drag and release to commit a strike or block direction." /></div>}</div>}
           <button type="button" className="riposte-reset" onClick={resetSession}>Exit session</button>
         </section>
       )}

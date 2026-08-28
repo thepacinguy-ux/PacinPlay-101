@@ -686,3 +686,18 @@
 - [x] Add highest-double opening, chain placement, active-hand selection, pass enforcement, blocked-game winner handling, and four player hand display.
 - [x] Add Classic/Ice/Gold/Rose tile themes and offline-safe local save/restore behavior.
 - [x] Add deterministic engine tests, responsive verification, and publish the update.
+
+## Kinetic Joystick Matrix
+- [x] Add a reusable dynamic joystick with pointer capture, clamped normalized X/Y vectors, and safe release/cancel handling.
+- [x] Integrate joystick input into PacinPath while retaining the existing directional pad, swipe, and keyboard controls.
+- [x] Add joystick options to compatible action modules where continuous movement is supported, with clear enable/disable controls.
+- [x] Add deterministic joystick tests and verify mobile, desktop pointer, accessibility, offline behavior, and production build.
+
+## PacingRounds Pip Dominoes Presentation
+- [x] Replace numeric domino faces with supplied pip-grid rendering for placed tiles and player hands.
+- [x] Add supplied chain layout, active-hand styling, selected tile actions, pass flow, and four-player labels without regressing the deterministic engine.
+- [x] Preserve tile themes, local save/restore, audio/music controls, responsive behavior, and verify with tests and build.
+
+## PacinPatch Overall Session Duration
+- [x] Show and record overall elapsed duration for both Calm and Focus sessions from Begin through End.
+- [x] Include the mode-aware duration in the end-session practice report and verify timing behavior with tests and build.
