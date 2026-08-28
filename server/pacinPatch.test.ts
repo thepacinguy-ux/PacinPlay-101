@@ -72,5 +72,8 @@ describe("PacinPatch Alignment Grid", () => {
     expect(patchSource).toContain("sessionModeAtStart");
     expect(patchSource).toContain("OVERALL DURATION");
     expect(patchSource).toContain("session mode");
+    expect(patchSource).toContain("pitch: 0.52");
+    expect(patchSource).toContain('setTheme?.("light")');
+    expect(patchSource).toContain('setTheme?.("dark")');
   });
 });

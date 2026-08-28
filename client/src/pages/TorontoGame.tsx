@@ -80,7 +80,10 @@ export default function TorontoGame() {
       const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (parsed.board) return migrateTorontoSave(parsed.board);
+        if (Array.isArray(parsed.board)) {
+          const migratedBoard = migrateTorontoSave(parsed.board);
+          if (migratedBoard.length >= 40) return migratedBoard;
+        }
       }
     } catch {
       // fallback
@@ -97,7 +100,10 @@ export default function TorontoGame() {
       const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (parsed.operators) return migratePacinPolyOperators(parsed.operators, parsed.humanAvatarId || selectedAvatar, parsed.humanName || profile.name, Array.isArray(parsed.selectedOpponentIds) ? parsed.selectedOpponentIds : undefined, { startingCapital: savedDifficulty.startingCapital, humanBadgeColor: parsed.playerProfile?.badgeColor || profile.badgeColor });
+        if (Array.isArray(parsed.operators)) {
+          const migratedOperators = migratePacinPolyOperators(parsed.operators, parsed.humanAvatarId || selectedAvatar, parsed.humanName || profile.name, Array.isArray(parsed.selectedOpponentIds) ? parsed.selectedOpponentIds : undefined, { startingCapital: savedDifficulty.startingCapital, humanBadgeColor: parsed.playerProfile?.badgeColor || profile.badgeColor });
+          if (migratedOperators.length >= 2) return migratedOperators;
+        }
       }
     } catch {
       // fallback
@@ -111,7 +117,7 @@ export default function TorontoGame() {
       const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (parsed.activeOperatorIndex !== undefined) return parsed.activeOperatorIndex;
+        if (Number.isInteger(parsed.activeOperatorIndex) && parsed.activeOperatorIndex >= 0) return parsed.activeOperatorIndex;
       }
     } catch {
       // fallback
@@ -190,6 +196,29 @@ export default function TorontoGame() {
   const rollTimerRef = useRef<number | null>(null);
   const movementIntervalRef = useRef<number | null>(null);
   const aiHandoffTimerRef = useRef<number | null>(null);
+  const rollingRef = useRef(false);
+  const movingRef = useRef(false);
+
+  const clearPendingTurnTimers = useCallback(() => {
+    if (aiTimerRef.current !== null) {
+      window.clearTimeout(aiTimerRef.current);
+      aiTimerRef.current = null;
+    }
+    if (rollTimerRef.current !== null) {
+      window.clearTimeout(rollTimerRef.current);
+      rollTimerRef.current = null;
+    }
+    if (movementIntervalRef.current !== null) {
+      window.clearInterval(movementIntervalRef.current);
+      movementIntervalRef.current = null;
+    }
+    if (aiHandoffTimerRef.current !== null) {
+      window.clearTimeout(aiHandoffTimerRef.current);
+      aiHandoffTimerRef.current = null;
+    }
+    rollingRef.current = false;
+    movingRef.current = false;
+  }, []);
 
   const saveGame = useCallback((newBoard: PropertyNode[], newOps: Operator[], newIndex: number, newTurns: number, newLedger: string[]) => {
     if (typeof window === "undefined") return;
@@ -207,13 +236,17 @@ export default function TorontoGame() {
     setLedger(prev => [msg, ...prev.slice(0, 39)]);
   };
 
-  const activeOp = operators[activeOperatorIndex] || operators[0];
+  const safeActiveOperatorIndex = operators.length > 0 ? Math.min(Math.max(activeOperatorIndex, 0), operators.length - 1) : 0;
+  const activeOp = operators[safeActiveOperatorIndex] || operators[0];
   const selectedTile = board.find(b => b.id === selectedTileId) || board[0];
   const getOperatorNetWorth = (operator: Operator) => operator.kineticCapital + operator.ownedAssets.reduce((total, assetId) => total + (board.find((tile) => tile.id === assetId)?.price || 0), 0);
-  const winner = operators.reduce((best, operator) => getOperatorNetWorth(operator) > getOperatorNetWorth(best) ? operator : best, operators[0]);
+  const winner = operators.length > 0 ? operators.reduce((best, operator) => getOperatorNetWorth(operator) > getOperatorNetWorth(best) ? operator : best, operators[0]) : null;
 
   const handleEndSimulation = () => {
     if (!winner) return;
+    clearPendingTurnTimers();
+    setIsRollingDice(false);
+    setIsMovingToken(false);
     const finalLedger = [`${winner.name} won the simulation with $${getOperatorNetWorth(winner).toLocaleString()} KC net worth.`, ...ledger];
     setLedger(finalLedger);
     saveGame(board, operators, activeOperatorIndex, turnCount, finalLedger);
@@ -240,6 +273,9 @@ export default function TorontoGame() {
   };
 
   const startNewGame = () => {
+    clearPendingTurnTimers();
+    setIsRollingDice(false);
+    setIsMovingToken(false);
     setSimulationOver(false);
     const freshOps = createPacinPolyOperators(chosenAvatarId, playerProfile.name, selectedOpponentIds, { startingCapital: difficulty.startingCapital, humanBadgeColor: playerProfile.badgeColor });
     const freshBoard = PACINPOLY_BOARD.map(b => ({ ...b, ownerId: null, solarNodes: 0, hasApexCommandCenter: false }));
@@ -258,8 +294,9 @@ export default function TorontoGame() {
 
   const executeTurnMovement = (opIndex: number, currentBoard: PropertyNode[], currentOps: Operator[]) => {
     const op = currentOps[opIndex];
-    if (!op || isRollingDice || isMovingToken || rollTimerRef.current !== null || movementIntervalRef.current !== null) return;
+    if (!op || rollingRef.current || movingRef.current || rollTimerRef.current !== null || movementIntervalRef.current !== null) return;
 
+    rollingRef.current = true;
     setIsRollingDice(true);
     playSound("dice");
 
@@ -271,6 +308,8 @@ export default function TorontoGame() {
 
     rollTimerRef.current = window.setTimeout(() => {
       rollTimerRef.current = null;
+      rollingRef.current = false;
+      movingRef.current = true;
       setIsRollingDice(false);
       setIsMovingToken(true);
 
@@ -294,6 +333,7 @@ export default function TorontoGame() {
             window.clearInterval(movementIntervalRef.current);
             movementIntervalRef.current = null;
           }
+          movingRef.current = false;
           setIsMovingToken(false);
 
           let newPos = currentPos;
@@ -401,7 +441,7 @@ export default function TorontoGame() {
         addLedger(`${activeOp.name} released from The Mental Sludge.`);
       }
     }
-    executeTurnMovement(activeOperatorIndex, board, operators);
+    executeTurnMovement(safeActiveOperatorIndex, board, operators);
   };
 
   const handleBuyProperty = () => {
@@ -456,7 +496,8 @@ export default function TorontoGame() {
       window.clearTimeout(aiHandoffTimerRef.current);
       aiHandoffTimerRef.current = null;
     }
-    const nextIndex = (activeOperatorIndex + 1) % operators.length;
+    if (operators.length === 0) return;
+    const nextIndex = (safeActiveOperatorIndex + 1) % operators.length;
     const nextTurnCount = nextIndex === 0 ? turnCount + 1 : turnCount;
     setActiveOperatorIndex(nextIndex);
     setTurnCount(nextTurnCount);
@@ -473,7 +514,7 @@ export default function TorontoGame() {
       if (aiTimerRef.current !== null) window.clearTimeout(aiTimerRef.current);
       aiTimerRef.current = window.setTimeout(() => {
         aiTimerRef.current = null;
-        executeTurnMovement(activeOperatorIndex, board, operators);
+        executeTurnMovement(safeActiveOperatorIndex, board, operators);
       }, difficulty.aiTurnDelayMs);
     }
     return () => {
@@ -482,7 +523,11 @@ export default function TorontoGame() {
         aiTimerRef.current = null;
       }
     };
-  }, [activeOperatorIndex, turnState]);
+  }, [activeOperatorIndex, turnState, difficulty.aiTurnDelayMs]);
+
+  useEffect(() => () => {
+    clearPendingTurnTimers();
+  }, [clearPendingTurnTimers]);
 
   useEffect(() => {
     return () => {

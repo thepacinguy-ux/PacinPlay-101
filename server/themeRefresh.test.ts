@@ -19,10 +19,13 @@ describe("Bright default theme and app refresh controls", () => {
     expect(hubSource).toContain("getRegistrations");
     expect(hubSource).toContain("registration.update()");
     expect(hubSource).toContain("Refresh App");
+    expect(hubSource).toContain('setTheme?.("light")');
+    expect(hubSource).toContain('setTheme?.("dark")');
   });
 
   it("defines bright defaults for shared module shells", () => {
     expect(styles).toContain("html:not(.dark) .mini-game-shell");
     expect(styles).toContain("html.dark .mini-game-shell");
+    expect(styles).toContain("html.dark body");
   });
 });

@@ -798,3 +798,9 @@
 - [x] Reflow the player dashboard side-by-side on landscape tablet/desktop while keeping portrait mobile stacked and horizontally usable.
 - [x] Add compatible PacingPoly CSS theme variables and verify light/dark behavior without introducing remote media dependencies.
 - [x] Add regression coverage and verify portrait, landscape, TypeScript, tests, and production build before checkpointing.
+
+## Theme, Voice, and PacinPoly Crash Fix
+- [x] Add explicit Bright and Dark background buttons to the home screen and make module background transformations follow the selected mode.
+- [x] Refine PacinPatch Male voice synthesis toward a lower, clearly masculine profile where supported, with safe fallback behavior.
+- [x] Diagnose the reported PacinPoly mobile crash and repair any layout, timer, state, or rendering issue found from logs and reproduction.
+- [x] Add regression coverage and verify theme, voice, PacinPoly mobile behavior, TypeScript, tests, and production build.

@@ -1622,3 +1622,39 @@ html.dark .gta-game-shell .gta-tile { background: #f8fafc; color: #0f172a; borde
 html.dark .gta-game-shell .gta-tile:hover, html.dark .gta-game-shell .gta-tile.selected { background: #e0f2fe; }
 html.dark .gta-game-shell .pacinpoly-dashboard { background: #1e293b; border-color: #334155; box-shadow: 5px 5px 0 #020617; }
 @media (prefers-reduced-motion: reduce) { .gta-virtual-board, .gta-sidebar { scroll-behavior: auto; } }
+
+/* Explicit background modes: bright is the default; dark is opt-in from the home controls. */
+html.dark {
+  --background: #0b1220;
+  --foreground: #f8fafc;
+  --card: #111827;
+  --card-foreground: #f8fafc;
+  --popover: #111827;
+  --popover-foreground: #f8fafc;
+  --secondary: #334155;
+  --secondary-foreground: #f8fafc;
+  --muted: #1e293b;
+  --muted-foreground: #cbd5e1;
+  --accent: #fb923c;
+  --accent-foreground: #111827;
+  --border: #64748b;
+  --input: #cbd5e1;
+  --ring: #38bdf8;
+}
+html.dark body,
+html.dark .app-shell,
+html.dark .hub-game-shell,
+html.dark .game-page { background-color: var(--background); color: var(--foreground); }
+html.dark .hub-topbar,
+html.dark .hub-hero,
+html.dark .hub-card,
+html.dark .game-topbar { color: var(--foreground); }
+.hub-theme-pair { display: inline-flex; align-items: center; gap: .25rem; }
+.hub-theme-btn.active { outline: 3px solid #38bdf8; outline-offset: 1px; }
+@media (max-width: 700px) {
+  .hub-topbar { align-items: flex-start; }
+  .hub-header-actions { flex-wrap: wrap; overflow: visible; align-content: flex-start; }
+  .hub-header-actions > button, .hub-header-actions > span, .hub-theme-pair { flex: 0 0 auto; }
+  .hub-theme-pair { gap: .2rem; }
+  .hub-theme-btn { min-width: 0; }
+}

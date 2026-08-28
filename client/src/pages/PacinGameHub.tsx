@@ -22,7 +22,7 @@ export default function PacinGameHub() {
   const [profile, setProfile] = useState<UserProfile>(() => readUserProfile());
   const [shareMessage, setShareMessage] = useState("");
   const profileAvatar = getUserAvatar(profile.avatarId);
-  const { theme, toggleTheme } = useTheme();
+  const { theme, setTheme } = useTheme();
 
   const refreshApp = async () => {
     try {
@@ -74,9 +74,10 @@ export default function PacinGameHub() {
           <button type="button" className="hub-refresh-btn" onClick={() => { refreshApp(); playEcosystemSound("click"); triggerHapticFeedback("light"); }} title="Refresh PacinGame and check for updates">
             <RefreshCw size={14} /> Refresh App
           </button>
-          <button type="button" className="hub-theme-btn" onClick={() => { toggleTheme?.(); playEcosystemSound("click"); triggerHapticFeedback("light"); }} title={theme === "dark" ? "Switch to bright mode" : "Switch to dark mode"}>
-            {theme === "dark" ? <Sun size={14} /> : <Moon size={14} />} {theme === "dark" ? "Bright" : "Dark"}
-          </button>
+          <div className="hub-theme-pair" aria-label="Background theme">
+            <button type="button" className={`hub-theme-btn ${theme === "light" ? "active" : ""}`} onClick={() => { setTheme?.("light"); playEcosystemSound("click"); triggerHapticFeedback("light"); }} aria-pressed={theme === "light"} title="Use bright backgrounds"><Sun size={14} /> Bright</button>
+            <button type="button" className={`hub-theme-btn ${theme === "dark" ? "active" : ""}`} onClick={() => { setTheme?.("dark"); playEcosystemSound("click"); triggerHapticFeedback("light"); }} aria-pressed={theme === "dark"} title="Use dark backgrounds"><Moon size={14} /> Dark</button>
+          </div>
           <button type="button" className="hub-progress-nav-btn" onClick={() => { navigate("/progress"); playEcosystemSound("click"); triggerHapticFeedback("light"); }} title="Open Kinetic Progress Report">
             <Activity size={14} /> Progress Report
           </button>

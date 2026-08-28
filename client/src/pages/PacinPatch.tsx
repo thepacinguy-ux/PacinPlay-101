@@ -22,7 +22,7 @@ export default function PacinPatch() {
   const [voiceProfile, setVoiceProfile] = useState<VoiceProfile>(() => (localStorage.getItem("pacinpatch:voice") as VoiceProfile | null) ?? "male");
   const [breathingMode, setBreathingMode] = useState<BreathingMode>(() => (localStorage.getItem("pacinpatch:breathing-mode") as BreathingMode | null) ?? "calm");
   const [supernovaKey, setSupernovaKey] = useState(0);
-  const { theme, toggleTheme } = useTheme();
+  const { theme, setTheme } = useTheme();
   const touchStart = useRef({ x: 0, y: 0 });
   const voicePhaseRef = useRef(-1);
 
@@ -31,11 +31,12 @@ export default function PacinPatch() {
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(message);
     const profile = {
-      male: { rate: 0.82, pitch: 0.82, match: /male|david|alex|daniel|mark|microsoft guy/i },
+      male: { rate: 0.78, pitch: 0.52, match: /david|alex|daniel|mark|guy|male/i },
       female: { rate: 0.82, pitch: 1.12, match: /female|samantha|victoria|zira|karen|susan/i },
       robotic: { rate: 0.96, pitch: 0.52, match: /robot|compact|novelty|google us english/i },
     }[voiceProfile];
-    utterance.volume = voiceProfile === "robotic" ? 0.22 : 0.28;
+    utterance.lang = "en-US";
+    utterance.volume = voiceProfile === "robotic" ? 0.22 : 0.3;
     utterance.rate = profile.rate;
     utterance.pitch = profile.pitch;
     const preferredVoice = window.speechSynthesis.getVoices().find((voice) => profile.match.test(`${voice.name} ${voice.voiceURI}`));
@@ -198,7 +199,7 @@ export default function PacinPatch() {
         <button type="button" className={`patch-focus-toggle ${focusMode ? "active" : ""}`} onClick={() => setFocusMode((value) => !value)} aria-pressed={focusMode}><Focus size={15} /> {focusMode ? "Exit Focus mode" : "Enter Focus mode"}</button>
         <div className="patch-option-panels" aria-label="PacinPatch session options">
           <div className="patch-option-group"><span>VOICE</span>{(["male", "female", "robotic"] as VoiceProfile[]).map((profile) => <button key={profile} type="button" className={voiceProfile === profile ? "active" : ""} onClick={() => { setVoiceProfile(profile); localStorage.setItem("pacinpatch:voice", profile); }} aria-pressed={voiceProfile === profile}>{profile}</button>)}</div>
-          <div className="patch-option-group"><span>THEME</span><button type="button" className={theme === "light" ? "active" : ""} onClick={() => { if (theme === "dark") toggleTheme?.(); }} aria-pressed={theme === "light"}>Bright</button><button type="button" className={theme === "dark" ? "active" : ""} onClick={() => { if (theme === "light") toggleTheme?.(); }} aria-pressed={theme === "dark"}>Dark</button></div>
+          <div className="patch-option-group"><span>THEME</span><button type="button" className={theme === "light" ? "active" : ""} onClick={() => setTheme?.("light")} aria-pressed={theme === "light"}>Bright</button><button type="button" className={theme === "dark" ? "active" : ""} onClick={() => setTheme?.("dark")} aria-pressed={theme === "dark"}>Dark</button></div>
           <div className="patch-option-group"><span>BREATHING</span><button type="button" className={breathingMode === "calm" ? "active" : ""} onClick={() => { setBreathingMode("calm"); localStorage.setItem("pacinpatch:breathing-mode", "calm"); }} aria-pressed={breathingMode === "calm"}>Calm 4–4–4</button><button type="button" className={breathingMode === "easy" ? "active" : ""} onClick={() => { setBreathingMode("easy"); localStorage.setItem("pacinpatch:breathing-mode", "easy"); }} aria-pressed={breathingMode === "easy"}>Easy 6–6–6</button></div>
         </div>
       </section>
