@@ -44,7 +44,7 @@ const getOperatorColor = (operatorID: string, tokenEmoji?: string) => {
   return avatarColor || OPERATOR_COLORS[operatorID] || "#0f172a";
 };
 
-const DEFAULT_OPPONENT_IDS = PACINPOLY_AI_ROSTER.slice(0, 4).map((profile) => profile.operatorID);
+const DEFAULT_OPPONENT_IDS = ["demmy", "ohelle"];
 
 function readSavedDifficultyId(): PacinPolyDifficultyId {
   if (typeof window === "undefined") return "standard";
@@ -708,6 +708,11 @@ export default function TorontoGame() {
               <div className="board-center-status">
                 <span className={`op-dot ${activeOp.isAI ? "ai" : "human"}`} />
                 {activeOp.isAI ? "AI operator calculating" : "Your operator is active"}
+              </div>
+              <div className={`pacinpoly-live-dice ${isRollingDice ? "is-rolling" : ""}`} aria-live="polite" aria-label={isRollingDice ? "Dice rolling" : diceResult ? `Dice result ${diceResult[0]} and ${diceResult[1]}` : "Dice ready"}>
+                <span>{isRollingDice ? "🎲" : diceResult ? `⚄ ${diceResult[0]}` : "⚄"}</span>
+                <span>{isRollingDice ? "Rolling" : diceResult ? `⚂ ${diceResult[1]}` : "⚃"}</span>
+                {diceResult && !isRollingDice && <small>Total {diceResult[0] + diceResult[1]} KC vector</small>}
               </div>
             </div>
 

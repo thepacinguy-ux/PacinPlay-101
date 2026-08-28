@@ -804,3 +804,15 @@
 - [x] Refine PacinPatch Male voice synthesis toward a lower, clearly masculine profile where supported, with safe fallback behavior.
 - [x] Diagnose the reported PacinPoly mobile crash and repair any layout, timer, state, or rendering issue found from logs and reproduction.
 - [x] Add regression coverage and verify theme, voice, PacinPoly mobile behavior, TypeScript, tests, and production build.
+
+## PacinPoly Refined GTA Gameplay
+- [x] Incorporate the supplied Toronto node names, property values, transit nodes, utilities, and event labels into PacinPoly’s data layer.
+- [x] Add the supplied Ryan, Demmy, and OhElle three-operator starting configuration as a compatible mode or setup option.
+- [x] Show dice animation directly inside the LIVE PLAY MAP, add GTA event injection, and retain rolling/turn guards and offline persistence.
+- [x] Add regression coverage and verify responsive gameplay, TypeScript, tests, and production build.
+
+## PacinPoly GTA Refinement Pass
+- [x] Apply the supplied Ryan, Demmy, and OhElle three-operator default setup.
+- [x] Add refined GTA tactical event labels including TTC Delay, 6ix Buzz, and DVP Gridlock.
+- [x] Move dice animation and resolved totals into the LIVE PLAY MAP center.
+- [x] Run regression tests, production build, and responsive visual verification.

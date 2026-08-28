@@ -1559,6 +1559,19 @@
 @media (max-width: 640px) { .pacinpoly-dashboard { gap: .3rem; padding: .3rem; } .pacinpoly-player-card { padding: .45rem; } .pacinpoly-player-head strong { font-size: .6rem; } .pacinpoly-player-head b { font-size: .74rem; } .pacinpoly-player-token { font-size: 1.1rem; } .pacinpoly-player-meta { font-size: .45rem; } .pacinpoly-bottom-toolbar button { min-height: 3.25rem; font-size: .48rem; } .pacinpoly-bottom-toolbar button span { font-size: .95rem; } }
 @media (prefers-reduced-motion: reduce) { .pacinpoly-player-card, .pacinpoly-bottom-toolbar button { transition: none; } }
 
+/* PacinPoly refined LIVE PLAY MAP dice */
+.pacinpoly-live-dice { display: inline-flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .45rem; min-width: 9rem; margin-top: .25rem; padding: .45rem .6rem; border: 2px solid #f97316; border-radius: .7rem; background: rgba(255,255,255,.86); color: #0f172a; box-shadow: 3px 3px 0 rgba(15,23,42,.2); font: 900 .82rem/1 var(--font-mono, monospace); }
+.pacinpoly-live-dice span { display: inline-grid; place-items: center; min-width: 2.7rem; min-height: 1.8rem; padding: .2rem .35rem; border-radius: .4rem; background: #fff7ed; border: 1px solid #fdba74; }
+.pacinpoly-live-dice small { flex-basis: 100%; color: #0369a1; font-size: .55rem; letter-spacing: .04em; text-transform: uppercase; }
+.pacinpoly-live-dice.is-rolling span { animation: pacinpoly-dice-shake .28s linear infinite; border-color: #facc15; color: #c2410c; }
+.pacinpoly-live-dice.is-rolling span:nth-child(2) { animation-delay: .08s; }
+@keyframes pacinpoly-dice-shake { 0%,100% { transform: translate(0,0) rotate(0); } 25% { transform: translate(-2px,1px) rotate(-7deg); } 50% { transform: translate(2px,-1px) rotate(7deg); } 75% { transform: translate(-1px,0) rotate(-3deg); } }
+html.dark .pacinpoly-live-dice { background: rgba(15,23,42,.92); color: #f8fafc; border-color: #38bdf8; box-shadow: 3px 3px 0 #020617; }
+html.dark .pacinpoly-live-dice span { background: #1e293b; border-color: #475569; }
+html.dark .pacinpoly-live-dice small { color: #67e8f9; }
+@media (max-width: 640px) { .pacinpoly-live-dice { min-width: 7.4rem; gap: .25rem; padding: .3rem; font-size: .62rem; } .pacinpoly-live-dice span { min-width: 2.1rem; min-height: 1.4rem; } }
+@media (prefers-reduced-motion: reduce) { .pacinpoly-live-dice.is-rolling span { animation: none; } }
+
 /* Global home update and theme controls */
 .hub-refresh-btn, .hub-theme-btn { display: inline-flex; align-items: center; gap: .35rem; min-height: 2.1rem; padding: .38rem .65rem; color: #0f172a; background: #f8fafc; border: 2px solid #0f172a; border-radius: .55rem; box-shadow: 2px 2px 0 #0f172a; font: 800 .68rem/1 var(--font-mono, monospace); white-space: nowrap; cursor: pointer; transition: transform .15s ease, background .15s ease, color .15s ease; }
 .hub-refresh-btn { background: #dbeafe; }

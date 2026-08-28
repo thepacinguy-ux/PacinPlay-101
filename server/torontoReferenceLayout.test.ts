@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { PACINPOLY_BOARD, createPacinPolyOperators, calculateRent, getPacinPolyBoardCoordinate } from "../shared/torontoBoard";
+import { PACINPOLY_BOARD, createPacinPolyOperators, calculateRent, getPacinPolyBoardCoordinate, TACTICAL_CARDS } from "../shared/torontoBoard";
 
 describe("PacinPoly Reference Layout & Toronto Engine", () => {
   it("initializes 40 Toronto nodes correctly", () => {
@@ -20,6 +20,9 @@ describe("PacinPoly Reference Layout & Toronto Engine", () => {
     expect(page).toContain("TACTICAL BOARD MATRIX");
     expect(page).toContain("PACINPOLY 11×11 MATRIX GRID");
     expect(page).toContain("pacinpoly-bottom-toolbar");
+    expect(page).toContain("pacinpoly-live-dice");
+    expect(page).toContain('const DEFAULT_OPPONENT_IDS = ["demmy", "ohelle"]');
+    expect(TACTICAL_CARDS.map((card) => card.title)).toEqual(expect.arrayContaining(["TTC Delay", "6ix Buzz", "DVP Gridlock"]));
     expect(getPacinPolyBoardCoordinate(0)).toEqual({ row: 1, column: 1 });
     expect(getPacinPolyBoardCoordinate(10)).toEqual({ row: 1, column: 11 });
   });

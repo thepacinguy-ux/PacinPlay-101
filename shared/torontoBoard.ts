@@ -140,8 +140,8 @@ export const TACTICAL_CARDS: TacticalCard[] = [
   },
   {
     id: "card-5",
-    title: "Traffic Gridlock",
-    description: "You’ve been caught in Gardiner Expressway traffic! Pay $50 KC.",
+    title: "TTC Delay",
+    description: "TTC DELAY: Pay $50 KC for an Uber transfer through the traffic grid.",
     cardType: "penalty",
     amount: 50,
   },
@@ -151,6 +151,20 @@ export const TACTICAL_CARDS: TacticalCard[] = [
     description: "Advance directly to Point Protocol Initiation (GO Node 0) and collect $200 KC.",
     cardType: "movement",
     targetPosition: 0,
+  },
+  {
+    id: "card-7",
+    title: "6ix Buzz",
+    description: "6IX BUZZ: Your signal cuts through the city. Collect $100 KC.",
+    cardType: "reward",
+    amount: 100,
+  },
+  {
+    id: "card-8",
+    title: "DVP Gridlock",
+    description: "DVP GRIDLOCK: Operational traffic friction drains $75 KC.",
+    cardType: "penalty",
+    amount: 75,
   },
 ];
 
