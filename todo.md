@@ -779,3 +779,9 @@
 - [x] Add four-quadrant player dashboard with active-turn styling, capital/net values, tokens, and mini-property trackers.
 - [x] Add animated synthesized dice roll feedback, event log, and bottom property toolbar while preserving existing speed, trade, audio, and offline controls.
 - [x] Add regression coverage and verify responsive mobile/desktop gameplay before checkpointing.
+
+## PacingPoly and Bright-Mode Update
+- [x] Apply the supplied PacingPoly code to the existing Toronto property-trading experience.
+- [x] Make bright mode the default across all modules while preserving an optional operator-controlled dark-mode transformation.
+- [x] Add a home-screen Refresh App button that safely reloads the current app for update checks.
+- [x] Add regression coverage and verify theme persistence, refresh behavior, responsive layouts, TypeScript, tests, and production build.

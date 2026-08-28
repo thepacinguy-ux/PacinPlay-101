@@ -1,6 +1,7 @@
 import { Link, useLocation } from "wouter";
 import { useState } from "react";
-import { Zap, Swords, MapPin, Sparkles, Trophy, ArrowUpRight, Grid3X3, Radar, CircleDot, BookOpen, Volume2, VolumeX, Compass, Puzzle, Download, TrendingUp, Crown, Share2, Coins, Activity, HeartPulse } from "lucide-react";
+import { useTheme } from "@/contexts/ThemeContext";
+import { Zap, Swords, MapPin, Sparkles, Trophy, ArrowUpRight, Grid3X3, Radar, CircleDot, BookOpen, Volume2, VolumeX, Compass, Puzzle, Download, TrendingUp, Crown, Share2, Coins, Activity, HeartPulse, RefreshCw, Moon, Sun } from "lucide-react";
 import { PACINGAME_HUB_ART, PACICHESS_LOGO, PACINPOLY_HUB_ART, MYMY123_HUB_ART, PACINGRID_LOGO, PACINPERIMETER_LOGO, PACEPOINT_LOGO, PACINGLEICH_LOGO, PACIN_RIPOSTE_LOGO, PACINPONG_LOGO, PACINGROUNDS_LOGO, PACINLEAP_LOGO, PACIN_GROUNDS_ARBITRAGE_LOGO, PACIN_GROUNDS_CARIBBEAN_LOGO, PACINPRESIDENTS_LOGO, PACINPOKER_LOGO, PACINPATH_LOGO, PACINPATCH_LOGO, PACINPETS_LOGO, PACINPUZZLE_LOGO } from "@/const";
 import ProductionCredit from "@/components/ProductionCredit";
 import UserProfileEditor from "@/components/UserProfileEditor";
@@ -21,6 +22,17 @@ export default function PacinGameHub() {
   const [profile, setProfile] = useState<UserProfile>(() => readUserProfile());
   const [shareMessage, setShareMessage] = useState("");
   const profileAvatar = getUserAvatar(profile.avatarId);
+  const { theme, toggleTheme } = useTheme();
+
+  const refreshApp = async () => {
+    try {
+      const registrations = await navigator.serviceWorker?.getRegistrations?.();
+      await Promise.all((registrations ?? []).map(registration => registration.update()));
+    } catch {
+      // A normal reload remains a safe fallback when service-worker APIs are unavailable.
+    }
+    window.location.reload();
+  };
 
   const shareAppLink = async () => {
     const url = window.location.href;
@@ -58,6 +70,12 @@ export default function PacinGameHub() {
           </button>
           <button type="button" className="px-3 py-1.5 text-xs font-bold bg-neutral-100 hover:bg-neutral-200 text-neutral-800 border-2 border-black rounded-lg shadow-[2px_2px_0px_#000] flex items-center gap-1.5 transition" onClick={() => { setRulesOpen(true); playEcosystemSound("click"); triggerHapticFeedback("light"); }}>
             <BookOpen size={14} className="text-orange-600" /> Rules
+          </button>
+          <button type="button" className="hub-refresh-btn" onClick={() => { refreshApp(); playEcosystemSound("click"); triggerHapticFeedback("light"); }} title="Refresh PacinGame and check for updates">
+            <RefreshCw size={14} /> Refresh App
+          </button>
+          <button type="button" className="hub-theme-btn" onClick={() => { toggleTheme?.(); playEcosystemSound("click"); triggerHapticFeedback("light"); }} title={theme === "dark" ? "Switch to bright mode" : "Switch to dark mode"}>
+            {theme === "dark" ? <Sun size={14} /> : <Moon size={14} />} {theme === "dark" ? "Bright" : "Dark"}
           </button>
           <button type="button" className="hub-progress-nav-btn" onClick={() => { navigate("/progress"); playEcosystemSound("click"); triggerHapticFeedback("light"); }} title="Open Kinetic Progress Report">
             <Activity size={14} /> Progress Report

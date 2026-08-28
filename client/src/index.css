@@ -1558,3 +1558,22 @@
 .pacinpoly-bottom-toolbar button span { font-size: 1.15rem; }
 @media (max-width: 640px) { .pacinpoly-dashboard { gap: .3rem; padding: .3rem; } .pacinpoly-player-card { padding: .45rem; } .pacinpoly-player-head strong { font-size: .6rem; } .pacinpoly-player-head b { font-size: .74rem; } .pacinpoly-player-token { font-size: 1.1rem; } .pacinpoly-player-meta { font-size: .45rem; } .pacinpoly-bottom-toolbar button { min-height: 3.25rem; font-size: .48rem; } .pacinpoly-bottom-toolbar button span { font-size: .95rem; } }
 @media (prefers-reduced-motion: reduce) { .pacinpoly-player-card, .pacinpoly-bottom-toolbar button { transition: none; } }
+
+/* Global home update and theme controls */
+.hub-refresh-btn, .hub-theme-btn { display: inline-flex; align-items: center; gap: .35rem; min-height: 2.1rem; padding: .38rem .65rem; color: #0f172a; background: #f8fafc; border: 2px solid #0f172a; border-radius: .55rem; box-shadow: 2px 2px 0 #0f172a; font: 800 .68rem/1 var(--font-mono, monospace); white-space: nowrap; cursor: pointer; transition: transform .15s ease, background .15s ease, color .15s ease; }
+.hub-refresh-btn { background: #dbeafe; }
+.hub-theme-btn { background: #fef3c7; }
+.hub-refresh-btn:hover, .hub-refresh-btn:focus-visible, .hub-theme-btn:hover, .hub-theme-btn:focus-visible { color: #0369a1; background: #e0f2fe; outline: none; transform: translate(-1px, -1px); }
+html.dark .hub-refresh-btn, html.dark .hub-theme-btn { color: #f8fafc; background: #1e293b; border-color: #e2e8f0; box-shadow: 2px 2px 0 #020617; }
+html.dark .hub-refresh-btn:hover, html.dark .hub-refresh-btn:focus-visible, html.dark .hub-theme-btn:hover, html.dark .hub-theme-btn:focus-visible { color: #67e8f9; background: #334155; }
+@media (max-width: 850px) { .hub-refresh-btn, .hub-theme-btn { padding: .38rem .48rem; font-size: .58rem; } }
+@media (max-width: 640px) { .hub-refresh-btn, .hub-theme-btn { min-width: 2.1rem; padding: .4rem; justify-content: center; } .hub-refresh-btn { font-size: 0; } .hub-refresh-btn svg { width: 15px; height: 15px; } .hub-theme-btn { font-size: 0; } .hub-theme-btn svg { width: 15px; height: 15px; } }
+@media (prefers-reduced-motion: reduce) { .hub-refresh-btn, .hub-theme-btn { transition: none; } }
+
+/* Bright mode is the default across all action modules; html.dark opts into the darker transformation. */
+html:not(.dark) .mini-game-shell { background: #f7fafc; color: #172033; }
+html:not(.dark) .mini-game-shell input, html:not(.dark) .mini-game-shell select, html:not(.dark) .mini-game-shell textarea { background: #ffffff; color: #172033; border-color: #9fb4c4; }
+html:not(.dark) .mini-game-shell .mini-game-header, html:not(.dark) .mini-game-shell .module-panel, html:not(.dark) .mini-game-shell .control-panel { background-color: #ffffff; color: #172033; }
+html:not(.dark) .mini-game-shell .module-panel, html:not(.dark) .mini-game-shell .control-panel { border-color: #b8c7d4; }
+html:not(.dark) .mini-game-shell .muted, html:not(.dark) .mini-game-shell .subtle, html:not(.dark) .mini-game-shell small { color: #52677a; }
+html.dark .mini-game-shell { background: #070b16; color: #f8fafc; }
