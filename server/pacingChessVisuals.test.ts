@@ -4,8 +4,8 @@ import { BOARD_THEMES, PIECE_STYLES } from "../shared/pieceStyles";
 
 describe("PacingChess visual design contract", () => {
   it("exposes four piece designs and four board themes", () => {
-    expect(Object.keys(PIECE_STYLES)).toEqual(["solid", "classic", "bold", "staunton", "futuristic", "steel", "ceramic", "holo"]);
-    expect(Object.keys(BOARD_THEMES)).toEqual(["traditional", "futuristic", "optimal", "dark", "steel", "concrete", "glass"]);
+    expect(Object.keys(PIECE_STYLES)).toEqual(["solid", "classic", "bold", "staunton", "futuristic", "steel", "ceramic", "holo", "marble", "wood3", "wire"]);
+    expect(Object.keys(BOARD_THEMES)).toEqual(["traditional", "futuristic", "optimal", "dark", "steel", "concrete", "glass", "jam", "can", "guy", "por", "ant", "sco", "nig", "bra", "gha", "usa"]);
     expect(PIECE_STYLES.staunton.name).toContain("House of Staunton");
     expect(BOARD_THEMES.futuristic.name).toContain("Futuristic Blue");
     expect(BOARD_THEMES.optimal.name).toContain("Optimal Parchment");
@@ -29,10 +29,16 @@ describe("PacingChess visual design contract", () => {
     expect(css).toContain(".board-traditional.square-light");
     expect(css).toContain(".board-optimal.square-dark");
     expect(css).toContain(".board-dark.square-light");
+    expect(css).toContain(".board-jam.square-light");
+    expect(css).toContain(".board-can.square-dark");
+    expect(css).toContain(".board-guy.square-target");
     expect(piece).toContain('pieceStyle === "staunton"');
     expect(piece).toContain('pieceStyle === "steel"');
     expect(piece).toContain('pieceStyle === "ceramic"');
     expect(piece).toContain('pieceStyle === "holo"');
+    expect(piece).toContain('pieceStyle === "marble"');
+    expect(piece).toContain('pieceStyle === "wood3"');
+    expect(piece).toContain('pieceStyle === "wire"');
     expect(piece).toContain('pieceStyle === "futuristic"');
   });
 });

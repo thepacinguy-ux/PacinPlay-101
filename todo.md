@@ -930,3 +930,9 @@
 - [x] Add painted steel deck, concrete minimal, and glass lab board themes alongside wood, futuristic, parchment, and obsidian.
 - [x] Persist all visual selections and preserve legal move rendering, promotion, orientation, touch controls, and offline practice.
 - [x] Add regression coverage, run the full suite and production build, and verify responsive visual selectors.
+
+## PacingChess Country-Themed Visual Sets
+- [x] Add Marble/Stone, Three-Shade Wood, Wireframe, Painted Steel, and retain Staunton piece choices with distinct piece silhouettes and sizes.
+- [x] Add Jamaica, Canada, Guyana, Portugal, Antigua, Scotland, Nigeria, Brazil, Ghana, USA, Steel Deck, Concrete, and Glass Lab board themes alongside existing choices.
+- [x] Preserve local preference persistence, legal move indicators, board orientation, promotion, touch controls, and offline play.
+- [x] Add regression coverage, run the full suite and production build, and verify responsive visual selectors and board palettes.

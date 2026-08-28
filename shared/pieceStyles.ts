@@ -1,4 +1,4 @@
-export type PieceStyleId = "solid" | "classic" | "bold" | "staunton" | "steel" | "ceramic" | "holo" | "futuristic";
+export type PieceStyleId = "solid" | "classic" | "bold" | "staunton" | "steel" | "ceramic" | "holo" | "futuristic" | "marble" | "wood3" | "wire";
 
 export type PieceStyleOption = {
   id: PieceStyleId;
@@ -6,7 +6,7 @@ export type PieceStyleOption = {
   description: string;
 };
 
-export type BoardThemeId = "traditional" | "steel" | "futuristic" | "optimal" | "dark" | "concrete" | "glass";
+export type BoardThemeId = "traditional" | "steel" | "futuristic" | "optimal" | "dark" | "concrete" | "glass" | "jam" | "can" | "guy" | "por" | "ant" | "sco" | "nig" | "bra" | "gha" | "usa";
 
 export type BoardThemeOption = {
   id: BoardThemeId;
@@ -55,6 +55,9 @@ export const PIECE_STYLES: Record<PieceStyleId, PieceStyleOption> = {
     name: "Holographic Acrylic",
     description: "Prismatic cyan, pink, and gold acrylic signal treatment.",
   },
+  marble: { id: "marble", name: "Marble / Stone", description: "Carrara white and granite dark stone with tactile shading." },
+  wood3: { id: "wood3", name: "Three-Shade Wood", description: "Maple, walnut, and ebony tones distinguish piece families." },
+  wire: { id: "wire", name: "Wireframe", description: "Textured cyan wireframe pieces for technical visual separation." },
 };
 
 export const BOARD_THEMES: Record<BoardThemeId, BoardThemeOption> = {
@@ -93,6 +96,16 @@ export const BOARD_THEMES: Record<BoardThemeId, BoardThemeOption> = {
     name: "Glass Lab",
     description: "Translucent cyan-edged squares for a laboratory feel.",
   },
+  jam: { id: "jam", name: "Jamaica", description: "Black, green, and yellow flag-inspired palette." },
+  can: { id: "can", name: "Canada", description: "Red and white maple-leaf inspired palette." },
+  guy: { id: "guy", name: "Guyana", description: "Green, yellow, red, and black flag-inspired palette." },
+  por: { id: "por", name: "Portugal", description: "Green and red flag-inspired palette." },
+  ant: { id: "ant", name: "Antigua", description: "Red, blue, black, white, and sun-yellow palette." },
+  sco: { id: "sco", name: "Scotland", description: "Blue and white saltire-inspired palette." },
+  nig: { id: "nig", name: "Nigeria", description: "Green and white flag-inspired palette." },
+  bra: { id: "bra", name: "Brazil", description: "Green, yellow, and blue flag-inspired palette." },
+  gha: { id: "gha", name: "Ghana", description: "Red, yellow, green, and black flag-inspired palette." },
+  usa: { id: "usa", name: "USA", description: "Red, white, and blue flag-inspired palette." },
 };
 
 export const DEFAULT_PIECE_STYLE: PieceStyleId = "staunton";

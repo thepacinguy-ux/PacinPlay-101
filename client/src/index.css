@@ -1998,3 +1998,42 @@ body.theme-optimal { --pet-bg: #f5f1e8; }
 @media (prefers-reduced-motion: reduce) {
   .board-piece, .piece-art { animation: none !important; transition: none !important; }
 }
+
+/* PacingChess country-themed visual ladder */
+.board-jam.square-light { background: #009b3a; }
+.board-jam.square-dark { background: #050505; }
+.board-jam.square-target { background: #fed100; }
+.board-can.square-light { background: #ffffff; }
+.board-can.square-dark { background: #ff0000; }
+.board-can.square-target { background: #b91c1c; }
+.board-guy.square-light { background: #009e49; }
+.board-guy.square-dark { background: #050505; }
+.board-guy.square-target { background: #fed100; }
+.board-por.square-light { background: #006600; }
+.board-por.square-dark { background: #ff0000; }
+.board-ant.square-light { background: #0000ff; }
+.board-ant.square-dark { background: #ff0000; }
+.board-ant.square-target { background: #ffd700; }
+.board-sco.square-light { background: #005eb8; }
+.board-sco.square-dark { background: #ffffff; }
+.board-sco.square-target { background: #005eb8; }
+.board-nig.square-light { background: #008751; }
+.board-nig.square-dark { background: #ffffff; }
+.board-bra.square-light { background: #009739; }
+.board-bra.square-dark { background: #fedf00; }
+.board-bra.square-target { background: #012169; }
+.board-gha.square-light { background: #ce1126; }
+.board-gha.square-dark { background: #fcd116; }
+.board-gha.square-target { background: #006b3f; }
+.board-usa.square-light { background: #ffffff; }
+.board-usa.square-dark { background: #b22234; }
+.board-usa.square-target { background: #3c3b6e; }
+.board-steel.square-light { background: repeating-linear-gradient(45deg,#6b7280,#6b7280 2px,#4b5563 2px,#4b5563 4px); }
+.board-steel.square-dark { background: #ff6a00; }
+.board-concrete.square-light { background: #e5e7eb; }
+.board-concrete.square-dark { background: #9ca3af; }
+.board-glass.square-light { background: rgba(255,255,255,.72); box-shadow: inset 0 0 0 1px rgba(34,211,238,.3); }
+.board-glass.square-dark { background: rgba(2,6,23,.82); box-shadow: inset 0 0 0 1px rgba(34,211,238,.5); }
+.board-piece.style-marble .piece-art { filter: drop-shadow(0 2px 2px rgba(0,0,0,.25)); }
+.board-piece.style-wood3 .piece-art { filter: sepia(.16) drop-shadow(0 2px 2px rgba(0,0,0,.35)); }
+.board-piece.style-wire .piece-art { filter: drop-shadow(0 0 3px #0e7490); }
