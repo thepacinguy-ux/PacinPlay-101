@@ -1,4 +1,4 @@
-export type PieceStyleId = "solid" | "classic" | "bold" | "futuristic";
+export type PieceStyleId = "solid" | "classic" | "bold" | "staunton" | "futuristic";
 
 export type PieceStyleOption = {
   id: PieceStyleId;
@@ -30,6 +30,11 @@ export const PIECE_STYLES: Record<PieceStyleId, PieceStyleOption> = {
     name: "High-Contrast Bold",
     description: "Thick outlines and solid fills for maximum readability on mobile screens.",
   },
+  staunton: {
+    id: "staunton",
+    name: "House of Staunton",
+    description: "Sophisticated wood-tinted Staunton-inspired forms with distinct white and black contrast.",
+  },
   futuristic: {
     id: "futuristic",
     name: "Operator Neon",
@@ -45,12 +50,12 @@ export const BOARD_THEMES: Record<BoardThemeId, BoardThemeOption> = {
   },
   futuristic: {
     id: "futuristic",
-    name: "Futuristic",
+    name: "Futuristic Blue",
     description: "Bright cyan tactical grid with a signal-lit dark half.",
   },
   optimal: {
     id: "optimal",
-    name: "Optimal Low-Distraction",
+    name: "Optimal Parchment",
     description: "Soft warm paper tones designed to reduce visual noise.",
   },
   dark: {

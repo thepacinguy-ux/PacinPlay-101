@@ -918,3 +918,9 @@
 - [x] Add four selectable board themes: Traditional Wood, Futuristic, Optimal Low-Distraction, and Dark Obsidian.
 - [x] Persist choices locally and preserve board flipping, legal move interaction, promotion, and offline practice state.
 - [x] Add regression coverage, run the full suite and production build, and verify responsive chess presentation.
+
+## PacingChess Sophisticated Piece Refinement
+- [x] Add the supplied House of Staunton Sophisticated piece option with distinct white/black wood-style presentation.
+- [x] Align board selector labels and palette copy with Traditional Wood, Futuristic Blue, Optimal Parchment, and Dark Obsidian.
+- [x] Preserve existing legal move rendering, selection indicators, promotion, local preference persistence, and offline play.
+- [x] Add regression coverage, run the full suite and production build, and verify responsive chess presentation.

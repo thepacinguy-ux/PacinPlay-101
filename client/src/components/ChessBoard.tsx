@@ -71,7 +71,7 @@ export default function ChessBoard({ fen, orientation, selected, animatingMove, 
                 {rankIndex === 7 && <span className="file-label" aria-hidden="true">{file}</span>}
                 {isTarget && <span className={`legal-dot ${isCaptureTarget ? "capture-dot" : ""}`} aria-hidden="true" />}
                 {piece && (
-                  <span className={`board-piece ${piece.color === "w" ? "white-piece" : "black-piece"}`} data-piece={piece.type} data-color={piece.color}>
+                  <span className={`board-piece style-${pieceStyle} ${piece.color === "w" ? "white-piece" : "black-piece"}`} data-piece={piece.type} data-color={piece.color}>
                     <ChessPiece type={piece.type} color={piece.color} pieceStyle={pieceStyle} />
                   </span>
                 )}

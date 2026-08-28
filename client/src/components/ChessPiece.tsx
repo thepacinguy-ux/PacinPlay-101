@@ -39,6 +39,12 @@ export default function ChessPiece({ type, color, pieceStyle = "solid", classNam
     highlight = light ? "#ffffff" : "#333333";
     accent = light ? "#ff5500" : "#ffaa00";
     strokeWidth = 5;
+  } else if (pieceStyle === "staunton") {
+    fill = light ? "#fffaf0" : "#2a1d12";
+    edge = light ? "#b9975b" : "#050403";
+    highlight = light ? "#e7d5b0" : "#4a3728";
+    accent = light ? "#8a5a28" : "#e8d5b5";
+    strokeWidth = 2.5;
   } else if (pieceStyle === "futuristic") {
     fill = light ? "#f0faff" : "#07111f";
     edge = light ? "#ff6a00" : "#22d3ee";
