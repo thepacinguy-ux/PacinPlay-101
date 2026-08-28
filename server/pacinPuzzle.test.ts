@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { AI_HELP_QUOTES, CROSSWORD_CLUES, createAssemblyOrder, createFlashcardReport, createFlashcardTracker, createWordSearch, generateFlashcard, getPuzzleModeLabel, recordFlashcardAnswer, swapAssemblyPieces, toggleWordSearchCell } from "@shared/pacinPuzzle";
+import { AI_HELP_QUOTES, CAPITAL_SCAVENGE_WORDS, CROSSWORD_CLUES, createAssemblyOrder, createCapitalScavenge, createFlashcardReport, createFlashcardTracker, createWordSearch, generateFlashcard, getPuzzleModeLabel, getStraightPath, recordFlashcardAnswer, swapAssemblyPieces, toggleWordSearchCell } from "@shared/pacinPuzzle";
 
 describe("PacinPuzzle Cognitive Crypt engine", () => {
   it("creates deterministic crossword and word-search data", () => {
@@ -9,6 +9,10 @@ describe("PacinPuzzle Cognitive Crypt engine", () => {
     expect(getPuzzleModeLabel("crossword")).toBe("Crossword Matrix");
     expect(AI_HELP_QUOTES.length).toBeGreaterThanOrEqual(4);
     expect(CROSSWORD_CLUES.length).toBeGreaterThanOrEqual(3);
+    const capital = createCapitalScavenge(7);
+    expect(capital.words).toEqual(CAPITAL_SCAVENGE_WORDS);
+    expect(capital.letters).toHaveLength(64);
+    expect(getStraightPath(capital.paths.CAT[0], capital.paths.CAT.at(-1) ?? 0)).toEqual(capital.paths.CAT);
   });
 
   it("generates grade-aware cards and reports answers", () => {
@@ -43,16 +47,19 @@ describe("PacinPuzzle Cognitive Crypt engine", () => {
     expect(app).toContain('path={"/puzzle"}');
     expect(page).toContain("PACINPUZZLE_LOGO");
     expect(page).toContain("getPuzzleModeLabel(item)");
-    expect(page).toContain('"crossword", "wordsearch", "assembly"');
+    expect(page).toContain('"crossword", "wordsearch", "capital", "assembly", "flashcards"');
     expect(page).toContain("pacinpuzzle-crossword");
     expect(page).toContain("CROSSWORD_CLUES");
     expect(page).toContain("CLUES");
     expect(page).toContain("pacinpuzzle-word-grid");
+    expect(page).toContain("CAPITAL SCAVENGE");
+    expect(page).toContain("Straight lines only");
     expect(page).toContain("DynamicJoystick");
     expect(page).toContain("Earth Protocol dynamic joystick");
     expect(page).toContain("pacinpuzzle-assembly");
     expect(page).toContain("cool cool cool");
     expect(page).toContain("Reset assembly");
+    expect(page).toContain("resetPuzzle");
     expect(page).toContain("Flashcard Matrix");
     expect(page).toContain("OPERATOR RESPONSE");
     expect(page).toContain("Submit answer");

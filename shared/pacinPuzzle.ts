@@ -1,5 +1,23 @@
-export type PuzzleMode = "crossword" | "wordsearch" | "assembly" | "flashcards";
+export type PuzzleMode = "crossword" | "wordsearch" | "capital" | "assembly" | "flashcards";
 export const COGNITIVE_CRYPT_WORDS = ["RIPOSTE", "MACRO", "SLUDGE"] as const;
+export const CAPITAL_SCAVENGE_WORDS = ["CAT", "DOG", "FISH", "BIRD", "PET"] as const;
+export type CapitalScavengePuzzle = { letters: string[]; words: readonly string[]; paths: Record<string, number[]> };
+export function createCapitalScavenge(seed = 0): CapitalScavengePuzzle {
+  const grid = Array.from({ length: 64 }, () => "");
+  const placements: Array<[string, number, number, number, number]> = [["CAT", 0, 0, 0, 1], ["DOG", 1, 0, 0, 1], ["FISH", 2, 0, 0, 1], ["BIRD", 3, 0, 0, 1], ["PET", 4, 0, 0, 1]];
+  const paths: Record<string, number[]> = {};
+  placements.forEach(([word, row, col, dr, dc]) => { const path: number[] = []; for (let i = 0; i < word.length; i += 1) { const index = (row + dr * i) * 8 + col + dc * i; grid[index] = word[i]; path.push(index); } paths[word] = path; });
+  const filler = "KLMNOPQRSTUVWXYZA";
+  grid.forEach((letter, index) => { if (!letter) grid[index] = filler[(index + Math.abs(seed)) % filler.length]; });
+  return { letters: grid, words: CAPITAL_SCAVENGE_WORDS, paths };
+}
+export function getStraightPath(first: number, last: number, width = 8): number[] {
+  const r1 = Math.floor(first / width); const c1 = first % width; const r2 = Math.floor(last / width); const c2 = last % width;
+  if (r1 !== r2 && c1 !== c2) return [];
+  const step = r1 === r2 ? Math.sign(c2 - c1) : Math.sign(r2 - r1); const length = Math.max(Math.abs(r2 - r1), Math.abs(c2 - c1));
+  if (length === 0) return [first];
+  return Array.from({ length: length + 1 }, (_, offset) => r1 === r2 ? r1 * width + c1 + step * offset : (r1 + step * offset) * width + c1);
+}
 export const CROSSWORD_LAYOUT = [
   [1, 1, 1, 1, 1],
   [1, 0, 0, 0, 0],
@@ -37,7 +55,7 @@ export function swapAssemblyPieces(order: number[], first: number, second: numbe
 }
 
 export function getPuzzleModeLabel(mode: PuzzleMode): string {
-  return mode === "crossword" ? "Crossword Matrix" : mode === "wordsearch" ? "Word Search Protocol" : mode === "assembly" ? "Assembly Action" : "Flashcard Matrix";
+  return mode === "crossword" ? "Crossword Matrix" : mode === "wordsearch" ? "Word Search Protocol" : mode === "capital" ? "Capital Scavenge" : mode === "assembly" ? "Assembly Action" : "Flashcard Matrix";
 }
 
 export type Flashcard = { grade: number; subject: "Math" | "Vocabulary" | "Science" | "Logic"; question: string; correctAnswer: string; options: string[]; graphicLabel: string };

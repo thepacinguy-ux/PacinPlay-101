@@ -770,6 +770,6 @@
 - [x] Preserve reduced-motion behavior and add animation-contract tests before checkpointing.
 
 ## PacinPuzzle Grade 4 Capital Scavenge and Reset
-- [ ] Add the supplied Grade 4 Capital Scavenge word-search mode with five easy pet-care words, horizontal/vertical selection, found highlighting, and bond reward.
-- [ ] Add a safe reset/new-puzzle control for Crossword, Word Search, Assembly, and Flashcard modes.
-- [ ] Preserve the existing Word Search joystick, Flashcard answer tracking, Assembly celebration, light theme, and offline behavior; add regression coverage.
+- [x] Add the supplied Grade 4 Capital Scavenge word-search mode with five easy pet-care words, horizontal/vertical selection, found highlighting, and bond reward.
+- [x] Add a safe reset/new-puzzle control for Crossword, Word Search, Assembly, and Flashcard modes.
+- [x] Preserve the existing Word Search joystick, Flashcard answer tracking, Assembly celebration, light theme, and offline behavior; add regression coverage.
