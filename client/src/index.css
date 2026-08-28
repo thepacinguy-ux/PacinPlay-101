@@ -1485,3 +1485,12 @@
 .pacinpets-info-trigger, .pacinpets-reset-trigger { display:grid; place-items:center; width:40px; height:40px; padding:0; border:1px solid #25c2d8; background:#0a0d10; color:#25c2d8; }
 .pacinpets-reset-trigger { border-color:#ff9e42; color:#ff9e42; font-size:22px; }
 @media (max-width:560px) { .pacinpets-evo-label { font-size:8px; } .pacinpets-evo-label b { text-align:right; } }
+
+.pacinpets-sprite-sheet { width: 68%; aspect-ratio: 1; background-repeat: no-repeat; background-size: 400% 300%; background-position: 0 0; image-rendering: pixelated; animation: pacinpets-bob 1.3s ease-in-out infinite; }
+@keyframes pacinpets-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+.pacinpets-sprite-sheet + .pacinpets-avatar-fallback { display:none; }
+
+.pacinpets-roster button.locked { opacity:.38; filter:grayscale(1); cursor:not-allowed; }
+.pacinpets-roster button.locked img { filter:grayscale(1) brightness(.7); }
+.pacinpets-roster button.selected::after { content:"SELECTED EGG"; position:absolute; top:3px; left:50%; transform:translateX(-50%); padding:2px 5px; border:1px solid #25c2d8; background:#0a0d10; color:#25c2d8; font-size:7px; white-space:nowrap; }
+.pacinpets-roster button { position:relative; }

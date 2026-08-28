@@ -745,3 +745,8 @@
 - [x] Incorporate the supplied evolution-chain presentation, 9-stage progression, bond/age/xp concepts, reset/help/info controls, and Dream Sync interaction.
 - [x] Preserve existing care, trick, condition, keyboard, audio, and offline behaviors while mapping supplied values safely into the current state model.
 - [x] Add regression coverage and verify responsive visuals, TypeScript, tests, and production build before checkpointing.
+
+## PacinPets Egg-Only Selection
+- [x] Add selected-egg onboarding messaging and make the chosen companion the active progression target.
+- [x] Add progressive roster lock states and unlock indicators while preserving access to the selected pet and saved local progress.
+- [x] Add the supplied egg-only HUD copy, reset/help/info affordances, and regression coverage for selection and locks.

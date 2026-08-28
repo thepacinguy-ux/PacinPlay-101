@@ -50,11 +50,14 @@ describe("PacinPets companion engine", () => {
     const page = readFileSync(new URL("../client/src/pages/PacinPets.tsx", import.meta.url), "utf8");
     expect(app).toContain('path={"/pets"}');
     expect(page).toContain("PACINPETS_LOGO");
-    expect(page).toContain("Seven companion care interactions");
+    expect(page).toContain("Eight companion care interactions");
     expect(page).toContain("Audio is optional");
     expect(page).toContain("SELECT COMPANION AVATAR");
     expect(page).toContain("condition-${condition.key}");
-    expect(page).toContain("PACINPETS_PIXEL_ROSTER");
+    expect(page).toContain("PET_PROFILES");
+    expect(page).toContain("SELECT COMPANION AVATAR — EGG ONLY");
+    expect(page).toContain("eggImage");
+    expect(page).toContain("juvenileImage");
     expect(page).toContain("EVOLUTION CHAIN");
     expect(page).toContain("Dream Sync");
     expect(page).toContain("pacinpets-evo-track");
