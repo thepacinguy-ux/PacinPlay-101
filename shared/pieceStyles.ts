@@ -1,7 +1,15 @@
-export type PieceStyleId = "solid" | "classic" | "bold";
+export type PieceStyleId = "solid" | "classic" | "bold" | "futuristic";
 
 export type PieceStyleOption = {
   id: PieceStyleId;
+  name: string;
+  description: string;
+};
+
+export type BoardThemeId = "traditional" | "futuristic" | "optimal" | "dark";
+
+export type BoardThemeOption = {
+  id: BoardThemeId;
   name: string;
   description: string;
 };
@@ -21,6 +29,34 @@ export const PIECE_STYLES: Record<PieceStyleId, PieceStyleOption> = {
     id: "bold",
     name: "High-Contrast Bold",
     description: "Thick outlines and solid fills for maximum readability on mobile screens.",
+  },
+  futuristic: {
+    id: "futuristic",
+    name: "Operator Neon",
+    description: "Cyan signal edges and warm orange energy accents for high-visibility play.",
+  },
+};
+
+export const BOARD_THEMES: Record<BoardThemeId, BoardThemeOption> = {
+  traditional: {
+    id: "traditional",
+    name: "Traditional Wood",
+    description: "Warm tournament-style wood tones with familiar contrast.",
+  },
+  futuristic: {
+    id: "futuristic",
+    name: "Futuristic",
+    description: "Bright cyan tactical grid with a signal-lit dark half.",
+  },
+  optimal: {
+    id: "optimal",
+    name: "Optimal Low-Distraction",
+    description: "Soft warm paper tones designed to reduce visual noise.",
+  },
+  dark: {
+    id: "dark",
+    name: "Dark Obsidian",
+    description: "Deep slate squares for low-light practice sessions.",
   },
 };
 

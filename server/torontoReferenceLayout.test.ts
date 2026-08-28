@@ -27,6 +27,9 @@ describe("PacinPoly Reference Layout & Toronto Engine", () => {
     expect(page).toContain('const DEFAULT_OPPONENT_IDS = ["demmy", "ohelle"]');
     expect(page).toContain("aiWatchdogVisible");
     expect(page).toContain("recoverStalledAiTurn");
+    expect(page).toContain("aiRecoveryAttemptedRef");
+    expect(page).toContain("retrying the legal roll, purchase, and handoff sequence");
+    expect(page).toContain("executeTurnMovement(safeActiveOperatorIndex, board, operators)");
     expect(page).toContain("gta-ai-watchdog");
     expect(page).not.toContain("window.nextTurn");
     expect(page).not.toContain("document.querySelectorAll('*')");

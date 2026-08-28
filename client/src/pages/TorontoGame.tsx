@@ -214,6 +214,7 @@ export default function TorontoGame() {
   const aiWatchdogTimerRef = useRef<number | null>(null);
   const aiTurnStartedAtRef = useRef<number | null>(null);
   const aiRecoveryRef = useRef(false);
+  const aiRecoveryAttemptedRef = useRef(false);
   const rollingRef = useRef(false);
   const movingRef = useRef(false);
 
@@ -545,14 +546,29 @@ export default function TorontoGame() {
     if (aiHandoffTimerRef.current !== null) { window.clearTimeout(aiHandoffTimerRef.current); aiHandoffTimerRef.current = null; }
     rollingRef.current = false;
     movingRef.current = false;
-    aiTurnStartedAtRef.current = null;
     setIsRollingDice(false);
     setIsMovingToken(false);
-    setTurnState("decided");
     setAiWatchdogVisible(true);
-    setAiWatchdogMessage(`${stalledOperator.name} exceeded the response window. Turn recovery is ready.`);
-    addLedger(`${stalledOperator.name} AI turn was safely recovered after a stalled response window.`);
     playSound("recover");
+
+    if (!aiRecoveryAttemptedRef.current) {
+      aiRecoveryAttemptedRef.current = true;
+      setTurnState("waiting");
+      setAiWatchdogMessage(`${stalledOperator.name} response stalled. Re-running a safe roll and landing resolution.`);
+      addLedger(`${stalledOperator.name} AI turn stalled; retrying the legal roll, purchase, and handoff sequence.`);
+      aiTurnStartedAtRef.current = Date.now();
+      aiHandoffTimerRef.current = window.setTimeout(() => {
+        aiHandoffTimerRef.current = null;
+        aiRecoveryRef.current = false;
+        executeTurnMovement(safeActiveOperatorIndex, board, operators);
+      }, 180);
+      return;
+    }
+
+    aiTurnStartedAtRef.current = null;
+    setTurnState("decided");
+    setAiWatchdogMessage(`${stalledOperator.name} exceeded the retry window. Manual turn recovery is ready.`);
+    addLedger(`${stalledOperator.name} AI turn was safely paused after a second stalled response window.`);
     aiHandoffTimerRef.current = window.setTimeout(() => {
       aiHandoffTimerRef.current = null;
       handleEndTurn();
@@ -560,7 +576,7 @@ export default function TorontoGame() {
       setAiWatchdogVisible(false);
       setAiWatchdogMessage("");
     }, 180);
-  }, [operators, safeActiveOperatorIndex, simulationOver, addLedger, playSound, handleEndTurn]);
+  }, [operators, safeActiveOperatorIndex, simulationOver, addLedger, playSound, handleEndTurn, board, executeTurnMovement]);
 
   useEffect(() => {
     const op = operators[activeOperatorIndex];
@@ -588,6 +604,7 @@ export default function TorontoGame() {
       return;
     }
     aiTurnStartedAtRef.current = Date.now();
+    aiRecoveryAttemptedRef.current = false;
     setAiWatchdogVisible(false);
     setAiWatchdogMessage("");
     aiWatchdogTimerRef.current = window.setInterval(() => {

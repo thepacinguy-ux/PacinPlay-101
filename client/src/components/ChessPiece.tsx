@@ -39,6 +39,12 @@ export default function ChessPiece({ type, color, pieceStyle = "solid", classNam
     highlight = light ? "#ffffff" : "#333333";
     accent = light ? "#ff5500" : "#ffaa00";
     strokeWidth = 5;
+  } else if (pieceStyle === "futuristic") {
+    fill = light ? "#f0faff" : "#07111f";
+    edge = light ? "#ff6a00" : "#22d3ee";
+    highlight = light ? "#ffffff" : "#164e63";
+    accent = light ? "#ff6a00" : "#22d3ee";
+    strokeWidth = 3.5;
   }
 
   const common = { fill, stroke: edge, strokeWidth, strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
@@ -53,7 +59,7 @@ export default function ChessPiece({ type, color, pieceStyle = "solid", classNam
       focusable="false"
     >
       <title>{`${light ? "White" : "Black"} ${pieceLabels[type]}`}</title>
-      <g {...common}>
+      <g {...common} filter={pieceStyle === "futuristic" ? "drop-shadow(0 0 3px #22d3ee)" : undefined}>
         {type === "p" && (
           <>
             <circle cx="50" cy="26" r={pieceStyle === "bold" ? 12 : 11} fill={highlight} />

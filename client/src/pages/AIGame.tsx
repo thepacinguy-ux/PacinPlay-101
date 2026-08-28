@@ -9,7 +9,8 @@ import { Chess } from "chess.js";
 import { sounds } from "@/lib/sounds";
 import { PACICHESS_LOGO, PACINGUY_PRODUCTIONS_LOGO, PACINGUY_PRODUCTIONS_GIF } from "@/const";
 import { readPacingStorage, writePacingStorage } from "../../../shared/storage";
-import { PIECE_STYLES, DEFAULT_PIECE_STYLE, type PieceStyleId, type PieceStyleOption } from "../../../shared/pieceStyles";
+import { DEFAULT_PIECE_STYLE, type BoardThemeId, type PieceStyleId } from "../../../shared/pieceStyles";
+import ChessVisualControls from "@/components/ChessVisualControls";
 
 const accessStorageSuffix = (code: string) => `ai:${code}:seat`;
 
@@ -28,12 +29,20 @@ export default function AIGame() {
       return DEFAULT_PIECE_STYLE;
     }
   });
+  const [boardTheme, setBoardTheme] = useState<BoardThemeId>(() => {
+    try {
+      return (readPacingStorage(window.localStorage, "board:theme") as BoardThemeId) ?? "futuristic";
+    } catch {
+      return "futuristic";
+    }
+  });
 
   useEffect(() => {
     try {
       writePacingStorage(window.localStorage, "piece:style", pieceStyle);
+      writePacingStorage(window.localStorage, "board:theme", boardTheme);
     } catch {}
-  }, [pieceStyle]);
+  }, [pieceStyle, boardTheme]);
   const utils = trpc.useUtils();
 
   const gameQuery = trpc.ai.get.useQuery(
@@ -187,22 +196,7 @@ export default function AIGame() {
             {yourTurn && <span className="turn-tag">YOUR TURN</span>}
           </div>
 
-          <div className="piece-style-selector-bar" aria-label="Piece style selector">
-            <span className="style-label">Piece Design:</span>
-            <div className="style-buttons">
-              {Object.values(PIECE_STYLES).map((style: PieceStyleOption) => (
-                <button
-                  key={style.id}
-                  type="button"
-                  className={`style-btn ${pieceStyle === style.id ? "is-active" : ""}`}
-                  onClick={() => setPieceStyle(style.id)}
-                  title={style.description}
-                >
-                  {style.name}
-                </button>
-              ))}
-            </div>
-          </div>
+          <ChessVisualControls pieceStyle={pieceStyle} boardTheme={boardTheme} onPieceStyleChange={setPieceStyle} onBoardThemeChange={setBoardTheme} />
 
           <ChessBoard
             fen={game.fen}
@@ -211,6 +205,7 @@ export default function AIGame() {
             onSquareClick={handleSquareClick}
             disabled={!yourTurn || moveMutation.isPending}
             pieceStyle={pieceStyle}
+            boardTheme={boardTheme}
           />
 
           {!matchComplete && <MoveSuggestions fen={game.fen} disabled={!yourTurn || moveMutation.isPending} />}

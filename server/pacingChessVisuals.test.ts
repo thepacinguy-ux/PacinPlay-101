@@ -1,0 +1,31 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { BOARD_THEMES, PIECE_STYLES } from "../shared/pieceStyles";
+
+describe("PacingChess visual design contract", () => {
+  it("exposes four piece designs and four board themes", () => {
+    expect(Object.keys(PIECE_STYLES)).toEqual(["solid", "classic", "bold", "futuristic"]);
+    expect(Object.keys(BOARD_THEMES)).toEqual(["traditional", "futuristic", "optimal", "dark"]);
+  });
+
+  it("keeps the supplied visual controls React-owned and persisted", () => {
+    const controls = readFileSync(new URL("../client/src/components/ChessVisualControls.tsx", import.meta.url), "utf8");
+    const board = readFileSync(new URL("../client/src/components/ChessBoard.tsx", import.meta.url), "utf8");
+    const offline = readFileSync(new URL("../client/src/pages/OfflineGame.tsx", import.meta.url), "utf8");
+    expect(controls).toContain("aria-pressed");
+    expect(controls).toContain("BOARD_THEMES");
+    expect(board).toContain("boardTheme");
+    expect(offline).toContain('writePacingStorage(window.localStorage, "board:theme", boardTheme)');
+    expect(controls).not.toContain("onclick");
+    expect(controls).not.toContain("document.querySelector");
+  });
+
+  it("includes supplied board palette classes and neon piece styling", () => {
+    const css = readFileSync(new URL("../client/src/index.css", import.meta.url), "utf8");
+    const piece = readFileSync(new URL("../client/src/components/ChessPiece.tsx", import.meta.url), "utf8");
+    expect(css).toContain(".board-traditional.square-light");
+    expect(css).toContain(".board-optimal.square-dark");
+    expect(css).toContain(".board-dark.square-light");
+    expect(piece).toContain('pieceStyle === "futuristic"');
+  });
+});

@@ -8,7 +8,8 @@ import ProductionCredit from "@/components/ProductionCredit";
 import { sounds } from "@/lib/sounds";
 import { getAIMove, OPPONENTS, resolveOpponentId, type OpponentId } from "../../../shared/aiEngine";
 import { readPacingStorage, writePacingStorage } from "../../../shared/storage";
-import { PIECE_STYLES, DEFAULT_PIECE_STYLE, type PieceStyleId, type PieceStyleOption } from "../../../shared/pieceStyles";
+import { DEFAULT_PIECE_STYLE, type BoardThemeId, type PieceStyleId } from "../../../shared/pieceStyles";
+import ChessVisualControls from "@/components/ChessVisualControls";
 import { PACICHESS_LOGO, PACINGUY_PRODUCTIONS_LOGO } from "@/const";
 
  type PlayerColor = "white" | "black";
@@ -127,12 +128,20 @@ export default function OfflineGame() {
       return DEFAULT_PIECE_STYLE;
     }
   });
+  const [boardTheme, setBoardTheme] = useState<BoardThemeId>(() => {
+    try {
+      return (readPacingStorage(window.localStorage, "board:theme") as BoardThemeId) ?? "futuristic";
+    } catch {
+      return "futuristic";
+    }
+  });
 
   useEffect(() => {
     try {
       writePacingStorage(window.localStorage, STYLE_STORAGE_SUFFIX, pieceStyle);
+      writePacingStorage(window.localStorage, "board:theme", boardTheme);
     } catch {}
-  }, [pieceStyle]);
+  }, [pieceStyle, boardTheme]);
   const aiTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const board = useMemo(() => new Chess(fen), [fen]);
@@ -297,24 +306,9 @@ export default function OfflineGame() {
         <div className="game-stage">
           <div className="players-strip" aria-label="Players"><PlayerBadge color={playerColor} active={yourTurn} label="You" /><span className="versus">VS</span><PlayerBadge color={playerColor === "white" ? "black" : "white"} active={aiThinking} label={opponentProfile.name} /></div>
           <div className={`status-ribbon ${matchComplete ? "status-complete" : yourTurn ? "status-your-turn" : ""}`}><span className="status-orb" /><strong>{matchComplete ? result : aiThinking ? `${opponentProfile.name} is thinking…` : "Your turn"}</strong>{yourTurn && <span className="turn-tag">YOUR TURN</span>}</div>
-          <div className="piece-style-selector-bar" aria-label="Piece style selector">
-            <span className="style-label">Piece Design:</span>
-            <div className="style-buttons">
-              {Object.values(PIECE_STYLES).map((style: PieceStyleOption) => (
-                <button
-                  key={style.id}
-                  type="button"
-                  className={`style-btn ${pieceStyle === style.id ? "is-active" : ""}`}
-                  onClick={() => setPieceStyle(style.id)}
-                  title={style.description}
-                >
-                  {style.name}
-                </button>
-              ))}
-            </div>
-          </div>
+          <ChessVisualControls pieceStyle={pieceStyle} boardTheme={boardTheme} onPieceStyleChange={setPieceStyle} onBoardThemeChange={setBoardTheme} />
 
-          <ChessBoard fen={fen} orientation={playerColor} selected={selected} onSquareClick={handleSquareClick} disabled={!yourTurn || aiThinking || matchComplete} pieceStyle={pieceStyle} />
+          <ChessBoard fen={fen} orientation={playerColor} selected={selected} onSquareClick={handleSquareClick} disabled={!yourTurn || aiThinking || matchComplete} pieceStyle={pieceStyle} boardTheme={boardTheme} />
 
           {!matchComplete && <MoveSuggestions fen={fen} disabled={!yourTurn || aiThinking} />}
 

@@ -2,7 +2,7 @@ import { Chess, type Square } from "chess.js";
 import { useMemo } from "react";
 import ChessPiece from "./ChessPiece";
 
-import type { PieceStyleId } from "../../../shared/pieceStyles";
+import type { BoardThemeId, PieceStyleId } from "../../../shared/pieceStyles";
 
 type ChessBoardProps = {
   fen: string;
@@ -12,9 +12,10 @@ type ChessBoardProps = {
   onSquareClick: (square: string) => void;
   disabled: boolean;
   pieceStyle?: PieceStyleId;
+  boardTheme?: BoardThemeId;
 };
 
-export default function ChessBoard({ fen, orientation, selected, animatingMove, onSquareClick, disabled, pieceStyle = "solid" }: ChessBoardProps) {
+export default function ChessBoard({ fen, orientation, selected, animatingMove, onSquareClick, disabled, pieceStyle = "solid", boardTheme = "futuristic" }: ChessBoardProps) {
   const { board, legalTargets, captureTargets, checkedKing } = useMemo(() => {
     try {
       const chess = new Chess(fen);
@@ -60,7 +61,7 @@ export default function ChessBoard({ fen, orientation, selected, animatingMove, 
               <button
                 type="button"
                 role="gridcell"
-                className={`board-square ${isLight ? "square-light" : "square-dark"} ${isTarget ? "is-target" : ""} ${isSelected ? "is-selected" : ""} ${isChecked ? "is-checked" : ""} ${isAnimatingFrom || isAnimatingTo ? "is-animating" : ""}`}
+                className={`board-square board-${boardTheme} ${isLight ? "square-light" : "square-dark"} ${isTarget ? "is-target" : ""} ${isSelected ? "is-selected" : ""} ${isChecked ? "is-checked" : ""} ${isAnimatingFrom || isAnimatingTo ? "is-animating" : ""}`}
                 key={square}
                 onClick={() => onSquareClick(square)}
                 disabled={disabled}

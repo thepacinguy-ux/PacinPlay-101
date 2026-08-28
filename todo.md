@@ -906,3 +906,15 @@
 - [x] Add scoped `--pet-bg` tokens for Dark, Bright/White, and Optimal modes to support the supplied artwork contract.
 - [x] Preserve the existing React-owned transparent wrappers and avoid polling, inline handlers, and global DOM mutation.
 - [x] Re-run PacinPets regression, TypeScript, production build, and responsive verification.
+
+## PacinPoly Demmy Roll-Buy-Next Reinforcement
+- [x] Add a React-owned automatic recovery path for a stalled Demmy turn that uses the existing roll and turn-resolution handlers.
+- [x] Preserve legal landing, purchase affordability, KC accounting, property ownership, AI handoff, and visible recovery status.
+- [x] Do not import the supplied unsafe polling, DOM rewriting, localStorage mutation, or global function hijacking.
+- [x] Add regression coverage, run the full suite and production build, and verify responsive recovery behavior.
+
+## PacingChess Piece and Board Design Expansion
+- [x] Add four selectable piece designs: Solid Silhouettes, Classic Minimalist, High-Contrast Bold, and Operator Neon.
+- [x] Add four selectable board themes: Traditional Wood, Futuristic, Optimal Low-Distraction, and Dark Obsidian.
+- [x] Persist choices locally and preserve board flipping, legal move interaction, promotion, and offline practice state.
+- [x] Add regression coverage, run the full suite and production build, and verify responsive chess presentation.
