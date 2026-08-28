@@ -816,3 +816,21 @@
 - [x] Add refined GTA tactical event labels including TTC Delay, 6ix Buzz, and DVP Gridlock.
 - [x] Move dice animation and resolved totals into the LIVE PLAY MAP center.
 - [x] Run regression tests, production build, and responsive visual verification.
+
+## GTA Property Trading Master Directive Add-on
+- [ ] Add a dedicated GTA setup path for 4–8 players with AI and local pass-and-play options while preserving the existing 2–6 AI setup.
+- [ ] Add an in-game virtual wallet modal showing KC balance, owned properties, and special cards.
+- [ ] Reconcile the supplied strict square-board and landscape layout constraints with the current PacinPoly responsive matrix.
+- [ ] Add regression coverage, run the full test suite and production build, and verify desktop/mobile layouts.
+
+## PacinPuzzle Flashcard Matrix Reinforcement
+- [x] Add grade 1–6 selector with grade-sorted Toronto/GTA question banks.
+- [x] Add Math, Geography, and General category filters with progress dots and answer feedback.
+- [x] Award local KC progress for correct answers and completed decks without relying on remote services.
+- [x] Add regression coverage, run the full suite and production build, and verify the light responsive puzzle UI.
+
+## PacinPuzzle Assembly Action Reinforcement
+- [x] Add selectable Cat, Dog, OhElle Deer, CN Tower, Union Station, Kensington, Bunny Ghost, 6ix Skyline, and GTA Board puzzle decks using managed artwork.
+- [x] Add Easy 3x3, Medium 3x6, and Hard 6x6 fragment layouts with safe swap logic, hint, reset, and next-puzzle controls.
+- [x] Add completion celebration, difficulty-sensitive local KC rewards, and accessible reduced-motion behavior.
+- [x] Add regression coverage, run the full suite and production build, and verify responsive Assembly Action visuals.

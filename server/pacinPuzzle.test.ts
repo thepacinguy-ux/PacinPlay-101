@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { AI_HELP_QUOTES, CAPITAL_SCAVENGE_WORDS, CROSSWORD_CLUES, createAssemblyOrder, createCapitalScavenge, createFlashcardReport, createFlashcardTracker, createWordSearch, generateFlashcard, getPuzzleModeLabel, getStraightPath, recordFlashcardAnswer, swapAssemblyPieces, toggleWordSearchCell } from "@shared/pacinPuzzle";
+import { AI_HELP_QUOTES, ASSEMBLY_PUZZLES, CAPITAL_SCAVENGE_WORDS, CROSSWORD_CLUES, createAssemblyOrder, createAssemblyTileOrder, createCapitalScavenge, createFlashcardReport, createFlashcardTracker, createWordSearch, flashcardCategories, flashcardDeck, generateFlashcard, getAssemblyDimensions, getAssemblyReward, getPuzzleModeLabel, getStraightPath, isAssemblySolved, recordFlashcardAnswer, swapAssemblyPieces, toggleWordSearchCell } from "@shared/pacinPuzzle";
 
 describe("PacinPuzzle Cognitive Crypt engine", () => {
   it("creates deterministic crossword and word-search data", () => {
@@ -19,11 +19,30 @@ describe("PacinPuzzle Cognitive Crypt engine", () => {
     const card = generateFlashcard(12, 4);
     expect(card.grade).toBe(12);
     expect(card.options).toContain(card.correctAnswer);
+    const gtaCard = generateFlashcard(4, 0, "Geography");
+    expect(gtaCard.question).toContain("neighborhood");
+    expect(gtaCard.category).toBe("Geography");
+    expect(flashcardCategories(4)).toEqual(["Math", "Geography", "General"]);
+    expect(flashcardDeck(4, "Math")).toHaveLength(5);
     let tracker = createFlashcardTracker();
     tracker = recordFlashcardAnswer(tracker, 12, true);
     tracker = recordFlashcardAnswer(tracker, 12, false);
     expect(createFlashcardReport(tracker)).toContain("Overall Accuracy: 50%");
     expect(createFlashcardReport(tracker)).toContain("Grade 12: 50% (1/2)");
+  });
+
+  it("provides the supplied Assembly Action catalog and safe difficulty rules", () => {
+    expect(ASSEMBLY_PUZZLES).toHaveLength(9);
+    expect(ASSEMBLY_PUZZLES.map((puzzle) => puzzle.name)).toContain("CN Tower");
+    expect(getAssemblyDimensions("easy")).toEqual({ columns: 3, rows: 3 });
+    expect(getAssemblyDimensions("medium")).toEqual({ columns: 6, rows: 3 });
+    expect(getAssemblyDimensions("hard")).toEqual({ columns: 6, rows: 6 });
+    expect(getAssemblyReward("easy")).toBe(50);
+    expect(getAssemblyReward("hard")).toBe(200);
+    expect(createAssemblyTileOrder("hard", 4)).toHaveLength(36);
+    expect(createAssemblyTileOrder("medium", 4)).toEqual(createAssemblyTileOrder("medium", 4));
+    expect(isAssemblySolved([0, 1, 2])).toBe(true);
+    expect(isAssemblySolved([1, 0, 2])).toBe(false);
   });
 
   it("toggles word-search cells without duplicates", () => {
@@ -56,15 +75,21 @@ describe("PacinPuzzle Cognitive Crypt engine", () => {
     expect(page).toContain("Straight lines only");
     expect(page).toContain("DynamicJoystick");
     expect(page).toContain("Earth Protocol dynamic joystick");
-    expect(page).toContain("pacinpuzzle-assembly");
+    expect(page).toContain("pacinpuzzle-assembly-grid");
+    expect(page).toContain("pacinpuzzle-assembly-selector");
+    expect(page).toContain("EASY 3×3");
+    expect(page).toContain("Hint · 2 sec");
+    expect(page).toContain("ASSET RECONSTRUCTED");
     expect(page).toContain("cool cool cool");
     expect(page).toContain("Reset assembly");
     expect(page).toContain("resetPuzzle");
     expect(page).toContain("Flashcard Matrix");
-    expect(page).toContain("OPERATOR RESPONSE");
-    expect(page).toContain("Submit answer");
+    expect(page).toContain("pacinpuzzle-grade-bar");
+    expect(page).toContain("pacinpuzzle-category-bar");
+    expect(page).toContain("pacinpuzzle-answer-grid");
+    expect(page).toContain("GRADE {item}");
     expect(page).toContain("Not quite.");
-    expect(page).toContain("Array.from({ length: 12 }");
+    expect(page).toContain("Array.from({ length: 6 }");
     expect(hub).toContain("PacinPuzzle: Cognitive Crypt");
   });
 });

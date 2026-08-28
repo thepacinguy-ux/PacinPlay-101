@@ -91,6 +91,28 @@ export function createPacinPolyOperators(humanAvatarId = "fox", humanName = "You
   ];
 }
 
+export function createPacinPolyLocalOperators(count = 4, humanAvatarId = "fox", humanName = "You", options: PacinPolyOperatorOptions = {}): Operator[] {
+  const safeCount = Math.min(8, Math.max(4, Math.round(count)));
+  const startingCapital = options.startingCapital ?? 1500;
+  const roster = Array.from({ length: safeCount }, (_, index) => {
+    const avatar = getAvatar(index === 0 ? humanAvatarId : PACINPOLY_AVATARS[(index + 1) % PACINPOLY_AVATARS.length].id);
+    return {
+      operatorID: index === 0 ? "human" : `local-${index}`,
+      name: index === 0 ? humanName.trim().slice(0, 32) || "You" : `Local Operator ${index + 1}`,
+      tokenEmoji: avatar.emoji,
+      tokenName: `${avatar.name} Avatar`,
+      tokenColor: index === 0 ? options.humanBadgeColor || avatar.color : avatar.color,
+      kineticCapital: startingCapital,
+      currentPosition: 0,
+      ownedAssets: [],
+      inMentalSludge: false,
+      mentalSludgeTurns: 0,
+      isAI: false,
+    } satisfies Operator;
+  });
+  return roster;
+}
+
 export function migratePacinPolyOperators(savedOperators: any[], humanAvatarId = "fox", humanName = "You", selectedOpponentIds?: string[], options: PacinPolyOperatorOptions = {}): Operator[] {
   const fresh = createPacinPolyOperators(humanAvatarId, humanName, selectedOpponentIds, options);
   if (!Array.isArray(savedOperators)) return fresh;

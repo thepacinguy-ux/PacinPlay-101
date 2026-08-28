@@ -18,6 +18,7 @@ import {
   PACINPOLY_AVATARS,
   PACINPOLY_AI_ROSTER,
   createPacinPolyOperators,
+  createPacinPolyLocalOperators,
   migratePacinPolyOperators,
   type PacinPolyAIProfile
 } from "../../../shared/torontoBoard";
@@ -74,6 +75,9 @@ export default function TorontoGame() {
   const [difficultyId, setDifficultyId] = useState<PacinPolyDifficultyId>(() => readSavedDifficultyId());
   const difficulty = getPacinPolyDifficulty(difficultyId);
   const [selectedOpponentIds, setSelectedOpponentIds] = useState<string[]>(() => readSavedOpponentIds() || DEFAULT_OPPONENT_IDS);
+  const [tableMode, setTableMode] = useState<"ai" | "local">("ai");
+  const [localPlayerCount, setLocalPlayerCount] = useState(4);
+  const [walletOpen, setWalletOpen] = useState(false);
   const [board, setBoard] = useState<PropertyNode[]>(() => {
     if (typeof window === "undefined") return PACINPOLY_BOARD;
     try {
@@ -225,12 +229,12 @@ export default function TorontoGame() {
     try {
       localStorage.setItem(
         LOCAL_STORAGE_KEY,
-        JSON.stringify({ board: newBoard, operators: newOps, humanAvatarId: chosenAvatarId, humanName: playerProfile.name, playerProfile, selectedOpponentIds, difficultyId, activeOperatorIndex: newIndex, turnCount: newTurns, ledger: newLedger })
+        JSON.stringify({ board: newBoard, operators: newOps, humanAvatarId: chosenAvatarId, humanName: playerProfile.name, playerProfile, selectedOpponentIds, tableMode, localPlayerCount, difficultyId, activeOperatorIndex: newIndex, turnCount: newTurns, ledger: newLedger })
       );
     } catch {
       // storage blocked
     }
-  }, [chosenAvatarId, playerProfile, selectedOpponentIds, difficultyId]);
+  }, [chosenAvatarId, playerProfile, selectedOpponentIds, tableMode, localPlayerCount, difficultyId]);
 
   const addLedger = (msg: string) => {
     setLedger(prev => [msg, ...prev.slice(0, 39)]);
@@ -238,6 +242,7 @@ export default function TorontoGame() {
 
   const safeActiveOperatorIndex = operators.length > 0 ? Math.min(Math.max(activeOperatorIndex, 0), operators.length - 1) : 0;
   const activeOp = operators[safeActiveOperatorIndex] || operators[0];
+  const humanOp = operators.find((operator) => !operator.isAI) || operators[0];
   const selectedTile = board.find(b => b.id === selectedTileId) || board[0];
   const getOperatorNetWorth = (operator: Operator) => operator.kineticCapital + operator.ownedAssets.reduce((total, assetId) => total + (board.find((tile) => tile.id === assetId)?.price || 0), 0);
   const winner = operators.length > 0 ? operators.reduce((best, operator) => getOperatorNetWorth(operator) > getOperatorNetWorth(best) ? operator : best, operators[0]) : null;
@@ -277,7 +282,9 @@ export default function TorontoGame() {
     setIsRollingDice(false);
     setIsMovingToken(false);
     setSimulationOver(false);
-    const freshOps = createPacinPolyOperators(chosenAvatarId, playerProfile.name, selectedOpponentIds, { startingCapital: difficulty.startingCapital, humanBadgeColor: playerProfile.badgeColor });
+    const freshOps = tableMode === "local"
+      ? createPacinPolyLocalOperators(localPlayerCount, chosenAvatarId, playerProfile.name, { startingCapital: difficulty.startingCapital, humanBadgeColor: playerProfile.badgeColor })
+      : createPacinPolyOperators(chosenAvatarId, playerProfile.name, selectedOpponentIds, { startingCapital: difficulty.startingCapital, humanBadgeColor: playerProfile.badgeColor });
     const freshBoard = PACINPOLY_BOARD.map(b => ({ ...b, ownerId: null, solarNodes: 0, hasApexCommandCenter: false }));
     setBoard(freshBoard);
     setOperators(freshOps);
@@ -585,6 +592,9 @@ export default function TorontoGame() {
           >
             {soundEnabled ? "🔊 ON" : "🔇 OFF"}
           </button>
+          <button type="button" className="gta-wallet-btn" onClick={() => setWalletOpen(true)}>
+            💼 Wallet
+          </button>
           <button type="button" className="gta-setup-btn" onClick={() => setSetupMode(!setupMode)}>
             {setupMode ? "Close Setup" : "New Simulation"}
           </button>
@@ -604,6 +614,31 @@ export default function TorontoGame() {
             </div>
 
             <UserProfileEditor compact onSaved={handleProfileSaved} />
+
+            <div className="gta-mode-setup" role="group" aria-label="Game mode">
+              <div className="gta-opponent-heading">
+                <div>
+                  <h3>Choose table format</h3>
+                  <p>Use AI practice or pass the device between local operators.</p>
+                </div>
+                <span>{tableMode === "ai" ? `${selectedOpponentIds.length} AI rivals` : `${localPlayerCount} local operators`}</span>
+              </div>
+              <div className="gta-mode-grid">
+                <button type="button" className={`gta-mode-card ${tableMode === "ai" ? "is-selected" : ""}`} onClick={() => setTableMode("ai")} aria-pressed={tableMode === "ai"}>
+                  <strong>Single Player vs AI</strong><span>Keep the PacingChess-aligned tactical roster.</span>
+                </button>
+                <button type="button" className={`gta-mode-card ${tableMode === "local" ? "is-selected" : ""}`} onClick={() => setTableMode("local")} aria-pressed={tableMode === "local"}>
+                  <strong>Local Pass &amp; Play</strong><span>Configure a shared table for 4–8 human operators.</span>
+                </button>
+              </div>
+              {tableMode === "local" && (
+                <label className="gta-local-count">Total local players
+                  <select value={localPlayerCount} onChange={(event) => setLocalPlayerCount(Number(event.target.value))}>
+                    {[4, 5, 6, 7, 8].map((count) => <option key={count} value={count}>{count} players</option>)}
+                  </select>
+                </label>
+              )}
+            </div>
 
             <div className="gta-difficulty-setup">
               <div className="gta-opponent-heading">
@@ -630,7 +665,7 @@ export default function TorontoGame() {
               </div>
             </div>
 
-            <div className="gta-opponent-setup">
+            {tableMode === "ai" && <div className="gta-opponent-setup">
               <div className="gta-opponent-heading">
                 <div>
                   <h3>Choose your opponents</h3>
@@ -664,14 +699,28 @@ export default function TorontoGame() {
                   );
                 })}
               </div>
-            </div>
+            </div>}
 
-            <button type="button" className="gta-primary-btn" onClick={startNewGame} disabled={selectedOpponentIds.length < 2}>
-              Launch Simulation with {selectedOpponentIds.length} Opponent{selectedOpponentIds.length === 1 ? "" : "s"}
+            <button type="button" className="gta-primary-btn" onClick={startNewGame} disabled={tableMode === "ai" ? selectedOpponentIds.length < 2 : localPlayerCount < 4}>
+              Launch {tableMode === "ai" ? `Simulation with ${selectedOpponentIds.length} Opponent${selectedOpponentIds.length === 1 ? "" : "s"}` : `Local Table with ${localPlayerCount} Players`}
             </button>
           </div>
         </section>
       ) : null}
+
+      {walletOpen && humanOp && (
+        <div className="gta-wallet-overlay" role="dialog" aria-modal="true" aria-label="Player wallet">
+          <div className="gta-wallet-modal">
+            <div className="gta-wallet-heading"><div><span className="board-center-kicker">OPERATOR WALLET</span><h2>{humanOp.name}</h2></div><button type="button" className="gta-wallet-close" onClick={() => setWalletOpen(false)} aria-label="Close wallet">×</button></div>
+            <div className="gta-wallet-balance">${humanOp.kineticCapital.toLocaleString()} <span>KC available</span></div>
+            <h3>Properties Owned <span>{humanOp.ownedAssets.length}</span></h3>
+            {humanOp.ownedAssets.length === 0 ? <p className="gta-wallet-empty">No properties acquired yet. Roll, land, and acquire a node to build your portfolio.</p> : <div className="gta-wallet-list">{humanOp.ownedAssets.map((assetId) => { const property = board.find((tile) => tile.id === assetId); return property ? <div key={property.id} className="gta-wallet-item"><span>{property.name}<small>Node #{property.id}</small></span><b>${property.price} KC</b></div> : null; })}</div>}
+            <h3>Special Cards <span>0</span></h3>
+            <p className="gta-wallet-empty">No special cards held. Tactical effects resolve immediately when drawn.</p>
+            <button type="button" className="gta-primary-btn" onClick={() => setWalletOpen(false)}>Close Wallet</button>
+          </div>
+        </div>
+      )}
 
       <section className="gta-hero">
         <div className="pacinpoly-matrix-kicker">TACTICAL BOARD MATRIX · FOUR-OPERATOR VIEW</div>

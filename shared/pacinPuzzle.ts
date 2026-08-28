@@ -18,68 +18,68 @@ export function getStraightPath(first: number, last: number, width = 8): number[
   if (length === 0) return [first];
   return Array.from({ length: length + 1 }, (_, offset) => r1 === r2 ? r1 * width + c1 + step * offset : (r1 + step * offset) * width + c1);
 }
-export const CROSSWORD_LAYOUT = [
-  [1, 1, 1, 1, 1],
-  [1, 0, 0, 0, 0],
-  [1, 0, 1, 1, 1],
-  [1, 0, 1, 0, 0],
-  [1, 0, 1, 0, 0],
-] as const;
+export const CROSSWORD_LAYOUT = [[1, 1, 1, 1, 1], [1, 0, 0, 0, 0], [1, 0, 1, 1, 1], [1, 0, 1, 0, 0], [1, 0, 1, 0, 0]] as const;
 export const CROSSWORD_SOLUTION = ["RIPOS", "I", "PACIN", "O", "S"];
 export const CROSSWORD_CLUES = [
   { direction: "ACROSS", number: 1, text: "A swift counterstrike in a tactical exchange." },
   { direction: "DOWN", number: 1, text: "Operational residue that blocks clear focus." },
   { direction: "DOWN", number: 2, text: "A broad strategic scale rather than a single move." },
 ] as const;
-
-export const AI_HELP_QUOTES = [
-  "Focus on the R in the top left, Operator.",
-  "Check your verbiage: Sludge blocks the mental matrix.",
-  "A Riposte is both a strike and a defense.",
-  "Look to the kinetic vectors. You are missing a vowel.",
-] as const;
-
-export function createWordSearch(seed = 0): string[] {
-  const letters = "RIPOSTEXMACROXYZZSLUDGEA";
-  return Array.from({ length: 64 }, (_, index) => letters[(index * 7 + Math.abs(seed)) % letters.length]);
-}
-
-export function toggleWordSearchCell(selected: number[], index: number): number[] {
-  return selected.includes(index) ? selected.filter((cell) => cell !== index) : [...selected, index].sort((a, b) => a - b);
-}
-
+export const AI_HELP_QUOTES = ["Focus on the R in the top left, Operator.", "Check your verbiage: Sludge blocks the mental matrix.", "A Riposte is both a strike and a defense.", "Look to the kinetic vectors. You are missing a vowel."] as const;
+export function createWordSearch(seed = 0): string[] { const letters = "RIPOSTEXMACROXYZZSLUDGEA"; return Array.from({ length: 64 }, (_, index) => letters[(index * 7 + Math.abs(seed)) % letters.length]); }
+export function toggleWordSearchCell(selected: number[], index: number): number[] { return selected.includes(index) ? selected.filter((cell) => cell !== index) : [...selected, index].sort((a, b) => a - b); }
 export function createAssemblyOrder(): number[] { return [2, 0, 7, 5, 1, 8, 3, 6, 4]; }
-export function swapAssemblyPieces(order: number[], first: number, second: number): number[] {
-  if (first === second || first < 0 || second < 0 || first >= order.length || second >= order.length) return order;
-  const next = [...order]; [next[first], next[second]] = [next[second], next[first]]; return next;
-}
+export function swapAssemblyPieces(order: number[], first: number, second: number): number[] { if (first === second || first < 0 || second < 0 || first >= order.length || second >= order.length) return order; const next = [...order]; [next[first], next[second]] = [next[second], next[first]]; return next; }
+export function getPuzzleModeLabel(mode: PuzzleMode): string { return mode === "crossword" ? "Crossword Matrix" : mode === "wordsearch" ? "Word Search Protocol" : mode === "capital" ? "Capital Scavenge" : mode === "assembly" ? "Assembly Action" : "Flashcard Matrix"; }
 
-export function getPuzzleModeLabel(mode: PuzzleMode): string {
-  return mode === "crossword" ? "Crossword Matrix" : mode === "wordsearch" ? "Word Search Protocol" : mode === "capital" ? "Capital Scavenge" : mode === "assembly" ? "Assembly Action" : "Flashcard Matrix";
-}
-
-export type Flashcard = { grade: number; subject: "Math" | "Vocabulary" | "Science" | "Logic"; question: string; correctAnswer: string; options: string[]; graphicLabel: string };
+export type FlashcardCategory = "Math" | "Geography" | "General";
+export type Flashcard = { grade: number; subject: FlashcardCategory; category: FlashcardCategory; question: string; correctAnswer: string; options: string[]; graphicLabel: string };
 export type FlashcardGradeStats = { attempted: number; correct: number };
 export type FlashcardTracker = { totalAttempted: number; correctAnswers: number; gradeHistory: Record<number, FlashcardGradeStats> };
+export type FlashcardSeed = { q: string; a: string[]; c: number };
+
+export const FLASHCARD_MATRIX: Record<number, Record<FlashcardCategory, FlashcardSeed[]>> = {
+  1: { Math: [{ q: "2 + 3 =?", a: ["4", "5", "6", "7"], c: 1 }, { q: "5 - 1 =?", a: ["3", "4", "5", "2"], c: 1 }, { q: "Count the pets: 🐱🐱🐱", a: ["2", "3", "4", "5"], c: 1 }], Geography: [{ q: "Which city is the 6ix?", a: ["Toronto", "Vancouver", "Montreal", "Calgary"], c: 0 }, { q: "CN Tower is in?", a: ["Downtown Toronto", "Ottawa", "Mississauga", "Brampton"], c: 0 }, { q: "Lake near Toronto?", a: ["Lake Ontario", "Lake Superior", "Lake Erie", "Lake Huron"], c: 0 }], General: [{ q: "Which animal says Meow?", a: ["Dog", "Cat", "Bird", "Fish"], c: 1 }, { q: "Color of Maple Leaf?", a: ["Blue", "Red", "Green", "Yellow"], c: 1 }] },
+  2: { Math: [{ q: "7 + 8 =?", a: ["14", "15", "16", "13"], c: 1 }, { q: "10 x 2 =?", a: ["20", "12", "18", "22"], c: 0 }], Geography: [{ q: "Capital of Canada?", a: ["Toronto", "Ottawa", "Vancouver", "Montreal"], c: 1 }, { q: "TTC is a?", a: ["Bus & Subway", "Boat", "Plane", "Train only"], c: 0 }], General: [{ q: "How many days in a week?", a: ["5", "6", "7", "8"], c: 2 }] },
+  3: { Math: [{ q: "36 ÷ 6 =?", a: ["5", "6", "7", "8"], c: 1 }, { q: "9 x 7 =?", a: ["56", "63", "64", "72"], c: 1 }, { q: "1/2 of 10?", a: ["2", "5", "10", "3"], c: 1 }], Geography: [{ q: "Which province is Toronto in?", a: ["Ontario", "Quebec", "Alberta", "BC"], c: 0 }, { q: "Union Station is a?", a: ["Transit Hub", "Airport", "Mall", "Park"], c: 0 }], General: [{ q: "What do Solar Nodes collect?", a: ["Kinetic Capital", "Water", "Gold", "Cars"], c: 0 }] },
+  4: { Math: [{ q: "8 x 6 =?", a: ["42", "48", "46", "56"], c: 1 }, { q: "144 ÷ 12 =?", a: ["10", "11", "12", "14"], c: 2 }, { q: "If you own Kensington ($60) and rent is $6, how much for 2 players landing?", a: ["$6", "$12", "$60", "$120"], c: 1 }, { q: "$1500 - $280 (Rogers Centre) =?", a: ["$1220", "$1320", "$1200", "$1120"], c: 0 }, { q: "3/4 of 100 KC?", a: ["25", "50", "75", "100"], c: 2 }], Geography: [{ q: "Which neighborhood is $60 Bohemia?", a: ["Kensington Market", "Yorkville", "Rosedale", "Distillery"], c: 0 }, { q: "Scarborough Bluffs are near?", a: ["Lake Ontario", "Ottawa River", "Lake Simcoe", "Niagara Falls"], c: 0 }, { q: "Goreway GO connects to?", a: ["Brampton & Malton", "Montreal", "New York", "Vancouver"], c: 0 }, { q: "What does GTA stand for?", a: ["Greater Toronto Area", "Grand Toronto Airport", "Great Transit Authority", "Go Toronto Action"], c: 0 }, { q: "Rouge National Park is?", a: ["Canada's first urban national park", "A mall", "A stadium", "An airport"], c: 0 }], General: [{ q: "OWN THE 6IX slogan refers to?", a: ["Toronto's nickname", "6 players", "6 dice", "6 dollars"], c: 0 }, { q: "Mortgage in PacinPoly lets you?", a: ["Get KC back, but no rent", "Lose the property", "Build faster", "Double rent"], c: 0 }, { q: "What does Demolish do?", a: ["Remove Solar Nodes", "Sell the board", "End game", "Pay tax"], c: 0 }] },
+  5: { Math: [{ q: "15% of 200 KC Tax?", a: ["20", "30", "15", "50"], c: 1 }, { q: "If 3 Transit GO stations = $100 rent, 1 station =?", a: ["$25", "$50", "$75", "$100"], c: 0 }], Geography: [{ q: "Which borough is NOT in Toronto?", a: ["Etobicoke", "Scarborough", "Manhattan", "North York"], c: 2 }], General: [{ q: "Kinetic Capital (KC) is like?", a: ["Money in game", "Electricity", "Time", "Cards"], c: 0 }] },
+  6: { Math: [{ q: "Profit = $240 - $60 cost =?", a: ["$180", "$200", "$120", "$300"], c: 0 }], Geography: [{ q: "CN Tower height ~?", a: ["553m", "1000m", "300m"], c: 0 }], General: [{ q: "Best strategy to win PacinPoly?", a: ["Own color sets + build Solar Nodes", "Never buy", "Stay in jail", "Mortgage all"], c: 0 }] },
+};
 
 export function createFlashcardTracker(): FlashcardTracker { return { totalAttempted: 0, correctAnswers: 0, gradeHistory: {} }; }
-export function generateFlashcard(grade: number, seed = 0): Flashcard {
+export function flashcardCategories(grade: number): FlashcardCategory[] { return Object.keys(FLASHCARD_MATRIX[Math.max(1, Math.min(6, Math.floor(grade)))] || {}).filter((category): category is FlashcardCategory => category === "Math" || category === "Geography" || category === "General"); }
+export function flashcardDeck(grade: number, category: FlashcardCategory): FlashcardSeed[] { return FLASHCARD_MATRIX[Math.max(1, Math.min(6, Math.floor(grade)))]?.[category] || []; }
+export function generateFlashcard(grade: number, seed = 0, category?: FlashcardCategory): Flashcard {
   const safeGrade = Math.max(1, Math.min(12, Math.floor(grade)));
-  const subjects = ["Math", "Vocabulary", "Science", "Logic"] as const;
-  const subject = subjects[Math.abs(seed) % subjects.length];
-  const a = (Math.abs(seed * 7) % (safeGrade * 10)) + 1;
-  const b = (Math.abs(seed * 11) % (safeGrade * 5)) + 1;
-  const mathAnswer = a + b;
-  const answer = subject === "Math" ? String(mathAnswer) : subject === "Vocabulary" ? "FOCUS" : subject === "Science" ? "ENERGY" : "PATTERN";
-  const distractors = subject === "Math" ? [String(mathAnswer + 2), String(mathAnswer - 1), String(mathAnswer + 5)] : ["SLUDGE", "RIPOSTE", "MACRO"];
-  return { grade: safeGrade, subject, question: subject === "Math" ? `Calculate kinetic vectors: What is ${a} + ${b}?` : `Grade ${safeGrade} ${subject} protocol: select the aligned term.`, correctAnswer: String(answer), options: [String(answer), ...distractors].filter((value, index, values) => values.indexOf(value) === index), graphicLabel: `Grade ${safeGrade} ${subject} asset` };
+  if (safeGrade > 6) {
+    const a = (Math.abs(seed * 7) % (safeGrade * 10)) + 1;
+    const b = (Math.abs(seed * 11) % (safeGrade * 5)) + 1;
+    const answer = a + b;
+    return { grade: safeGrade, subject: "Math", category: "Math", question: `Calculate kinetic vectors: What is ${a} + ${b}?`, correctAnswer: String(answer), options: [String(answer), String(answer + 2), String(answer - 1), String(answer + 5)], graphicLabel: `Grade ${safeGrade} Math legacy deck` };
+  }
+  const chosenCategory = category || flashcardCategories(safeGrade)[Math.abs(seed) % flashcardCategories(safeGrade).length] || "Math";
+  const deck = flashcardDeck(safeGrade, chosenCategory);
+  const item = deck[Math.abs(seed) % deck.length] || deck[0] || { q: "No cards in this deck", a: ["Try again"], c: 0 };
+  return { grade: safeGrade, subject: chosenCategory, category: chosenCategory, question: item.q, correctAnswer: item.a[item.c], options: item.a, graphicLabel: `Grade ${safeGrade} ${chosenCategory} · Toronto GTA Edition` };
 }
-export function recordFlashcardAnswer(tracker: FlashcardTracker, grade: number, correct: boolean): FlashcardTracker {
-  const current = tracker.gradeHistory[grade] ?? { attempted: 0, correct: 0 };
-  return { totalAttempted: tracker.totalAttempted + 1, correctAnswers: tracker.correctAnswers + (correct ? 1 : 0), gradeHistory: { ...tracker.gradeHistory, [grade]: { attempted: current.attempted + 1, correct: current.correct + (correct ? 1 : 0) } } };
-}
-export function createFlashcardReport(tracker: FlashcardTracker): string {
-  const accuracy = tracker.totalAttempted === 0 ? 0 : Math.round((tracker.correctAnswers / tracker.totalAttempted) * 100);
-  const breakdown = Object.entries(tracker.gradeHistory).filter(([, data]) => data.attempted > 0).map(([grade, data]) => `Grade ${grade}: ${Math.round((data.correct / data.attempted) * 100)}% (${data.correct}/${data.attempted})`).join(" | ");
-  return `TACTICAL COGNITIVE REPORT\nOverall Accuracy: ${accuracy}%\nTotal Cards Attempted: ${tracker.totalAttempted}\nTotal Correct: ${tracker.correctAnswers}\n${breakdown || "No flashcard data logged yet."}`;
-}
+export function recordFlashcardAnswer(tracker: FlashcardTracker, grade: number, correct: boolean): FlashcardTracker { const current = tracker.gradeHistory[grade] ?? { attempted: 0, correct: 0 }; return { totalAttempted: tracker.totalAttempted + 1, correctAnswers: tracker.correctAnswers + (correct ? 1 : 0), gradeHistory: { ...tracker.gradeHistory, [grade]: { attempted: current.attempted + 1, correct: current.correct + (correct ? 1 : 0) } } }; }
+export function createFlashcardReport(tracker: FlashcardTracker): string { const accuracy = tracker.totalAttempted === 0 ? 0 : Math.round((tracker.correctAnswers / tracker.totalAttempted) * 100); const breakdown = Object.entries(tracker.gradeHistory).filter(([, data]) => data.attempted > 0).map(([grade, data]) => `Grade ${grade}: ${Math.round((data.correct / data.attempted) * 100)}% (${data.correct}/${data.attempted})`).join(" | "); return `TACTICAL COGNITIVE REPORT\nOverall Accuracy: ${accuracy}%\nTotal Cards Attempted: ${tracker.totalAttempted}\nTotal Correct: ${tracker.correctAnswers}\n${breakdown || "No flashcard data logged yet."}`; }
+
+export type AssemblyDifficulty = "easy" | "medium" | "hard";
+export type AssemblyPuzzle = { id: number; name: string; src: string; difficulty: AssemblyDifficulty; grade: string };
+export const ASSEMBLY_PUZZLES: AssemblyPuzzle[] = [
+  { id: 1, name: "Cat", src: "/manus-storage/93418_6cddda07.jpg", grade: "EASY", difficulty: "easy" },
+  { id: 2, name: "Dog", src: "/manus-storage/93419_a5e12c49.jpg", grade: "EASY", difficulty: "easy" },
+  { id: 3, name: "OhElle Deer", src: "/manus-storage/93417_0b763da1.jpg", grade: "EASY", difficulty: "easy" },
+  { id: 4, name: "CN Tower", src: "/manus-storage/93420_5b722e03.jpg", grade: "MED", difficulty: "medium" },
+  { id: 5, name: "Union Station", src: "/manus-storage/93421_40794e8d.jpg", grade: "MED", difficulty: "medium" },
+  { id: 6, name: "Kensington Market", src: "/manus-storage/93422_0c0c94d3.jpg", grade: "MED", difficulty: "medium" },
+  { id: 7, name: "Bunny Ghost", src: "/manus-storage/93423_2ed99913.jpg", grade: "HARD", difficulty: "hard" },
+  { id: 8, name: "6ix Skyline", src: "/manus-storage/93424_9b67fdad.jpg", grade: "HARD", difficulty: "hard" },
+  { id: 9, name: "GTA Board", src: "/manus-storage/93425_0a4a2286.jpg", grade: "HARD", difficulty: "hard" },
+];
+export function getAssemblyDimensions(difficulty: AssemblyDifficulty): { columns: number; rows: number } { return difficulty === "hard" ? { columns: 6, rows: 6 } : difficulty === "medium" ? { columns: 6, rows: 3 } : { columns: 3, rows: 3 }; }
+export function getAssemblyReward(difficulty: AssemblyDifficulty): number { return difficulty === "hard" ? 200 : difficulty === "medium" ? 100 : 50; }
+export function createAssemblyTileOrder(difficulty: AssemblyDifficulty, seed = 1): number[] { const { columns, rows } = getAssemblyDimensions(difficulty); const tiles = Array.from({ length: columns * rows }, (_, index) => index); let state = Math.abs(Math.floor(seed)) || 1; for (let index = tiles.length - 1; index > 0; index -= 1) { state = (state * 1664525 + 1013904223) >>> 0; const swapIndex = state % (index + 1); [tiles[index], tiles[swapIndex]] = [tiles[swapIndex], tiles[index]]; } return tiles; }
+export function isAssemblySolved(order: number[]): boolean { return order.every((tile, index) => tile === index); }
