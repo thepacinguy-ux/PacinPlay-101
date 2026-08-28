@@ -716,3 +716,9 @@
 - [x] Add dedicated top-of-home buttons for Progress Report and Kinetic Oracle.
 - [x] Add optional lightweight Oracle interaction/result sound cues with mute support.
 - [x] Increase the frequency of Yes, No, and Maybe outcomes with deterministic test coverage and verify the full build.
+
+## PacinPets Companion Module
+- [x] Add the supplied PacinPets logo through managed project storage and register a new hub card and route.
+- [x] Implement seven pet-care interaction vectors with energy, mood, hygiene, kinetic, and health state updates.
+- [x] Implement four tricks with lightweight animations, dynamic chat feedback, pet renaming, and optional synthesized signature music.
+- [x] Add deterministic regression coverage and verify responsive offline behavior, TypeScript, tests, and production build.

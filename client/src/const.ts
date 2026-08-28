@@ -73,6 +73,7 @@ export const PACINPONG_OPPONENTS = [
 export const PACINGROUNDS_LOGO = "/manus-storage/pacingrounds-logo_999db8a0.jpg";
 export const PACIN_GROUNDS_ARBITRAGE_LOGO = "/manus-storage/pacingrounds-arbitrage_8e9bb4f8.jpg";
 export const PACIN_GROUNDS_CARIBBEAN_LOGO = "/manus-storage/pacingrounds-caribbean_b1731c5f.jpg";
+export const PACINPETS_LOGO = "/manus-storage/pacinpets-logo_03c3d594.jpg";
 export const PACINLEAP_LOGO = "/manus-storage/pacinleap-logo_6f10bb43.jpg";
 
 export const PACINPRESIDENTS_LOGO = "/manus-storage/pacinpresidents-logo_a71610bc.jpg";
