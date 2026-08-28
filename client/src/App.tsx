@@ -27,6 +27,7 @@ import PacinPath from "./pages/PacinPath";
 import PacinPatch from "./pages/PacinPatch";
 import PacinGroundsCaribbean from "./pages/PacinGroundsCaribbean";
 import PacinPets from "./pages/PacinPets";
+import PacinPuzzle from "./pages/PacinPuzzle";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -56,6 +57,7 @@ function Router() {
       <Route path={"/patch"} component={PacinPatch} />
       <Route path={"/caribbean"} component={PacinGroundsCaribbean} />
       <Route path={"/pets"} component={PacinPets} />
+      <Route path={"/puzzle"} component={PacinPuzzle} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />

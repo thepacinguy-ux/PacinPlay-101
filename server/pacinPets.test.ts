@@ -40,5 +40,8 @@ describe("PacinPets companion engine", () => {
     expect(page).toContain("PACINPETS_LOGO");
     expect(page).toContain("Seven companion care interactions");
     expect(page).toContain("Audio is optional");
+    expect(page).toContain("SELECT COMPANION AVATAR");
+    expect(page).toContain("condition-${condition.key}");
+    expect(page).toContain("PACINPONG_OPPONENTS");
   });
 });

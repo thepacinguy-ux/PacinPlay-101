@@ -722,3 +722,14 @@
 - [x] Implement seven pet-care interaction vectors with energy, mood, hygiene, kinetic, and health state updates.
 - [x] Implement four tricks with lightweight animations, dynamic chat feedback, pet renaming, and optional synthesized signature music.
 - [x] Add deterministic regression coverage and verify responsive offline behavior, TypeScript, tests, and production build.
+
+## Cognitive Crypt Puzzle Add-on
+- [x] Resolve whether the supplied PacinPuzzle-branded code should be added as PacinPuzzle or named PacinPets, without replacing the existing PacinPets companion module.
+- [x] Add the three offline puzzle modes: Crossword Matrix, Word Search Protocol, and Assembly/Jigsaw.
+- [x] Add the supplied 93189 artwork through managed storage, register a new hub card and route, and verify tests and responsive production build.
+
+## PacinPuzzle Flashcard Matrix and PacinPets Visual Companions
+- [x] Add the supplied grade 1–12 Flashcard Matrix with multiple-choice cards, procedural local card generation, progress tracking, and report view inside PacinPuzzle.
+- [x] Add a visual PacinPets selector using existing PacingChess character artwork and persist the chosen companion.
+- [x] Add condition-responsive PacinPets visuals and state messaging for healthy, tired, messy, low-mood, and injured states.
+- [x] Add deterministic regression coverage and verify both modules across responsive offline flows before checkpointing.

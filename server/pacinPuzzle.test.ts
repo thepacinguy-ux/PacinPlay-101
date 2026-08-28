@@ -1,0 +1,53 @@
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { AI_HELP_QUOTES, createAssemblyOrder, createFlashcardReport, createFlashcardTracker, createWordSearch, generateFlashcard, getPuzzleModeLabel, recordFlashcardAnswer, swapAssemblyPieces, toggleWordSearchCell } from "@shared/pacinPuzzle";
+
+describe("PacinPuzzle Cognitive Crypt engine", () => {
+  it("creates deterministic crossword and word-search data", () => {
+    expect(createWordSearch(11)).toEqual(createWordSearch(11));
+    expect(createWordSearch(11)).toHaveLength(64);
+    expect(getPuzzleModeLabel("crossword")).toBe("Crossword Matrix");
+    expect(AI_HELP_QUOTES.length).toBeGreaterThanOrEqual(4);
+  });
+
+  it("generates grade-aware cards and reports answers", () => {
+    const card = generateFlashcard(12, 4);
+    expect(card.grade).toBe(12);
+    expect(card.options).toContain(card.correctAnswer);
+    let tracker = createFlashcardTracker();
+    tracker = recordFlashcardAnswer(tracker, 12, true);
+    tracker = recordFlashcardAnswer(tracker, 12, false);
+    expect(createFlashcardReport(tracker)).toContain("Overall Accuracy: 50%");
+    expect(createFlashcardReport(tracker)).toContain("Grade 12: 50% (1/2)");
+  });
+
+  it("toggles word-search cells without duplicates", () => {
+    expect(toggleWordSearchCell([], 4)).toEqual([4]);
+    expect(toggleWordSearchCell([4], 4)).toEqual([]);
+    expect(toggleWordSearchCell([9], 4)).toEqual([4, 9]);
+  });
+
+  it("swaps assembly fragments safely", () => {
+    const order = createAssemblyOrder();
+    expect(order).toHaveLength(9);
+    expect(swapAssemblyPieces(order, 0, 1)).toEqual([order[1], order[0], ...order.slice(2)]);
+    expect(swapAssemblyPieces(order, 0, 0)).toEqual(order);
+    expect(swapAssemblyPieces(order, -1, 1)).toEqual(order);
+  });
+
+  it("registers the separate offline route and supplied artwork", () => {
+    const app = readFileSync(new URL("../client/src/App.tsx", import.meta.url), "utf8");
+    const page = readFileSync(new URL("../client/src/pages/PacinPuzzle.tsx", import.meta.url), "utf8");
+    const hub = readFileSync(new URL("../client/src/pages/PacinGameHub.tsx", import.meta.url), "utf8");
+    expect(app).toContain('path={"/puzzle"}');
+    expect(page).toContain("PACINPUZZLE_LOGO");
+    expect(page).toContain("getPuzzleModeLabel(item)");
+    expect(page).toContain('"crossword", "wordsearch", "assembly"');
+    expect(page).toContain("pacinpuzzle-crossword");
+    expect(page).toContain("pacinpuzzle-word-grid");
+    expect(page).toContain("pacinpuzzle-assembly");
+    expect(page).toContain("Flashcard Matrix");
+    expect(page).toContain("Array.from({ length: 12 }");
+    expect(hub).toContain("PacinPuzzle: Cognitive Crypt");
+  });
+});
