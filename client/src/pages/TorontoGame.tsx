@@ -162,6 +162,8 @@ export default function TorontoGame() {
   const [isRollingDice, setIsRollingDice] = useState(false);
   const [isMovingToken, setIsMovingToken] = useState(false);
   const [turnState, setTurnState] = useState<"rolled" | "decided" | "waiting">("rolled");
+  const [aiWatchdogVisible, setAiWatchdogVisible] = useState(false);
+  const [aiWatchdogMessage, setAiWatchdogMessage] = useState("");
 
   const playSound = (_type: string) => {
     if (!soundEnabled) return;
@@ -209,6 +211,9 @@ export default function TorontoGame() {
   const rollTimerRef = useRef<number | null>(null);
   const movementIntervalRef = useRef<number | null>(null);
   const aiHandoffTimerRef = useRef<number | null>(null);
+  const aiWatchdogTimerRef = useRef<number | null>(null);
+  const aiTurnStartedAtRef = useRef<number | null>(null);
+  const aiRecoveryRef = useRef(false);
   const rollingRef = useRef(false);
   const movingRef = useRef(false);
 
@@ -229,6 +234,13 @@ export default function TorontoGame() {
       window.clearTimeout(aiHandoffTimerRef.current);
       aiHandoffTimerRef.current = null;
     }
+    if (aiWatchdogTimerRef.current !== null) {
+      window.clearInterval(aiWatchdogTimerRef.current);
+      aiWatchdogTimerRef.current = null;
+    }
+    aiTurnStartedAtRef.current = null;
+    aiRecoveryRef.current = false;
+    setAiWatchdogVisible(false);
     rollingRef.current = false;
     movingRef.current = false;
   }, []);
@@ -523,6 +535,33 @@ export default function TorontoGame() {
     saveGame(board, operators, nextIndex, nextTurnCount, ledger);
   };
 
+  const recoverStalledAiTurn = useCallback(() => {
+    const stalledOperator = operators[safeActiveOperatorIndex];
+    if (!stalledOperator?.isAI || aiRecoveryRef.current || simulationOver) return;
+    aiRecoveryRef.current = true;
+    if (aiTimerRef.current !== null) { window.clearTimeout(aiTimerRef.current); aiTimerRef.current = null; }
+    if (rollTimerRef.current !== null) { window.clearTimeout(rollTimerRef.current); rollTimerRef.current = null; }
+    if (movementIntervalRef.current !== null) { window.clearInterval(movementIntervalRef.current); movementIntervalRef.current = null; }
+    if (aiHandoffTimerRef.current !== null) { window.clearTimeout(aiHandoffTimerRef.current); aiHandoffTimerRef.current = null; }
+    rollingRef.current = false;
+    movingRef.current = false;
+    aiTurnStartedAtRef.current = null;
+    setIsRollingDice(false);
+    setIsMovingToken(false);
+    setTurnState("decided");
+    setAiWatchdogVisible(true);
+    setAiWatchdogMessage(`${stalledOperator.name} exceeded the response window. Turn recovery is ready.`);
+    addLedger(`${stalledOperator.name} AI turn was safely recovered after a stalled response window.`);
+    playSound("recover");
+    aiHandoffTimerRef.current = window.setTimeout(() => {
+      aiHandoffTimerRef.current = null;
+      handleEndTurn();
+      aiRecoveryRef.current = false;
+      setAiWatchdogVisible(false);
+      setAiWatchdogMessage("");
+    }, 180);
+  }, [operators, safeActiveOperatorIndex, simulationOver, addLedger, playSound, handleEndTurn]);
+
   useEffect(() => {
     const op = operators[activeOperatorIndex];
     if (op && op.isAI && turnState === "rolled") {
@@ -540,6 +579,30 @@ export default function TorontoGame() {
       }
     };
   }, [activeOperatorIndex, turnState, difficulty.aiTurnDelayMs]);
+
+  useEffect(() => {
+    const op = operators[safeActiveOperatorIndex];
+    if (!op?.isAI || turnState !== "waiting" || simulationOver) {
+      if (aiWatchdogTimerRef.current !== null) { window.clearInterval(aiWatchdogTimerRef.current); aiWatchdogTimerRef.current = null; }
+      aiTurnStartedAtRef.current = null;
+      return;
+    }
+    aiTurnStartedAtRef.current = Date.now();
+    setAiWatchdogVisible(false);
+    setAiWatchdogMessage("");
+    aiWatchdogTimerRef.current = window.setInterval(() => {
+      const elapsed = aiTurnStartedAtRef.current ? Date.now() - aiTurnStartedAtRef.current : 0;
+      if (elapsed >= 7000 && !aiRecoveryRef.current) {
+        setAiWatchdogVisible(true);
+        setAiWatchdogMessage(`${op.name} is taking longer than expected. You can recover the turn safely.`);
+      }
+      if (elapsed >= 15000 && !aiRecoveryRef.current) recoverStalledAiTurn();
+    }, 500);
+    return () => {
+      if (aiWatchdogTimerRef.current !== null) { window.clearInterval(aiWatchdogTimerRef.current); aiWatchdogTimerRef.current = null; }
+      aiTurnStartedAtRef.current = null;
+    };
+  }, [operators, safeActiveOperatorIndex, turnState, simulationOver, recoverStalledAiTurn]);
 
   useEffect(() => () => {
     clearPendingTurnTimers();
@@ -883,6 +946,14 @@ export default function TorontoGame() {
                 </div>
               )}
             </div>
+
+            {activeOp.isAI && aiWatchdogVisible && (
+              <div className="gta-ai-watchdog" role="status" aria-live="polite">
+                <strong>AI TURN RECOVERY</strong>
+                <span>{aiWatchdogMessage}</span>
+                <button type="button" onClick={recoverStalledAiTurn} disabled={aiRecoveryRef.current}>Recover safely</button>
+              </div>
+            )}
 
             <div className="panel-actions">
               {!activeOp.isAI && (

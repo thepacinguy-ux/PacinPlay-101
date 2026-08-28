@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import { ArrowLeft, Check, Copy, History, RotateCcw, Share2, Sparkles } from "lucide-react";
 import { PACICHESS_LOGO, PACINLEAP_LOGO, PACIN_RIPOSTE_AVATARS } from "@/const";
 import { getUserAvatar, PROFILE_AVATARS } from "@shared/userProfile";
+import { applyUnifiedKcDelta, readUnifiedKc } from "@shared/kineticArbitrage";
 import { applyGroundsMove, cloneGrounds, decodeGrounds, encodeGrounds, getGroundsAIMove, getGroundsMoves, getGroundsWinner, initializeGrounds, nextGroundsPlayer, GROUNDS_AI_PROFILES, type GroundsAIProfile, type GroundsBoard, type GroundsMove, type GroundsPiece, type GroundsPlayer } from "@shared/pacinGrounds";
 
 type GroundsMode = "ai" | "pvp";
@@ -37,6 +38,11 @@ export default function PacinGrounds() {
   const gameGeneration = useRef(0);
   const [copied, setCopied] = useState(false);
   const [history, setHistory] = useState<Array<{ board: GroundsBoard; turn: GroundsPlayer }>>([]);
+  const [level, setLevel] = useState(() => {
+    const stored = Number(window.localStorage.getItem("pacinggrounds:level"));
+    return Number.isInteger(stored) && stored > 0 ? stored : 1;
+  });
+  const [kcBank, setKcBank] = useState(() => readUnifiedKc(0));
   const winner = getGroundsWinner(board, turn);
   const legalMoves = useMemo(() => getGroundsMoves(board, turn), [board, turn]);
   const selectedMoves = selected ? legalMoves.filter((move) => move.from[0] === selected[0] && move.from[1] === selected[1]) : [];
@@ -45,6 +51,19 @@ export default function PacinGrounds() {
   const playerTwoAvatar = getUserAvatar(playerTwoAvatarId);
   const activeName = turn === 1 ? playerOneName : mode === "ai" ? aiProfile.name : playerTwoName;
   const activeAvatar = turn === 1 ? playerOneAvatar : playerTwoAvatar;
+  const predatorCount = mode === "ai" ? 1 : 0;
+  const predatorSpeed = mode === "ai" ? Math.max(180, 650 - (level - 1) * 40) : 0;
+  const nodesLeft = board.flat().filter((piece) => piece === 0).length;
+
+  useEffect(() => {
+    window.localStorage.setItem("pacinggrounds:level", String(level));
+  }, [level]);
+
+  useEffect(() => {
+    const sync = () => setKcBank(readUnifiedKc(0));
+    window.addEventListener("pacin:kc-sync", sync);
+    return () => window.removeEventListener("pacin:kc-sync", sync);
+  }, []);
 
   const restart = (nextMode: GroundsMode = mode) => {
     gameGeneration.current += 1;
@@ -54,6 +73,14 @@ export default function PacinGrounds() {
     setCopied(false);
     setHistory([]);
     setStatus(nextMode === "pvp" ? `${playerOneName} starts. Select an active asset.` : "Baseline restored. Operator initiative is live.");
+  };
+
+  const startNextLevel = () => {
+    if (!winner) return;
+    if (winner === 1) setKcBank(applyUnifiedKcDelta(100 + level * 15, `PacinGrounds level ${level} secured`, "Downtown"));
+    setLevel((current) => current + 1);
+    restart(mode);
+    setStatus(`Level ${level + 1} active. ${mode === "ai" ? "Opponent response window tightened." : "Pass-and-play baseline reset."}`);
   };
 
   const executeMove = (move: GroundsMove, actor: GroundsPlayer) => {
@@ -90,7 +117,7 @@ export default function PacinGrounds() {
       if (generation !== gameGeneration.current) return;
       const move = getGroundsAIMove(board, profile);
       if (move) executeMove(move, 2);
-    }, 650);
+    }, predatorSpeed);
     return () => window.clearTimeout(timer);
   }, [mode, turn, winner, board, profile]);
 
@@ -131,6 +158,8 @@ export default function PacinGrounds() {
     <main className="grounds-shell">
       <header className="grounds-topbar"><Link href="/" className="grounds-back"><ArrowLeft size={16} /> Hub</Link><div className="grounds-brand"><img src={PACINLEAP_LOGO} alt="PacinLeap" /><span>PACIN<span>LEAP</span></span></div><span className="grounds-online">8×8 / LOCAL</span></header>
       <section className="grounds-intro"><div className="grounds-eyebrow"><Sparkles size={14} /> PACINLEAP / TACTICAL OVERRIDE</div><h1>Own the <strong>ground.</strong></h1><p>Jump opposing assets across the operational matrix. Capture by leaping, breach the far baseline, and promote standard nodes into Sovereign Assets.</p></section>
+      <section id="levelHUD" className="grounds-level-hud" aria-label="PacinGrounds level status"><div>LEVEL <b>{level}</b> / ∞</div><div>PREDATORS <b>{predatorCount}</b> × <b>{predatorSpeed ? `${predatorSpeed}ms` : "PVP"}</b></div><div>NODES <b>{nodesLeft}</b> LEFT</div><div>KC BANK <b>${kcBank.toLocaleString()}</b></div></section>
+      {winner && <div id="nextLevelScreen" className="grounds-next-level" role="dialog" aria-modal="true" aria-labelledby="grounds-win-title"><div><div id="grounds-win-title" className="grounds-win-title">GRID SECURED</div><div className="grounds-win-stats">{winner === 1 ? playerOneName : mode === "ai" ? aiProfile.name : playerTwoName} secured level {level} with {board.flat().filter((piece) => piece > 0).length} active assets remaining.</div><div className="grounds-win-evolution">OPPONENT EVOLVING · SPEED TIGHTENS EACH LEVEL</div><button type="button" onClick={startNextLevel}>Start level {level + 1}</button></div></div>}
       <section className="grounds-control-panel">
         <div className="grounds-mode-tabs"><button type="button" className={mode === "ai" ? "is-selected" : ""} onClick={() => { setMode("ai"); restart("ai"); }}>Practice vs AI</button><button type="button" className={mode === "pvp" ? "is-selected" : ""} onClick={() => { setMode("pvp"); restart("pvp"); }}>Local 1-on-1</button></div>
         {mode === "ai" && <div className="grounds-ai-select"><span className="grounds-panel-label">5-TIER ADVERSARY MATRIX</span><div className="grounds-ai-grid">{GROUNDS_AI_PROFILES.map((item) => <button type="button" key={item.id} className={profile === item.id ? "grounds-ai-card is-selected" : "grounds-ai-card"} onClick={() => { setProfile(item.id); restart(); }}><img src={GROUNDS_AI_ART[item.id]} alt="" /><span className="grounds-ai-copy"><b>{item.name}</b><small>DEPTH {item.depth} / {item.subtitle}</small><span>{item.description}</span></span></button>)}</div></div>}

@@ -25,6 +25,11 @@ describe("PacinPoly Reference Layout & Toronto Engine", () => {
     expect(page).toContain("gta-wallet-item-main");
     expect(page).toContain("{operators.map((operator) => {");
     expect(page).toContain('const DEFAULT_OPPONENT_IDS = ["demmy", "ohelle"]');
+    expect(page).toContain("aiWatchdogVisible");
+    expect(page).toContain("recoverStalledAiTurn");
+    expect(page).toContain("gta-ai-watchdog");
+    expect(page).not.toContain("window.nextTurn");
+    expect(page).not.toContain("document.querySelectorAll('*')");
     expect(TACTICAL_CARDS.map((card) => card.title)).toEqual(expect.arrayContaining(["TTC Delay", "6ix Buzz", "DVP Gridlock"]));
     expect(getPacinPolyBoardCoordinate(0)).toEqual({ row: 1, column: 1 });
     expect(getPacinPolyBoardCoordinate(10)).toEqual({ row: 1, column: 11 });

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { applyGroundsMove, decodeGrounds, encodeGrounds, getGroundsAIMove, getGroundsMoves, getGroundsWinner, GROUNDS_AI_PROFILES, initializeGrounds, nextGroundsPlayer, type GroundsBoard } from "@shared/pacinGrounds";
 import { PROFILE_AVATARS, getUserAvatar } from "@shared/userProfile";
+import { readFileSync } from "node:fs";
 
 const emptyBoard = (): GroundsBoard => Array.from({ length: 8 }, () => Array(8).fill(0));
 
@@ -56,6 +57,17 @@ describe("PacinGrounds leap engine", () => {
     expect(PROFILE_AVATARS.length).toBeGreaterThanOrEqual(10);
     expect(getUserAvatar("fox").emoji).toBe("🦊");
     expect(getUserAvatar("robot").emoji).toBe("🤖");
+  });
+
+  it("exposes the React-owned level HUD and next-level progression without global handlers", () => {
+    const page = readFileSync(new URL("../client/src/pages/PacinGrounds.tsx", import.meta.url), "utf8");
+    expect(page).toContain('id="levelHUD"');
+    expect(page).toContain('id="nextLevelScreen"');
+    expect(page).toContain("startNextLevel");
+    expect(page).toContain("readUnifiedKc");
+    expect(page).toContain("applyUnifiedKcDelta");
+    expect(page).not.toContain("window.startNextLevel");
+    expect(page).not.toContain("document.getElementById('nextLevelScreen')");
   });
 
   it("detects a blocked or eliminated side as the winner", () => {

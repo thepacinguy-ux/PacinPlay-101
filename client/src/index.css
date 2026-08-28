@@ -1874,3 +1874,39 @@ html.optimal .pacinpets-name,
 html.optimal .pacinpets-tricks h2,
 html.optimal .pacinpets-note { color: #5c4b32; }
 html.optimal .pacinpets-name input { color: #7c4a03; border-color: #b7791f; }
+
+.gta-ai-watchdog { display: grid; gap: .45rem; margin: .65rem 0; padding: .7rem; border: 2px solid #ef4444; border-radius: .55rem; background: #fff7ed; color: #7f1d1d; font: 700 .68rem/1.35 var(--font-mono, monospace); }
+.gta-ai-watchdog strong { color: #b91c1c; letter-spacing: .08em; }
+.gta-ai-watchdog button { justify-self: start; min-height: 2rem; padding: .35rem .6rem; border: 2px solid #7f1d1d; border-radius: .4rem; background: #ef4444; color: #fff; font: 900 .65rem/1 var(--font-mono, monospace); cursor: pointer; }
+.gta-ai-watchdog button:disabled { opacity: .65; cursor: wait; }
+html.dark .gta-ai-watchdog { background: #3f1d1d; color: #fee2e2; border-color: #f87171; }
+html.dark .gta-ai-watchdog strong { color: #fecaca; }
+html.dark .gta-ai-watchdog button { border-color: #fecaca; background: #b91c1c; }
+html.optimal .gta-ai-watchdog { background: #fff1e6; color: #7c2d12; border-color: #c2410c; }
+html.optimal .gta-ai-watchdog strong { color: #9a3412; }
+html.optimal .gta-ai-watchdog button { border-color: #7c2d12; background: #c2410c; }
+@media (prefers-reduced-motion: reduce) { .gta-ai-watchdog button { transition: none; } }
+
+.grounds-level-hud { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .45rem; margin: .5rem auto; width: min(100%, 980px); padding: .55rem .7rem; border: 2px solid #0f172a; border-radius: .55rem; background: #020617; color: #7dd3fc; font: 800 .66rem/1.2 var(--font-mono, monospace); }
+.grounds-level-hud div { display: flex; justify-content: space-between; gap: .4rem; }
+.grounds-level-hud b { color: #5ee9b5; }
+.grounds-next-level { position: fixed; inset: 0; z-index: 9998; display: grid; place-items: center; padding: 1.25rem; background: rgba(2,6,23,.9); color: #e2e8f0; text-align: center; }
+.grounds-next-level > div { width: min(100%, 28rem); padding: 1.5rem; border: 3px solid #5ee9b5; border-radius: .75rem; background: #020617; box-shadow: 8px 8px 0 #000; }
+.grounds-win-title { color: #5ee9b5; font: 900 1.7rem/1 var(--font-mono, monospace); }
+.grounds-win-stats { margin: .75rem 0; color: #cbd5e1; font: 700 .75rem/1.45 var(--font-mono, monospace); }
+.grounds-win-evolution { margin-bottom: 1rem; color: #facc15; font: 800 .68rem/1.35 var(--font-mono, monospace); }
+.grounds-next-level button { min-height: 2.6rem; padding: .55rem 1rem; border: 3px solid #000; border-radius: .6rem; background: #5ee9b5; color: #000; font: 900 .75rem/1 var(--font-mono, monospace); cursor: pointer; }
+html:not(.dark):not(.optimal) .grounds-level-hud { background: #fff; color: #0f172a; border-color: #0f172a; }
+html:not(.dark):not(.optimal) .grounds-level-hud b { color: #047857; }
+html:not(.dark):not(.optimal) .grounds-next-level { background: rgba(248,250,252,.9); color: #0f172a; }
+html:not(.dark):not(.optimal) .grounds-next-level > div { background: #fff; border-color: #047857; box-shadow: 8px 8px 0 #0f172a; }
+html:not(.dark):not(.optimal) .grounds-win-title { color: #047857; }
+html:not(.dark):not(.optimal) .grounds-win-stats { color: #334155; }
+html.optimal .grounds-level-hud { background: #fdf8ef; border-color: #c9b896; color: #2c2416; }
+html.optimal .grounds-level-hud b { color: #047857; }
+html.optimal .grounds-next-level { background: rgba(245,241,232,.9); }
+html.optimal .grounds-next-level > div { background: #fdf8ef; border-color: #b7791f; color: #2c2416; box-shadow: 8px 8px 0 #7a6f5a; }
+html.optimal .grounds-win-title { color: #047857; }
+html.optimal .grounds-win-stats { color: #5c4b32; }
+@media (max-width: 640px) { .grounds-level-hud { grid-template-columns: repeat(2, minmax(0, 1fr)); font-size: .58rem; } .grounds-level-hud div { display: block; } }
+@media (prefers-reduced-motion: reduce) { .grounds-next-level button { transition: none; } }

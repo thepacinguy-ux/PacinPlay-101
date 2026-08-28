@@ -872,3 +872,15 @@
 - [x] Add a visible all-pages theme dock with accessible active state and no unsafe DOM-wide mutation.
 - [x] Improve PacinPets and other light-surface contrast for dark and optimal backgrounds while preserving reduced-motion behavior.
 - [x] Add regression coverage, run the full suite and production build, and verify theme behavior on phone/tablet/desktop.
+
+## PacinPoly AI Turn Stability
+- [x] Add a React-owned bounded AI-turn watchdog for stalled Demmy and other AI turns.
+- [x] Add a visible manual recovery action that advances only through valid game state transitions and never edits DOM text or global window functions.
+- [x] Preserve turn locks, dice flow, KC accounting, and offline persistence during recovery.
+- [x] Add regression coverage, run the full suite and production build, and verify responsive AI recovery UI.
+
+## PacinGrounds Level Progression HUD
+- [x] Add a visible level HUD for level, predator count/speed, remaining nodes, and live KC bank.
+- [x] Add a React-owned level-complete overlay with truthful run statistics and safe next-level action.
+- [x] Increase predator count and speed by level while preserving local state, pause/reset, and offline operation.
+- [x] Add regression coverage, run the full suite and production build, and verify responsive progression UI.
