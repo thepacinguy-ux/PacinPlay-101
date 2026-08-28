@@ -739,3 +739,9 @@
 - [x] Expand the visual selector to the supplied 10-pet roster with names, system labels, roles, and pet tips.
 - [x] Add the supplied stage, happiness/hunger/level presentation, envelope tips, care animations, and keyboard shortcuts while preserving condition-aware state and offline persistence.
 - [x] Add deterministic regression coverage and verify the refreshed PacinPets module before checkpointing.
+
+## PacinPets Evolution Refresh
+- [x] Replace the current PacinPets selections with the supplied six new pixel-art companion assets and managed URLs.
+- [x] Incorporate the supplied evolution-chain presentation, 9-stage progression, bond/age/xp concepts, reset/help/info controls, and Dream Sync interaction.
+- [x] Preserve existing care, trick, condition, keyboard, audio, and offline behaviors while mapping supplied values safely into the current state model.
+- [x] Add regression coverage and verify responsive visuals, TypeScript, tests, and production build before checkpointing.

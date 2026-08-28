@@ -9,6 +9,9 @@ describe("PacinPets companion engine", () => {
     expect(state.stats.energy).toBe(80);
     expect(state.stats.health).toBe(100);
     expect(state.theme).toBe("The Weaver's Dub");
+    expect(state.ageHours).toBe(0);
+    expect(state.bond).toBe(0);
+    expect(state.lvl).toBe(1);
   });
 
   it("applies all seven care vectors within safe stat bounds", () => {
@@ -22,6 +25,15 @@ describe("PacinPets companion engine", () => {
     expect(state.stats.health).toBe(100);
     expect(state.stats.capital).toBe(5);
     expect(state.log.length).toBeGreaterThan(1);
+    expect(state.xp).toBeGreaterThan(0);
+  });
+
+  it("supports Dream Sync and bounded evolution progression", () => {
+    const state = applyPacinPetAction(createPacinPetState(), "dream");
+    expect(state.stats.energy).toBe(100);
+    expect(state.ageHours).toBeGreaterThan(0);
+    expect(state.bond).toBeGreaterThan(0);
+    expect(state.chat).toContain("Dream Sync");
   });
 
   it("supports four tricks and bounded renaming", () => {
@@ -43,5 +55,8 @@ describe("PacinPets companion engine", () => {
     expect(page).toContain("SELECT COMPANION AVATAR");
     expect(page).toContain("condition-${condition.key}");
     expect(page).toContain("PACINPETS_PIXEL_ROSTER");
+    expect(page).toContain("EVOLUTION CHAIN");
+    expect(page).toContain("Dream Sync");
+    expect(page).toContain("pacinpets-evo-track");
   });
 });
