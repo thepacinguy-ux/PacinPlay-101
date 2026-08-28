@@ -834,3 +834,6 @@
 - [x] Add Easy 3x3, Medium 3x6, and Hard 6x6 fragment layouts with safe swap logic, hint, reset, and next-puzzle controls.
 - [x] Add completion celebration, difficulty-sensitive local KC rewards, and accessible reduced-motion behavior.
 - [x] Add regression coverage, run the full suite and production build, and verify responsive Assembly Action visuals.
+
+## PacePoint Opponent Rename
+- [x] Rename the PacePoint AI opponent Sovereign to Mini MyMy across user-facing labels, profiles, and affected tests.

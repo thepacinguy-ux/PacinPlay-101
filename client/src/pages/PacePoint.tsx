@@ -15,7 +15,7 @@ export const PACEPOINT_OPPONENTS = [
   { id: "daylynn", name: "Daylynn", subtitle: "The Frequency Disruptor", difficulty: "Tactical Overloader", desc: "Creates complex column complications and chaos." },
   { id: "tee", name: "Tee", subtitle: "The Kinetic Sniper", difficulty: "Precision Aggressor", desc: "Calculates deep tactical locks with zero margin for error." },
   { id: "apex_prime", name: "Apex Prime", subtitle: "The Unbeatable Core", difficulty: "Elite Unbeatable I", desc: "Virtually unbeatable 5-ply tactical minimax operator." },
-  { id: "sovereign_x", name: "Sovereign X", subtitle: "The Apex Sentinel", difficulty: "Elite Unbeatable II", desc: "Flawless predictive gridlock engine. Maximum difficulty." },
+  { id: "sovereign_x", name: "Mini MyMy", subtitle: "The Apex Sentinel", difficulty: "Elite Unbeatable II", desc: "Flawless predictive gridlock engine. Maximum difficulty." },
 ];
 
 export const EMOJI_TOKENS = ["🟢", "🔴", "⭐", "🔷", "⚡", "🦊", "👑", "🚀", "💎", "🔥"];

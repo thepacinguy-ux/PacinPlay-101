@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
 import { dropPacePointToken, hasPacePointFour, type PacePointToken } from "@shared/miniGames";
 
 describe("PacePoint Local PvP & Customization Engine", () => {
+  it("renames the elite PacePoint opponent to Mini MyMy without changing compatibility ID", () => {
+    const page = readFileSync(new URL("../client/src/pages/PacePoint.tsx", import.meta.url), "utf8");
+    expect(page).toContain('id: "sovereign_x", name: "Mini MyMy"');
+    expect(page).not.toContain('name: "Sovereign X"');
+  });
+
   it("drops tokens for Player 1 and Player 2 correctly in sequence", () => {
     const grid = Array.from({ length: 6 }, () => Array<PacePointToken | null>(7).fill(null));
     const r1 = dropPacePointToken(grid, 3, "Operator");
