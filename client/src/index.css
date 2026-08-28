@@ -1577,3 +1577,48 @@ html:not(.dark) .mini-game-shell .mini-game-header, html:not(.dark) .mini-game-s
 html:not(.dark) .mini-game-shell .module-panel, html:not(.dark) .mini-game-shell .control-panel { border-color: #b8c7d4; }
 html:not(.dark) .mini-game-shell .muted, html:not(.dark) .mini-game-shell .subtle, html:not(.dark) .mini-game-shell small { color: #52677a; }
 html.dark .mini-game-shell { background: #070b16; color: #f8fafc; }
+
+.patch-option-panels { display: flex; flex-wrap: wrap; justify-content: center; gap: .55rem; margin-top: .85rem; }
+.patch-option-group { display: flex; align-items: center; flex-wrap: wrap; gap: .3rem; padding: .35rem; border: 1px solid rgba(37, 194, 216, .34); border-radius: .55rem; background: rgba(255,255,255,.72); }
+.patch-option-group > span { margin: 0 .2rem; color: #527083; font: 800 .58rem/1 var(--font-mono, monospace); letter-spacing: .12em; }
+.patch-option-group button { min-height: 1.8rem; padding: .3rem .48rem; border: 1px solid #8fb1c3; border-radius: .38rem; background: #fff; color: #284556; font: 700 .63rem/1 var(--font-mono, monospace); cursor: pointer; }
+.patch-option-group button.active { border-color: #0e7490; background: #d9f7fb; color: #075985; box-shadow: 0 0 0 2px rgba(37,194,216,.16); }
+.patch-option-group button:focus-visible { outline: 3px solid rgba(37,194,216,.34); outline-offset: 2px; }
+html.dark .patch-option-group { background: rgba(8,20,28,.84); border-color: rgba(103,232,249,.34); }
+html.dark .patch-option-group > span { color: #a5c8d2; }
+html.dark .patch-option-group button { background: #10242d; color: #d8f5fa; border-color: #3b7080; }
+html.dark .patch-option-group button.active { background: #124e5c; color: #dffcff; border-color: #67e8f9; }
+.patch-supernova { position: absolute; left: 68%; top: 28%; width: 2px; height: 2px; border-radius: 50%; background: #fff7b2; opacity: 0; box-shadow: 0 0 4px 2px #fff7b2, 0 0 12px 5px rgba(255,154,92,.8), 0 0 28px 12px rgba(37,194,216,.35); animation: patch-supernova-burst 3.8s ease-out both; pointer-events: none; }
+@keyframes patch-supernova-burst { 0%, 58% { opacity: 0; transform: scale(.2); } 66% { opacity: .95; transform: scale(1); } 76% { opacity: .75; transform: scale(5); } 100% { opacity: 0; transform: scale(18); } }
+@media (max-width: 620px) { .patch-option-panels { display: grid; grid-template-columns: 1fr; } .patch-option-group { justify-content: center; } .patch-option-group > span { min-width: 4.3rem; text-align: left; } }
+@media (prefers-reduced-motion: reduce) { .patch-supernova { animation: none; opacity: .14; transform: scale(1); } }
+
+/* PacingPoly Responsive Viewport Matrix */
+.gta-game-shell { --poly-bg-main: #f8fafc; --poly-bg-panel: #ffffff; --poly-border: #cbd5e1; --poly-text: #0f172a; --poly-muted: #475569; --poly-board: #dff6ff; min-height: 100dvh; overflow-x: hidden; background: var(--poly-bg-main); color: var(--poly-text); }
+.gta-layout { min-width: 0; align-items: stretch; }
+.gta-board-container { min-width: 0; }
+.gta-virtual-board { width: min(100%, 92vw, calc(100dvh - 15rem)); height: auto; aspect-ratio: 1 / 1; max-width: 860px; max-height: calc(100dvh - 15rem); margin-inline: auto; box-sizing: border-box; }
+.gta-sidebar { min-width: 0; }
+.pacinpoly-dashboard { min-width: 0; }
+.pacinpoly-player-card { min-width: 0; overflow: hidden; }
+@media (min-width: 768px) and (orientation: landscape) {
+  .gta-layout { grid-template-columns: minmax(0, 1fr) minmax(19rem, 25rem); align-items: start; gap: 1rem; }
+  .gta-board-container { display: flex; min-width: 0; flex-direction: column; }
+  .gta-virtual-board { width: min(100%, 78vw, calc(100dvh - 13rem)); max-height: calc(100dvh - 13rem); }
+  .gta-sidebar { max-height: calc(100dvh - 7rem); overflow-y: auto; overscroll-behavior: contain; }
+  .pacinpoly-dashboard { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 767px), (orientation: portrait) {
+  .gta-virtual-board { width: min(100%, 94vw); max-height: none; }
+  .gta-layout { grid-template-columns: minmax(0, 1fr); }
+  .gta-sidebar { max-height: none; overflow: visible; }
+}
+html.dark .gta-game-shell { --poly-bg-main: #0f172a; --poly-bg-panel: #1e293b; --poly-border: #334155; --poly-text: #f8fafc; --poly-muted: #94a3b8; --poly-board: #1e293b; background: var(--poly-bg-main); color: var(--poly-text); }
+html.dark .gta-game-shell .gta-board-container, html.dark .gta-game-shell .gta-control-panel, html.dark .gta-game-shell .gta-selected-inspector, html.dark .gta-game-shell .gta-standings-card, html.dark .gta-game-shell .gta-ledger-card { background: var(--poly-bg-panel); border-color: var(--poly-border); color: var(--poly-text); box-shadow: 6px 6px 0 #020617; }
+html.dark .gta-game-shell .gta-virtual-board { background: var(--poly-board); border-color: var(--poly-border); background-image: linear-gradient(rgba(148,163,184,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,.12) 1px, transparent 1px); }
+html.dark .gta-game-shell .gta-board-center { background: radial-gradient(circle, #334155, #1e293b 70%); border-color: #38bdf8; }
+html.dark .gta-game-shell .gta-board-center strong, html.dark .gta-game-shell .panel-header h3, html.dark .gta-game-shell .gta-selected-inspector h4, html.dark .gta-game-shell .gta-standings-card h4, html.dark .gta-game-shell .gta-ledger-card h4 { color: #f8fafc; }
+html.dark .gta-game-shell .gta-tile { background: #f8fafc; color: #0f172a; border-color: #334155; }
+html.dark .gta-game-shell .gta-tile:hover, html.dark .gta-game-shell .gta-tile.selected { background: #e0f2fe; }
+html.dark .gta-game-shell .pacinpoly-dashboard { background: #1e293b; border-color: #334155; box-shadow: 5px 5px 0 #020617; }
+@media (prefers-reduced-motion: reduce) { .gta-virtual-board, .gta-sidebar { scroll-behavior: auto; } }

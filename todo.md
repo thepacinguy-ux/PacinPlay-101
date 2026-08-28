@@ -785,3 +785,16 @@
 - [x] Make bright mode the default across all modules while preserving an optional operator-controlled dark-mode transformation.
 - [x] Add a home-screen Refresh App button that safely reloads the current app for update checks.
 - [x] Add regression coverage and verify theme persistence, refresh behavior, responsive layouts, TypeScript, tests, and production build.
+
+## PacinPatch Voice, Theme, and Easy Breathing
+- [x] Add Male, Female, and Robotic voice profile options with mute-safe speech settings.
+- [x] Add explicit Bright mode and Dark mode buttons for PacinPatch with persisted selection through the global theme context.
+- [x] Add an occasional subtle supernova event to the cosmos background, with reduced-motion fallback.
+- [x] Add an Easy Breathing mode with a gentler phase duration and mode-aware guidance/reporting.
+- [x] Add regression coverage and verify responsive accessibility, TypeScript, tests, and production build.
+
+## PacingPoly Responsive Viewport Matrix
+- [x] Constrain the Toronto board to a square 11×11 matrix bounded by viewport width and height.
+- [x] Reflow the player dashboard side-by-side on landscape tablet/desktop while keeping portrait mobile stacked and horizontally usable.
+- [x] Add compatible PacingPoly CSS theme variables and verify light/dark behavior without introducing remote media dependencies.
+- [x] Add regression coverage and verify portrait, landscape, TypeScript, tests, and production build before checkpointing.
