@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { PACINPOLY_BOARD, createPacinPolyOperators, calculateRent } from "../shared/torontoBoard";
+import { readFileSync } from "node:fs";
+import { PACINPOLY_BOARD, createPacinPolyOperators, calculateRent, getPacinPolyBoardCoordinate } from "../shared/torontoBoard";
 
 describe("PacinPoly Reference Layout & Toronto Engine", () => {
   it("initializes 40 Toronto nodes correctly", () => {
@@ -11,6 +12,16 @@ describe("PacinPoly Reference Layout & Toronto Engine", () => {
     expect(ops.length).toBe(3);
     expect(ops[0].kineticCapital).toBeGreaterThan(0);
     expect(ops[0].name).toBe("RyeGuy75");
+  });
+
+  it("exposes the supplied Matrix board and dashboard presentation", () => {
+    const page = readFileSync(new URL("../client/src/pages/TorontoGame.tsx", import.meta.url), "utf8");
+    expect(page).toContain("pacinpoly-dashboard");
+    expect(page).toContain("TACTICAL BOARD MATRIX");
+    expect(page).toContain("PACINPOLY 11×11 MATRIX GRID");
+    expect(page).toContain("pacinpoly-bottom-toolbar");
+    expect(getPacinPolyBoardCoordinate(0)).toEqual({ row: 1, column: 1 });
+    expect(getPacinPolyBoardCoordinate(10)).toEqual({ row: 1, column: 11 });
   });
 
   it("calculates property rent correctly", () => {

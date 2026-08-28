@@ -1537,3 +1537,24 @@
 @keyframes pacinpets-kinetic-calib { 0% { transform: rotate(0) scale(1); } 50% { transform: rotate(180deg) scale(1.2); filter: brightness(1.7) saturate(1.5) drop-shadow(0 0 25px #ffe14a); } 100% { transform: rotate(360deg) scale(1); } }
 #petImg.glow-pet { filter: brightness(1.7) saturate(1.5) drop-shadow(0 0 18px #25c2d8) drop-shadow(0 0 35px #ffe14a) !important; }
 @media (prefers-reduced-motion: reduce) { #petImg, .pacinpets-condition { animation: none !important; } #petImg { transition: none; } }
+
+/* PacinPoly Tactical Board Matrix presentation */
+.pacinpoly-matrix-kicker { display: inline-flex; align-items: center; justify-content: center; width: fit-content; margin: 0 auto .65rem; padding: .28rem .7rem; border: 1px solid #0ea5e9; border-radius: 999px; color: #0369a1; background: #e0f2fe; font: 800 .66rem/1 var(--font-mono, monospace); letter-spacing: .12em; text-transform: uppercase; }
+.pacinpoly-dashboard { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; margin: 0 0 1.25rem; padding: .45rem; background: #cbd5e1; border: 2px solid #0f172a; box-shadow: 5px 5px 0 #0f172a; }
+.pacinpoly-player-card { min-width: 0; padding: .65rem; background: #0f172a; color: #f8fafc; border: 2px solid transparent; transition: border-color .18s ease, background .18s ease; }
+.pacinpoly-player-card.active { background: #172033; border-color: #facc15; box-shadow: inset 0 0 0 1px rgba(250,204,21,.35); }
+.pacinpoly-player-head, .pacinpoly-player-meta { display: flex; align-items: center; justify-content: space-between; gap: .45rem; }
+.pacinpoly-player-head strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 800 .78rem/1.1 var(--font-mono, monospace); }
+.pacinpoly-player-head b { display: block; margin-top: .25rem; color: #22c55e; font: 900 1rem/1 var(--font-mono, monospace); }
+.pacinpoly-player-token { font-size: 1.5rem; filter: drop-shadow(0 0 4px rgba(255,255,255,.55)); }
+.pacinpoly-player-meta { margin-top: .5rem; color: #67e8f9; font: 700 .55rem/1 var(--font-mono, monospace); letter-spacing: .04em; }
+.pacinpoly-property-strip { display: flex; gap: .18rem; height: .42rem; margin-top: .55rem; }
+.pacinpoly-property-strip span { flex: 1; min-width: 0; background: #334155; border: 1px solid #020617; }
+.pacinpoly-property-strip span.owned { border-color: rgba(255,255,255,.45); }
+.pacinpoly-bottom-toolbar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 0 1.5rem; background: #0f172a; border: 2px solid #0f172a; box-shadow: 5px 5px 0 #020617; }
+.pacinpoly-bottom-toolbar button { display: grid; place-items: center; gap: .25rem; min-height: 3.75rem; padding: .4rem .2rem; color: #f8fafc; background: transparent; border: 0; border-right: 1px solid #334155; font: 800 .58rem/1 var(--font-mono, monospace); text-transform: uppercase; cursor: pointer; transition: background .15s ease, color .15s ease; }
+.pacinpoly-bottom-toolbar button:last-child { border-right: 0; }
+.pacinpoly-bottom-toolbar button:hover, .pacinpoly-bottom-toolbar button:focus-visible { color: #22d3ee; background: #1e293b; outline: none; }
+.pacinpoly-bottom-toolbar button span { font-size: 1.15rem; }
+@media (max-width: 640px) { .pacinpoly-dashboard { gap: .3rem; padding: .3rem; } .pacinpoly-player-card { padding: .45rem; } .pacinpoly-player-head strong { font-size: .6rem; } .pacinpoly-player-head b { font-size: .74rem; } .pacinpoly-player-token { font-size: 1.1rem; } .pacinpoly-player-meta { font-size: .45rem; } .pacinpoly-bottom-toolbar button { min-height: 3.25rem; font-size: .48rem; } .pacinpoly-bottom-toolbar button span { font-size: .95rem; } }
+@media (prefers-reduced-motion: reduce) { .pacinpoly-player-card, .pacinpoly-bottom-toolbar button { transition: none; } }

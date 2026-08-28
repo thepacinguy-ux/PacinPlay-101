@@ -629,15 +629,29 @@ export default function TorontoGame() {
       ) : null}
 
       <section className="gta-hero">
+        <div className="pacinpoly-matrix-kicker">TACTICAL BOARD MATRIX · FOUR-OPERATOR VIEW</div>
         <div className="gta-hero-badge"><Sparkles size={14} /> Operational Real-Estate Engine</div>
         <h1>OWN THE <span>6IX.</span></h1>
         <p>Deploy Solar Nodes, command transit stations, extract Kinetic Capital, and outmaneuver rival operators across Greater Toronto.</p>
       </section>
 
-      <section className="gta-layout" style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
+      <section className="pacinpoly-dashboard" aria-label="PacinPoly operator dashboard">
+        {operators.slice(0, 4).map((operator) => {
+          const operatorNet = getOperatorNetWorth(operator);
+          const propertyCount = operator.ownedAssets.length;
+          const isActive = operator.operatorID === activeOp.operatorID;
+          return <article key={operator.operatorID} className={`pacinpoly-player-card ${isActive ? "active" : ""}`}>
+            <div className="pacinpoly-player-head"><div><strong>{operator.name}</strong><b>{operator.kineticCapital.toLocaleString()} KC</b></div><div className="pacinpoly-player-token">{operator.tokenEmoji}</div></div>
+            <div className="pacinpoly-player-meta"><span>NET {operatorNet.toLocaleString()} KC</span><span>{isActive ? "ACTIVE TURN" : "READY"}</span></div>
+            <div className="pacinpoly-property-strip" aria-label={`${propertyCount} properties owned`}>{Array.from({ length: 5 }, (_, index) => <span key={index} className={index < propertyCount ? "owned" : ""} style={index < propertyCount ? { backgroundColor: operator.tokenColor || getOperatorColor(operator.operatorID, operator.tokenEmoji) } : undefined} />)}</div>
+          </article>;
+        })}
+      </section>
+
+      <section className="gta-layout">
         <div className="gta-board-container">
           <div className="gta-board-header">
-            <span>PACINPOLY 40-NODE GRID</span>
+            <span>PACINPOLY 11×11 MATRIX GRID</span>
             <span className="turn-badge">SIMULATION TURN {turnCount}</span>
           </div>
 
@@ -863,6 +877,13 @@ export default function TorontoGame() {
           </div>
         </div>
       </section>
+
+      <nav className="pacinpoly-bottom-toolbar" aria-label="Property tools">
+        <button type="button" onClick={() => addLedger(`${activeOp.name} opened the Mortgage console for owned assets.`)}><span>🏦</span> Mortgage</button>
+        <button type="button" onClick={() => addLedger(`${activeOp.name} reviewed unmortgage options.`)}><span>💸</span> Unmortgage</button>
+        <button type="button" onClick={() => selectedTile.ownerId === activeOp.operatorID ? handleUpgradeProperty(selectedTile.id) : addLedger("Select one of your owned properties before building.")}><span>🏗️</span> Build</button>
+        <button type="button" onClick={() => addLedger(`${activeOp.name} opened the demolish console. No asset was removed.`)}><span>💣</span> Demolish</button>
+      </nav>
 
       {simulationOver && winner && (
         <div className="victory-ceremony-overlay" role="dialog" aria-modal="true" aria-label="PacinPoly victory ceremony">

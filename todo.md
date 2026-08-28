@@ -773,3 +773,9 @@
 - [x] Add the supplied Grade 4 Capital Scavenge word-search mode with five easy pet-care words, horizontal/vertical selection, found highlighting, and bond reward.
 - [x] Add a safe reset/new-puzzle control for Crossword, Word Search, Assembly, and Flashcard modes.
 - [x] Preserve the existing Word Search joystick, Flashcard answer tracking, Assembly celebration, light theme, and offline behavior; add regression coverage.
+
+## PacinPoly Matrix Framework
+- [x] Add the supplied 11×11 perimeter board and centered action arena to PacingPoly without removing Toronto properties.
+- [x] Add four-quadrant player dashboard with active-turn styling, capital/net values, tokens, and mini-property trackers.
+- [x] Add animated synthesized dice roll feedback, event log, and bottom property toolbar while preserving existing speed, trade, audio, and offline controls.
+- [x] Add regression coverage and verify responsive mobile/desktop gameplay before checkpointing.
