@@ -1520,3 +1520,20 @@
 .pacinpuzzle-card-graphic { background:#eaf5fb; color:#236582; border:1px solid #b6d9e7; }
 .pacinpuzzle-shell .dynamic-joystick-zone { margin: 12px auto 4px; }
 @media (prefers-reduced-motion: reduce) { .pacinpuzzle-celebration, .dynamic-joystick-stick { animation:none !important; } }
+
+/* Supplied PacinPets motion contract: wrapper stays still; only #petImg moves. */
+#spriteWrap { width: 92%; max-width: 320px; aspect-ratio: 1; background: #000; margin: 12px auto; display: grid; place-items: center; box-shadow: 0 0 24px rgba(37,194,216,.32); }
+#petImg { image-rendering: pixelated; transition: filter .3s; animation: pacinpets-idle-bob 1.4s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes pacinpets-idle-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+.pacinpets-anim-dance { animation: pacinpets-caribbean-step .9s ease !important; }
+.pacinpets-anim-purge { animation: pacinpets-sludge-purge .8s ease !important; }
+.pacinpets-anim-dash { animation: pacinpets-riposte-dash .6s ease !important; }
+.pacinpets-anim-echo { animation: pacinpets-echo-protocol 1s ease !important; }
+.pacinpets-anim-train { animation: pacinpets-kinetic-calib 1.1s ease !important; }
+@keyframes pacinpets-caribbean-step { 0% { transform: translateX(0) rotate(0); } 20% { transform: translateX(-14px) rotate(-8deg); } 40% { transform: translateX(14px) rotate(8deg); } 60% { transform: translateX(-10px) rotate(-5deg); } 80% { transform: translateX(10px) rotate(5deg); } 100% { transform: translateX(0) rotate(0); } }
+@keyframes pacinpets-sludge-purge { 0% { transform: scaleY(1); } 25% { transform: scaleY(.6) scaleX(1.3); } 50% { transform: scaleY(1.3) scaleX(.8); } 75% { transform: scaleY(.8) scaleX(1.1); } 100% { transform: scaleY(1) scaleX(1); } }
+@keyframes pacinpets-riposte-dash { 0% { transform: translateX(0) scaleX(1); } 30% { transform: translateX(-40px) scaleX(.8); } 60% { transform: translateX(60px) scaleX(1.2); } 100% { transform: translateX(0) scaleX(1); } }
+@keyframes pacinpets-echo-protocol { 0% { transform: scale(1); filter: brightness(1); } 50% { transform: scale(1.25); filter: brightness(1.8) drop-shadow(0 0 20px #25c2d8); } 100% { transform: scale(1); filter: brightness(1); } }
+@keyframes pacinpets-kinetic-calib { 0% { transform: rotate(0) scale(1); } 50% { transform: rotate(180deg) scale(1.2); filter: brightness(1.7) saturate(1.5) drop-shadow(0 0 25px #ffe14a); } 100% { transform: rotate(360deg) scale(1); } }
+#petImg.glow-pet { filter: brightness(1.7) saturate(1.5) drop-shadow(0 0 18px #25c2d8) drop-shadow(0 0 35px #ffe14a) !important; }
+@media (prefers-reduced-motion: reduce) { #petImg, .pacinpets-condition { animation: none !important; } #petImg { transition: none; } }

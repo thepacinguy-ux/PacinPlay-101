@@ -48,6 +48,7 @@ describe("PacinPets companion engine", () => {
   it("registers the offline route, artwork, controls, and optional audio", () => {
     const app = readFileSync(new URL("../client/src/App.tsx", import.meta.url), "utf8");
     const page = readFileSync(new URL("../client/src/pages/PacinPets.tsx", import.meta.url), "utf8");
+    const css = readFileSync(new URL("../client/src/index.css", import.meta.url), "utf8");
     expect(app).toContain('path={"/pets"}');
     expect(page).toContain("PACINPETS_LOGO");
     expect(page).toContain("Eight companion care interactions");
@@ -64,6 +65,18 @@ describe("PacinPets companion engine", () => {
     expect(page).toContain('name: "MEGA", hours: 72, bond: 180');
     expect(page).toContain("stageIndex >= 6");
     expect(page).toContain("Dream Sync");
+    expect(page).toContain('id="spriteWrap"');
+    expect(page).toContain('id="petImg"');
+    expect(page).toContain("pacinpets-anim-${animation}");
+    expect(page).toContain("glow-pet");
     expect(page).toContain("pacinpets-evo-track");
+    expect(css).toContain("#spriteWrap");
+    expect(css).toContain("#petImg");
+    expect(css).toContain("pacinpets-caribbean-step");
+    expect(css).toContain("pacinpets-sludge-purge");
+    expect(css).toContain("pacinpets-riposte-dash");
+    expect(css).toContain("pacinpets-echo-protocol");
+    expect(css).toContain("pacinpets-kinetic-calib");
+    expect(css).toContain("@media (prefers-reduced-motion: reduce)");
   });
 });

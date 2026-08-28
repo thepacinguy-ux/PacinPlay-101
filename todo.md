@@ -763,3 +763,13 @@
 - [x] Align egg, baby, infant, juvenile, teen, adult, super, mega, ultra, and mythic visual mapping with the supplied corrected rules.
 - [x] Add stage-aware destination messaging, next-stage requirements, bright adult/mega treatment, and fixed-development controls without breaking the current React state model.
 - [x] Preserve offline persistence, reset-to-new-egg flow, care actions, audio controls, and regression coverage.
+
+## PacinPets Pet-Only Animation
+- [x] Keep the sprite wrapper stationary and confine idle bob, trick motion, and glow filters to the pet artwork.
+- [x] Add supplied Caribbean Step, Sludge Purge, Riposte Dash, Echo Protocol, and Kinetic Calibration animation profiles.
+- [x] Preserve reduced-motion behavior and add animation-contract tests before checkpointing.
+
+## PacinPuzzle Grade 4 Capital Scavenge and Reset
+- [ ] Add the supplied Grade 4 Capital Scavenge word-search mode with five easy pet-care words, horizontal/vertical selection, found highlighting, and bond reward.
+- [ ] Add a safe reset/new-puzzle control for Crossword, Word Search, Assembly, and Flashcard modes.
+- [ ] Preserve the existing Word Search joystick, Flashcard answer tracking, Assembly celebration, light theme, and offline behavior; add regression coverage.
