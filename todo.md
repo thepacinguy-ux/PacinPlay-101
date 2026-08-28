@@ -733,3 +733,9 @@
 - [x] Add a visual PacinPets selector using existing PacingChess character artwork and persist the chosen companion.
 - [x] Add condition-responsive PacinPets visuals and state messaging for healthy, tired, messy, low-mood, and injured states.
 - [x] Add deterministic regression coverage and verify both modules across responsive offline flows before checkpointing.
+
+## PacinPets Pixel Roster Refresh
+- [x] Replace current PacinPets avatar selections with the supplied pixel-art companion images and register managed artwork URLs.
+- [x] Expand the visual selector to the supplied 10-pet roster with names, system labels, roles, and pet tips.
+- [x] Add the supplied stage, happiness/hunger/level presentation, envelope tips, care animations, and keyboard shortcuts while preserving condition-aware state and offline persistence.
+- [x] Add deterministic regression coverage and verify the refreshed PacinPets module before checkpointing.

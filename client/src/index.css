@@ -1462,3 +1462,15 @@
 @keyframes pacinpets-alert { 50% { box-shadow: 0 0 12px rgba(248,113,113,.45); } }
 @media (max-width: 560px) { .pacinpets-selector-heading { flex-direction: column; gap: 3px; } .pacinpets-roster { grid-template-columns: repeat(3, 1fr); } .pacinpets-roster img { width: 62px; height: 48px; } }
 @media (prefers-reduced-motion: reduce) { .pacinpets-condition, .condition-injured .pacinpets-condition { animation: none; } .pacinpets-condition-visual .pacinpets-sprite { transition: none; } }
+
+.pacinpets-tip-trigger { position: relative; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border-radius: 50%; background: #149cb2; color: #fff; box-shadow: 0 4px 12px rgba(20,156,178,.35); }
+.pacinpets-tip-dot { position: absolute; top: 3px; right: 3px; width: 9px; height: 9px; border: 2px solid #fff; border-radius: 50%; background: #ff3b30; }
+.pacinpets-tip-box { position: absolute; top: 62px; right: 12px; z-index: 10; width: min(300px, 88vw); padding: 13px; border: 2px solid #149cb2; border-radius: 14px; background: #fff; color: #0f172a; box-shadow: 0 8px 24px rgba(0,0,0,.22); font-size: 11px; line-height: 1.45; }
+.pacinpets-tip-box strong { color: #149cb2; font-size: 11px; letter-spacing: .05em; }
+.pacinpets-tip-box p { margin: 8px 0 0; }
+.pacinpets-topbar { position: relative; }
+.pacinpets-roster img, .pacinpets-sprite { image-rendering: pixelated; }
+.pacinpets-roster button { transition: border-color .15s ease, transform .15s ease, box-shadow .15s ease; }
+.pacinpets-roster button:hover, .pacinpets-roster button:focus-visible { transform: translateY(-2px); }
+.pacinpets-role { margin: 4px 0; color: #94a3b8; font-size: 10px; }
+@media (max-width: 560px) { .pacinpets-topbar { gap: 6px; } .pacinpets-brand span { display: none; } .pacinpets-stats { grid-template-columns: repeat(3, 1fr); } }

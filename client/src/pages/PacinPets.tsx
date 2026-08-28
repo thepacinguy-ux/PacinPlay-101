@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, HeartPulse, Sparkles, Volume2, VolumeX, Zap } from "lucide-react";
+import { ArrowLeft, HeartPulse, Info, Mail, Sparkles, Volume2, VolumeX, Zap } from "lucide-react";
 import { useLocation } from "wouter";
 import ProductionCredit from "@/components/ProductionCredit";
-import { PACINPETS_LOGO, PACINPONG_OPPONENTS } from "@/const";
+import { PACINPETS_LOGO, PACINPETS_PIXEL_ROSTER } from "@/const";
 import { applyPacinPetAction, applyPacinPetTrick, createPacinPetState, PACINPET_ACTIONS, PACINPET_TRICKS, renamePacinPet, type PacinPetAction, type PacinPetState, type PacinPetTrick } from "@shared/pacinPets";
 
 const ACTION_COLORS: Record<string, string> = { green: "#22c55e", gold: "#facc15", cyan: "#22d3ee", red: "#f87171", magenta: "#f0abfc", orange: "#fb923c", maroon: "#f43f5e" };
 const VOCAB = ["Kinetic energy stable, Operator.", "Sludge detected. Requesting purge.", "Awaiting Riposte command.", "Capital reserves optimal.", "Scanning perimeter... all clear.", "Wag gwan, Operator?"];
-const PET_PROFILES = PACINPONG_OPPONENTS.slice(0, 5).map((profile, index) => ({ id: profile.id, name: profile.name, image: profile.image, fallback: profile.fallback, role: ["Baseline Companion", "Kinetic Companion", "Perimeter Companion", "Positional Companion", "Gambit Companion"][index] }));
+const PET_PROFILES = PACINPETS_PIXEL_ROSTER;
 const getPetCondition = (stats: PacinPetState["stats"]) => stats.health < 40 ? { key: "injured", label: "MED-PATCH REQUIRED" } : stats.energy < 25 ? { key: "tired", label: "LOW ENERGY" } : stats.hygiene < 35 ? { key: "messy", label: "SLUDGE BUILDUP" } : stats.mood < 35 ? { key: "low-mood", label: "MOOD RECOVERY" } : { key: "healthy", label: "OPTIMAL CONDITION" };
 
 export default function PacinPets() {
@@ -18,11 +18,19 @@ export default function PacinPets() {
   const [muted, setMuted] = useState(() => localStorage.getItem("pacingame:sound") === "false");
   const [selectedPetId, setSelectedPetId] = useState(() => localStorage.getItem("pacingame:pacinpets-profile") ?? PET_PROFILES[0].id);
   const [animation, setAnimation] = useState<PacinPetTrick | "idle">("idle");
+  const [showTips, setShowTips] = useState(false);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const animationTimerRef = useRef<number | null>(null);
 
   useEffect(() => { localStorage.setItem("pacingame:pacinpets", JSON.stringify(pet)); }, [pet]);
   useEffect(() => { localStorage.setItem("pacingame:pacinpets-profile", selectedPetId); }, [selectedPetId]);
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => { const actionByKey: Record<string, PacinPetAction> = { f: "feed", p: "play", c: "clean", s: "heal" }; const action = actionByKey[event.key.toLowerCase()]; if (action && document.activeElement?.tagName !== "INPUT") performActionRef.current(action); };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+  const performActionRef = useRef<(action: PacinPetAction) => void>(() => undefined);
+  useEffect(() => { performActionRef.current = performAction; });
   useEffect(() => {
     const timer = window.setInterval(() => {
       setPet((current) => current.chat ? current : { ...current, chat: VOCAB[Math.floor(Math.random() * VOCAB.length)] });
@@ -61,9 +69,11 @@ export default function PacinPets() {
       <header className="pacinpets-topbar">
         <button type="button" className="pacinpets-back" onClick={() => navigate("/")}><ArrowLeft size={16} /> PacinGame Hub</button>
         <div className="pacinpets-brand"><img src={PACINPETS_LOGO} alt="PacinPets" /><span>PACINPETS ENGINE</span></div>
+        <button type="button" className="pacinpets-tip-trigger" onClick={() => setShowTips((current) => !current)} aria-label="Open companion tips"><Mail size={17} /><span className="pacinpets-tip-dot" /></button>
+        {showTips && <aside className="pacinpets-tip-box" role="status"><strong>{selectedPet.name} // FIELD TIPS</strong>{selectedPet.tips.map((tip) => <p key={tip}>{tip}</p>)}</aside>}
         <button type="button" className="pacinpets-sound" onClick={() => { const next = !muted; setMuted(next); localStorage.setItem("pacingame:sound", String(!next)); if (!next) playTone(520, 0.08); }} aria-label={muted ? "Enable PacinPets sound" : "Mute PacinPets sound"}>{muted ? <VolumeX size={16} /> : <Volume2 size={16} />}</button>
       </header>
-      <section className="pacinpets-hud"><div><h1>Protocol: PacinPets</h1><p>Digital companionship as an operational anchor.</p></div><div className="pacinpets-stats"><span>ENG <b>{pet.stats.energy}%</b></span><span>MOOD <b>{pet.stats.mood}%</b></span><span>HYG <b>{pet.stats.hygiene}%</b></span><span>KIN <b>{pet.stats.kinetic}%</b></span><span>HP <b>{pet.stats.health}%</b></span><span>$KC <b>{pet.stats.capital}</b></span></div></section>
+      <section className="pacinpets-hud"><div><h1>Protocol: PacinPets</h1><p>Digital companionship as an operational anchor.</p></div><div className="pacinpets-stats"><span>HAPPY <b>{pet.stats.mood}%</b></span><span>HUNGER <b>{100 - pet.stats.energy}%</b></span><span>LVL <b>{Math.max(1, Math.floor((pet.stats.kinetic + pet.stats.health) / 50))}</b></span><span>ENG <b>{pet.stats.energy}%</b></span><span>HYG <b>{pet.stats.hygiene}%</b></span><span>HP <b>{pet.stats.health}%</b></span><span>$KC <b>{pet.stats.capital}</b></span></div></section>
       <section className="pacinpets-selector" aria-label="Choose your PacinPets companion"><div className="pacinpets-selector-heading"><span>SELECT COMPANION AVATAR</span><small>Existing PacingChess roster available</small></div><div className="pacinpets-roster">{PET_PROFILES.map((profile) => <button key={profile.id} type="button" className={selectedPet.id === profile.id ? "selected" : ""} onClick={() => { setSelectedPetId(profile.id); setPet((current) => ({ ...current, chat: `${profile.name} companion online.`, log: [`> ${profile.name.toUpperCase()} AVATAR SELECTED.`, ...current.log].slice(0, 8) })); playTone(560); }} aria-label={`Choose ${profile.name}, ${profile.role}`}><img src={profile.image} alt="" /><span>{profile.name}</span><small>{profile.role}</small></button>)}</div></section>
       <section className="pacinpets-arena" aria-label="PacinPets companion arena">
         <div className={`pacinpets-pet-container pacinpets-anim-${animation} condition-${condition.key}`}>

@@ -42,6 +42,6 @@ describe("PacinPets companion engine", () => {
     expect(page).toContain("Audio is optional");
     expect(page).toContain("SELECT COMPANION AVATAR");
     expect(page).toContain("condition-${condition.key}");
-    expect(page).toContain("PACINPONG_OPPONENTS");
+    expect(page).toContain("PACINPETS_PIXEL_ROSTER");
   });
 });

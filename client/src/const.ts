@@ -84,3 +84,16 @@ export const PACINPOKER_LOGO = "/manus-storage/pacinpoker-logo_e67ab21e.jpg";
 export const PACINPATH_LOGO = "/manus-storage/pacinpath-logo_dffbc5f4.jpg";
 export const PACINPATCH_LOGO = "/manus-storage/pacinpatch-logo_34e7d0ba.jpg";
 export const PACINPATCH_TRUTH_FOCUS_ART = "/manus-storage/pacinpatch-truth-focus_4bf8cb15.jpg";
+
+export const PACINPETS_PIXEL_ROSTER = [
+  { id: "gh0st-01", name: "Blinky", system: "GH0ST-01 // BLINKY.BIN", role: "Original PacinCore", image: "/manus-storage/93229_f18e24fe.jpg", fallback: "👻", tips: ["Tap edges for a secret Blinky dance.", "Feed power-dots to evolve eye color."] },
+  { id: "fel1n-02", name: "Marmalade OS", system: "FEL1N-02 // MARM.OS", role: "Sunbeam seeker", image: "/manus-storage/93234_ceb5d394.jpg", fallback: "🐱", tips: ["Play often to avoid knock-over mode.", "Sunbeam routines improve purr stability."] },
+  { id: "k9-03", name: "Fetch.exe", system: "K9-03 // FETCH.EXE", role: "Good boi protocol", image: "/manus-storage/93233_39a49166.jpg", fallback: "🐶", tips: ["Play increases tail-wag bandwidth.", "Check the mail icon for bonus barks."] },
+  { id: "chick-04", name: "Chirp OS", system: "CHIRP-04 // CHIRP.OS", role: "Signal scout", image: "/manus-storage/93228_64725f4e.jpg", fallback: "🐥", tips: ["Use calm care to stabilize chirp frequency."] },
+  { id: "bunny-05", name: "Hopware", system: "BUN-05 // HOPWARE", role: "Gentle jumper", image: "/manus-storage/93227_0bd957ba.jpg", fallback: "🐰", tips: ["Clean routines improve hop confidence."] },
+  { id: "dino-06", name: "DinoCache", system: "DINO-06 // DINOCACHE", role: "Heavy defender", image: "/manus-storage/93230_31292784.jpg", fallback: "🦖", tips: ["Kinetic calibration unlocks sturdy movement."] },
+  { id: "bat-07", name: "NightShift", system: "BAT-07 // NIGHTSHIFT", role: "Dark-mode watcher", image: "/manus-storage/93226_1887ce44.jpg", fallback: "🦇", tips: ["Rest helps restore nocturnal energy."] },
+  { id: "bear-08", name: "Bearware", system: "BEAR-08 // BEARWARE", role: "Warm-base operator", image: "/manus-storage/93238_83ab79aa.jpg", fallback: "🐻", tips: ["Nurture actions reinforce base stability."] },
+  { id: "cat-09", name: "Mochi Mouse", system: "MOCHI-09 // MOUSE.OS", role: "Curious scanner", image: "/manus-storage/93237_94d4d484.jpg", fallback: "🐭", tips: ["Explore care actions to raise mood."] },
+  { id: "blob-10", name: "Aqua Blob", system: "AQUA-10 // BLOB.BIN", role: "Fluid navigator", image: "/manus-storage/93236_fc861deb.jpg", fallback: "💧", tips: ["Balanced care keeps the fluid core bright."] },
+] as const;
