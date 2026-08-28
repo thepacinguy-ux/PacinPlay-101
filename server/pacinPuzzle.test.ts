@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { AI_HELP_QUOTES, createAssemblyOrder, createFlashcardReport, createFlashcardTracker, createWordSearch, generateFlashcard, getPuzzleModeLabel, recordFlashcardAnswer, swapAssemblyPieces, toggleWordSearchCell } from "@shared/pacinPuzzle";
+import { AI_HELP_QUOTES, CROSSWORD_CLUES, createAssemblyOrder, createFlashcardReport, createFlashcardTracker, createWordSearch, generateFlashcard, getPuzzleModeLabel, recordFlashcardAnswer, swapAssemblyPieces, toggleWordSearchCell } from "@shared/pacinPuzzle";
 
 describe("PacinPuzzle Cognitive Crypt engine", () => {
   it("creates deterministic crossword and word-search data", () => {
@@ -8,6 +8,7 @@ describe("PacinPuzzle Cognitive Crypt engine", () => {
     expect(createWordSearch(11)).toHaveLength(64);
     expect(getPuzzleModeLabel("crossword")).toBe("Crossword Matrix");
     expect(AI_HELP_QUOTES.length).toBeGreaterThanOrEqual(4);
+    expect(CROSSWORD_CLUES.length).toBeGreaterThanOrEqual(3);
   });
 
   it("generates grade-aware cards and reports answers", () => {
@@ -44,9 +45,18 @@ describe("PacinPuzzle Cognitive Crypt engine", () => {
     expect(page).toContain("getPuzzleModeLabel(item)");
     expect(page).toContain('"crossword", "wordsearch", "assembly"');
     expect(page).toContain("pacinpuzzle-crossword");
+    expect(page).toContain("CROSSWORD_CLUES");
+    expect(page).toContain("CLUES");
     expect(page).toContain("pacinpuzzle-word-grid");
+    expect(page).toContain("DynamicJoystick");
+    expect(page).toContain("Earth Protocol dynamic joystick");
     expect(page).toContain("pacinpuzzle-assembly");
+    expect(page).toContain("cool cool cool");
+    expect(page).toContain("Reset assembly");
     expect(page).toContain("Flashcard Matrix");
+    expect(page).toContain("OPERATOR RESPONSE");
+    expect(page).toContain("Submit answer");
+    expect(page).toContain("Not quite.");
     expect(page).toContain("Array.from({ length: 12 }");
     expect(hub).toContain("PacinPuzzle: Cognitive Crypt");
   });

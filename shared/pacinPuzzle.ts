@@ -8,6 +8,12 @@ export const CROSSWORD_LAYOUT = [
   [1, 0, 1, 0, 0],
 ] as const;
 export const CROSSWORD_SOLUTION = ["RIPOS", "I", "PACIN", "O", "S"];
+export const CROSSWORD_CLUES = [
+  { direction: "ACROSS", number: 1, text: "A swift counterstrike in a tactical exchange." },
+  { direction: "DOWN", number: 1, text: "Operational residue that blocks clear focus." },
+  { direction: "DOWN", number: 2, text: "A broad strategic scale rather than a single move." },
+] as const;
+
 export const AI_HELP_QUOTES = [
   "Focus on the R in the top left, Operator.",
   "Check your verbiage: Sludge blocks the mental matrix.",

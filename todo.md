@@ -750,3 +750,16 @@
 - [x] Add selected-egg onboarding messaging and make the chosen companion the active progression target.
 - [x] Add progressive roster lock states and unlock indicators while preserving access to the selected pet and saved local progress.
 - [x] Add the supplied egg-only HUD copy, reset/help/info affordances, and regression coverage for selection and locks.
+
+## PacinPuzzle Interaction Upgrade
+- [x] Add visible crossword clues and clue-aware answer interaction.
+- [x] Convert PacinPuzzle screens from night mode to a readable light presentation.
+- [x] Add a synthesized male robot “cool cool cool” Assembly completion celebration with mute-safe behavior.
+- [x] Add the reusable dynamic joystick to the Word Search Earth Protocol.
+- [x] Turn Flashcard Matrix questions into visual answer cards with operator input, command buttons, tracked results, and corrective feedback.
+- [x] Add regression coverage and verify all updated modes on responsive light layouts.
+
+## PacinPets Fixed Full Development Alignment
+- [x] Align egg, baby, infant, juvenile, teen, adult, super, mega, ultra, and mythic visual mapping with the supplied corrected rules.
+- [x] Add stage-aware destination messaging, next-stage requirements, bright adult/mega treatment, and fixed-development controls without breaking the current React state model.
+- [x] Preserve offline persistence, reset-to-new-egg flow, care actions, audio controls, and regression coverage.

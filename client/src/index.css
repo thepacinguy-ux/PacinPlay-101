@@ -1494,3 +1494,29 @@
 .pacinpets-roster button.locked img { filter:grayscale(1) brightness(.7); }
 .pacinpets-roster button.selected::after { content:"SELECTED EGG"; position:absolute; top:3px; left:50%; transform:translateX(-50%); padding:2px 5px; border:1px solid #25c2d8; background:#0a0d10; color:#25c2d8; font-size:7px; white-space:nowrap; }
 .pacinpets-roster button { position:relative; }
+
+/* PacinPuzzle light operational surface and tactile command controls */
+.pacinpuzzle-shell { background: #f4f8fb; color: #172033; min-height: 100vh; }
+.pacinpuzzle-hud, .pacinpuzzle-view, .pacinpuzzle-nav { background: #ffffff; color: #172033; border-color: #b8c7d4; }
+.pacinpuzzle-view { box-shadow: 0 14px 34px rgba(25, 48, 69, .08); }
+.pacinpuzzle-clue { background: #fff8da; color: #26364a; border: 1px solid #e2c85c; padding: 12px; border-radius: 10px; line-height: 1.5; }
+.pacinpuzzle-clue strong { color: #946b00; letter-spacing: .08em; }
+.pacinpuzzle-clue p { margin: 5px 0 0; }
+.pacinpuzzle-clue b { color: #235d80; }
+.pacinpuzzle-control-row, .pacinpuzzle-command-row { display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap; }
+.pacinpuzzle-command { border: 1px solid #3684a8; background:#edf8fc; color:#174d68; border-radius:8px; padding:9px 12px; font-weight:700; cursor:pointer; }
+.pacinpuzzle-command:hover, .pacinpuzzle-command:focus-visible { background:#d7f1f8; outline:3px solid rgba(54,132,168,.24); outline-offset:2px; }
+.pacinpuzzle-command.primary { background:#f28b28; border-color:#c4610d; color:#fff; }
+.pacinpuzzle-command:disabled { opacity:.5; cursor:not-allowed; }
+.pacinpuzzle-cursor-readout, .pacinpuzzle-card-progress { color:#52677a; font-size:.82rem; }
+.pacinpuzzle-word-grid button.cursor { outline:3px solid #e6a400; outline-offset:-3px; }
+.pacinpuzzle-celebration { color:#11844f; letter-spacing:.16em; text-shadow:0 1px 0 #fff; }
+.pacinpuzzle-answer-label { display:grid; gap:6px; color:#52677a; font-weight:700; text-align:left; }
+.pacinpuzzle-answer-label input { width:100%; min-height:44px; border:2px solid #8fb1c3; border-radius:8px; padding:9px 11px; background:#fff; color:#172033; font:inherit; }
+.pacinpuzzle-answer-label input:focus { border-color:#3684a8; outline:3px solid rgba(54,132,168,.2); }
+.pacinpuzzle-feedback { border-radius:8px; padding:10px; margin:10px 0 0; font-weight:700; }
+.pacinpuzzle-feedback.success { background:#e2f7ea; color:#14683f; border:1px solid #75c796; }
+.pacinpuzzle-feedback.correction { background:#fff0e7; color:#9c481c; border:1px solid #e3a27a; }
+.pacinpuzzle-card-graphic { background:#eaf5fb; color:#236582; border:1px solid #b6d9e7; }
+.pacinpuzzle-shell .dynamic-joystick-zone { margin: 12px auto 4px; }
+@media (prefers-reduced-motion: reduce) { .pacinpuzzle-celebration, .dynamic-joystick-stick { animation:none !important; } }

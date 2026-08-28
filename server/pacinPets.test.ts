@@ -59,6 +59,10 @@ describe("PacinPets companion engine", () => {
     expect(page).toContain("eggImage");
     expect(page).toContain("juvenileImage");
     expect(page).toContain("EVOLUTION CHAIN");
+    expect(page).toContain("NEXT:");
+    expect(page).toContain("ADULT FORM ACHIEVED");
+    expect(page).toContain('name: "MEGA", hours: 72, bond: 180');
+    expect(page).toContain("stageIndex >= 6");
     expect(page).toContain("Dream Sync");
     expect(page).toContain("pacinpets-evo-track");
   });
