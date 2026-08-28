@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildKineticProgressReport, KINETIC_PROGRESS_DIRECTIVE, KINETIC_PROGRESS_DISCLAIMER, KINETIC_PROGRESS_ROWS } from "@shared/kineticProgress";
+import { buildKineticProgressReport, formatKineticProgressDownload, KINETIC_PROGRESS_DIRECTIVE, KINETIC_PROGRESS_DISCLAIMER, KINETIC_PROGRESS_ROWS } from "@shared/kineticProgress";
 
 describe("Kinetic Progress Report", () => {
   it("ships the requested illustrative activity rows", () => {
@@ -22,6 +22,15 @@ describe("Kinetic Progress Report", () => {
     expect(report.metrics.map((metric) => metric.title)).toEqual(["Reaction practice", "Pattern practice", "Pacing practice"]);
     expect(report.directive).toBe(KINETIC_PROGRESS_DIRECTIVE);
     expect(report.directive).toContain("PacinRiposte");
+  });
+
+  it("formats a local download with session times and commentary", () => {
+    const content = formatKineticProgressDownload(buildKineticProgressReport());
+    expect(content).toContain("PacinGame — Kinetic Progress Report");
+    expect(content).toContain("Today’s total practice: 2h 15m");
+    expect(content).toContain("Neurocognitive practice commentary");
+    expect(content).toContain("Reaction practice");
+    expect(content).toContain("not a measure of calories burned");
   });
 
   it("supports deterministic custom rows for future local-storage wiring", () => {

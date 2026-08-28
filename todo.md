@@ -706,3 +706,13 @@
 - [x] Apply the supplied 10x10 operator-grid deployment, rotation, placement preview, removal, and clear-all interactions.
 - [x] Preserve deployed unit artwork, dual-grid tactical gameplay, hit/miss feedback, audio controls, and offline deployment state.
 - [x] Add regression coverage and verify responsive deployment and production build before checkpointing.
+
+## Tracking Report Download
+- [x] Add a local download button to the tracking report for session times and cautious neurocognitive commentary.
+- [x] Add deterministic export coverage and verify the report download UI, TypeScript, tests, and production build.
+
+## Home Navigation and Oracle Expansion
+- [x] Remove Kinetic Progress Report and Kinetic Oracle from the module-card map while preserving their routes.
+- [x] Add dedicated top-of-home buttons for Progress Report and Kinetic Oracle.
+- [x] Add optional lightweight Oracle interaction/result sound cues with mute support.
+- [x] Increase the frequency of Yes, No, and Maybe outcomes with deterministic test coverage and verify the full build.

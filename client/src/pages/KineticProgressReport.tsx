@@ -1,9 +1,21 @@
-import { ArrowLeft, Activity, Brain, ChevronRight, Clock3, Flame, Target } from "lucide-react";
+import { ArrowLeft, Activity, Brain, ChevronRight, Clock3, Download, Flame, Target } from "lucide-react";
 import { Link } from "wouter";
-import { buildKineticProgressReport } from "@shared/kineticProgress";
+import { buildKineticProgressReport, formatKineticProgressDownload } from "@shared/kineticProgress";
 
 export default function KineticProgressReport() {
   const report = buildKineticProgressReport();
+
+  const downloadReport = () => {
+    const blob = new Blob([formatKineticProgressDownload(report)], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `pacingame-progress-report-${new Date().toISOString().slice(0, 10)}.txt`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+  };
   return (
     <main className="progress-shell">
       <header className="progress-topbar">
@@ -18,7 +30,7 @@ export default function KineticProgressReport() {
         <p>Your activity summary is ready. Review the time you invested, the skills you rehearsed, and one practical next move. The cards below are reflective training feedback, not a medical assessment.</p>
       </section>
 
-      <section className="progress-validation progress-panel"><div className="progress-validation-mark">&gt;</div><div><strong>BASELINE FORTIFIED.</strong><p>Exceptional kinetic discipline deployed today. Keep the next session focused and appropriately paced.</p></div></section>
+      <section className="progress-validation progress-panel"><div className="progress-validation-mark">&gt;</div><div><strong>BASELINE FORTIFIED.</strong><p>Exceptional kinetic discipline deployed today. Keep the next session focused and appropriately paced.</p></div><button type="button" className="progress-download" onClick={downloadReport}><Download size={16} /> Download report</button></section>
 
       <section className="progress-panel">
         <div className="progress-section-heading"><div><span className="progress-label">01 · Operational Log</span><h2>Module engagement</h2></div><Clock3 size={22} /></div>

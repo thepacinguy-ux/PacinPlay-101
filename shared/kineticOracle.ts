@@ -7,6 +7,7 @@ export type OracleTelemetry = {
   synapticNodesBoosted: number;
   paceFactor: number;
   affirmation: string;
+  response: "YES" | "NO" | "MAYBE";
 };
 
 export function calculateOracleTelemetry(seed: number = Date.now()): OracleTelemetry {
@@ -23,6 +24,8 @@ export function calculateOracleTelemetry(seed: number = Date.now()): OracleTelem
   const paceFactor = Number((baseBeta + ((sessionMinutes * difficultyMultiplier) / cSludge) * 1.25).toFixed(1));
 
   const affirmation = OPERATOR_AFFIRMATIONS[Math.abs(seed) % OPERATOR_AFFIRMATIONS.length];
+  const responseCycle: Array<"YES" | "NO" | "MAYBE"> = ["YES", "MAYBE", "NO", "MAYBE", "YES", "NO"];
+  const response = responseCycle[Math.abs(seed) % responseCycle.length];
 
   return {
     sessionMinutes,
@@ -31,5 +34,6 @@ export function calculateOracleTelemetry(seed: number = Date.now()): OracleTelem
     synapticNodesBoosted,
     paceFactor,
     affirmation,
+    response,
   };
 }

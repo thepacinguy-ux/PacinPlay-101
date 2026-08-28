@@ -21,3 +21,25 @@ export function buildKineticProgressReport(rows: ProgressTimeRow[] = KINETIC_PRO
   const todayMinutes = rows.reduce((total, row) => { const [hours, minutes] = row.today.split(":").map(Number); return total + hours * 60 + minutes; }, 0);
   return { rows, todayMinutes, estimatedEnergyKcal: 64, metrics: KINETIC_PROGRESS_METRICS, directive: KINETIC_PROGRESS_DIRECTIVE, disclaimer: KINETIC_PROGRESS_DISCLAIMER };
 }
+
+export function formatKineticProgressDownload(report = buildKineticProgressReport()) {
+  const rowLines = report.rows.map((row) => `${row.module}: today ${row.today} | week ${row.week} | month ${row.month} | year ${row.year}`).join("\n");
+  const metricLines = report.metrics.map((metric) => `- ${metric.title}: ${metric.detail}`).join("\n");
+  return [
+    "PacinGame — Kinetic Progress Report",
+    "Reflective training feedback, not medical advice.",
+    "",
+    `Today’s total practice: ${Math.floor(report.todayMinutes / 60)}h ${report.todayMinutes % 60}m`,
+    "",
+    "Session times",
+    rowLines,
+    "",
+    "Neurocognitive practice commentary",
+    metricLines,
+    "",
+    `Illustrative cognitive-effort estimate: ${report.estimatedEnergyKcal} kcal`,
+    report.disclaimer,
+    "",
+    `Tactical directive: ${report.directive}`,
+  ].join("\n");
+}

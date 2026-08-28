@@ -46,8 +46,9 @@ export default function KineticOracle() {
   const executeOracleQuery = () => {
     if (isQuerying) return;
     setIsQuerying(true);
-    playCue(440);
-    setCoreLabel("LOCK");
+      playCue(360, 0.08);
+      window.setTimeout(() => playCue(440, 0.1), 90);
+      setCoreLabel("LOCK");
     setCoreColor("#ff6600");
 
     queryTimerRef.current = window.setTimeout(() => {
@@ -56,7 +57,9 @@ export default function KineticOracle() {
       setIsQuerying(false);
       setCoreLabel("8");
       setCoreColor("#00ff00");
-      playCue(660, 0.18);
+      const responseFrequency = data.response === "YES" ? 880 : data.response === "NO" ? 220 : 520;
+      playCue(responseFrequency, 0.22);
+      window.setTimeout(() => playCue(responseFrequency * 1.25, 0.16), 180);
       queryTimerRef.current = null;
     }, 650);
   };
@@ -72,7 +75,7 @@ export default function KineticOracle() {
           <span style={{ fontSize: "0.85rem", fontWeight: "700", letterSpacing: "0.05em" }}>KINETIC ORACLE</span>
         </div>
         <span className="mini-game-badge" style={{ background: "rgba(255,102,0,0.15)", color: "#ff6600", padding: "0.2rem 0.5rem", borderRadius: "4px", fontSize: "0.7rem", fontWeight: "700" }}>TELEMETRY NODE</span>
-        <button type="button" onClick={() => setMuted((value) => !value)} aria-label={muted ? "Enable Oracle sound" : "Mute Oracle sound"} style={{ background: "transparent", border: "1px solid rgba(255,102,0,0.35)", color: "#ff6600", borderRadius: "999px", padding: "0.45rem", cursor: "pointer" }}>{muted ? <VolumeX size={15} /> : <Volume2 size={15} />}</button>
+        <button type="button" onClick={() => { const nextMuted = !muted; setMuted(nextMuted); if (!nextMuted) playCue(520, 0.08); }} aria-label={muted ? "Enable Oracle sound" : "Mute Oracle sound"} style={{ background: "transparent", border: "1px solid rgba(255,102,0,0.35)", color: "#ff6600", borderRadius: "999px", padding: "0.45rem", cursor: "pointer" }}>{muted ? <VolumeX size={15} /> : <Volume2 size={15} />}</button>
       </header>
 
       <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "2rem 1rem", maxWidth: "500px", margin: "0 auto", width: "100%" }}>
@@ -146,6 +149,8 @@ export default function KineticOracle() {
               animation: "fadeIn 0.4s ease-in-out",
             }}
           >
+            <div style={{ display: "flex", justifyContent: "center", marginBottom: "1rem" }}><span aria-label={`Oracle response ${telemetry.response}`} style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", minWidth: "130px", padding: "0.65rem 1rem", border: `2px solid ${telemetry.response === "YES" ? "#00ff00" : telemetry.response === "NO" ? "#ff4d4d" : "#ffb000"}`, color: telemetry.response === "YES" ? "#00ff00" : telemetry.response === "NO" ? "#ff4d4d" : "#ffb000", fontSize: "1.15rem", fontWeight: 900, letterSpacing: "0.16em" }}>{telemetry.response}</span></div>
+
             <div
               id="affirmationOutput"
               style={{
