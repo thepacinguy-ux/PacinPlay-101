@@ -67,13 +67,14 @@ describe("PacinPuzzle Cognitive Crypt engine", () => {
     expect(app).toContain('path={"/puzzle"}');
     expect(page).toContain("PACINPUZZLE_LOGO");
     expect(page).toContain("getPuzzleModeLabel(item)");
-    expect(page).toContain('"crossword", "wordsearch", "capital", "assembly", "flashcards"');
+    expect(page).toContain('"crossword", "wordsearch", "assembly", "flashcards"');
+    expect(page).not.toContain('mode === "capital"');
     expect(page).toContain("pacinpuzzle-crossword");
     expect(page).toContain("CROSSWORD_CLUES");
     expect(page).toContain("CLUES");
     expect(page).toContain("pacinpuzzle-word-grid");
-    expect(page).toContain("CAPITAL SCAVENGE");
-    expect(page).toContain("Straight lines only");
+    expect(page).not.toContain("CAPITAL SCAVENGE");
+    expect(page).not.toContain("Straight lines only");
     expect(page).toContain("DynamicJoystick");
     expect(page).toContain("Earth Protocol dynamic joystick");
     expect(page).toContain("pacinpuzzle-assembly-grid");

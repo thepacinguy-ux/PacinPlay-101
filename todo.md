@@ -890,3 +890,14 @@
 - [x] Preserve the existing three-mode theme provider while incorporating compatible compact dock and module presentation refinements.
 - [x] Keep current PacinPuzzle, PacinPets, PacinPatch, PacinGrounds, and PacinChess state engines as the source of truth.
 - [x] Add regression coverage, run the full suite and production build, and verify responsive hub/module presentation.
+
+## PacinPuzzle Capital Scavenge Removal
+- [x] Remove Capital Scavenge from PacinPuzzle mode controls and active mode routing.
+- [x] Preserve Crossword, Word Search, Assembly, Flashcard Matrix, reset, and report behavior.
+- [x] Update regression coverage and validate the simplified puzzle module with TypeScript and production build.
+
+## PacinPets Transparent Artwork Refinement
+- [x] Remove black artwork containers, borders, outlines, and wrapper shadows from PacinPets using scoped component classes.
+- [x] Make pet artwork and preview surfaces inherit the active Dark, Bright, or Optimal theme background with readable status content.
+- [x] Preserve pet selection, evolution, care actions, and reduced-motion behavior without polling or unsafe DOM mutation.
+- [x] Add regression coverage, run the full suite and production build, and verify PacinPets across responsive theme modes.

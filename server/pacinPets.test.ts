@@ -71,6 +71,9 @@ describe("PacinPets companion engine", () => {
     expect(page).toContain("glow-pet");
     expect(page).toContain("pacinpets-evo-track");
     expect(css).toContain("#spriteWrap");
+    expect(css).toContain("#spriteWrap.pacinpets-condition-visual");
+    expect(css).toContain("background: transparent !important");
+    expect(css).toContain("box-shadow: none !important");
     expect(css).toContain("#petImg");
     expect(css).toContain("pacinpets-caribbean-step");
     expect(css).toContain("pacinpets-sludge-purge");

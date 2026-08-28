@@ -1910,3 +1910,52 @@ html.optimal .grounds-win-title { color: #047857; }
 html.optimal .grounds-win-stats { color: #5c4b32; }
 @media (max-width: 640px) { .grounds-level-hud { grid-template-columns: repeat(2, minmax(0, 1fr)); font-size: .58rem; } .grounds-level-hud div { display: block; } }
 @media (prefers-reduced-motion: reduce) { .grounds-next-level button { transition: none; } }
+
+/* PacinPets supplied transparent-artwork contract: artwork floats on the active theme surface. */
+#spriteWrap.pacinpets-condition-visual,
+.pacinpets-condition-visual,
+.pacinpets-condition-visual::before,
+.pacinpets-condition-visual::after {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+}
+#spriteWrap.pacinpets-condition-visual {
+  width: min(92%, 360px);
+  max-width: 360px;
+  min-height: 250px;
+  aspect-ratio: 1 / .86;
+  margin: 12px auto;
+  display: grid;
+  place-items: center;
+}
+#spriteWrap.pacinpets-condition-visual #petImg,
+.pacinpets-condition-visual .pacinpets-sprite {
+  width: min(340px, 72vw) !important;
+  height: auto !important;
+  max-height: 280px;
+  object-fit: contain;
+  background: transparent !important;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 4px 12px rgba(15, 23, 42, .18));
+}
+html.dark #spriteWrap.pacinpets-condition-visual #petImg,
+html.dark .pacinpets-condition-visual .pacinpets-sprite { filter: drop-shadow(0 4px 12px rgba(0, 0, 0, .35)); }
+html.optimal #spriteWrap.pacinpets-condition-visual #petImg,
+html.optimal .pacinpets-condition-visual .pacinpets-sprite { filter: drop-shadow(0 4px 12px rgba(183, 121, 31, .22)); }
+html:not(.dark):not(.optimal) .pacinpets-arena,
+html.dark .pacinpets-arena,
+html.optimal .pacinpets-arena { background: transparent; box-shadow: none; }
+@media (max-width: 520px) {
+  #spriteWrap.pacinpets-condition-visual { min-height: 210px; }
+  #spriteWrap.pacinpets-condition-visual #petImg,
+  .pacinpets-condition-visual .pacinpets-sprite { width: min(300px, 78vw) !important; max-height: 235px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #spriteWrap.pacinpets-condition-visual #petImg,
+  .pacinpets-condition-visual .pacinpets-sprite { animation: none !important; }
+}
