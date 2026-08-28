@@ -13,6 +13,9 @@ describe("Bright default theme and app refresh controls", () => {
     expect(themeSource).toContain('localStorage.getItem("theme")');
     expect(themeSource).toContain('root.classList.toggle("dark", theme === "dark")');
     expect(themeSource).toContain('root.classList.toggle("optimal", theme === "optimal")');
+    expect(themeSource).toContain('body.classList.toggle("theme-dark", theme === "dark")');
+    expect(themeSource).toContain('body.classList.toggle("theme-white", theme === "light")');
+    expect(themeSource).toContain('body.classList.toggle("theme-optimal", theme === "optimal")');
     expect(themeSource).toContain('localStorage.setItem("pacin_theme", theme)');
   });
 

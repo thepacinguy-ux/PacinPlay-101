@@ -32,9 +32,15 @@ export function ThemeProvider({
 
   useEffect(() => {
     const root = document.documentElement;
+    const body = document.body;
     root.classList.toggle("dark", theme === "dark");
     root.classList.toggle("optimal", theme === "optimal");
     root.dataset.theme = theme;
+    // Keep the supplied standalone theme contract compatible with the React shell.
+    body.classList.toggle("theme-dark", theme === "dark");
+    body.classList.toggle("theme-white", theme === "light");
+    body.classList.toggle("theme-optimal", theme === "optimal");
+    body.dataset.theme = theme;
 
     if (switchable) {
       localStorage.setItem("pacin_theme", theme);

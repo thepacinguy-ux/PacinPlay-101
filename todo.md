@@ -884,3 +884,9 @@
 - [x] Add a React-owned level-complete overlay with truthful run statistics and safe next-level action.
 - [x] Increase predator count and speed by level while preserving local state, pause/reset, and offline operation.
 - [x] Add regression coverage, run the full suite and production build, and verify responsive progression UI.
+
+## Standalone Multi-Module Code Integration
+- [x] Map the supplied standalone tabs and theme controls onto existing React routes without importing unsafe inline event handlers or global DOM mutation.
+- [x] Preserve the existing three-mode theme provider while incorporating compatible compact dock and module presentation refinements.
+- [x] Keep current PacinPuzzle, PacinPets, PacinPatch, PacinGrounds, and PacinChess state engines as the source of truth.
+- [x] Add regression coverage, run the full suite and production build, and verify responsive hub/module presentation.
