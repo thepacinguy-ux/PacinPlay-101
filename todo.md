@@ -901,3 +901,8 @@
 - [x] Make pet artwork and preview surfaces inherit the active Dark, Bright, or Optimal theme background with readable status content.
 - [x] Preserve pet selection, evolution, care actions, and reduced-motion behavior without polling or unsafe DOM mutation.
 - [x] Add regression coverage, run the full suite and production build, and verify PacinPets across responsive theme modes.
+
+## PacinPets Theme Token Confirmation
+- [x] Add scoped `--pet-bg` tokens for Dark, Bright/White, and Optimal modes to support the supplied artwork contract.
+- [x] Preserve the existing React-owned transparent wrappers and avoid polling, inline handlers, and global DOM mutation.
+- [x] Re-run PacinPets regression, TypeScript, production build, and responsive verification.

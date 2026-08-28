@@ -1959,3 +1959,12 @@ html.optimal .pacinpets-arena { background: transparent; box-shadow: none; }
   #spriteWrap.pacinpets-condition-visual #petImg,
   .pacinpets-condition-visual .pacinpets-sprite { animation: none !important; }
 }
+
+/* Supplied PacinPets theme tokens, consumed only by the scoped companion surface. */
+body.theme-white { --pet-bg: #ffffff; }
+body.theme-dark { --pet-bg: #020617; }
+body.theme-optimal { --pet-bg: #f5f1e8; }
+.pacinpets-shell,
+.pacinpets-arena,
+.pacinpets-condition-visual { background-color: var(--pet-bg, transparent); }
+.pacinpets-condition-visual { background: transparent !important; }
