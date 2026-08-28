@@ -63,6 +63,7 @@ describe("PacinPuzzle Cognitive Crypt engine", () => {
     const app = readFileSync(new URL("../client/src/App.tsx", import.meta.url), "utf8");
     const page = readFileSync(new URL("../client/src/pages/PacinPuzzle.tsx", import.meta.url), "utf8");
     const hub = readFileSync(new URL("../client/src/pages/PacinGameHub.tsx", import.meta.url), "utf8");
+    const styles = readFileSync(new URL("../client/src/index.css", import.meta.url), "utf8");
     expect(app).toContain('path={"/puzzle"}');
     expect(page).toContain("PACINPUZZLE_LOGO");
     expect(page).toContain("getPuzzleModeLabel(item)");
@@ -87,6 +88,10 @@ describe("PacinPuzzle Cognitive Crypt engine", () => {
     expect(page).toContain("pacinpuzzle-grade-bar");
     expect(page).toContain("pacinpuzzle-category-bar");
     expect(page).toContain("pacinpuzzle-answer-grid");
+    expect(page).toContain("pacinpuzzle-flash-root");
+    expect(page).toContain("pacinpuzzle-flashcard");
+    expect(page).toContain("clearFlashcardResponse");
+    expect(styles).toContain("max-height: calc(100dvh - 330px)");
     expect(page).toContain("GRADE {item}");
     expect(page).toContain("Not quite.");
     expect(page).toContain("Array.from({ length: 6 }");

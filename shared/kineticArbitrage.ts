@@ -24,6 +24,26 @@ export type ArbitrageState = {
 export type ArbitrageEvent = { message: string; kind: "normal" | "success" | "alert" };
 export type ArbitrageActionResult = { state: ArbitrageState; event: ArbitrageEvent };
 
+export const UNIFIED_KC_STORAGE_KEY = "pacin_unified_kc";
+export type UnifiedKcLedgerEntry = { amount: number; reason: string; location: KineticNode; timestamp: number };
+
+export function readUnifiedKc(fallback = 0): number {
+  if (typeof window === "undefined") return fallback;
+  const stored = Number(window.localStorage.getItem(UNIFIED_KC_STORAGE_KEY));
+  return Number.isFinite(stored) ? stored : fallback;
+}
+
+export function applyUnifiedKcDelta(amount: number, reason: string, location: KineticNode): number {
+  if (typeof window === "undefined") return 0;
+  const current = readUnifiedKc(0);
+  const next = Math.max(0, current + amount);
+  const entry: UnifiedKcLedgerEntry = { amount, reason, location, timestamp: Date.now() };
+  window.localStorage.setItem(UNIFIED_KC_STORAGE_KEY, String(next));
+  window.localStorage.setItem(`${UNIFIED_KC_STORAGE_KEY}:last`, JSON.stringify(entry));
+  window.dispatchEvent(new CustomEvent("pacin:kc-sync", { detail: { ...entry, balance: next } }));
+  return next;
+}
+
 const emptyInventory = (): Record<ArbitrageAsset, number> => Object.fromEntries(ARBITRAGE_ASSET_NAMES.map((asset) => [asset, 0])) as Record<ArbitrageAsset, number>;
 function marketPrice(day: number, location: KineticNode, asset: ArbitrageAsset): number {
   const assetIndex = ARBITRAGE_ASSET_NAMES.indexOf(asset);

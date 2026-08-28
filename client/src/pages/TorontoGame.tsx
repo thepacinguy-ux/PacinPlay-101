@@ -45,6 +45,15 @@ const getOperatorColor = (operatorID: string, tokenEmoji?: string) => {
   return avatarColor || OPERATOR_COLORS[operatorID] || "#0f172a";
 };
 
+const PACINPOLY_NODE_ICONS: Record<number, string> = {
+  0: "🚦", 1: "🎨", 2: "❓", 3: "🏠", 4: "💸", 5: "🚉", 6: "🏖️", 7: "❓", 8: "🛍️", 9: "🎭",
+  10: "🧠", 11: "🏭", 12: "☀️", 13: "🌳", 14: "⛴️", 15: "🚌", 16: "🏢", 17: "❓", 18: "❤️", 19: "🌿",
+  20: "🏛️", 21: "🛒", 22: "❓", 23: "🥡", 24: "🌸", 25: "🚆", 26: "🦌", 27: "🏬", 28: "🎧", 29: "⚾",
+  30: "💥", 31: "📍", 32: "💼", 33: "❓", 34: "🚈", 35: "🗼", 36: "❓", 37: "📸", 38: "💰", 39: "📻",
+};
+
+const DICE_FACES = ["", "⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
+
 const DEFAULT_OPPONENT_IDS = ["demmy", "ohelle"];
 
 function readSavedDifficultyId(): PacinPolyDifficultyId {
@@ -714,7 +723,7 @@ export default function TorontoGame() {
             <div className="gta-wallet-heading"><div><span className="board-center-kicker">OPERATOR WALLET</span><h2>{humanOp.name}</h2></div><button type="button" className="gta-wallet-close" onClick={() => setWalletOpen(false)} aria-label="Close wallet">×</button></div>
             <div className="gta-wallet-balance">${humanOp.kineticCapital.toLocaleString()} <span>KC available</span></div>
             <h3>Properties Owned <span>{humanOp.ownedAssets.length}</span></h3>
-            {humanOp.ownedAssets.length === 0 ? <p className="gta-wallet-empty">No properties acquired yet. Roll, land, and acquire a node to build your portfolio.</p> : <div className="gta-wallet-list">{humanOp.ownedAssets.map((assetId) => { const property = board.find((tile) => tile.id === assetId); return property ? <div key={property.id} className="gta-wallet-item"><span>{property.name}<small>Node #{property.id}</small></span><b>${property.price} KC</b></div> : null; })}</div>}
+            {humanOp.ownedAssets.length === 0 ? <p className="gta-wallet-empty">No properties acquired yet. Roll, land, and acquire a node to build your portfolio.</p> : <div className="gta-wallet-list">{humanOp.ownedAssets.map((assetId) => { const property = board.find((tile) => tile.id === assetId); return property ? <div key={property.id} className="gta-wallet-item"><span className="gta-wallet-item-main"><i aria-hidden="true">{PACINPOLY_NODE_ICONS[property.id] || "📍"}</i><span>{property.name}<small>Node #{property.id}</small></span></span><b>${property.price} KC</b></div> : null; })}</div>}
             <h3>Special Cards <span>0</span></h3>
             <p className="gta-wallet-empty">No special cards held. Tactical effects resolve immediately when drawn.</p>
             <button type="button" className="gta-primary-btn" onClick={() => setWalletOpen(false)}>Close Wallet</button>
@@ -730,7 +739,7 @@ export default function TorontoGame() {
       </section>
 
       <section className="pacinpoly-dashboard" aria-label="PacinPoly operator dashboard">
-        {operators.slice(0, 4).map((operator) => {
+        {operators.map((operator) => {
           const operatorNet = getOperatorNetWorth(operator);
           const propertyCount = operator.ownedAssets.length;
           const isActive = operator.operatorID === activeOp.operatorID;
@@ -754,13 +763,14 @@ export default function TorontoGame() {
               <span className="board-center-kicker">LIVE PLAY MAP</span>
               <strong>{activeOp.tokenEmoji} {activeOp.name}</strong>
               <small>Node {activeOp.currentPosition} · {selectedTile.name}</small>
+              <small className="board-center-capital">{activeOp.kineticCapital.toLocaleString()} KC available · {activeOp.ownedAssets.length} assets</small>
               <div className="board-center-status">
                 <span className={`op-dot ${activeOp.isAI ? "ai" : "human"}`} />
                 {activeOp.isAI ? "AI operator calculating" : "Your operator is active"}
               </div>
               <div className={`pacinpoly-live-dice ${isRollingDice ? "is-rolling" : ""}`} aria-live="polite" aria-label={isRollingDice ? "Dice rolling" : diceResult ? `Dice result ${diceResult[0]} and ${diceResult[1]}` : "Dice ready"}>
-                <span>{isRollingDice ? "🎲" : diceResult ? `⚄ ${diceResult[0]}` : "⚄"}</span>
-                <span>{isRollingDice ? "Rolling" : diceResult ? `⚂ ${diceResult[1]}` : "⚃"}</span>
+                <span>{isRollingDice ? "🎲" : diceResult ? `${DICE_FACES[diceResult[0]]} ${diceResult[0]}` : "⚄"}</span>
+                <span>{isRollingDice ? "Rolling" : diceResult ? `${DICE_FACES[diceResult[1]]} ${diceResult[1]}` : "⚃"}</span>
                 {diceResult && !isRollingDice && <small>Total {diceResult[0] + diceResult[1]} KC vector</small>}
               </div>
             </div>

@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { ARBITRAGE_ASSETS, buyArbitrageAsset, calculateArbitragePrices, getArbitrageNetWorth, initializeArbitrage, sellArbitrageAsset, shouldTriggerAuditor, travelArbitrage } from "@shared/kineticArbitrage";
+import { ARBITRAGE_ASSETS, UNIFIED_KC_STORAGE_KEY, buyArbitrageAsset, calculateArbitragePrices, getArbitrageNetWorth, initializeArbitrage, readUnifiedKc, sellArbitrageAsset, shouldTriggerAuditor, travelArbitrage } from "@shared/kineticArbitrage";
 
 describe("Kinetic Arbitrage engine", () => {
+  it("defines an SSR-safe unified KC ledger contract", () => {
+    expect(UNIFIED_KC_STORAGE_KEY).toBe("pacin_unified_kc");
+    expect(readUnifiedKc(1350)).toBe(1350);
+  });
   it("initializes a 30-day cycle with capital, debt, inventory, and market prices", () => {
     const state = initializeArbitrage();
     expect(state.day).toBe(1);

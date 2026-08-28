@@ -38,8 +38,8 @@ describe("PacinGrounds leap engine", () => {
     }
   });
 
-  it("includes the Qi chess character as a selectable opponent", () => {
-    expect(GROUNDS_AI_PROFILES.find((profile) => profile.id === "qi")).toMatchObject({ name: "Qi", depth: 7 });
+  it("includes Mini MyMy as a selectable chess character opponent", () => {
+    expect(GROUNDS_AI_PROFILES.find((profile) => profile.id === "qi")).toMatchObject({ name: "Mini MyMy", depth: 7 });
   });
 
   it("alternates pass-and-play initiative without mutable board coupling", () => {

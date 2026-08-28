@@ -837,3 +837,32 @@
 
 ## PacePoint Opponent Rename
 - [x] Rename the PacePoint AI opponent Sovereign to Mini MyMy across user-facing labels, profiles, and affected tests.
+
+## PacinPoly Standalone Blueprint Reinforcement
+- [x] Add compatible GTA standings and active-turn emphasis using live operator state.
+- [x] Reinforce the in-board LIVE PLAY MAP with active operator and latest dice result while preserving current turn guards.
+- [x] Align wallet presentation with live KC, owned properties, and special-card state without hardcoded demo data.
+- [x] Add regression coverage, run the full suite and production build, and verify desktop/mobile PacinPoly layouts.
+
+## PacinPuzzle Flashcard Fit Refinement
+- [x] Make the Flashcard Matrix fit safely within phone and iPad-height viewports with scrollable grade controls and a contained question area.
+- [x] Add explicit clear-response behavior and stronger correct/incorrect answer states without changing the grade/category data source.
+- [x] Keep report metrics and local KC rewards truthful and persistent across card navigation and reset.
+- [x] Add focused regression coverage, run the full suite and production build, and verify mobile/tablet screenshots.
+
+## GTA Pacing Rounds Marketplace Protocol
+- [x] Add a local Downtown-to-GTA location market with deterministic, volatility-bounded price reindexing on travel.
+- [x] Add marketplace buy/sell actions, KC/debt/net-position HUD, 30-day cycle, and operational log.
+- [x] Add reset-cycle behavior and persist the local marketplace state for offline play.
+- [x] Add regression coverage, run the full suite and production build, and verify responsive marketplace layout.
+
+## PacingRounds Unified KC Bridge
+- [x] Add a typed local unified-KC ledger shared by PacingRounds, PacinPoly, Flashcards, and other offline modules.
+- [x] Sync truthful buy, sell, travel-interest, and Kensington bonus entries into the local operator standings and operational log.
+- [x] Add a local profit celebration for meaningful marketplace gains without global window overrides or unsafe DOM mutation.
+- [x] Add regression coverage, run the full suite and production build, and verify offline-safe synchronization behavior.
+
+## Additional Code and PacinLeap Opponent Rename
+- [x] Identify the module targeted by the supplied code and integrate its compatible behavior without unsafe global overrides.
+- [x] Rename the PacinLeap opponent Qi to Mini MyMy in user-facing roster, setup, gameplay, and result text while preserving a stable internal ID.
+- [x] Add focused regression coverage and validate the affected module, TypeScript, production build, and responsive layout.

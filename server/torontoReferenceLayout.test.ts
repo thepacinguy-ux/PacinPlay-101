@@ -21,6 +21,9 @@ describe("PacinPoly Reference Layout & Toronto Engine", () => {
     expect(page).toContain("PACINPOLY 11×11 MATRIX GRID");
     expect(page).toContain("pacinpoly-bottom-toolbar");
     expect(page).toContain("pacinpoly-live-dice");
+    expect(page).toContain("board-center-capital");
+    expect(page).toContain("gta-wallet-item-main");
+    expect(page).toContain("{operators.map((operator) => {");
     expect(page).toContain('const DEFAULT_OPPONENT_IDS = ["demmy", "ohelle"]');
     expect(TACTICAL_CARDS.map((card) => card.title)).toEqual(expect.arrayContaining(["TTC Delay", "6ix Buzz", "DVP Gridlock"]));
     expect(getPacinPolyBoardCoordinate(0)).toEqual({ row: 1, column: 1 });

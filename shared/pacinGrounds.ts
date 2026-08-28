@@ -11,7 +11,7 @@ export const GROUNDS_AI_PROFILES: ReadonlyArray<{ id: GroundsAIProfile; name: st
   { id: "demmy", name: "Demmy", subtitle: "The Fundamentalist", depth: 4, description: "Values material, forward progress, and stable structure." },
   { id: "apexprime", name: "Apex Prime", subtitle: "The Deep Calculator", depth: 6, description: "Calculates exchanges and prioritizes baseline control." },
   { id: "tee", name: "Tee", subtitle: "The Sovereign", depth: 8, description: "Uses the strongest available line with no wasted momentum." },
-  { id: "qi", name: "Qi", subtitle: "The Chess Character", depth: 7, description: "Reads the whole matrix with calm positional pressure and precise counters." },
+  { id: "qi", name: "Mini MyMy", subtitle: "The Chess Character", depth: 7, description: "Reads the whole matrix with calm positional pressure and precise counters." },
 ];
 
 const DIRECTIONS: Record<GroundsPlayer, [number, number]> = { 1: [-1, -1], 2: [1, 1] };
