@@ -701,3 +701,8 @@
 ## PacinPatch Overall Session Duration
 - [x] Show and record overall elapsed duration for both Calm and Focus sessions from Begin through End.
 - [x] Include the mode-aware duration in the end-session practice report and verify timing behavior with tests and build.
+
+## PacinPerimeter Deployment Blueprint
+- [x] Apply the supplied 10x10 operator-grid deployment, rotation, placement preview, removal, and clear-all interactions.
+- [x] Preserve deployed unit artwork, dual-grid tactical gameplay, hit/miss feedback, audio controls, and offline deployment state.
+- [x] Add regression coverage and verify responsive deployment and production build before checkpointing.

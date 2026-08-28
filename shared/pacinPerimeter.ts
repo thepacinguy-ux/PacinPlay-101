@@ -1,7 +1,7 @@
 export const PERIMETER_SIZE = 10;
 export type PerimeterPhase = "setup" | "battle" | "operator_win" | "saboteur_win";
 export type PerimeterCell = 0 | 1 | 2 | 3;
-export type PerimeterAsset = { key: string; name: string; size: number; placed: boolean };
+export type PerimeterAsset = { key: string; name: string; size: number; placed: boolean; placement?: { row: number; col: number; orientation: PerimeterState["orientation"] } };
 export type PerimeterState = {
   phase: PerimeterPhase;
   turn: "operator" | "saboteur";
@@ -28,7 +28,7 @@ export const PERIMETER_ASSETS: ReadonlyArray<Omit<PerimeterAsset, "placed">> = [
 
 const createMatrix = (): PerimeterCell[][] => Array.from({ length: PERIMETER_SIZE }, () => Array<PerimeterCell>(PERIMETER_SIZE).fill(0));
 const cloneMatrix = (matrix: PerimeterCell[][]) => matrix.map((row) => [...row]);
-const cloneAssets = () => PERIMETER_ASSETS.map((asset) => ({ ...asset, placed: false }));
+const cloneAssets = () => PERIMETER_ASSETS.map((asset) => ({ ...asset, placed: false, placement: undefined }));
 const within = (row: number, col: number) => row >= 0 && row < PERIMETER_SIZE && col >= 0 && col < PERIMETER_SIZE;
 
 export function createPerimeterState(): PerimeterState {
@@ -44,6 +44,17 @@ export function canPlacePerimeterAsset(grid: PerimeterCell[][], row: number, col
   return true;
 }
 
+export function getPerimeterPlacementCells(state: PerimeterState, row: number, col: number): Array<[number, number]> {
+  const asset = state.operatorAssets.find((candidate) => candidate.key === state.selectedAsset);
+  if (!asset) return [];
+  return Array.from({ length: asset.size }, (_, step) => [row + (state.orientation === "vertical" ? step : 0), col + (state.orientation === "horizontal" ? step : 0)] as [number, number]);
+}
+
+export function perimeterAssetAt(state: PerimeterState, row: number, col: number): string | null {
+  const asset = state.operatorAssets.find((candidate) => candidate.placed && candidate.placement && Array.from({ length: candidate.size }, (_, step) => [candidate.placement!.row + (candidate.placement!.orientation === "vertical" ? step : 0), candidate.placement!.col + (candidate.placement!.orientation === "horizontal" ? step : 0)] as [number, number]).some(([assetRow, assetCol]) => assetRow === row && assetCol === col));
+  return asset?.key ?? null;
+}
+
 export function placePerimeterAsset(state: PerimeterState, row: number, col: number): PerimeterState {
   if (state.phase !== "setup") return state;
   const index = state.operatorAssets.findIndex((asset) => asset.key === state.selectedAsset);
@@ -52,7 +63,7 @@ export function placePerimeterAsset(state: PerimeterState, row: number, col: num
   if (!canPlacePerimeterAsset(state.operatorGrid, row, col, asset.size, state.orientation)) return { ...state, message: "Deployment error. Choose an open line inside the perimeter." };
   const grid = cloneMatrix(state.operatorGrid);
   for (let step = 0; step < asset.size; step += 1) grid[row + (state.orientation === "vertical" ? step : 0)][col + (state.orientation === "horizontal" ? step : 0)] = 1;
-  const assets = state.operatorAssets.map((candidate, candidateIndex) => candidateIndex === index ? { ...candidate, placed: true } : candidate);
+  const assets = state.operatorAssets.map((candidate, candidateIndex) => candidateIndex === index ? { ...candidate, placed: true, placement: { row, col, orientation: state.orientation } } : candidate);
   const complete = assets.every((candidate) => candidate.placed);
   const log = [`> ${asset.name.toUpperCase()} LOCKED. BASELINE SECURED.`, ...state.log].slice(0, 8);
   return { ...state, operatorGrid: grid, operatorAssets: assets, phase: complete ? "setup" : state.phase, message: complete ? "All assets deployed. Initiate the Kinetic Phase." : `${asset.name} deployed. Select the next hardware asset.`, log };
@@ -74,6 +85,22 @@ function deterministicAiGrid(): PerimeterCell[][] {
 export function beginPerimeterBattle(state: PerimeterState): PerimeterState {
   if (state.phase !== "setup" || !state.operatorAssets.every((asset) => asset.placed)) return { ...state, message: "Deploy every asset before initiating the Kinetic Phase." };
   return { ...state, phase: "battle", turn: "operator", saboteurGrid: deterministicAiGrid(), message: "Kinetic phase active. Strike the Target Grid.", log: ["> KINETIC PHASE ACTIVE. BLIND GRID SYNCHRONIZED.", ...state.log].slice(0, 8) };
+}
+
+export function removePerimeterAsset(state: PerimeterState, key: string): PerimeterState {
+  if (state.phase !== "setup") return state;
+  const grid = createMatrix();
+  state.operatorAssets.forEach((asset) => {
+    if (asset.key === key || !asset.placed || !asset.placement) return;
+    for (let step = 0; step < asset.size; step += 1) grid[asset.placement.row + (asset.placement.orientation === "vertical" ? step : 0)][asset.placement.col + (asset.placement.orientation === "horizontal" ? step : 0)] = 1;
+  });
+  const assets = state.operatorAssets.map((asset) => asset.key === key ? { ...asset, placed: false, placement: undefined } : asset);
+  return { ...state, operatorGrid: grid, operatorAssets: assets, selectedAsset: key, message: `${key} deployment removed. Select an asset and redeploy.` };
+}
+
+export function clearPerimeterDeployment(state: PerimeterState): PerimeterState {
+  if (state.phase !== "setup") return state;
+  return { ...state, operatorGrid: createMatrix(), operatorAssets: cloneAssets(), selectedAsset: "C", message: "Operator grid cleared. Deploy every hardware asset to initiate the kinetic phase.", log: ["> OPERATOR GRID CLEARED.", ...state.log].slice(0, 8) };
 }
 
 export function togglePerimeterOrientation(state: PerimeterState): PerimeterState { return state.phase === "setup" ? { ...state, orientation: state.orientation === "horizontal" ? "vertical" : "horizontal" } : state; }

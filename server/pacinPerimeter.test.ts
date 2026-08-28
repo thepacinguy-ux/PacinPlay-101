@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PERIMETER_ASSETS, beginPerimeterBattle, canPlacePerimeterAsset, createPerimeterState, executePerimeterAiStrike, isPerimeterSetupComplete, placePerimeterAsset, selectPerimeterAsset, strikePerimeterTarget, togglePerimeterOrientation } from "@shared/pacinPerimeter";
+import { PERIMETER_ASSETS, beginPerimeterBattle, canPlacePerimeterAsset, clearPerimeterDeployment, createPerimeterState, executePerimeterAiStrike, getPerimeterPlacementCells, isPerimeterSetupComplete, perimeterAssetAt, placePerimeterAsset, removePerimeterAsset, selectPerimeterAsset, strikePerimeterTarget, togglePerimeterOrientation } from "@shared/pacinPerimeter";
 
 describe("PacinPerimeter tactical strike engine", () => {
   it("starts with a 10x10 dual matrix and five unplaced assets", () => {
@@ -28,6 +28,19 @@ describe("PacinPerimeter tactical strike engine", () => {
     expect(isPerimeterSetupComplete(state)).toBe(true);
     expect(state.operatorGrid.flat().filter((cell) => cell === 1)).toHaveLength(17);
     expect(beginPerimeterBattle(state).phase).toBe("battle");
+  });
+
+  it("supports placement preview, targeted removal, and clearing the operator grid", () => {
+    const selected = selectPerimeterAsset(createPerimeterState(), "T");
+    expect(getPerimeterPlacementCells(selected, 2, 3)).toEqual([[2, 3], [2, 4]]);
+    const placed = placePerimeterAsset(selected, 2, 3);
+    expect(perimeterAssetAt(placed, 2, 3)).toBe("T");
+    const removed = removePerimeterAsset(placed, "T");
+    expect(perimeterAssetAt(removed, 2, 3)).toBeNull();
+    expect(removed.operatorAssets.find((asset) => asset.key === "T")?.placed).toBe(false);
+    const cleared = clearPerimeterDeployment(placed);
+    expect(cleared.operatorGrid.flat().every((cell) => cell === 0)).toBe(true);
+    expect(cleared.operatorAssets.every((asset) => !asset.placed)).toBe(true);
   });
 
   it("supports orientation changes during setup", () => {
