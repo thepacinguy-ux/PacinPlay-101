@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 
-type Theme = "light" | "dark";
+export type Theme = "light" | "dark" | "optimal";
 
 interface ThemeContextType {
   theme: Theme;
@@ -24,21 +24,20 @@ export function ThemeProvider({
 }: ThemeProviderProps) {
   const [theme, setTheme] = useState<Theme>(() => {
     if (switchable) {
-      const stored = localStorage.getItem("theme");
-      return (stored as Theme) || defaultTheme;
+      const stored = localStorage.getItem("pacin_theme") || localStorage.getItem("theme");
+      return stored === "dark" || stored === "optimal" || stored === "light" ? stored : defaultTheme;
     }
     return defaultTheme;
   });
 
   useEffect(() => {
     const root = document.documentElement;
-    if (theme === "dark") {
-      root.classList.add("dark");
-    } else {
-      root.classList.remove("dark");
-    }
+    root.classList.toggle("dark", theme === "dark");
+    root.classList.toggle("optimal", theme === "optimal");
+    root.dataset.theme = theme;
 
     if (switchable) {
+      localStorage.setItem("pacin_theme", theme);
       localStorage.setItem("theme", theme);
     }
   }, [theme, switchable]);
@@ -46,7 +45,7 @@ export function ThemeProvider({
   const setThemeMode = switchable ? (nextTheme: Theme) => setTheme(nextTheme) : undefined;
   const toggleTheme = switchable
     ? () => {
-        setTheme(prev => (prev === "light" ? "dark" : "light"));
+        setTheme(prev => (prev === "light" ? "dark" : prev === "dark" ? "optimal" : "light"));
       }
     : undefined;
 

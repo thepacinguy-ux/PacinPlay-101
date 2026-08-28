@@ -11,7 +11,9 @@ describe("Bright default theme and app refresh controls", () => {
     expect(appSource).toContain('defaultTheme="light"');
     expect(appSource).toContain("switchable");
     expect(themeSource).toContain('localStorage.getItem("theme")');
-    expect(themeSource).toContain('root.classList.add("dark")');
+    expect(themeSource).toContain('root.classList.toggle("dark", theme === "dark")');
+    expect(themeSource).toContain('root.classList.toggle("optimal", theme === "optimal")');
+    expect(themeSource).toContain('localStorage.setItem("pacin_theme", theme)');
   });
 
   it("exposes a safe service-worker-aware Refresh App action on the home hub", () => {
@@ -21,6 +23,7 @@ describe("Bright default theme and app refresh controls", () => {
     expect(hubSource).toContain("Refresh App");
     expect(hubSource).toContain('setTheme?.("light")');
     expect(hubSource).toContain('setTheme?.("dark")');
+    expect(hubSource).toContain('setTheme?.("optimal")');
   });
 
   it("defines bright defaults for shared module shells", () => {

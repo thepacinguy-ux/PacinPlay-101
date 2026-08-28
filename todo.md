@@ -866,3 +866,9 @@
 - [x] Identify the module targeted by the supplied code and integrate its compatible behavior without unsafe global overrides.
 - [x] Rename the PacinLeap opponent Qi to Mini MyMy in user-facing roster, setup, gameplay, and result text while preserving a stable internal ID.
 - [x] Add focused regression coverage and validate the affected module, TypeScript, production build, and responsive layout.
+
+## Three-Mode Theme Enhancement
+- [x] Add persistent Dark, Bright/White, and Optimal theme modes using the existing React theme provider.
+- [x] Add a visible all-pages theme dock with accessible active state and no unsafe DOM-wide mutation.
+- [x] Improve PacinPets and other light-surface contrast for dark and optimal backgrounds while preserving reduced-motion behavior.
+- [x] Add regression coverage, run the full suite and production build, and verify theme behavior on phone/tablet/desktop.

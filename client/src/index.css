@@ -1777,3 +1777,100 @@ html.dark .game-topbar { color: var(--foreground); }
   .hub-theme-pair { gap: .2rem; }
   .hub-theme-btn { min-width: 0; }
 }
+
+/* Three-mode operator theme contract: bright default, dark opt-in, warm Optimal mode. */
+html.optimal {
+  --background: #f5f1e8;
+  --foreground: #2c2416;
+  --card: #fdf8ef;
+  --card-foreground: #2c2416;
+  --popover: #fdf8ef;
+  --popover-foreground: #2c2416;
+  --secondary: #efe6d3;
+  --secondary-foreground: #2c2416;
+  --muted: #efe6d3;
+  --muted-foreground: #7a6f5a;
+  --accent: #b7791f;
+  --accent-foreground: #fffaf0;
+  --border: #c9b896;
+  --input: #c9b896;
+  --ring: #b7791f;
+  color-scheme: light;
+}
+html.optimal body,
+html.optimal .app-shell,
+html.optimal .hub-game-shell,
+html.optimal .game-page,
+html.optimal .mini-game-shell { background-color: var(--background); color: var(--foreground); }
+html.optimal .hub-topbar,
+html.optimal .hub-hero,
+html.optimal .hub-card,
+html.optimal .game-topbar,
+html.optimal .module-panel,
+html.optimal .control-panel { color: var(--foreground); background-color: var(--card); border-color: var(--border); }
+html.optimal .hub-theme-btn,
+html.optimal .hub-refresh-btn { color: var(--foreground); background: var(--card); border-color: var(--border); box-shadow: 2px 2px 0 var(--foreground); }
+html.optimal .hub-theme-btn:hover,
+html.optimal .hub-theme-btn:focus-visible,
+html.optimal .hub-refresh-btn:hover,
+html.optimal .hub-refresh-btn:focus-visible { color: #7c4a03; background: #fffaf0; }
+html.optimal .hub-theme-btn.active { background: var(--foreground); color: var(--background); outline-color: var(--accent); }
+html.optimal .pacinpuzzle-shell,
+html.optimal .pacinpets-shell,
+html.optimal .patch-shell { background: var(--background); color: var(--foreground); }
+html.optimal .pacinpuzzle-flashcard,
+html.optimal .pacinpuzzle-assembly,
+html.optimal .pacinpets-card,
+html.optimal .patch-option-group { background: var(--card); border-color: var(--border); color: var(--foreground); }
+html.optimal .pacinpuzzle-shell button,
+html.optimal .pacinpets-shell button,
+html.optimal .patch-option-group button { border-color: var(--border); }
+html.optimal .pacinpets-condition-visual,
+html.optimal .pacinpets-selector-card { background: #fffaf0; border-color: var(--border); }
+html.optimal .pacinpets-selector-card img,
+html.optimal .pacinpets-condition-visual img { filter: drop-shadow(0 0 4px rgba(183,121,31,.3)); }
+.theme-dock { position: fixed; top: 4.25rem; right: .5rem; z-index: 9999; display: inline-flex; gap: .15rem; padding: .2rem; border: 2px solid #0f172a; border-radius: 999px; background: #fff; box-shadow: 0 4px 12px rgba(15,23,42,.22); }
+.theme-dock button { display: inline-flex; align-items: center; gap: .25rem; min-height: 1.85rem; padding: .3rem .5rem; border: 0; border-radius: 999px; background: transparent; color: #475569; font: 800 .58rem/1 var(--font-mono, monospace); cursor: pointer; }
+.theme-dock button.active { background: #0f172a; color: #fff; }
+.theme-dock button:focus-visible { outline: 3px solid #38bdf8; outline-offset: 2px; }
+html.dark .theme-dock { border-color: #e2e8f0; background: #1e293b; }
+html.dark .theme-dock button { color: #cbd5e1; }
+html.dark .theme-dock button.active { background: #f8fafc; color: #0f172a; }
+html.optimal .theme-dock { border-color: #c9b896; background: #fdf8ef; box-shadow: 0 4px 12px rgba(122,111,90,.18); }
+html.optimal .theme-dock button { color: #7a6f5a; }
+html.optimal .theme-dock button.active { background: #2c2416; color: #f5f1e8; }
+@media (max-width: 640px) { .theme-dock { top: 3.8rem; right: .35rem; } .theme-dock button { min-width: 1.85rem; padding: .35rem; justify-content: center; } .theme-dock button span { display: none; } }
+@media (prefers-reduced-motion: reduce) { .theme-dock button { transition: none; } }
+
+/* PacinPets contrast contract: module-specific dark art remains visible, while its UI follows the operator theme. */
+html:not(.dark):not(.optimal) .pacinpets-shell { background: #f8fafc; color: #0f172a; }
+html:not(.dark):not(.optimal) .pacinpets-hud,
+html:not(.dark):not(.optimal) .pacinpets-selector,
+html:not(.dark):not(.optimal) .pacinpets-arena,
+html:not(.dark):not(.optimal) .pacinpets-log { background: #fff; color: #0f172a; border-color: #0f172a; }
+html:not(.dark):not(.optimal) .pacinpets-roster button,
+html:not(.dark):not(.optimal) .pacinpets-action,
+html:not(.dark):not(.optimal) .pacinpets-trick { background: #fff; color: #0f172a; border-color: #64748b; }
+html:not(.dark):not(.optimal) .pacinpets-roster button.selected { border-color: #0ea5e9; color: #0369a1; box-shadow: 0 0 0 2px rgba(14,165,233,.2); }
+html:not(.dark):not(.optimal) .pacinpets-roster img { background: #f1f5f9; }
+html:not(.dark):not(.optimal) .pacinpets-arena { background: radial-gradient(circle at center, #e0f2fe, #f8fafc 76%); }
+html:not(.dark):not(.optimal) .pacinpets-chat { background: #fff; color: #c2410c; border-color: #ea580c; }
+html:not(.dark):not(.optimal) .pacinpets-name,
+html:not(.dark):not(.optimal) .pacinpets-tricks h2,
+html:not(.dark):not(.optimal) .pacinpets-note { color: #334155; }
+html:not(.dark):not(.optimal) .pacinpets-name input { color: #0369a1; border-color: #0ea5e9; }
+html.optimal .pacinpets-hud,
+html.optimal .pacinpets-selector,
+html.optimal .pacinpets-arena,
+html.optimal .pacinpets-log { background: #fdf8ef; color: #2c2416; border-color: #c9b896; }
+html.optimal .pacinpets-roster button,
+html.optimal .pacinpets-action,
+html.optimal .pacinpets-trick { background: #fffaf0; color: #2c2416; border-color: #c9b896; }
+html.optimal .pacinpets-roster button.selected { border-color: #b7791f; color: #7c4a03; box-shadow: 0 0 0 2px rgba(183,121,31,.2); }
+html.optimal .pacinpets-roster img { background: #efe6d3; }
+html.optimal .pacinpets-arena { background: radial-gradient(circle at center, #efe6d3, #fffaf0 76%); }
+html.optimal .pacinpets-chat { background: #fffaf0; color: #9a3412; border-color: #b7791f; }
+html.optimal .pacinpets-name,
+html.optimal .pacinpets-tricks h2,
+html.optimal .pacinpets-note { color: #5c4b32; }
+html.optimal .pacinpets-name input { color: #7c4a03; border-color: #b7791f; }

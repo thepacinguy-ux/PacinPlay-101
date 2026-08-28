@@ -1,0 +1,3 @@
+# Three-Mode Theme Visual Verification
+
+The mobile viewport at 390×844 shows the global theme dock on PacinPets and PacinPuzzle with Dark, Bright, and Optimal controls visible and compact. PacinPets now follows the selected Bright mode for its HUD, companion selector, roster cards, arena, and progress surfaces while retaining readable pixel-art companion imagery. PacinPuzzle remains contained and readable on the narrow viewport, with its light puzzle canvas, navigation, reset command, clue panel, and status terminal preserved. The compact theme dock is accessible without displacing the module content.

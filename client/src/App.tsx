@@ -28,6 +28,7 @@ import PacinPatch from "./pages/PacinPatch";
 import PacinGroundsCaribbean from "./pages/PacinGroundsCaribbean";
 import PacinPets from "./pages/PacinPets";
 import PacinPuzzle from "./pages/PacinPuzzle";
+import ThemeDock from "./components/ThemeDock";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -79,6 +80,7 @@ function App() {
       >
         <TooltipProvider>
           <Toaster />
+          <ThemeDock />
           <Router />
         </TooltipProvider>
       </ThemeProvider>

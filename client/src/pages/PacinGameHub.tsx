@@ -77,6 +77,7 @@ export default function PacinGameHub() {
           <div className="hub-theme-pair" aria-label="Background theme">
             <button type="button" className={`hub-theme-btn ${theme === "light" ? "active" : ""}`} onClick={() => { setTheme?.("light"); playEcosystemSound("click"); triggerHapticFeedback("light"); }} aria-pressed={theme === "light"} title="Use bright backgrounds"><Sun size={14} /> Bright</button>
             <button type="button" className={`hub-theme-btn ${theme === "dark" ? "active" : ""}`} onClick={() => { setTheme?.("dark"); playEcosystemSound("click"); triggerHapticFeedback("light"); }} aria-pressed={theme === "dark"} title="Use dark backgrounds"><Moon size={14} /> Dark</button>
+            <button type="button" className={`hub-theme-btn ${theme === "optimal" ? "active" : ""}`} onClick={() => { setTheme?.("optimal"); playEcosystemSound("click"); triggerHapticFeedback("light"); }} aria-pressed={theme === "optimal"} title="Use warm paper backgrounds for lower visual fatigue"><Sparkles size={14} /> Optimal</button>
           </div>
           <button type="button" className="hub-progress-nav-btn" onClick={() => { navigate("/progress"); playEcosystemSound("click"); triggerHapticFeedback("light"); }} title="Open Kinetic Progress Report">
             <Activity size={14} /> Progress Report
