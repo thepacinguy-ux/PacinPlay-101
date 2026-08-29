@@ -983,3 +983,15 @@
 - [x] Add play tricks, maintenance actions, presets, random metrics, floating pet selector, and action feedback without replacing the existing evolution roster.
 - [x] Preserve React-owned image evolution, theme, sound, persistence, offline behavior, accessibility, and reduced-motion handling.
 - [x] Add focused regression coverage and validate mobile presentation, TypeScript, and production build.
+
+## PacinPets Collapsible Care Layout
+- [x] Add collapsible Maintenance and Care sections with clear expanded and collapsed states.
+- [x] Add an independently scrollable Play and Tricks section with supplied action labels and feedback.
+- [x] Preserve the movable selector, mobile viewport safety, existing care engine, and reduced-motion behavior.
+- [x] Add focused regression coverage, validate the mobile route, and save the updated checkpoint.
+
+## PacinPets Collapsed-by-Default Refinement
+- [x] Start Maintenance and Care collapsed by default with an accessible expand/collapse control.
+- [x] Add expandable action details and keep the Play/Tricks area independently scrollable.
+- [x] Preserve prior metrics, pet evolution, movable selector behavior, sound, and offline state.
+- [x] Add regression coverage, validate the route, and save the refined checkpoint.

@@ -52,6 +52,10 @@ describe("PacinPets companion engine", () => {
     expect(app).toContain('path={"/pets"}');
     expect(page).toContain("PACINPETS_LOGO");
     expect(page).toContain("Eight companion care interactions");
+    expect(page).toContain("useState(false)");
+    expect(page).toContain("pacinpets-care-box");
+    expect(page).toContain("aria-expanded={careExpanded}");
+    expect(page).toContain("pacinpets-play-body");
     expect(page).toContain("Audio is optional");
     expect(page).toContain("SELECT COMPANION AVATAR");
     expect(page).toContain("condition-${condition.key}");
