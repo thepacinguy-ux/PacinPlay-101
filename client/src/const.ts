@@ -98,4 +98,5 @@ export const PACINPETS_PIXEL_ROSTER = [
   { id: "blob-10", name: "Aqua Blob", system: "AQUA-10 // BLOB.BIN", role: "Fluid navigator", image: "/manus-storage/93236_fc861deb.jpg", fallback: "💧", tips: ["Balanced care keeps the fluid core bright."] },
 ] as const;
 
-export const PACINHOCKEY_LOGO = "/manus-storage/pacinhockey-logo_1ca9f767.jpg";
+export const PACINHOCKEY_LOGO = "/manus-storage/pacin-hockey-badge_a913e387.jpg";
+export const PACINHOCKEY_MASCOT = "/manus-storage/pacin-hockey-mascot_abc973dd.jpg";

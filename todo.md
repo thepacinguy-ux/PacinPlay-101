@@ -971,3 +971,9 @@
 - [x] Map the supplied floating panels, palette options, and offline intent to the existing React ecosystem without replacing live routes.
 - [x] Preserve React-owned theme, sound, PWA, authentication, and module state while incorporating compatible visual behavior.
 - [x] Add focused regression coverage and validate the production build and responsive experience.
+
+## PacinHockey Graphics and Supplied Code Integration
+- [x] Register the supplied PacinHockey mascot and badge graphics as managed web assets.
+- [x] Apply the supplied PacinHockey branding to the hockey route and relevant PacinGame launch surfaces.
+- [x] Integrate compatible supplied code behavior without reintroducing inline handlers or replacing existing React gameplay.
+- [x] Add focused regression coverage and validate the full app, production build, and responsive hockey presentation.
