@@ -29,6 +29,8 @@ import PacinGroundsCaribbean from "./pages/PacinGroundsCaribbean";
 import PacinPets from "./pages/PacinPets";
 import PacinPuzzle from "./pages/PacinPuzzle";
 import ThemeDock from "./components/ThemeDock";
+import SoundDock from "./components/SoundDock";
+import { SoundProvider } from "./contexts/SoundContext";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -78,11 +80,14 @@ function App() {
         defaultTheme="light"
         switchable
       >
-        <TooltipProvider>
-          <Toaster />
-          <ThemeDock />
-          <Router />
-        </TooltipProvider>
+        <SoundProvider>
+          <TooltipProvider>
+            <Toaster />
+            <ThemeDock />
+            <SoundDock />
+            <Router />
+          </TooltipProvider>
+        </SoundProvider>
       </ThemeProvider>
     </ErrorBoundary>
   );

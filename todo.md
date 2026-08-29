@@ -942,3 +942,9 @@
 - [x] Group board choices into Classic, Industrial, and Country Flag sections with scroll-safe responsive controls.
 - [x] Preserve React-owned state, local preference persistence, legal chess rendering, and all existing visual options.
 - [x] Add regression coverage, run the full suite and production build, and verify the grouped controls responsively.
+
+## Unified Sound Controls
+- [x] Add one persisted shared Sound On/Off preference for all PacinGame modules.
+- [x] Add a reusable sound control to the app shell and ensure module-local audio respects the shared mute state.
+- [x] Wire all PacingChess surfaces and preserve existing module-specific audio controls and offline behavior.
+- [x] Add regression coverage, run the full suite and production build, and verify responsive sound controls.
