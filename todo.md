@@ -995,3 +995,8 @@
 - [x] Add expandable action details and keep the Play/Tricks area independently scrollable.
 - [x] Preserve prior metrics, pet evolution, movable selector behavior, sound, and offline state.
 - [x] Add regression coverage, validate the route, and save the refined checkpoint.
+
+## PacinPets Collapsed-Care Confirmation Pass
+- [x] Compare the supplied collapsed-by-default layout with the current React implementation and avoid duplicate controls.
+- [x] Apply any missing behavior while preserving the validated PacinPets engine and presentation.
+- [x] Re-run focused and full validation, then save the confirmed checkpoint.
