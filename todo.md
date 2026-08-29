@@ -1012,3 +1012,9 @@
 - [x] Add safe jump-shadow feedback and preserve React-owned scare/mallet overlays and active trick state.
 - [x] Preserve collapsed care, play-first scrolling, movable selector, sound, reduced-motion, and offline behavior.
 - [x] Add focused regression coverage, validate mobile behavior, and save the updated checkpoint.
+
+## PacinHockey Anti-Stuck and Floater Fallback Integration
+- [x] Add a React-owned stuck detector and visible recovery alert for puck or AI corner pinning.
+- [x] Add a hard-reset puck action with countdown recovery and a tap-to-move floater fallback.
+- [x] Preserve canvas gameplay, existing draggable controls, sound/theme preferences, touch input, and offline behavior.
+- [x] Add focused regression coverage, validate desktop/mobile hockey, and save the updated checkpoint.

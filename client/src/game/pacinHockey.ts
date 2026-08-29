@@ -47,6 +47,13 @@ export function resetHockeyPuck(state: HockeyState, direction: 1 | -1) {
   state.ai.x = state.width / 2; state.ai.y = 100;
 }
 
+export type HockeyRecoverySample = { aiIdleMs: number; puckIdleMs: number; puckSpeed: number; puck: HockeyPoint; state: Pick<HockeyState, "width" | "height"> };
+
+export function hockeyNeedsRecovery(sample: HockeyRecoverySample): boolean {
+  const nearBoundary = sample.puck.x < 10 || sample.puck.x > sample.state.width - 10 || sample.puck.y < 10 || sample.puck.y > sample.state.height - 10;
+  return (sample.aiIdleMs >= 1200 || sample.puckIdleMs >= 1400) && nearBoundary && sample.puckSpeed < 0.6;
+}
+
 export function constrainPaddle(state: HockeyState, paddle: HockeyPaddle, x: number, y: number, side: "top" | "bottom") {
   const r = paddle.radius;
   paddle.x = Math.max(r, Math.min(x, state.width - r));

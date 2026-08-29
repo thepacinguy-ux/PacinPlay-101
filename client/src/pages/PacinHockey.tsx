@@ -11,6 +11,7 @@ import {
   createHockeyState,
   configureHockeyMatch,
   resetHockeyPuck,
+  hockeyNeedsRecovery,
   stepHockey,
   type HockeyDifficulty,
   type HockeyMode,
@@ -89,6 +90,8 @@ export default function PacinHockey() {
   const pointerSidesRef = useRef(new Map<number, "top" | "bottom">());
   const dockRef = useRef<HTMLDivElement>(null);
   const dockDragRef = useRef<{ pointerId: number; offsetX: number; offsetY: number } | null>(null);
+  const recoveryRef = useRef({ aiIdleMs: 0, puckIdleMs: 0, countdown: null as number | null });
+  const dockPresetRef = useRef(0);
   const { soundEnabled, toggleSound } = useSound();
   const { theme, setTheme } = useTheme();
   const [preferences, setPreferences] = useState(readHockeyPreferences);
@@ -99,6 +102,8 @@ export default function PacinHockey() {
   const [score, setScore] = useState({ ai: 0, player: 0 });
   const [winner, setWinner] = useState<"player" | "ai" | null>(null);
   const [lastEvent, setLastEvent] = useState("Ready for serve");
+  const [recoveryAlert, setRecoveryAlert] = useState(false);
+  const [recoveryCountdown, setRecoveryCountdown] = useState(3);
 
   useEffect(() => {
     const keepDockVisible = () => setDockPosition(current => clampHockeyDockPosition(current, { width: window.innerWidth, height: window.innerHeight }));
@@ -142,17 +147,56 @@ export default function PacinHockey() {
     try { localStorage.setItem("pacingame:hockey:preferences", JSON.stringify(next)); } catch { /* offline storage can be unavailable */ }
   };
 
+  const hardResetPuck = (resume = true) => {
+    const state = stateRef.current;
+    resetHockeyPuck(state, Math.random() > 0.5 ? 1 : -1);
+    recoveryRef.current.aiIdleMs = 0;
+    recoveryRef.current.puckIdleMs = 0;
+    setRecoveryAlert(false);
+    setRecoveryCountdown(3);
+    state.running = resume && started && !settingsOpen && !winner;
+    setLastEvent("Puck reset · AI corner cleared");
+    if (soundEnabled) sounds.playMove();
+  };
+
+  const cycleDockPreset = () => {
+    const presets: DockPosition[] = [
+      { x: 12, y: 132 },
+      { x: window.innerWidth - 282, y: 132 },
+      { x: 12, y: window.innerHeight - 84 },
+      { x: window.innerWidth - 282, y: window.innerHeight - 84 },
+    ];
+    const next = presets[dockPresetRef.current = (dockPresetRef.current + 1) % presets.length];
+    persistDockPosition(next);
+    setLastEvent("Controls moved · tap MOVE again for another position");
+  };
+
+  useEffect(() => {
+    if (!recoveryAlert) return;
+    const timer = window.setInterval(() => {
+      setRecoveryCountdown(current => {
+        if (current <= 1) {
+          window.clearInterval(timer);
+          hardResetPuck(true);
+          return 3;
+        }
+        return current - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [recoveryAlert]);
+
   const startMatch = () => {
     const state = stateRef.current;
     configureHockeyMatch(state, preferences.mode, preferences.difficulty, preferences.theme);
-    state.running = true; state.winner = null; state.score = { ai: 0, player: 0 }; resetHockeyPuck(state, 1);
+    state.running = true; state.winner = null; state.score = { ai: 0, player: 0 }; resetHockeyPuck(state, 1); recoveryRef.current.aiIdleMs = 0; recoveryRef.current.puckIdleMs = 0; setRecoveryAlert(false); setRecoveryCountdown(3);
     setScore({ ai: 0, player: 0 }); setWinner(null); setStarted(true); setSettingsOpen(false);
     setLastEvent(preferences.mode === "local" ? "Pass-and-play live · both paddles active" : `AI live · ${DIFFICULTY_LABELS[preferences.difficulty]} tracking active`);
     if (soundEnabled) sounds.playMove();
   };
 
   const resetMatch = () => {
-    stateRef.current = createHockeyState(); pointerSidesRef.current.clear(); setStarted(false); setSettingsOpen(true); setWinner(null); setScore({ ai: 0, player: 0 }); setLastEvent("Ready for serve");
+    stateRef.current = createHockeyState(); pointerSidesRef.current.clear(); recoveryRef.current.aiIdleMs = 0; recoveryRef.current.puckIdleMs = 0; setRecoveryAlert(false); setRecoveryCountdown(3); setStarted(false); setSettingsOpen(true); setWinner(null); setScore({ ai: 0, player: 0 }); setLastEvent("Ready for serve");
   };
 
   const openSettings = () => { stateRef.current.running = false; setSettingsOpen(true); };
@@ -180,8 +224,21 @@ export default function PacinHockey() {
     const pointerMove = (event: PointerEvent) => { if (state.running) applyPointer(event); };
     const pointerUp = (event: PointerEvent) => { pointerSidesRef.current.delete(event.pointerId); try { canvas.releasePointerCapture?.(event.pointerId); } catch { /* pointer already released */ } };
     canvas.addEventListener("pointerdown", pointerDown); canvas.addEventListener("pointermove", pointerMove); canvas.addEventListener("pointerup", pointerUp); canvas.addEventListener("pointercancel", pointerUp);
+    let previousAi = { x: state.ai.x, y: state.ai.y };
     const loop = () => {
       const result = stepHockey(state);
+      const aiDelta = Math.hypot(state.ai.x - previousAi.x, state.ai.y - previousAi.y);
+      const puckSpeed = Math.hypot(state.puck.vx, state.puck.vy);
+      const puckNearBoundary = state.puck.x < 10 || state.puck.x > state.width - 10 || state.puck.y < 10 || state.puck.y > state.height - 10;
+      recoveryRef.current.aiIdleMs = aiDelta < 0.1 ? recoveryRef.current.aiIdleMs + 16 : 0;
+      recoveryRef.current.puckIdleMs = puckSpeed < 0.3 && puckNearBoundary ? recoveryRef.current.puckIdleMs + 16 : puckSpeed > 0.6 ? 0 : recoveryRef.current.puckIdleMs;
+      previousAi = { x: state.ai.x, y: state.ai.y };
+      if (state.running && hockeyNeedsRecovery({ aiIdleMs: recoveryRef.current.aiIdleMs, puckIdleMs: recoveryRef.current.puckIdleMs, puckSpeed, puck: state.puck, state })) {
+        state.running = false;
+        setRecoveryCountdown(3);
+        setRecoveryAlert(true);
+        setLastEvent("Stuck detected · recovery sequence armed");
+      }
       if (result.goal) { setScore({ ...state.score }); setLastEvent(result.goal === "player" ? "Goal secured · puck reset" : `${state.mode === "local" ? "Player 2" : "AI"} goal · counter-strike`); if (soundEnabled) sounds.playCapture(); }
       if (result.hit && soundEnabled) sounds.playPieceSelect();
       if (state.winner) { setWinner(state.winner); setLastEvent(state.winner === "player" ? "GRID SECURED · PLAYER 1 WINS" : `${state.mode === "local" ? "PLAYER 2" : "AI"} WINS · RESET AND RETRY`); }
@@ -199,6 +256,7 @@ export default function PacinHockey() {
       <section className="hockey-scoreboard" aria-live="polite"><div className="hockey-score hockey-score-ai">{topLabel} <b>{score.ai}</b></div><div className="hockey-score-divider">FIRST TO 7</div><div className="hockey-score hockey-score-player">PLAYER 1 <b>{score.player}</b></div></section>
       <p className="hockey-status"><span className="hockey-status-mark" aria-hidden="true" />{lastEvent}</p>
       <section className="hockey-game-container"><canvas ref={canvasRef} width={400} height={800} aria-label={preferences.mode === "local" ? "Air hockey table. Drag in the lower half for Player 1 and upper half for Player 2." : "Air hockey table. Drag the blue paddle in the lower half."} /></section>
+      {started && !settingsOpen && !winner && recoveryAlert ? <div className="hockey-stuck-alert" role="alertdialog" aria-live="assertive"><strong>⚠ STUCK DETECTED</strong><span>AI corner pin · auto reset in {recoveryCountdown}s</span><Button size="sm" className="hockey-reset-puck" onClick={() => hardResetPuck(true)}>↻ Reset Puck Now</Button></div> : null}
       {started && !settingsOpen && !winner ? <div
         ref={dockRef}
         className={`hockey-operator-dock${dockDragging ? " is-dragging" : ""}`}
@@ -215,6 +273,7 @@ export default function PacinHockey() {
           onPointerMove={handleDockPointerMove}
           onPointerUp={handleDockPointerEnd}
           onPointerCancel={handleDockPointerEnd}
+          onClick={() => { if (!dockDragging) cycleDockPreset(); }}
           onKeyDown={(event) => {
             if (event.key === "ArrowLeft") persistDockPosition({ x: dockPosition.x - 16, y: dockPosition.y });
             if (event.key === "ArrowRight") persistDockPosition({ x: dockPosition.x + 16, y: dockPosition.y });

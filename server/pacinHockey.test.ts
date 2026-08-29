@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { configureHockeyMatch, constrainPlayer, createHockeyState, resetHockeyPuck, stepHockey } from "../client/src/game/pacinHockey";
+import { configureHockeyMatch, constrainPlayer, createHockeyState, hockeyNeedsRecovery, resetHockeyPuck, stepHockey } from "../client/src/game/pacinHockey";
 import { clampHockeyDockPosition, getDefaultHockeyDockPosition } from "../client/src/game/pacinHockeyControls";
 import { readFileSync } from "node:fs";
 
@@ -32,6 +32,12 @@ describe("PacinHockey engine", () => {
     expect(constants).toContain("pacin-hockey-mascot_abc973dd.jpg");
     expect(page).toContain("PACINHOCKEY_MASCOT");
     expect(page).toContain("Orange Ghost PacinHockey mascot");
+  });
+  it("detects a low-speed puck or AI corner pin and ignores healthy play", () => {
+    const state = createHockeyState();
+    expect(hockeyNeedsRecovery({ aiIdleMs: 1200, puckIdleMs: 0, puckSpeed: 0.2, puck: { x: 5, y: 200 }, state })).toBe(true);
+    expect(hockeyNeedsRecovery({ aiIdleMs: 0, puckIdleMs: 1400, puckSpeed: 0.2, puck: { x: 200, y: 400 }, state })).toBe(false);
+    expect(hockeyNeedsRecovery({ aiIdleMs: 0, puckIdleMs: 0, puckSpeed: 4, puck: { x: 5, y: 200 }, state })).toBe(false);
   });
   it("keeps the operator dock reachable and starts it near the upper-right safe area", () => {
     const viewport = { width: 390, height: 844 };
