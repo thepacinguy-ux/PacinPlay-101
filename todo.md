@@ -1000,3 +1000,9 @@
 - [x] Compare the supplied collapsed-by-default layout with the current React implementation and avoid duplicate controls.
 - [x] Apply any missing behavior while preserving the validated PacinPets engine and presentation.
 - [x] Re-run focused and full validation, then save the confirmed checkpoint.
+
+## PacinPets Trick Animation Integration
+- [x] Add React-owned Roll Over, High Jump, Spin, Scare, and Mallet Slap stage animations.
+- [x] Add safe scare flash, mallet overlay, active trick feedback, and bounded bond feedback without DOM mutation.
+- [x] Preserve collapsed care, scrollable play, movable selector, sound, reduced-motion, and offline behavior.
+- [x] Add regression coverage, validate mobile behavior, and save the updated checkpoint.
