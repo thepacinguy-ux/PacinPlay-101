@@ -1006,3 +1006,9 @@
 - [x] Add safe scare flash, mallet overlay, active trick feedback, and bounded bond feedback without DOM mutation.
 - [x] Preserve collapsed care, scrollable play, movable selector, sound, reduced-motion, and offline behavior.
 - [x] Add regression coverage, validate mobile behavior, and save the updated checkpoint.
+
+## PacinPets NightShift Trick Performer Refinement
+- [x] Apply the supplied refined Roll Over, High Jump, Spin, Scare, and Mallet Slap timings and stage presentation.
+- [x] Add safe jump-shadow feedback and preserve React-owned scare/mallet overlays and active trick state.
+- [x] Preserve collapsed care, play-first scrolling, movable selector, sound, reduced-motion, and offline behavior.
+- [x] Add focused regression coverage, validate mobile behavior, and save the updated checkpoint.
