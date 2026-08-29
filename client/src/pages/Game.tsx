@@ -8,7 +8,7 @@ import { PACICHESS_LOGO, PACINGUY_PRODUCTIONS_LOGO, PACINGUY_PRODUCTIONS_GIF } f
 import MoveSuggestions from "@/components/MoveSuggestions";
 import { readPacingStorage, writePacingStorage } from "../../../shared/storage";
 import { DEFAULT_PIECE_STYLE, type BoardThemeId, type PieceStyleId } from "../../../shared/pieceStyles";
-import ChessVisualControls from "@/components/ChessVisualControls";
+import ChessFloatingControls from "@/components/ChessFloatingControls";
 
 const accessStorageSuffix = (code: string) => `${code}:seat`;
 
@@ -187,7 +187,7 @@ export default function Game() {
             {yourTurn && <span className="turn-tag">YOUR TURN</span>}
           </div>
 
-          <ChessVisualControls pieceStyle={pieceStyle} boardTheme={boardTheme} onPieceStyleChange={setPieceStyle} onBoardThemeChange={setBoardTheme} />
+          <ChessFloatingControls pieceStyle={pieceStyle} boardTheme={boardTheme} onPieceStyleChange={setPieceStyle} onBoardThemeChange={setBoardTheme} />
 
           <ChessBoard
             fen={game.fen}

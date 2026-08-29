@@ -966,3 +966,8 @@
 - [x] Make Bright, Dark, Optimal, and Sound On/Off options a movable floating dock during hockey play.
 - [x] Keep the dock clear of the scoreboard, canvas controls, and system safe areas across mobile and desktop layouts.
 - [x] Add focused tests and verify that dragging controls does not interfere with paddle input or game state.
+
+## Supplied PacinGame HTML Integration
+- [x] Map the supplied floating panels, palette options, and offline intent to the existing React ecosystem without replacing live routes.
+- [x] Preserve React-owned theme, sound, PWA, authentication, and module state while incorporating compatible visual behavior.
+- [x] Add focused regression coverage and validate the production build and responsive experience.

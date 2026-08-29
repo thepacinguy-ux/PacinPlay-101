@@ -15,12 +15,21 @@ describe("PacingChess visual design contract", () => {
     const controls = readFileSync(new URL("../client/src/components/ChessVisualControls.tsx", import.meta.url), "utf8");
     const board = readFileSync(new URL("../client/src/components/ChessBoard.tsx", import.meta.url), "utf8");
     const offline = readFileSync(new URL("../client/src/pages/OfflineGame.tsx", import.meta.url), "utf8");
+    const floating = readFileSync(new URL("../client/src/components/ChessFloatingControls.tsx", import.meta.url), "utf8");
+    const online = readFileSync(new URL("../client/src/pages/Game.tsx", import.meta.url), "utf8");
+    const ai = readFileSync(new URL("../client/src/pages/AIGame.tsx", import.meta.url), "utf8");
     expect(controls).toContain("aria-pressed");
     expect(controls).toContain("BOARD_THEMES");
     expect(board).toContain("boardTheme");
     expect(offline).toContain('writePacingStorage(window.localStorage, "board:theme", boardTheme)');
     expect(controls).not.toContain("onclick");
     expect(controls).not.toContain("document.querySelector");
+    expect(floating).toContain("startDrag");
+    expect(floating).toContain("localStorage.setItem(STORAGE_KEY");
+    expect(floating).toContain("PIECE_STYLES");
+    expect(floating).toContain("BOARD_THEMES");
+    expect(online).toContain("ChessFloatingControls");
+    expect(ai).toContain("ChessFloatingControls");
   });
 
   it("includes supplied board palette classes and neon piece styling", () => {

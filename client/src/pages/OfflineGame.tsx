@@ -9,7 +9,7 @@ import { sounds } from "@/lib/sounds";
 import { getAIMove, OPPONENTS, resolveOpponentId, type OpponentId } from "../../../shared/aiEngine";
 import { readPacingStorage, writePacingStorage } from "../../../shared/storage";
 import { DEFAULT_PIECE_STYLE, type BoardThemeId, type PieceStyleId } from "../../../shared/pieceStyles";
-import ChessVisualControls from "@/components/ChessVisualControls";
+import ChessFloatingControls from "@/components/ChessFloatingControls";
 import { PACICHESS_LOGO, PACINGUY_PRODUCTIONS_LOGO } from "@/const";
 
  type PlayerColor = "white" | "black";
@@ -306,7 +306,7 @@ export default function OfflineGame() {
         <div className="game-stage">
           <div className="players-strip" aria-label="Players"><PlayerBadge color={playerColor} active={yourTurn} label="You" /><span className="versus">VS</span><PlayerBadge color={playerColor === "white" ? "black" : "white"} active={aiThinking} label={opponentProfile.name} /></div>
           <div className={`status-ribbon ${matchComplete ? "status-complete" : yourTurn ? "status-your-turn" : ""}`}><span className="status-orb" /><strong>{matchComplete ? result : aiThinking ? `${opponentProfile.name} is thinking…` : "Your turn"}</strong>{yourTurn && <span className="turn-tag">YOUR TURN</span>}</div>
-          <ChessVisualControls pieceStyle={pieceStyle} boardTheme={boardTheme} onPieceStyleChange={setPieceStyle} onBoardThemeChange={setBoardTheme} />
+          <ChessFloatingControls pieceStyle={pieceStyle} boardTheme={boardTheme} onPieceStyleChange={setPieceStyle} onBoardThemeChange={setBoardTheme} />
 
           <ChessBoard fen={fen} orientation={playerColor} selected={selected} onSquareClick={handleSquareClick} disabled={!yourTurn || aiThinking || matchComplete} pieceStyle={pieceStyle} boardTheme={boardTheme} />
 
