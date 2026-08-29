@@ -954,3 +954,10 @@
 - [x] Implement touch/mouse paddle tracking, wall and paddle collisions, AI tracking, first-to-seven scoring, reset, and start state.
 - [x] Integrate shared Sound On/Off and three-mode theme behavior with accessible responsive controls.
 - [x] Add regression coverage, run the full suite and production build, and visually verify desktop/mobile gameplay.
+
+## PacinHockey V2 Upgrade
+- [x] Add Player 1 versus AI and local two-player versus modes with multitouch paddle control.
+- [x] Add Rookie, Pro, and Mini MyMy difficulty tiers with scaled AI tracking behavior.
+- [x] Add Classic, Neon Grid, and Winter Classic board themes with persistent local preferences.
+- [x] Integrate the supplied PacinHockey logo into the hub card, setup modal, and result state.
+- [x] Add regression coverage, run the full suite and production build, and verify desktop/mobile gameplay.

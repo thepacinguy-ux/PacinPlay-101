@@ -2,7 +2,7 @@ import { Link, useLocation } from "wouter";
 import { useState } from "react";
 import { useTheme } from "@/contexts/ThemeContext";
 import { Zap, Swords, MapPin, Sparkles, Trophy, ArrowUpRight, Grid3X3, Radar, CircleDot, BookOpen, Volume2, VolumeX, Compass, Puzzle, Download, TrendingUp, Crown, Share2, Coins, Activity, HeartPulse, RefreshCw, Moon, Sun } from "lucide-react";
-import { PACINGAME_HUB_ART, PACICHESS_LOGO, PACINPOLY_HUB_ART, MYMY123_HUB_ART, PACINGRID_LOGO, PACINPERIMETER_LOGO, PACEPOINT_LOGO, PACINGLEICH_LOGO, PACIN_RIPOSTE_LOGO, PACINPONG_LOGO, PACINGROUNDS_LOGO, PACINLEAP_LOGO, PACIN_GROUNDS_ARBITRAGE_LOGO, PACIN_GROUNDS_CARIBBEAN_LOGO, PACINPRESIDENTS_LOGO, PACINPOKER_LOGO, PACINPATH_LOGO, PACINPATCH_LOGO, PACINPETS_LOGO, PACINPUZZLE_LOGO } from "@/const";
+import { PACINGAME_HUB_ART, PACICHESS_LOGO, PACINPOLY_HUB_ART, MYMY123_HUB_ART, PACINGRID_LOGO, PACINPERIMETER_LOGO, PACEPOINT_LOGO, PACINGLEICH_LOGO, PACIN_RIPOSTE_LOGO, PACINPONG_LOGO, PACINGROUNDS_LOGO, PACINLEAP_LOGO, PACIN_GROUNDS_ARBITRAGE_LOGO, PACIN_GROUNDS_CARIBBEAN_LOGO, PACINPRESIDENTS_LOGO, PACINPOKER_LOGO, PACINPATH_LOGO, PACINPATCH_LOGO, PACINPETS_LOGO, PACINPUZZLE_LOGO, PACINHOCKEY_LOGO } from "@/const";
 import ProductionCredit from "@/components/ProductionCredit";
 import UserProfileEditor from "@/components/UserProfileEditor";
 import LeaderboardModal from "@/components/LeaderboardModal";
@@ -167,7 +167,7 @@ export default function PacinGameHub() {
         </div>
 
         <div className="hub-card hockey-card"><span className="module-counter" aria-label="Module 19 of 19">19</span>
-          <div className="hub-card-art-wrap hub-card-art-wrap-hockey"><div className="hockey-card-art" aria-hidden="true">🏒</div><span className="card-tag">CANVAS PHYSICS</span></div>
+          <div className="hub-card-art-wrap hub-card-art-wrap-hockey"><img className="hockey-card-art" src={PACINHOCKEY_LOGO} alt="PacinHockey crossed hockey logo" /><span className="card-tag">CANVAS PHYSICS</span></div>
           <div className="hub-card-header"><span className="card-kicker">60FPS AIR HOCKEY</span><Activity size={24} color="#2563eb" /></div>
           <h2>PacinHockey</h2>
           <p>Drag the blue paddle, track the puck, and outpace a local AI opponent in a first-to-seven kinetic table.</p>

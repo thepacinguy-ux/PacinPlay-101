@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { constrainPlayer, createHockeyState, resetHockeyPuck, stepHockey } from "../client/src/game/pacinHockey";
+import { configureHockeyMatch, constrainPlayer, createHockeyState, resetHockeyPuck, stepHockey } from "../client/src/game/pacinHockey";
 
 describe("PacinHockey engine", () => {
   it("creates the supplied table geometry and first-to-seven defaults", () => {
@@ -11,6 +11,11 @@ describe("PacinHockey engine", () => {
     const state = createHockeyState(); constrainPlayer(state, -100, -100);
     expect(state.player.x).toBe(state.player.radius); expect(state.player.y).toBe(state.height / 2 + state.player.radius);
     constrainPlayer(state, 900, 900); expect(state.player.x).toBe(state.width - state.player.radius); expect(state.player.y).toBe(state.height - state.player.radius);
+  });
+  it("configures local versus play and Mini MyMy scaling without changing board geometry", () => {
+    const state = createHockeyState(); configureHockeyMatch(state, "local", "minimymy", "neon");
+    expect(state.mode).toBe("local"); expect(state.difficulty).toBe("minimymy"); expect(state.theme).toBe("neon"); expect(state.ai.speed).toBe(9.5);
+    state.running = true; state.puck.vy = -8; state.puck.vx = 3; const beforeX = state.ai.x; stepHockey(state); expect(state.ai.x).toBe(beforeX);
   });
   it("serves and scores safely, then declares the first player to seven winner", () => {
     const state = createHockeyState(); state.running = true; resetHockeyPuck(state, 1);

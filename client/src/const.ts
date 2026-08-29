@@ -97,3 +97,5 @@ export const PACINPETS_PIXEL_ROSTER = [
   { id: "cat-09", name: "Mochi Mouse", system: "MOCHI-09 // MOUSE.OS", role: "Curious scanner", image: "/manus-storage/93237_94d4d484.jpg", fallback: "🐭", tips: ["Explore care actions to raise mood."] },
   { id: "blob-10", name: "Aqua Blob", system: "AQUA-10 // BLOB.BIN", role: "Fluid navigator", image: "/manus-storage/93236_fc861deb.jpg", fallback: "💧", tips: ["Balanced care keeps the fluid core bright."] },
 ] as const;
+
+export const PACINHOCKEY_LOGO = "/manus-storage/pacinhockey-logo_1ca9f767.jpg";
