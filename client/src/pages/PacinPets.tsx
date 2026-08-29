@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { ArrowLeft, HeartPulse, Info, Mail, Sparkles, Volume2, VolumeX, Zap } from "lucide-react";
 import { useLocation } from "wouter";
 import ProductionCredit from "@/components/ProductionCredit";
@@ -45,11 +45,20 @@ export default function PacinPets() {
   const [selectedPetId, setSelectedPetId] = useState(() => localStorage.getItem("pacingame:pacinpets-profile") ?? PET_PROFILES[0].id);
   const [animation, setAnimation] = useState<PacinPetTrick | "idle">("idle");
   const [showTips, setShowTips] = useState(false);
+  const [petBarPosition, setPetBarPosition] = useState(() => { try { const raw = localStorage.getItem("pacingame:pacinpets-bar"); return raw ? JSON.parse(raw) as { x: number; y: number } : { x: 16, y: 118 }; } catch { return { x: 16, y: 118 }; } });
+  const [petBarDragging, setPetBarDragging] = useState(false);
+  const petBarRef = useRef<HTMLDivElement | null>(null);
+  const petBarDragRef = useRef<{ pointerId: number; startX: number; startY: number; originX: number; originY: number } | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const animationTimerRef = useRef<number | null>(null);
 
   useEffect(() => { localStorage.setItem("pacingame:pacinpets", JSON.stringify(pet)); }, [pet]);
   useEffect(() => { localStorage.setItem("pacingame:pacinpets-profile", selectedPetId); }, [selectedPetId]);
+  useEffect(() => { localStorage.setItem("pacingame:pacinpets-bar", JSON.stringify(petBarPosition)); }, [petBarPosition]);
+  useEffect(() => {
+    const clampBar = () => { const width = petBarRef.current?.offsetWidth ?? 340; const height = petBarRef.current?.offsetHeight ?? 58; setPetBarPosition((current) => ({ x: Math.max(8, Math.min(current.x, window.innerWidth - width - 8)), y: Math.max(70, Math.min(current.y, window.innerHeight - height - 12)) })); };
+    window.addEventListener("resize", clampBar); return () => window.removeEventListener("resize", clampBar);
+  }, []);
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => { const actionByKey: Record<string, PacinPetAction> = { f: "feed", p: "play", c: "clean", s: "heal" }; const action = actionByKey[event.key.toLowerCase()]; if (action && document.activeElement?.tagName !== "INPUT") performActionRef.current(action); };
     window.addEventListener("keydown", onKeyDown);
@@ -80,12 +89,17 @@ export default function PacinPets() {
   };
 
   const selectedPet = PET_PROFILES.find((profile) => profile.id === selectedPetId) ?? PET_PROFILES[0];
+  const petHunger = pet.stats.hunger ?? 90;
+  const petStink = pet.stats.stink ?? 0;
   const stageIndex = getStageIndex(pet, selectedPet.hasMega); const stage = STAGES[stageIndex];
   const nextStage = STAGES[Math.min(stageIndex + 1, STAGES.length - 1)];
   const condition = getPetCondition(pet.stats);
   const spriteImage = stageIndex === 0 ? selectedPet.eggImage : stageIndex <= 2 ? selectedPet.babyImage : stageIndex <= 4 ? selectedPet.juvenileImage : null;
   const adultImage = stageIndex >= 6 && selectedPet.hasMega && "megaImage" in selectedPet ? selectedPet.megaImage : selectedPet.image;
   const performAction = (action: PacinPetAction) => { setPet((current) => applyPacinPetAction(current, action)); playTone(action === "heal" ? 720 : action === "dream" ? 480 : 420, 0.11); };
+  const handlePetBarPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => { const bar = petBarRef.current; if (!bar) return; const rect = bar.getBoundingClientRect(); petBarDragRef.current = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, originX: rect.left, originY: rect.top }; event.currentTarget.setPointerCapture(event.pointerId); setPetBarDragging(true); };
+  const handlePetBarPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => { const drag = petBarDragRef.current; if (!drag || drag.pointerId !== event.pointerId) return; const width = petBarRef.current?.offsetWidth ?? 340; const height = petBarRef.current?.offsetHeight ?? 58; setPetBarPosition({ x: Math.max(8, Math.min(drag.originX + event.clientX - drag.startX, window.innerWidth - width - 8)), y: Math.max(70, Math.min(drag.originY + event.clientY - drag.startY, window.innerHeight - height - 12)) }); };
+  const handlePetBarPointerEnd = (event: ReactPointerEvent<HTMLDivElement>) => { if (petBarDragRef.current?.pointerId === event.pointerId) { petBarDragRef.current = null; setPetBarDragging(false); try { event.currentTarget.releasePointerCapture(event.pointerId); } catch { /* pointer already released */ } } };
   const resetPet = () => { setPet(createPacinPetState()); setSelectedPetId(PET_PROFILES[0].id); setAnimation("idle"); setShowTips(false); playTone(330, 0.12); };
   const performTrick = (trick: PacinPetTrick) => {
     setPet((current) => applyPacinPetTrick(current, trick)); setAnimation(trick); playTone(trick === "purge" ? 840 : 560, 0.14);
@@ -106,8 +120,10 @@ export default function PacinPets() {
         {showTips && <aside className="pacinpets-tip-box" role="status"><strong>{selectedPet.name} // FIELD TIPS</strong>{selectedPet.tips.map((tip) => <p key={tip}>{tip}</p>)}</aside>}
         <button type="button" className="pacinpets-sound" onClick={() => { const next = !muted; setMuted(next); localStorage.setItem("pacingame:sound", String(!next)); if (!next) playTone(520, 0.08); }} aria-label={muted ? "Enable PacinPets sound" : "Mute PacinPets sound"}>{muted ? <VolumeX size={16} /> : <Volume2 size={16} />}</button>
       </header>
-      <section className="pacinpets-hud"><div><h1>Protocol: PacinPets</h1><p>Digital companionship as an operational anchor.</p><div className="pacinpets-evo-label"><span>EVOLUTION CHAIN</span><b>{stage.name} · {Math.floor(pet.ageHours ?? 0)}h · Bond {pet.bond ?? 0}</b></div><p className="pacinpets-next-stage">NEXT: {stageIndex === STAGES.length - 1 ? "MYTHIC DESTINATION COMPLETE" : `${nextStage.name} at ${nextStage.hours}h + Bond ${nextStage.bond}`}</p><div className="pacinpets-evo-track" aria-label={`Evolution progress: ${stage.name}`}>{STAGES.map((item, index) => <span key={item.name} className={index <= stageIndex ? index >= 6 ? "filled mythic" : "filled" : ""} />)}</div></div><div className="pacinpets-stats"><span>HAPPY <b>{pet.stats.mood}%</b></span><span>HUNGER <b>{100 - pet.stats.energy}%</b></span><span>LVL <b>{pet.lvl ?? 1}</b></span><span>ENG <b>{pet.stats.energy}%</b></span><span>HYG <b>{pet.stats.hygiene}%</b></span><span>HP <b>{pet.stats.health}%</b></span><span>XP <b>{pet.xp ?? 0}</b></span><span>$KC <b>{pet.stats.capital}</b></span></div></section>
+      <section className="pacinpets-hud"><div><h1>Protocol: PacinPets</h1><p>Digital companionship as an operational anchor.</p><div className="pacinpets-evo-label"><span>EVOLUTION CHAIN</span><b>{stage.name} · {Math.floor(pet.ageHours ?? 0)}h · Bond {pet.bond ?? 0}</b></div><p className="pacinpets-next-stage">NEXT: {stageIndex === STAGES.length - 1 ? "MYTHIC DESTINATION COMPLETE" : `${nextStage.name} at ${nextStage.hours}h + Bond ${nextStage.bond}`}</p><div className="pacinpets-evo-track" aria-label={`Evolution progress: ${stage.name}`}>{STAGES.map((item, index) => <span key={item.name} className={index <= stageIndex ? index >= 6 ? "filled mythic" : "filled" : ""} />)}</div></div><div className="pacinpets-stats"><span>HAPPY <b>{pet.stats.mood}%</b></span><span>HUNGER <b>{petHunger}%</b></span><span>STINK <b>{petStink}%</b></span><span>LVL <b>{pet.lvl ?? 1}</b></span><span>ENG <b>{pet.stats.energy}%</b></span><span>HYG <b>{pet.stats.hygiene}%</b></span><span>HP <b>{pet.stats.health}%</b></span><span>XP <b>{pet.xp ?? 0}</b></span><span>$KC <b>{pet.stats.capital}</b></span></div></section>
       <section className="pacinpets-selector" aria-label="Choose your PacinPets companion"><div className="pacinpets-selector-heading"><span>SELECT COMPANION AVATAR — EGG ONLY</span><small>{stageIndex === 0 ? "First stage only · destination earned through care" : `Active companion locked · ${stage.name} destination in progress`}</small></div><div className="pacinpets-roster">{PET_PROFILES.map((profile) => { const locked = stageIndex > 0 && selectedPet.id !== profile.id; return <button key={profile.id} type="button" disabled={locked} className={`${selectedPet.id === profile.id ? "selected" : ""}${locked ? " locked" : ""}`} onClick={() => { if (locked) return; setSelectedPetId(profile.id); setPet((current) => ({ ...current, chat: `${profile.name} companion online.`, log: [`> ${profile.name.toUpperCase()} EGG SELECTED.`, ...current.log].slice(0, 8) })); playTone(560); }} aria-label={`Choose ${profile.name}, ${profile.role}${locked ? ", locked until reset" : ", available egg"}`}><img src={profile.eggImage} alt="" /><span>{profile.name}</span><small>{locked ? "LOCKED · RESET TO CHOOSE" : profile.role}</small></button>; })}</div></section>
+      <div ref={petBarRef} className={`pacinpets-float-bar${petBarDragging ? " is-dragging" : ""}`} style={{ left: petBarPosition.x, top: petBarPosition.y }} aria-label="Movable PacinPets quick controls"><div className="pacinpets-float-grip" onPointerDown={handlePetBarPointerDown} onPointerMove={handlePetBarPointerMove} onPointerUp={handlePetBarPointerEnd} onPointerCancel={handlePetBarPointerEnd} role="button" tabIndex={0} title="Drag quick controls" aria-label="Move PacinPets quick controls">MOVE</div>{PET_PROFILES.slice(0, 4).map((profile) => <button key={profile.id} type="button" className={selectedPet.id === profile.id ? "active" : ""} onClick={() => { if (stageIndex > 0 && selectedPet.id !== profile.id) return; setSelectedPetId(profile.id); setPet((current) => ({ ...current, chat: `${profile.name} companion online.`, log: [`> ${profile.name.toUpperCase()} PROFILE SELECTED.`, ...current.log].slice(0, 8) })); playTone(560); }} aria-label={`Select ${profile.name}`}><img src={profile.eggImage} alt="" /><span>{profile.name}</span></button>)}<button type="button" className="pacinpets-float-close" onClick={(event) => { event.currentTarget.closest(".pacinpets-float-bar")?.classList.add("is-collapsed"); }} aria-label="Collapse quick controls">−</button></div>
+      <section className="pacinpets-care-metrics" aria-label="Companion care metrics">{([['health','Health','❤️'],['hygiene','Hygiene','🧼'],['hunger','Hunger','🍖'],['energy','Energy','⚡'],['mood','Mood','😊'],['stink','Stink','💩']] as const).map(([key, label, icon]) => { const value = key === 'hunger' ? petHunger : key === 'stink' ? petStink : pet.stats[key]; return <div className="pacinpets-care-metric" key={key}><div><span>{icon} {label}</span><b>{value}%</b></div><progress max="100" value={value} /></div>; })}</section>
       <section className="pacinpets-arena" aria-label="PacinPets companion arena">
         <div className={`pacinpets-pet-container condition-${condition.key}`}>
           <div className="pacinpets-chat" role="status">{pet.chat}</div>
@@ -118,10 +134,8 @@ export default function PacinPets() {
           <p className="pacinpets-theme"><Sparkles size={14} /> Signature: {pet.theme}</p>
         </div>
       </section>
-      <section className="pacinpets-controls" aria-label="Eight companion care interactions">
-        {PacinPetActions.map((item, index) => <button key={item.key} type="button" className="pacinpets-action" style={{ borderColor: ACTION_COLORS[item.color], color: ACTION_COLORS[item.color] }} onClick={() => performAction(item.key)}><b>{index + 1}.</b> {item.label}</button>)}
-      </section>
-      <section className="pacinpets-tricks" aria-label="Companion tricks"><h2>Four kinetic tricks</h2><div>{PacinPetTricks.map((item) => <button key={item.key} type="button" className="pacinpets-trick" onClick={() => performTrick(item.key)}><Zap size={14} /> {item.label}</button>)}</div></section>
+      <section className="pacinpets-controls" aria-label="Eight companion care interactions · maintenance and play"><div className="pacinpets-action-group"><h2>MAINTENANCE // CARE</h2>{PacinPetActions.map((item, index) => <button key={item.key} type="button" className="pacinpets-action" style={{ borderColor: ACTION_COLORS[item.color], color: ACTION_COLORS[item.color] }} onClick={() => performAction(item.key)}><b>{index + 1}.</b> {item.label}</button>)}</div><div className="pacinpets-action-group"><h2>PLAY // SUPPLIED TRICKS</h2>{PacinPetTricks.filter((item) => item.category === "supplied").map((item) => <button key={item.key} type="button" className="pacinpets-action pacinpets-trick-action" onClick={() => performTrick(item.key)}><Zap size={14} /> {item.label}</button>)}</div></section>
+      <section className="pacinpets-tricks" aria-label="Core companion tricks"><h2>Core kinetic tricks</h2><div>{PacinPetTricks.filter((item) => item.category === "core").map((item) => <button key={item.key} type="button" className="pacinpets-trick" onClick={() => performTrick(item.key)}><Zap size={14} /> {item.label}</button>)}</div><div className="pacinpets-presets"><button type="button" onClick={() => { setPet((current) => ({ ...current, stats: { ...current.stats, health: 15 } })); playTone(300); }}>🤒 Sick</button><button type="button" onClick={() => { setPet((current) => ({ ...current, stats: { ...current.stats, hygiene: 10, stink: 90 } })); playTone(300); }}>💩 Dirty</button><button type="button" onClick={() => { setPet((current) => ({ ...current, stats: { ...current.stats, health: 100, hygiene: 100, hunger: 100, energy: 100, mood: 100, stink: 0 } })); playTone(720); }}>✨ Heal All</button></div></section>
       <section className="pacinpets-log"><div className="pacinpets-log-title"><HeartPulse size={14} /> SYSTEM LOG</div>{pet.log.map((entry, index) => <div key={`${entry}-${index}`}>{entry}</div>)}</section>
       <p className="pacinpets-note">Offline local companion. Care interactions are a playful wellness-adjacent routine, not medical treatment.</p>
       <ProductionCredit />

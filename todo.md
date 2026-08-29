@@ -977,3 +977,9 @@
 - [x] Apply the supplied PacinHockey branding to the hockey route and relevant PacinGame launch surfaces.
 - [x] Integrate compatible supplied code behavior without reintroducing inline handlers or replacing existing React gameplay.
 - [x] Add focused regression coverage and validate the full app, production build, and responsive hockey presentation.
+
+## Supplied PacinPets Care Game Integration
+- [x] Add the supplied health, hygiene, hunger, energy, mood, and stink care metrics to the React PacinPets experience.
+- [x] Add play tricks, maintenance actions, presets, random metrics, floating pet selector, and action feedback without replacing the existing evolution roster.
+- [x] Preserve React-owned image evolution, theme, sound, persistence, offline behavior, accessibility, and reduced-motion handling.
+- [x] Add focused regression coverage and validate mobile presentation, TypeScript, and production build.
