@@ -948,3 +948,9 @@
 - [x] Add a reusable sound control to the app shell and ensure module-local audio respects the shared mute state.
 - [x] Wire all PacingChess surfaces and preserve existing module-specific audio controls and offline behavior.
 - [x] Add regression coverage, run the full suite and production build, and verify responsive sound controls.
+
+## PacinHockey Canvas Module
+- [x] Add an offline PacinHockey route using a lifecycle-safe HTML5 canvas physics loop.
+- [x] Implement touch/mouse paddle tracking, wall and paddle collisions, AI tracking, first-to-seven scoring, reset, and start state.
+- [x] Integrate shared Sound On/Off and three-mode theme behavior with accessible responsive controls.
+- [x] Add regression coverage, run the full suite and production build, and visually verify desktop/mobile gameplay.

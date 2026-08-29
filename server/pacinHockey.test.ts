@@ -1,0 +1,21 @@
+import { describe, expect, it } from "vitest";
+import { constrainPlayer, createHockeyState, resetHockeyPuck, stepHockey } from "../client/src/game/pacinHockey";
+
+describe("PacinHockey engine", () => {
+  it("creates the supplied table geometry and first-to-seven defaults", () => {
+    const state = createHockeyState();
+    expect(state.width).toBe(400); expect(state.height).toBe(800); expect(state.goalWidth).toBe(120);
+    expect(state.score).toEqual({ player: 0, ai: 0 }); expect(state.winner).toBeNull();
+  });
+  it("keeps the operator paddle in the lower half and inside walls", () => {
+    const state = createHockeyState(); constrainPlayer(state, -100, -100);
+    expect(state.player.x).toBe(state.player.radius); expect(state.player.y).toBe(state.height / 2 + state.player.radius);
+    constrainPlayer(state, 900, 900); expect(state.player.x).toBe(state.width - state.player.radius); expect(state.player.y).toBe(state.height - state.player.radius);
+  });
+  it("serves and scores safely, then declares the first player to seven winner", () => {
+    const state = createHockeyState(); state.running = true; resetHockeyPuck(state, 1);
+    expect(state.puck.y).toBe(state.height / 2); expect(state.puck.vy).toBe(5);
+    state.score.player = 6; state.puck.x = state.width / 2; state.puck.y = state.puck.radius - 1; state.puck.vy = -5;
+    const result = stepHockey(state); expect(result.goal).toBe("player"); expect(state.score.player).toBe(7); expect(state.winner).toBe("player"); expect(state.running).toBe(false);
+  });
+});

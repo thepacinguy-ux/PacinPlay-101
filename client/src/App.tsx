@@ -26,6 +26,7 @@ import KineticProgressReport from "./pages/KineticProgressReport";
 import PacinPath from "./pages/PacinPath";
 import PacinPatch from "./pages/PacinPatch";
 import PacinGroundsCaribbean from "./pages/PacinGroundsCaribbean";
+import PacinHockey from "./pages/PacinHockey";
 import PacinPets from "./pages/PacinPets";
 import PacinPuzzle from "./pages/PacinPuzzle";
 import ThemeDock from "./components/ThemeDock";
@@ -59,6 +60,7 @@ function Router() {
       <Route path={"/path"} component={PacinPath} />
       <Route path={"/patch"} component={PacinPatch} />
       <Route path={"/caribbean"} component={PacinGroundsCaribbean} />
+      <Route path={"/hockey"} component={PacinHockey} />
       <Route path={"/pets"} component={PacinPets} />
       <Route path={"/puzzle"} component={PacinPuzzle} />
       <Route path={"/404"} component={NotFound} />

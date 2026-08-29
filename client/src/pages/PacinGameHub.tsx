@@ -166,6 +166,14 @@ export default function PacinGameHub() {
           </button>
         </div>
 
+        <div className="hub-card hockey-card"><span className="module-counter" aria-label="Module 19 of 19">19</span>
+          <div className="hub-card-art-wrap hub-card-art-wrap-hockey"><div className="hockey-card-art" aria-hidden="true">🏒</div><span className="card-tag">CANVAS PHYSICS</span></div>
+          <div className="hub-card-header"><span className="card-kicker">60FPS AIR HOCKEY</span><Activity size={24} color="#2563eb" /></div>
+          <h2>PacinHockey</h2>
+          <p>Drag the blue paddle, track the puck, and outpace a local AI opponent in a first-to-seven kinetic table.</p>
+          <button type="button" className="hub-launch-btn hockey-btn" onClick={() => navigate("/hockey")}><Activity size={18} /> Launch PacinHockey <ArrowUpRight size={18} /></button>
+        </div>
+
         <div className="hub-card toronto-card"><span className="module-counter" aria-label="Module 11 of 18">11</span>
           <div className="hub-card-art-wrap hub-card-art-wrap-poly">
             <img className="hub-card-art" src={PACINPOLY_HUB_ART} alt="PacinPoly geometric orange mascot" />
