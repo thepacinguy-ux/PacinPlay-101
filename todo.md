@@ -936,3 +936,9 @@
 - [x] Add Jamaica, Canada, Guyana, Portugal, Antigua, Scotland, Nigeria, Brazil, Ghana, USA, Steel Deck, Concrete, and Glass Lab board themes alongside existing choices.
 - [x] Preserve local preference persistence, legal move indicators, board orientation, promotion, touch controls, and offline play.
 - [x] Add regression coverage, run the full suite and production build, and verify responsive visual selectors and board palettes.
+
+## PacingChess Clean Appearance Controls
+- [x] Group piece choices into Recommended and Industrial & Modern sections with concise descriptions and active states.
+- [x] Group board choices into Classic, Industrial, and Country Flag sections with scroll-safe responsive controls.
+- [x] Preserve React-owned state, local preference persistence, legal chess rendering, and all existing visual options.
+- [x] Add regression coverage, run the full suite and production build, and verify the grouped controls responsively.

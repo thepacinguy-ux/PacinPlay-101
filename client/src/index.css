@@ -2037,3 +2037,40 @@ body.theme-optimal { --pet-bg: #f5f1e8; }
 .board-piece.style-marble .piece-art { filter: drop-shadow(0 2px 2px rgba(0,0,0,.25)); }
 .board-piece.style-wood3 .piece-art { filter: sepia(.16) drop-shadow(0 2px 2px rgba(0,0,0,.35)); }
 .board-piece.style-wire .piece-art { filter: drop-shadow(0 0 3px #0e7490); }
+
+/* Clean grouped PacingChess appearance controls */
+.clean-chess-controls { display: grid; gap: .65rem; }
+.visual-control-heading { display:flex; align-items:baseline; justify-content:space-between; gap:.6rem; border-bottom:2px solid currentColor; padding-bottom:.45rem; }
+.visual-control-heading strong { font: .85rem "Archivo Black", sans-serif; text-transform:uppercase; }
+.visual-control-heading span { font-size:.6rem; opacity:.72; }
+.visual-control-label { color:#ff6600; font: .68rem "Archivo Black", sans-serif; letter-spacing:.08em; text-transform:uppercase; margin-top:.15rem; }
+.visual-control-category { background: color-mix(in srgb, var(--card) 88%, transparent); border:2px solid currentColor; border-radius:14px; padding:.65rem; }
+.visual-control-category-title { display:flex; align-items:center; justify-content:space-between; gap:.5rem; margin-bottom:.5rem; font-weight:900; font-size:.66rem; text-transform:uppercase; }
+.visual-control-category-title small { font-size:.56rem; opacity:.66; font-weight:700; text-transform:none; }
+.clean-style-grid, .clean-board-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.45rem; }
+.clean-board-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.clean-style-btn { min-width:0; min-height:3.1rem; display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:.18rem; border:2px solid currentColor; border-radius:12px; padding:.5rem .55rem; background:var(--background); color:var(--foreground); text-align:left; box-shadow:2px 2px 0 color-mix(in srgb, currentColor 55%, transparent); transition:transform 150ms ease, background 150ms ease, color 150ms ease; }
+.clean-style-btn:hover { transform:translateY(-1px); }
+.clean-style-btn.is-active { background:#ff6600; color:#000; box-shadow:3px 3px 0 #000; }
+.style-btn-name { font-weight:900; font-size:.68rem; line-height:1.05; }
+.clean-style-btn small { font-size:.54rem; line-height:1.15; opacity:.72; }
+.clean-style-btn.is-active small { opacity:.85; }
+.theme-swatch { width:100%; height:.45rem; border-radius:99px; background:linear-gradient(90deg,#f0d9b5 50%,#b58863 50%); border:1px solid currentColor; }
+.theme-futuristic .theme-swatch { background:linear-gradient(90deg,#fff 50%,#0ea5e9 50%); }
+.theme-optimal .theme-swatch { background:linear-gradient(90deg,#fdfbf0 50%,#cbbda5 50%); }
+.theme-dark .theme-swatch { background:linear-gradient(90deg,#334155 50%,#020617 50%); }
+.theme-steel .theme-swatch { background:linear-gradient(90deg,#9ca3af 50%,#ff6a00 50%); }
+.theme-concrete .theme-swatch { background:linear-gradient(90deg,#e5e7eb 50%,#9ca3af 50%); }
+.theme-glass .theme-swatch { background:linear-gradient(90deg,#fff 50%,#0f172a 50%); }
+.theme-jam .theme-swatch { background:linear-gradient(90deg,#009b3a 50%,#000 50%); }
+.theme-can .theme-swatch { background:linear-gradient(90deg,#fff 50%,#f00 50%); }
+.theme-guy .theme-swatch { background:linear-gradient(90deg,#009e49 50%,#fed100 50%); }
+.theme-por .theme-swatch { background:linear-gradient(90deg,#060 50%,#f00 50%); }
+.theme-ant .theme-swatch { background:linear-gradient(90deg,#ce1126 50%,#1e4d9b 50%); }
+.theme-sco .theme-swatch { background:linear-gradient(90deg,#005eb8 50%,#fff 50%); }
+.theme-nig .theme-swatch { background:linear-gradient(90deg,#008751 50%,#fff 50%); }
+.theme-bra .theme-swatch { background:linear-gradient(90deg,#009739 50%,#fedf00 50%); }
+.theme-gha .theme-swatch { background:linear-gradient(90deg,#ce1126 50%,#fcd116 50%); }
+.theme-usa .theme-swatch { background:linear-gradient(90deg,#fff 50%,#b22234 50%); }
+@media (max-width:640px) { .clean-board-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .visual-control-heading { align-items:flex-start; flex-direction:column; gap:.15rem; } }
+@media (prefers-reduced-motion: reduce) { .clean-style-btn { transition:none; } .clean-style-btn:hover { transform:none; } }
