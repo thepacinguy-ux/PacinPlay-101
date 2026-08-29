@@ -961,3 +961,8 @@
 - [x] Add Classic, Neon Grid, and Winter Classic board themes with persistent local preferences.
 - [x] Integrate the supplied PacinHockey logo into the hub card, setup modal, and result state.
 - [x] Add regression coverage, run the full suite and production build, and verify desktop/mobile gameplay.
+
+## PacinHockey Floating Operator Controls
+- [x] Make Bright, Dark, Optimal, and Sound On/Off options a movable floating dock during hockey play.
+- [x] Keep the dock clear of the scoreboard, canvas controls, and system safe areas across mobile and desktop layouts.
+- [x] Add focused tests and verify that dragging controls does not interfere with paddle input or game state.

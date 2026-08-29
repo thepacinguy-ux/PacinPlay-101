@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, RotateCcw, Settings2, Volume2, VolumeX } from "lucide-react";
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { ArrowLeft, GripVertical, Moon, RotateCcw, Settings2, Sparkles, Sun, Volume2, VolumeX } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLocation } from "wouter";
 import { useSound } from "@/contexts/SoundContext";
+import { useTheme, type Theme } from "@/contexts/ThemeContext";
 import { sounds } from "@/lib/sounds";
 import { PACINHOCKEY_LOGO } from "@/const";
 import {
@@ -16,6 +17,12 @@ import {
   type HockeyState,
   type HockeyThemeId,
 } from "@/game/pacinHockey";
+import {
+  clampHockeyDockPosition,
+  getDefaultHockeyDockPosition,
+  HOCKEY_DOCK_STORAGE_KEY,
+  type DockPosition,
+} from "@/game/pacinHockeyControls";
 
 const THEME_COLORS: Record<HockeyThemeId, { bg: string; line: string; puck: string; topGoal: string; bottomGoal: string; topPaddle: string; bottomPaddle: string }> = {
   classic: { bg: "#e2e8f0", line: "#94a3b8", puck: "#fbbf24", topGoal: "#f87171", bottomGoal: "#38bdf8", topPaddle: "#f87171", bottomPaddle: "#38bdf8" },
@@ -24,6 +31,22 @@ const THEME_COLORS: Record<HockeyThemeId, { bg: string; line: string; puck: stri
 };
 
 const DIFFICULTY_LABELS: Record<HockeyDifficulty, string> = { rookie: "Rookie", pro: "Pro", minimymy: "Mini MyMy" };
+
+function readHockeyDockPosition(): DockPosition {
+  const fallback = { x: 16, y: 96 };
+  if (typeof window === "undefined") return fallback;
+  try {
+    const raw = JSON.parse(localStorage.getItem(HOCKEY_DOCK_STORAGE_KEY) ?? "null");
+    if (typeof raw?.x === "number" && typeof raw?.y === "number") return clampHockeyDockPosition({ x: raw.x, y: raw.y }, { width: window.innerWidth, height: window.innerHeight });
+  } catch { /* offline storage can be unavailable */ }
+  return getDefaultHockeyDockPosition({ width: window.innerWidth, height: window.innerHeight });
+}
+
+const HOCKEY_THEME_OPTIONS: ReadonlyArray<{ id: Theme; label: string; icon: typeof Moon }> = [
+  { id: "light", label: "Bright", icon: Sun },
+  { id: "dark", label: "Dark", icon: Moon },
+  { id: "optimal", label: "Optimal", icon: Sparkles },
+];
 
 function readHockeyPreferences(): { mode: HockeyMode; difficulty: HockeyDifficulty; theme: HockeyThemeId } {
   if (typeof window === "undefined") return { mode: "ai", difficulty: "rookie", theme: "classic" };
@@ -64,13 +87,55 @@ export default function PacinHockey() {
   const stateRef = useRef<HockeyState>(createHockeyState());
   const frameRef = useRef<number | null>(null);
   const pointerSidesRef = useRef(new Map<number, "top" | "bottom">());
+  const dockRef = useRef<HTMLDivElement>(null);
+  const dockDragRef = useRef<{ pointerId: number; offsetX: number; offsetY: number } | null>(null);
   const { soundEnabled, toggleSound } = useSound();
+  const { theme, setTheme } = useTheme();
   const [preferences, setPreferences] = useState(readHockeyPreferences);
+  const [dockPosition, setDockPosition] = useState(readHockeyDockPosition);
+  const [dockDragging, setDockDragging] = useState(false);
   const [started, setStarted] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(true);
   const [score, setScore] = useState({ ai: 0, player: 0 });
   const [winner, setWinner] = useState<"player" | "ai" | null>(null);
   const [lastEvent, setLastEvent] = useState("Ready for serve");
+
+  useEffect(() => {
+    const keepDockVisible = () => setDockPosition(current => clampHockeyDockPosition(current, { width: window.innerWidth, height: window.innerHeight }));
+    window.addEventListener("resize", keepDockVisible);
+    return () => window.removeEventListener("resize", keepDockVisible);
+  }, []);
+
+  const persistDockPosition = (next: DockPosition) => {
+    const safePosition = clampHockeyDockPosition(next, { width: window.innerWidth, height: window.innerHeight });
+    setDockPosition(safePosition);
+    try { localStorage.setItem(HOCKEY_DOCK_STORAGE_KEY, JSON.stringify(safePosition)); } catch { /* offline storage can be unavailable */ }
+  };
+
+  const handleDockPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const dock = dockRef.current;
+    if (!dock) return;
+    event.preventDefault();
+    dock.setPointerCapture?.(event.pointerId);
+    const rect = dock.getBoundingClientRect();
+    dockDragRef.current = { pointerId: event.pointerId, offsetX: event.clientX - rect.left, offsetY: event.clientY - rect.top };
+    setDockDragging(true);
+  };
+
+  const handleDockPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = dockDragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    event.preventDefault();
+    persistDockPosition({ x: event.clientX - drag.offsetX, y: event.clientY - drag.offsetY });
+  };
+
+  const handleDockPointerEnd = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = dockDragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    dockRef.current?.releasePointerCapture?.(event.pointerId);
+    dockDragRef.current = null;
+    setDockDragging(false);
+  };
 
   const persistPreferences = (next: typeof preferences) => {
     setPreferences(next);
@@ -134,6 +199,45 @@ export default function PacinHockey() {
       <section className="hockey-scoreboard" aria-live="polite"><div className="hockey-score hockey-score-ai">{topLabel} <b>{score.ai}</b></div><div className="hockey-score-divider">FIRST TO 7</div><div className="hockey-score hockey-score-player">PLAYER 1 <b>{score.player}</b></div></section>
       <p className="hockey-status">{lastEvent}</p>
       <section className="hockey-game-container"><canvas ref={canvasRef} width={400} height={800} aria-label={preferences.mode === "local" ? "Air hockey table. Drag in the lower half for Player 1 and upper half for Player 2." : "Air hockey table. Drag the blue paddle in the lower half."} /></section>
+      {started && !settingsOpen && !winner ? <div
+        ref={dockRef}
+        className={`hockey-operator-dock${dockDragging ? " is-dragging" : ""}`}
+        style={{ left: `${dockPosition.x}px`, top: `${dockPosition.y}px` }}
+        aria-label="Movable PacinHockey operator controls"
+      >
+        <div
+          className="hockey-dock-grip"
+          role="button"
+          tabIndex={0}
+          title="Drag to move controls"
+          aria-label="Drag to move the operator controls"
+          onPointerDown={handleDockPointerDown}
+          onPointerMove={handleDockPointerMove}
+          onPointerUp={handleDockPointerEnd}
+          onPointerCancel={handleDockPointerEnd}
+          onKeyDown={(event) => {
+            if (event.key === "ArrowLeft") persistDockPosition({ x: dockPosition.x - 16, y: dockPosition.y });
+            if (event.key === "ArrowRight") persistDockPosition({ x: dockPosition.x + 16, y: dockPosition.y });
+            if (event.key === "ArrowUp") persistDockPosition({ x: dockPosition.x, y: dockPosition.y - 16 });
+            if (event.key === "ArrowDown") persistDockPosition({ x: dockPosition.x, y: dockPosition.y + 16 });
+          }}
+        >
+          <GripVertical size={15} aria-hidden="true" />
+          <span>MOVE</span>
+        </div>
+        <div className="hockey-dock-themes" aria-label="Screen theme">
+          {HOCKEY_THEME_OPTIONS.map(({ id, label, icon: Icon }) => (
+            <button key={id} type="button" className={theme === id ? "is-active" : ""} onClick={() => setTheme?.(id)} aria-pressed={theme === id} title={`Use ${label.toLowerCase()} screen`}>
+              <Icon size={14} aria-hidden="true" />
+              <span>{label}</span>
+            </button>
+          ))}
+        </div>
+        <button type="button" className="hockey-dock-sound" onClick={toggleSound} aria-pressed={soundEnabled} title={soundEnabled ? "Turn sound off" : "Turn sound on"}>
+          {soundEnabled ? <Volume2 size={15} aria-hidden="true" /> : <VolumeX size={15} aria-hidden="true" />}
+          <span>{soundEnabled ? "Sound On" : "Sound Off"}</span>
+        </button>
+      </div> : null}
       {settingsOpen ? <div className="hockey-modal-overlay"><div className="hockey-modal-box"><img className="hockey-logo" src={PACINHOCKEY_LOGO} alt="PacinHockey crossed-hockey logo" /><div className="hockey-kicker">CANVAS PHYSICS · 60 FPS</div><h1>{started ? "MATCH SETTINGS" : "PacinHockey V2"}</h1><p>{preferences.mode === "local" ? "Two Operators can command both paddles at once." : "Track the puck, protect the lower goal, and outpace the AI."}</p><label className="hockey-form-label" htmlFor="hockey-mode">Game mode</label><select id="hockey-mode" className="hockey-select" value={preferences.mode} onChange={(event) => persistPreferences({ ...preferences, mode: event.target.value as HockeyMode })}><option value="ai">Player 1 vs AI</option><option value="local">Local 2-player versus</option></select>{preferences.mode === "ai" ? <><label className="hockey-form-label" htmlFor="hockey-ai">AI opponent tier</label><select id="hockey-ai" className="hockey-select" value={preferences.difficulty} onChange={(event) => persistPreferences({ ...preferences, difficulty: event.target.value as HockeyDifficulty })}><option value="rookie">Rookie · standard training</option><option value="pro">Pro · tactical tracking</option><option value="minimymy">Mini MyMy · lethal vectoring</option></select></> : null}<label className="hockey-form-label" htmlFor="hockey-theme">Board theme</label><select id="hockey-theme" className="hockey-select" value={preferences.theme} onChange={(event) => persistPreferences({ ...preferences, theme: event.target.value as HockeyThemeId })}><option value="classic">Classic Tourney</option><option value="neon">Neon Grid</option><option value="ice">Winter Classic</option></select><Button className="hockey-start-button" onClick={startMatch}>{started ? "SAVE & RESUME" : "INITIALIZE MATCH"}</Button></div></div> : null}
       {winner ? <div className="hockey-modal-overlay"><div className="hockey-modal-box"><img className="hockey-logo hockey-logo-result" src={PACINHOCKEY_LOGO} alt="" aria-hidden="true" /><div className="hockey-kicker">MATCH COMPLETE</div><h1>{winner === "player" ? "PLAYER 1 WINS" : `${preferences.mode === "local" ? "PLAYER 2" : "AI"} WINS`}</h1><p>{winner === "player" ? "Excellent kinetic control. The grid is secured." : "Reset, re-center, and run the next counter-strike."}</p><Button className="hockey-start-button" onClick={startMatch}>PLAY AGAIN</Button></div></div> : null}
     </main>

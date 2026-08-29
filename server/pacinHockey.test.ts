@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { configureHockeyMatch, constrainPlayer, createHockeyState, resetHockeyPuck, stepHockey } from "../client/src/game/pacinHockey";
+import { clampHockeyDockPosition, getDefaultHockeyDockPosition } from "../client/src/game/pacinHockeyControls";
 
 describe("PacinHockey engine", () => {
   it("creates the supplied table geometry and first-to-seven defaults", () => {
@@ -22,5 +23,11 @@ describe("PacinHockey engine", () => {
     expect(state.puck.y).toBe(state.height / 2); expect(state.puck.vy).toBe(5);
     state.score.player = 6; state.puck.x = state.width / 2; state.puck.y = state.puck.radius - 1; state.puck.vy = -5;
     const result = stepHockey(state); expect(result.goal).toBe("player"); expect(state.score.player).toBe(7); expect(state.winner).toBe("player"); expect(state.running).toBe(false);
+  });
+  it("keeps the operator dock reachable and starts it near the upper-right safe area", () => {
+    const viewport = { width: 390, height: 844 };
+    expect(getDefaultHockeyDockPosition(viewport)).toEqual({ x: 104, y: 132 });
+    expect(clampHockeyDockPosition({ x: -200, y: 9999 }, viewport)).toEqual({ x: 8, y: 778 });
+    expect(clampHockeyDockPosition({ x: 9999, y: -40 }, viewport)).toEqual({ x: 112, y: 8 });
   });
 });

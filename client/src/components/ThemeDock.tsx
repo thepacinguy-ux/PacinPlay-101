@@ -11,7 +11,7 @@ const MODES: ReadonlyArray<{ id: Theme; label: string; icon: typeof Moon; title:
 export default function ThemeDock() {
   const [location] = useLocation();
   const { theme, setTheme } = useTheme();
-  if (location === "/") return null;
+  if (location === "/" || location === "/hockey") return null;
 
   return (
     <nav id="themeDock" className="theme-dock" aria-label="Background theme">
