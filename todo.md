@@ -1018,3 +1018,9 @@
 - [x] Add a hard-reset puck action with countdown recovery and a tap-to-move floater fallback.
 - [x] Preserve canvas gameplay, existing draggable controls, sound/theme preferences, touch input, and offline behavior.
 - [x] Add focused regression coverage, validate desktop/mobile hockey, and save the updated checkpoint.
+
+## Standalone PacinGame HTML Export
+- [x] Inventory the complete hub route/module list and available managed visual assets.
+- [x] Generate a self-contained HTML hub with embedded asset data URIs and no project-relative asset dependencies.
+- [x] Preserve the hub’s module navigation, theme controls, sound preference surface, offline/install guidance, and core standalone interactions within export limits.
+- [x] Validate local opening, embedded asset references, and packaged download files.
