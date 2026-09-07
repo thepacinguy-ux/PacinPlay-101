@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyGroundsMove, decodeGrounds, encodeGrounds, getGroundsAIMove, getGroundsMoves, getGroundsWinner, GROUNDS_AI_PROFILES, initializeGrounds, nextGroundsPlayer, type GroundsBoard } from "@shared/pacinGrounds";
+import { applyGroundsMove, decodeGrounds, encodeGrounds, getGroundsAIMove, getGroundsContinuationMoves, getGroundsMoves, getGroundsWinner, GROUNDS_AI_PROFILES, initializeGrounds, nextGroundsPlayer, type GroundsBoard } from "@shared/pacinGrounds";
 import { PROFILE_AVATARS, getUserAvatar } from "@shared/userProfile";
 import { readFileSync } from "node:fs";
 
@@ -21,6 +21,17 @@ describe("PacinGrounds leap engine", () => {
     const moves = getGroundsMoves(board, 1);
     expect(moves).toHaveLength(2);
     expect(moves).toContainEqual({ from: [5, 0], to: [3, 2], capture: [4, 1] });
+  });
+
+  it("requires a second capture when a double jump is available", () => {
+    const board = emptyBoard();
+    board[5][0] = 1;
+    board[4][1] = 2;
+    board[2][3] = 2;
+    const first = getGroundsMoves(board, 1).find((move) => move.from[0] === 5 && move.from[1] === 0);
+    expect(first).toEqual({ from: [5, 0], to: [3, 2], capture: [4, 1] });
+    const afterFirst = applyGroundsMove(board, first!);
+    expect(getGroundsContinuationMoves(afterFirst, 1, [3, 2])).toContainEqual({ from: [3, 2], to: [1, 4], capture: [2, 3] });
   });
 
   it("promotes an operator to a sovereign on the far baseline", () => {
@@ -66,6 +77,8 @@ describe("PacinGrounds leap engine", () => {
     expect(page).toContain("startNextLevel");
     expect(page).toContain("readUnifiedKc");
     expect(page).toContain("applyUnifiedKcDelta");
+    expect(page).toContain("DOUBLE JUMP REQUIRED");
+    expect(page).toContain("repeated three times");
     expect(page).not.toContain("window.startNextLevel");
     expect(page).not.toContain("document.getElementById('nextLevelScreen')");
   });

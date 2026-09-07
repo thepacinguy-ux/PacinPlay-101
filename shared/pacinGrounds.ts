@@ -54,6 +54,23 @@ export function getGroundsMoves(board: GroundsBoard, player: GroundsPlayer): Gro
   return jumps.length > 0 ? jumps : steps;
 }
 
+export function getGroundsContinuationMoves(board: GroundsBoard, player: GroundsPlayer, position: [number, number]): GroundsMove[] {
+  const [row, col] = position;
+  const piece = board[row]?.[col];
+  if (owner(piece) !== player) return [];
+  const directions: [number, number][] = isSovereign(piece)
+    ? [[-1, -1], [-1, 1], [1, -1], [1, 1]]
+    : [[DIRECTIONS[player][0], -1], [DIRECTIONS[player][0], 1]];
+  return directions.flatMap(([dr, dc]) => {
+    const middleRow = row + dr;
+    const middleCol = col + dc;
+    const landingRow = row + dr * 2;
+    const landingCol = col + dc * 2;
+    if (!inBounds(landingRow, landingCol) || owner(board[middleRow]?.[middleCol]) !== (player === 1 ? 2 : 1) || board[landingRow][landingCol] !== 0) return [];
+    return [{ from: [row, col] as [number, number], to: [landingRow, landingCol] as [number, number], capture: [middleRow, middleCol] as [number, number] }];
+  });
+}
+
 export function applyGroundsMove(board: GroundsBoard, move: GroundsMove): GroundsBoard {
   const next = cloneGrounds(board);
   const [fromRow, fromCol] = move.from; const [toRow, toCol] = move.to;

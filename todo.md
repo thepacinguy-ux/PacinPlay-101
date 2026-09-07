@@ -1024,3 +1024,9 @@
 - [x] Generate a self-contained HTML hub with embedded asset data URIs and no project-relative asset dependencies.
 - [x] Preserve the hub’s module navigation, theme controls, sound preference surface, offline/install guidance, and core standalone interactions within export limits.
 - [x] Validate local opening, embedded asset references, and packaged download files.
+
+## PacinLeap Checkers Rules Revision
+- [x] Implement an 8x8 dark-square checkers board with 12 pieces per side and alternating turns.
+- [x] Enforce diagonal movement, mandatory captures, multi-jumps, kinging, and king backward movement.
+- [x] Detect wins by capture or blocking, handle draw conditions, and add optional move-timer support if compatible.
+- [x] Add clear rules/instructions, local two-player interaction, regression tests, and responsive visual verification.
