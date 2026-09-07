@@ -100,3 +100,7 @@ export const PACINPETS_PIXEL_ROSTER = [
 
 export const PACINHOCKEY_LOGO = "/manus-storage/pacin-hockey-badge_a913e387.jpg";
 export const PACINHOCKEY_MASCOT = "/manus-storage/pacin-hockey-mascot_abc973dd.jpg";
+
+export const PACINDROP_LOGO = "/manus-storage/pacindrop_ab70c19a.jpg";
+export const PACINSTACK_LOGO = "/manus-storage/pacinstack_1e790e9a.jpg";
+export const PACINPOP_LOGO = "/manus-storage/pacinpop_20373900.jpg";

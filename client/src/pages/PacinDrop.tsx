@@ -1,0 +1,206 @@
+import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { ArrowLeft, ChevronDown, ChevronLeft, ChevronRight, CircleDot, RotateCcw, Sparkles, Volume2, VolumeX, Zap } from "lucide-react";
+import { Link } from "wouter";
+import { PACINDROP_LOGO, PACINPOP_LOGO, PACINSTACK_LOGO } from "@/const";
+import { useSound } from "@/contexts/SoundContext";
+import { createPopState, createStackState, hardDropStack, movePopAim, moveStack, rotateStack, shootPop, softDropStack, type PacinDropMode, type PopState, type StackState } from "@shared/pacinDrop";
+
+const COLORS = ["#fb923c", "#38bdf8", "#4ade80", "#facc15", "#f472b6", "#a78bfa"];
+const AI_PROFILES = [
+  { id: "frogger", name: "Leap Frogger", detail: "Slow, generous reads", speed: 0.42 },
+  { id: "bounder", name: "Bounder", detail: "Steady tactical pressure", speed: 0.7 },
+  { id: "minimymy", name: "Mini MyMy", detail: "Lethal, relentless", speed: 0.94 },
+] as const;
+type AiId = (typeof AI_PROFILES)[number]["id"];
+
+function playTone(enabled: boolean, frequency: number, duration = 0.08) {
+  if (!enabled || typeof window === "undefined") return;
+  try {
+    const AudioContextCtor = window.AudioContext || (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioContextCtor) return;
+    const context = new AudioContextCtor();
+    const oscillator = context.createOscillator();
+    const gain = context.createGain();
+    oscillator.type = "square";
+    oscillator.frequency.value = frequency;
+    gain.gain.setValueAtTime(0.035, context.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, context.currentTime + duration);
+    oscillator.connect(gain).connect(context.destination);
+    oscillator.start();
+    oscillator.stop(context.currentTime + duration);
+    window.setTimeout(() => void context.close(), 250);
+  } catch { /* Audio is optional. */ }
+}
+
+export default function PacinDrop() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const aiCanvasRef = useRef<HTMLCanvasElement>(null);
+  const stackRef = useRef<StackState | null>(null);
+  const popRef = useRef<PopState | null>(null);
+  const frameRef = useRef<number | null>(null);
+  const configRef = useRef({ mode: "pacistack" as PacinDropMode, ai: "bounder" as AiId });
+  const [mode, setMode] = useState<PacinDropMode>("pacistack");
+  const [aiId, setAiId] = useState<AiId>("bounder");
+  const [operatorName, setOperatorName] = useState("Operator 1");
+  const [round, setRound] = useState(1);
+  const [operatorWins, setOperatorWins] = useState(0);
+  const [aiWins, setAiWins] = useState(0);
+  const [status, setStatus] = useState("Choose a mode, then engage the round.");
+  const [running, setRunning] = useState(false);
+  const [setupOpen, setSetupOpen] = useState(true);
+  const [roundOpen, setRoundOpen] = useState(false);
+  const [score, setScore] = useState({ operator: 0, ai: 0 });
+  const { soundEnabled, toggleSound } = useSound();
+  const selectedAI = AI_PROFILES.find((profile) => profile.id === aiId) ?? AI_PROFILES[1];
+
+  const resetRound = useCallback((nextRound = round) => {
+    const seed = nextRound + (mode === "pacipop" ? 3 : 0);
+    stackRef.current = createStackState(seed);
+    popRef.current = createPopState(seed);
+    setScore({ operator: 0, ai: 0 });
+    setStatus(`${mode === "pacistack" ? "Stack" : "Pop"} round ${nextRound} live. Build pressure, then clear the board.`);
+    setRunning(true);
+    setRoundOpen(false);
+  }, [mode, round]);
+
+  const startMatch = () => {
+    configRef.current = { mode, ai: aiId };
+    setOperatorWins(0);
+    setAiWins(0);
+    setRound(1);
+    setSetupOpen(false);
+    setRoundOpen(true);
+    setStatus("Best of three armed. Start the first round.");
+  };
+
+  const startNextRound = () => resetRound(round);
+
+  const finishRound = useCallback((operatorScore: number, aiScore: number) => {
+    if (!running) return;
+    setRunning(false);
+    const operatorWon = operatorScore > aiScore;
+    const nextOperatorWins = operatorWins + (operatorWon ? 1 : 0);
+    const nextAiWins = aiWins + (operatorWon ? 0 : 1);
+    setOperatorWins(nextOperatorWins);
+    setAiWins(nextAiWins);
+    if (nextOperatorWins >= 2 || nextAiWins >= 2) {
+      setStatus(nextOperatorWins >= 2 ? `${operatorName || "Operator 1"} secured PacinDrop.` : `${selectedAI.name} secured PacinDrop.`);
+      return;
+    }
+    setStatus(operatorWon ? "Round secured. Pressure tightens for the next drop." : "Round lost. Recalibrate and re-enter.");
+    setRound((current) => current + 1);
+    setRoundOpen(true);
+  }, [aiWins, operatorName, operatorWins, running, selectedAI.name]);
+
+  const handleAction = useCallback((action: "left" | "right" | "rotate" | "drop" | "shoot") => {
+    if (!running) return;
+    if (configRef.current.mode === "pacistack") {
+      const current = stackRef.current;
+      if (!current) return;
+      const next = action === "left" ? moveStack(current, -1) : action === "right" ? moveStack(current, 1) : action === "rotate" ? rotateStack(current) : action === "drop" ? hardDropStack(current) : current;
+      stackRef.current = next;
+      setScore({ operator: next.score, ai: Math.max(0, Math.floor(next.score * selectedAI.speed * 0.78)) });
+      playTone(soundEnabled, action === "rotate" ? 660 : action === "drop" ? 220 : 440);
+      if (next.gameOver) finishRound(next.score, Math.max(0, Math.floor(next.score * selectedAI.speed * 0.78)));
+    } else {
+      const current = popRef.current;
+      if (!current) return;
+      const next = action === "left" ? movePopAim(current, -1) : action === "right" ? movePopAim(current, 1) : action === "shoot" || action === "drop" ? shootPop(current) : current;
+      popRef.current = next;
+      const aiScore = Math.floor(next.shots * selectedAI.speed * 9);
+      setScore({ operator: next.score, ai: aiScore });
+      playTone(soundEnabled, action === "shoot" || action === "drop" ? 520 : 320);
+      if (next.gameOver || next.won) finishRound(next.score, aiScore);
+    }
+  }, [finishRound, running, selectedAI.speed, soundEnabled]);
+
+  useEffect(() => {
+    configRef.current = { mode, ai: aiId };
+  }, [aiId, mode]);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "ArrowLeft") handleAction("left");
+      if (event.key === "ArrowRight") handleAction("right");
+      if (event.key === "ArrowUp") handleAction("rotate");
+      if (event.key === "ArrowDown" || event.key === " ") handleAction(mode === "pacipop" ? "shoot" : "drop");
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [handleAction, mode]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const aiCanvas = aiCanvasRef.current;
+    if (!canvas || !aiCanvas) return;
+    const context = canvas.getContext("2d");
+    const aiContext = aiCanvas.getContext("2d");
+    if (!context || !aiContext) return;
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(300, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(440, Math.floor(rect.height * dpr));
+      context.setTransform(dpr, 0, 0, dpr, 0, 0);
+      aiCanvas.width = 180 * dpr;
+      aiCanvas.height = 260 * dpr;
+      aiContext.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+    const observer = new ResizeObserver(resize);
+    observer.observe(canvas);
+    const drawCell = (ctx: CanvasRenderingContext2D, x: number, y: number, size: number, color: string) => { ctx.fillStyle = color; ctx.fillRect(x + 1, y + 1, size - 2, size - 2); ctx.strokeStyle = "rgba(255,255,255,.15)"; ctx.strokeRect(x + 1, y + 1, size - 2, size - 2); };
+    const render = () => {
+      const rect = canvas.getBoundingClientRect();
+      context.clearRect(0, 0, rect.width, rect.height);
+      context.fillStyle = "#071126";
+      context.fillRect(0, 0, rect.width, rect.height);
+      if (mode === "pacistack") {
+        const state = stackRef.current;
+        const size = Math.min(rect.width / 10, rect.height / 20);
+        if (state) {
+          state.grid.forEach((row, y) => row.forEach((value, x) => value && drawCell(context, x * size, y * size, size, COLORS[value % COLORS.length])));
+          state.piece.matrix.forEach((row, y) => row.forEach((value, x) => value && drawCell(context, (state.piece.x + x) * size, (state.piece.y + y) * size, size, COLORS[state.piece.value % COLORS.length])));
+        }
+      } else {
+        const state = popRef.current;
+        const size = Math.min(rect.width / 10, 32);
+        if (state) {
+          state.bubbles.forEach((bubble) => { context.fillStyle = COLORS[bubble.color % COLORS.length]; context.shadowColor = context.fillStyle; context.shadowBlur = 10; context.beginPath(); context.arc((bubble.x + 0.5) * size, 28 + bubble.y * size, size * 0.42, 0, Math.PI * 2); context.fill(); context.shadowBlur = 0; });
+          context.strokeStyle = "#fef3c7"; context.lineWidth = 3; context.beginPath(); context.moveTo((state.aimX + 0.5) * size, rect.height - 18); context.lineTo((state.aimX + 0.5) * size, rect.height - 88); context.stroke(); context.fillStyle = COLORS[state.currentColor % COLORS.length]; context.beginPath(); context.arc((state.aimX + 0.5) * size, rect.height - 34, size * 0.42, 0, Math.PI * 2); context.fill();
+        }
+      }
+      aiContext.clearRect(0, 0, 180, 260); aiContext.fillStyle = "#111827"; aiContext.fillRect(0, 0, 180, 260); aiContext.fillStyle = "#f87171"; aiContext.font = "700 12px monospace"; aiContext.fillText(selectedAI.name.toUpperCase(), 12, 22); aiContext.fillStyle = "#94a3b8"; aiContext.fillText("AI SIGNAL", 12, 42); aiContext.fillStyle = "#f87171"; aiContext.fillRect(24, 80, Math.min(132, 36 + score.ai * 0.18), 14); aiContext.fillStyle = "#38bdf8"; aiContext.fillRect(24, 128, Math.min(132, 36 + score.operator * 0.18), 14); aiContext.fillStyle = "#e2e8f0"; aiContext.fillText(`KC ${Math.max(0, score.ai)}`, 24, 178); aiContext.fillStyle = "#38bdf8"; aiContext.fillText(`OP ${score.operator}`, 24, 202);
+      frameRef.current = window.requestAnimationFrame(render);
+    };
+    render();
+    return () => { observer.disconnect(); if (frameRef.current) window.cancelAnimationFrame(frameRef.current); };
+  }, [mode, score, selectedAI.name]);
+
+  const pointerAction = (event: ReactPointerEvent<HTMLCanvasElement>) => {
+    if (mode !== "pacipop" || !running) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const column = Math.floor((x / rect.width) * 10);
+    const current = popRef.current;
+    if (!current) return;
+    const delta = column - current.aimX;
+    for (let index = 0; index < Math.abs(delta); index += 1) handleAction(delta > 0 ? "right" : "left");
+    handleAction("shoot");
+  };
+
+  return (
+    <main className="drop-shell">
+      <header className="drop-topbar"><Link href="/" className="drop-back"><ArrowLeft size={16} /> Hub</Link><div className="drop-brand"><img src={PACINDROP_LOGO} alt="PacinDrop" /><span>PACIN<span>DROP</span></span></div><div className="drop-top-actions"><span className="drop-round-chip">ROUND {round} / BEST OF 3</span><button type="button" className="drop-sound" onClick={toggleSound} aria-label={soundEnabled ? "Sound on" : "Sound off"}>{soundEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}</button></div></header>
+      <section className="drop-intro"><div className="drop-eyebrow"><Sparkles size={14} /> DROP · STACK · POP</div><h1>Own the <strong>fall.</strong></h1><p>Two arcade protocols. One operator. Choose PacinStack for tactical blocks or PacinPop for precision bubble clears.</p></section>
+      <section className="drop-scoreboard"><div><span>{operatorName || "Operator 1"}</span><b>{operatorWins}</b></div><div className="drop-vs">VS</div><div><b>{aiWins}</b><span>{selectedAI.name}</span></div></section>
+      <section className="drop-mode-panel"><div className="drop-mode-tabs" role="tablist" aria-label="PacinDrop mode"><button type="button" className={mode === "pacistack" ? "is-selected" : ""} onClick={() => { setMode("pacistack"); setSetupOpen(true); }}>PacinStack</button><button type="button" className={mode === "pacipop" ? "is-selected" : ""} onClick={() => { setMode("pacipop"); setSetupOpen(true); }}>PacinPop</button></div><p>{mode === "pacistack" ? "Tetris-style drop protocol: move, rotate, and hard-drop blocks to clear lines." : "Bubble shooter protocol: aim by column and clear clusters of three or more matching bubbles."}</p></section>
+      <section className="drop-game-layout"><div className="drop-ai-panel"><img src={mode === "pacistack" ? PACINSTACK_LOGO : PACINPOP_LOGO} alt={mode === "pacistack" ? "PacinStack" : "PacinPop"} /><strong>{selectedAI.name}</strong><small>{selectedAI.detail}</small><div className="drop-ai-meter"><span style={{ width: `${Math.round(selectedAI.speed * 100)}%` }} /></div><span className="drop-ai-score">AI SIGNAL {score.ai}</span></div><div className="drop-canvas-wrap"><div className="drop-canvas-label"><span>{mode === "pacistack" ? "TACTICAL STACK FIELD" : "PRECISION POP FIELD"}</span><small>{running ? "LIVE" : "READY"}</small></div><canvas ref={canvasRef} className="drop-canvas" onPointerDown={pointerAction} aria-label={mode === "pacistack" ? "PacinStack playfield" : "PacinPop playfield"} /></div></section>
+      <div className="drop-controls">{mode === "pacistack" ? <><button type="button" onClick={() => handleAction("left")}><ChevronLeft /> LEFT</button><button type="button" onClick={() => handleAction("rotate")}><RotateCcw /> ROTATE</button><button type="button" onClick={() => handleAction("right")}><ChevronRight /> RIGHT</button><button type="button" onClick={() => handleAction("drop")}><ChevronDown /> DROP</button></> : <><button type="button" onClick={() => handleAction("left")}><ChevronLeft /> AIM</button><button type="button" onClick={() => handleAction("shoot")}><CircleDot /> POP</button><button type="button" onClick={() => handleAction("right")}><ChevronRight /> AIM</button></>}</div>
+      <div className={running ? "drop-status" : "drop-status is-alert"}><Zap size={16} /> {status}</div>
+      <div className="drop-footer-actions"><button type="button" onClick={() => { setSetupOpen(true); setRunning(false); }}><RotateCcw size={16} /> Setup</button><span>Keyboard: ← → move · ↑ rotate · ↓ / space action</span></div>
+      {setupOpen && <div className="drop-modal-overlay"><div className="drop-modal" role="dialog" aria-modal="true" aria-label="PacinDrop setup"><img src={PACINDROP_LOGO} alt="PacinDrop" /><h2>Engage PacinDrop</h2><p>Best of three rounds. Choose your protocol and opponent pressure.</p><label>Operator name<input value={operatorName} autoComplete="nickname" onChange={(event) => setOperatorName(event.target.value)} onBlur={() => { if (!operatorName.trim()) setOperatorName("Operator 1"); }} /></label><div className="drop-modal-mode"><button type="button" className={mode === "pacistack" ? "is-selected" : ""} onClick={() => setMode("pacistack")}><img src={PACINSTACK_LOGO} alt="" /><span>PacinStack</span></button><button type="button" className={mode === "pacipop" ? "is-selected" : ""} onClick={() => setMode("pacipop")}><img src={PACINPOP_LOGO} alt="" /><span>PacinPop</span></button></div><label>AI opponent<select value={aiId} onChange={(event) => setAiId(event.target.value as AiId)}>{AI_PROFILES.map((profile) => <option value={profile.id} key={profile.id}>{profile.name} — {profile.detail}</option>)}</select></label><button type="button" className="drop-engage" onClick={startMatch}>ENGAGE BATTLE</button></div></div>}
+      {roundOpen && !setupOpen && <div className="drop-modal-overlay"><div className="drop-modal drop-round-modal"><h2>ROUND {round}</h2><p>{round === 1 ? "Engage the first protocol." : "The next round is armed."}</p><button type="button" className="drop-engage" onClick={startNextRound}>START ROUND</button></div></div>}
+    </main>
+  );
+}

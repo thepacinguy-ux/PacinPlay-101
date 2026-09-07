@@ -2,7 +2,7 @@ import { Link, useLocation } from "wouter";
 import { useState } from "react";
 import { useTheme } from "@/contexts/ThemeContext";
 import { Zap, Swords, MapPin, Sparkles, Trophy, ArrowUpRight, Grid3X3, Radar, CircleDot, BookOpen, Volume2, VolumeX, Compass, Puzzle, Download, TrendingUp, Crown, Share2, Coins, Activity, HeartPulse, RefreshCw, Moon, Sun } from "lucide-react";
-import { PACINGAME_HUB_ART, PACICHESS_LOGO, PACINPOLY_HUB_ART, MYMY123_HUB_ART, PACINGRID_LOGO, PACINPERIMETER_LOGO, PACEPOINT_LOGO, PACINGLEICH_LOGO, PACIN_RIPOSTE_LOGO, PACINPONG_LOGO, PACINGROUNDS_LOGO, PACINLEAP_LOGO, PACIN_GROUNDS_ARBITRAGE_LOGO, PACIN_GROUNDS_CARIBBEAN_LOGO, PACINPRESIDENTS_LOGO, PACINPOKER_LOGO, PACINPATH_LOGO, PACINPATCH_LOGO, PACINPETS_LOGO, PACINPUZZLE_LOGO, PACINHOCKEY_LOGO } from "@/const";
+import { PACINGAME_HUB_ART, PACICHESS_LOGO, PACINPOLY_HUB_ART, MYMY123_HUB_ART, PACINGRID_LOGO, PACINPERIMETER_LOGO, PACEPOINT_LOGO, PACINGLEICH_LOGO, PACIN_RIPOSTE_LOGO, PACINPONG_LOGO, PACINGROUNDS_LOGO, PACINLEAP_LOGO, PACIN_GROUNDS_ARBITRAGE_LOGO, PACIN_GROUNDS_CARIBBEAN_LOGO, PACINPRESIDENTS_LOGO, PACINPOKER_LOGO, PACINPATH_LOGO, PACINPATCH_LOGO, PACINPETS_LOGO, PACINPUZZLE_LOGO, PACINHOCKEY_LOGO, PACINDROP_LOGO } from "@/const";
 import ProductionCredit from "@/components/ProductionCredit";
 import UserProfileEditor from "@/components/UserProfileEditor";
 import LeaderboardModal from "@/components/LeaderboardModal";
@@ -314,6 +314,14 @@ export default function PacinGameHub() {
           <p>Run three lightweight local protocols: Calypso Strike cricket, Kinetic Chain dominoes, and The Blockade Ludo against a shared Kinetic Capital economy.</p>
           <button type="button" className="hub-launch-btn" onClick={() => navigate("/caribbean")} style={{ backgroundColor: "#00ffff", color: "#061318", fontWeight: "700" }}><Coins size={18} /> Launch Caribbean Hub <ArrowUpRight size={18} /></button>
         </div>
+        <div className="hub-card pacindrop-hub-card"><span className="module-counter" aria-label="Module 20 of 20">20</span>
+          <div className="hub-card-art-wrap"><img className="hub-card-art" src={PACINDROP_LOGO} alt="PacinDrop Drop Stack Pop" /><span className="card-tag">NEW MODULE</span></div>
+          <div className="hub-card-header"><span className="card-kicker">DROP · STACK · POP</span><CircleDot size={24} color="#f97316" /></div>
+          <h2>PacinDrop</h2>
+          <p>Choose PacinStack for tactical falling blocks or PacinPop for precision bubble clears in a best-of-three arcade protocol.</p>
+          <button type="button" className="hub-launch-btn" onClick={() => navigate("/drop")} style={{ backgroundColor: "#f97316", color: "#111827", fontWeight: "700" }}><CircleDot size={18} /> Launch PacinDrop <ArrowUpRight size={18} /></button>
+        </div>
+
         <div className="hub-card pacinpets-hub-card"><span className="module-counter" aria-label="Module 17 of 18">17</span>
           <div className="hub-card-art-wrap"><img className="hub-card-art" src={PACINPETS_LOGO} alt="PacinPets pixel companions" /><span className="card-tag">NEW MODULE</span></div>
           <div className="hub-card-header"><span className="card-kicker">DIGITAL COMPANIONSHIP</span><HeartPulse size={24} color="#0891b2" /></div>

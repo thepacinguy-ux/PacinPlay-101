@@ -1042,3 +1042,10 @@
 - [x] Audit local-player/operator name inputs across modules and prevent controlled-value resets while typing or selecting avatars/themes.
 - [x] Preserve existing persistence, accessibility, mobile keyboard behavior, themes, sound, and offline support.
 - [x] Add regression coverage, validate mobile input flow, and save the updated checkpoint.
+
+## PacinDrop Module
+- [x] Add PacinDrop to the ecosystem with PacinPop and PacinStack selectable play modes.
+- [x] Integrate the supplied PacinDrop, PacinStack, and PacinPop graphics through managed web assets.
+- [x] Implement mobile-friendly local AI gameplay, best-of-three rounds, keyboard/touch controls, and shared sound/theme preferences.
+- [x] Add the module route, hub launch card, offline-compatible client behavior, and regression coverage.
+- [x] Validate PacinPop and PacinStack gameplay, responsive visuals, TypeScript, production build, and save a checkpoint.
