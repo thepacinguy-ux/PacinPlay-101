@@ -111,7 +111,8 @@ export default function PacinPets() {
     if (trick === "dance") { window.setTimeout(() => playTone(690, 0.12), 160); window.setTimeout(() => playTone(820, 0.12), 320); }
     if (trick === "echo") window.setTimeout(() => playTone(760, 0.1), 180);
     if (animationTimerRef.current !== null) window.clearTimeout(animationTimerRef.current);
-    animationTimerRef.current = window.setTimeout(() => { setAnimation("idle"); setShowScareFlash(false); setShowMallet(false); }, trick === "dance" ? 2000 : 900);
+    const animationDurations: Partial<Record<PacinPetTrick, number>> = { dance: 1500, roll: 1200, jump: 1000, spin: 800, scare: 800, slap: 600 };
+    animationTimerRef.current = window.setTimeout(() => { setAnimation("idle"); setShowScareFlash(false); setShowMallet(false); }, animationDurations[trick] ?? 900);
   };
 
   return (
@@ -135,7 +136,7 @@ export default function PacinPets() {
           <div className="pacinpets-chat" role="status">{pet.chat}</div>
           <div className="pacinpets-condition" aria-live="polite">{condition.label}</div><p className="pacinpets-stage-copy">{stage.desc}</p><p className="pacinpets-destination-copy">{stageIndex >= 5 ? `ADULT FORM ACHIEVED — ${selectedPet.name} bright final` : `Keep caring to reach ADULT at ${STAGES[5].hours}h + Bond ${STAGES[5].bond}.`}</p>
           <div id="spriteWrap" className="pacinpets-condition-visual">{spriteImage ? <img id="petImg" className={`pacinpets-sprite pacinpets-anim-${animation}${stageIndex >= 5 ? " glow-pet" : ""}`} src={spriteImage} alt={`${selectedPet.name} evolution stage ${stage.name} companion avatar`} /> : <img id="petImg" className={`pacinpets-sprite pacinpets-anim-${animation}${stageIndex >= 5 ? " glow-pet" : ""}`} src={adultImage} alt={`${selectedPet.name} evolution stage ${stage.name} companion avatar`} />}<span className="pacinpets-avatar-fallback">{selectedPet.fallback}</span></div><div className={`pacinpets-stage-shadow${animation === "jump" ? " is-jumping" : ""}`} aria-hidden="true" />
-          <label className="pacinpets-name"><span>DESIGNATION</span><input value={pet.name} maxLength={24} onChange={(event) => setPet((current) => renamePacinPet(current, event.target.value))} aria-label="Rename PacinPets companion" /></label>
+          <label className="pacinpets-name"><span>DESIGNATION</span><input value={pet.name} maxLength={24} autoComplete="nickname" onChange={(event) => setPet((current) => renamePacinPet(current, event.target.value))} onBlur={() => { if (!pet.name.trim()) setPet((current) => ({ ...current, name: "NEON-ANANSI" })); }} aria-label="Rename PacinPets companion" /></label>
           <p className="pacinpets-role">{selectedPet.name} · {selectedPet.role}</p>
           <p className="pacinpets-theme"><Sparkles size={14} /> Signature: {pet.theme}</p>
         </div>

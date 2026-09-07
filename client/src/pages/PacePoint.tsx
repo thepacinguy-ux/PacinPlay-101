@@ -163,7 +163,9 @@ export default function PacePoint() {
                 <input
                   type="text"
                   value={player1Name}
+                  autoComplete="nickname"
                   onChange={(e) => setPlayer1Name(e.target.value)}
+                  onBlur={() => { if (!player1Name.trim()) setPlayer1Name("Operator One"); }}
                   placeholder="Player 1 Name"
                   style={{ flex: 1, padding: "6px 10px", border: "2px solid #000", borderRadius: "6px", fontSize: "13px" }}
                 />
@@ -177,7 +179,9 @@ export default function PacePoint() {
                 <input
                   type="text"
                   value={player2Name}
+                  autoComplete="nickname"
                   onChange={(e) => setPlayer2Name(e.target.value)}
+                  onBlur={() => { if (!player2Name.trim()) setPlayer2Name("Operator Two"); }}
                   placeholder="Player 2 Name"
                   style={{ flex: 1, padding: "6px 10px", border: "2px solid #000", borderRadius: "6px", fontSize: "13px" }}
                 />

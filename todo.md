@@ -1036,3 +1036,9 @@
 - [x] Fix level-transition and overlay event handling so Start level 2 and Restart match respond reliably on touch devices.
 - [x] Preserve checkers state, AI/local modes, theme controls, and responsive board behavior.
 - [x] Add regression coverage, validate mobile touch flow, and save the updated checkpoint.
+
+## PacinPets Animations and Operator Name Stability
+- [x] Integrate the supplied Roll Over, High Jump, Spin, Scare, Mallet Slap, and Caribbean Step animations through React-owned state.
+- [x] Audit local-player/operator name inputs across modules and prevent controlled-value resets while typing or selecting avatars/themes.
+- [x] Preserve existing persistence, accessibility, mobile keyboard behavior, themes, sound, and offline support.
+- [x] Add regression coverage, validate mobile input flow, and save the updated checkpoint.

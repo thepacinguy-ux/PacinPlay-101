@@ -137,7 +137,9 @@ export default function PacinGrid() {
                 <input
                   type="text"
                   value={player1Name}
+                  autoComplete="nickname"
                   onChange={(e) => setPlayer1Name(e.target.value)}
+                  onBlur={() => { if (!player1Name.trim()) setPlayer1Name("Player One"); }}
                   placeholder="Player 1 Name"
                   style={{ flex: 1, padding: "6px 10px", background: "#09090b", color: "#fff", border: "1px solid #3f3f46", borderRadius: "6px", fontSize: "13px" }}
                 />
@@ -151,7 +153,9 @@ export default function PacinGrid() {
                 <input
                   type="text"
                   value={player2Name}
+                  autoComplete="nickname"
                   onChange={(e) => setPlayer2Name(e.target.value)}
+                  onBlur={() => { if (!player2Name.trim()) setPlayer2Name("Player Two"); }}
                   placeholder="Player 2 Name"
                   style={{ flex: 1, padding: "6px 10px", background: "#09090b", color: "#fff", border: "1px solid #3f3f46", borderRadius: "6px", fontSize: "13px" }}
                 />

@@ -19,7 +19,7 @@ export const PACINPET_TRICKS: ReadonlyArray<{ key: PacinPetTrick; label: string;
 
 export function createPacinPetState(): PacinPetState { return { name: "NEON-ANANSI", stats: { energy: 80, mood: 80, hygiene: 80, kinetic: 80, health: 100, capital: 0, hunger: 90, stink: 0 }, chat: "Awaiting orders.", log: ["> PACINPET MATRIX INITIALIZED."], animation: "idle", theme: "The Weaver's Dub", ageHours: 0, bond: 0, xp: 0, lvl: 1, feeds: 0, plays: 0 }; }
 
-export function renamePacinPet(state: PacinPetState, name: string): PacinPetState { const nextName = name.trim().slice(0, 24).toUpperCase() || "NEON-ANANSI"; return { ...state, name: nextName, chat: "Designation accepted.", log: logEntry(state, `PET CLASSIFICATION UPDATED TO: ${nextName}`) }; }
+export function renamePacinPet(state: PacinPetState, name: string): PacinPetState { const nextName = name.trim().slice(0, 24).toUpperCase(); return { ...state, name: nextName, chat: nextName ? "Designation accepted." : "Designation pending.", log: nextName ? logEntry(state, `PET CLASSIFICATION UPDATED TO: ${nextName}`) : state.log }; }
 
 export function applyPacinPetAction(state: PacinPetState, action: PacinPetAction): PacinPetState {
   const next = { ...state, stats: { ...state.stats, hunger: state.stats.hunger ?? 90, stink: state.stats.stink ?? 0 }, animation: "idle" as const, ...progress(state) };

@@ -51,7 +51,9 @@ export default function UserProfileEditor({ onSaved, compact = false }: UserProf
         id="pacinggame-player-name"
         className="profile-name-input"
         value={name}
+        autoComplete="nickname"
         onChange={(event) => setName(event.target.value.slice(0, 32))}
+        onBlur={() => { if (!name.trim()) setName(DEFAULT_USER_PROFILE.name); }}
         placeholder="Enter your name"
         maxLength={32}
       />

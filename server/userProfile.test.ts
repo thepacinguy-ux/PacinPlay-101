@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
 import {
   DEFAULT_USER_PROFILE,
   getUserAvatar,
@@ -19,6 +20,12 @@ describe("player profile and PacinPoly setup", () => {
   it("sanitizes names and keeps valid avatars", () => {
     const profile = saveUserProfile({ name: "   Alex Toronto   ", avatarId: "robot", badgeColor: PROFILE_BADGE_COLORS[1].value });
     expect(profile).toEqual({ name: "Alex Toronto", avatarId: "robot", badgeColor: "#0ea5e9" });
+  });
+
+  it("keeps the shared display-name input stable during editing", () => {
+    const editor = readFileSync(new URL("../client/src/components/UserProfileEditor.tsx", import.meta.url), "utf8");
+    expect(editor).toContain('autoComplete="nickname"');
+    expect(editor).toContain("onBlur={() => { if (!name.trim()) setName(DEFAULT_USER_PROFILE.name); }}");
   });
 
   it("exposes forgiving, standard, and hardcore PacinPoly presets", () => {

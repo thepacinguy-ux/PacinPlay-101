@@ -72,6 +72,9 @@ describe("PacinPets companion engine", () => {
     expect(page).toContain('id="spriteWrap"');
     expect(page).toContain('id="petImg"');
     expect(page).toContain("pacinpets-anim-${animation}");
+    expect(page).toContain("animationDurations");
+    expect(page).toContain("autoComplete=\"nickname\"");
+    expect(page).toContain("onBlur");
     expect(page).toContain("glow-pet");
     expect(page).toContain("pacinpets-evo-track");
     expect(css).toContain("#spriteWrap");
