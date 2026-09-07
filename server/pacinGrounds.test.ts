@@ -79,6 +79,8 @@ describe("PacinGrounds leap engine", () => {
     expect(page).toContain("applyUnifiedKcDelta");
     expect(page).toContain("DOUBLE JUMP REQUIRED");
     expect(page).toContain("repeated three times");
+    expect(page).toContain("levelActionLock");
+    expect(page).toContain("onPointerUp");
     expect(page).not.toContain("window.startNextLevel");
     expect(page).not.toContain("document.getElementById('nextLevelScreen')");
   });

@@ -36,6 +36,7 @@ export default function PacinGrounds() {
   const [playerOneAvatarId, setPlayerOneAvatarId] = useState("fox");
   const [playerTwoAvatarId, setPlayerTwoAvatarId] = useState("lion");
   const gameGeneration = useRef(0);
+  const levelActionLock = useRef(false);
   const [copied, setCopied] = useState(false);
   const [history, setHistory] = useState<Array<{ board: GroundsBoard; turn: GroundsPlayer }>>([]);
   const [forcedPiece, setForcedPiece] = useState<[number, number] | null>(null);
@@ -84,11 +85,24 @@ export default function PacinGrounds() {
   };
 
   const startNextLevel = () => {
-    if (!winner) return;
+    if (!winner || levelActionLock.current) return;
+    levelActionLock.current = true;
+    window.setTimeout(() => { levelActionLock.current = false; }, 500);
     if (winner === 1) setKcBank(applyUnifiedKcDelta(100 + level * 15, `PacinGrounds level ${level} secured`, "Downtown"));
     setLevel((current) => current + 1);
     restart(mode);
     setStatus(`Level ${level + 1} active. ${mode === "ai" ? "Opponent response window tightened." : "Pass-and-play baseline reset."}`);
+  };
+
+  const handleOverlayAction = () => {
+    if (levelActionLock.current) return;
+    if (draw) {
+      levelActionLock.current = true;
+      window.setTimeout(() => { levelActionLock.current = false; }, 500);
+      restart(mode);
+      return;
+    }
+    startNextLevel();
   };
 
   const executeMove = (move: GroundsMove, actor: GroundsPlayer) => {
@@ -183,7 +197,7 @@ export default function PacinGrounds() {
       <header className="grounds-topbar"><Link href="/" className="grounds-back"><ArrowLeft size={16} /> Hub</Link><div className="grounds-brand"><img src={PACINLEAP_LOGO} alt="PacinLeap" /><span>PACIN<span>LEAP</span></span></div><span className="grounds-online">8×8 / LOCAL</span></header>
       <section className="grounds-intro"><div className="grounds-eyebrow"><Sparkles size={14} /> PACINLEAP / TACTICAL OVERRIDE</div><h1>Own the <strong>ground.</strong></h1><p>Classic checkers on an 8×8 board. Move diagonally on dark squares, capture whenever required, continue every available double jump, and crown pieces that reach the far back row.</p></section>
       <section id="levelHUD" className="grounds-level-hud" aria-label="PacinGrounds level status"><div>LEVEL <b>{level}</b> / ∞</div><div>PREDATORS <b>{predatorCount}</b> × <b>{predatorSpeed ? `${predatorSpeed}ms` : "PVP"}</b></div><div>NODES <b>{nodesLeft}</b> LEFT</div><div>KC BANK <b>${kcBank.toLocaleString()}</b></div></section>
-      {gameOver && <div id="nextLevelScreen" className="grounds-next-level" role="dialog" aria-modal="true" aria-labelledby="grounds-win-title"><div><div id="grounds-win-title" className="grounds-win-title">{draw ? "DRAW DECLARED" : "GRID SECURED"}</div><div className="grounds-win-stats">{draw ? "No capture or promotion for 40 moves, or the same position repeated three times." : `${winner === 1 ? playerOneName : mode === "ai" ? aiProfile.name : playerTwoName} secured the board with ${board.flat().filter((piece) => piece > 0).length} active pieces remaining.`}</div><div className="grounds-win-evolution">{draw ? "RESET THE BOARD TO RUN IT AGAIN" : "OPPONENT EVOLVING · SPEED TIGHTENS EACH LEVEL"}</div><button type="button" onClick={() => draw ? restart(mode) : startNextLevel}>{draw ? "Restart match" : `Start level ${level + 1}`}</button></div></div>}
+      {gameOver && <div id="nextLevelScreen" className="grounds-next-level" role="dialog" aria-modal="true" aria-labelledby="grounds-win-title"><div><div id="grounds-win-title" className="grounds-win-title">{draw ? "DRAW DECLARED" : "GRID SECURED"}</div><div className="grounds-win-stats">{draw ? "No capture or promotion for 40 moves, or the same position repeated three times." : `${winner === 1 ? playerOneName : mode === "ai" ? aiProfile.name : playerTwoName} secured the board with ${board.flat().filter((piece) => piece > 0).length} active pieces remaining.`}</div><div className="grounds-win-evolution">{draw ? "RESET THE BOARD TO RUN IT AGAIN" : "OPPONENT EVOLVING · SPEED TIGHTENS EACH LEVEL"}</div><button type="button" onPointerUp={(event) => { event.preventDefault(); handleOverlayAction(); }} onClick={handleOverlayAction}>{draw ? "Restart match" : `Start level ${level + 1}`}</button></div></div>}
       <section className="grounds-control-panel">
         <div className="grounds-mode-tabs"><button type="button" className={mode === "ai" ? "is-selected" : ""} onClick={() => { setMode("ai"); restart("ai"); }}>Practice vs AI</button><button type="button" className={mode === "pvp" ? "is-selected" : ""} onClick={() => { setMode("pvp"); restart("pvp"); }}>Local 1-on-1</button></div>
         {mode === "ai" && <div className="grounds-ai-select"><span className="grounds-panel-label">5-TIER ADVERSARY MATRIX</span><div className="grounds-ai-grid">{GROUNDS_AI_PROFILES.map((item) => <button type="button" key={item.id} className={profile === item.id ? "grounds-ai-card is-selected" : "grounds-ai-card"} onClick={() => { setProfile(item.id); restart(); }}><img src={GROUNDS_AI_ART[item.id]} alt="" /><span className="grounds-ai-copy"><b>{item.name}</b><small>DEPTH {item.depth} / {item.subtitle}</small><span>{item.description}</span></span></button>)}</div></div>}

@@ -1030,3 +1030,9 @@
 - [x] Enforce diagonal movement, mandatory captures, multi-jumps, kinging, and king backward movement.
 - [x] Detect wins by capture or blocking, handle draw conditions, and add optional move-timer support if compatible.
 - [x] Add clear rules/instructions, local two-player interaction, regression tests, and responsive visual verification.
+
+## PacinLeap Mobile Post-Win Freeze Fix
+- [x] Reproduce the screenshot state where the GRID SECURED overlay blocks or freezes mobile play.
+- [x] Fix level-transition and overlay event handling so Start level 2 and Restart match respond reliably on touch devices.
+- [x] Preserve checkers state, AI/local modes, theme controls, and responsive board behavior.
+- [x] Add regression coverage, validate mobile touch flow, and save the updated checkpoint.

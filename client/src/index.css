@@ -2127,3 +2127,9 @@ body.theme-optimal { --pet-bg: #f5f1e8; }
 
 /* Supplied Hockey - Stuck + Floater Fix, adapted to the existing canvas route. */
 .hockey-stuck-alert{position:fixed;left:50%;top:50%;z-index:80;display:flex;min-width:min(300px,calc(100vw - 32px));transform:translate(-50%,-50%);flex-direction:column;gap:8px;border:3px solid #111;border-radius:16px;background:#111;color:#fff;padding:14px 16px;text-align:center;box-shadow:5px 5px 0 #000}.hockey-stuck-alert strong{font-size:18px;color:#ff6a00}.hockey-stuck-alert span{font-size:11px}.hockey-reset-puck{background:#ff6a00!important;color:#fff!important;border:2px solid #000!important}.hockey-dock-grip{touch-action:none;user-select:none;cursor:grab}.hockey-dock-grip:active{cursor:grabbing;background:#ff6a00;color:#fff;border-radius:10px}.hockey-operator-dock.is-dragging{box-shadow:8px 8px 0 #111;opacity:.96}.hockey-dock-grip::after{content:"TAP = MOVE";display:block;font-size:7px;line-height:1.1;letter-spacing:.04em}@media(prefers-reduced-motion:reduce){.hockey-operator-dock.is-dragging{box-shadow:6px 6px 0 #111}.hockey-stuck-alert{transition:none}}
+
+/* PacinLeap mobile recovery: keep the post-win action reliably touchable. */
+.grounds-next-level { isolation: isolate; pointer-events: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.grounds-next-level > div { position: relative; z-index: 1; pointer-events: auto; }
+.grounds-next-level button { position: relative; z-index: 2; min-width: 11rem; min-height: 3rem; touch-action: manipulation; pointer-events: auto; -webkit-tap-highlight-color: rgba(94,233,181,.35); }
+@media (max-width: 640px) { .grounds-next-level { padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left)); } .grounds-next-level > div { max-height: calc(100dvh - 2rem); overflow: auto; } }
