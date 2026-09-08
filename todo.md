@@ -1049,3 +1049,9 @@
 - [x] Implement mobile-friendly local AI gameplay, best-of-three rounds, keyboard/touch controls, and shared sound/theme preferences.
 - [x] Add the module route, hub launch card, offline-compatible client behavior, and regression coverage.
 - [x] Validate PacinPop and PacinStack gameplay, responsive visuals, TypeScript, production build, and save a checkpoint.
+
+## PacinDrop Mobile Crash and Blank Canvas Fix
+- [x] Reproduce the blank or frozen PacinStack and PacinPop playfield shown in mobile screenshots.
+- [x] Trace canvas initialization, mode switching, animation/AI loops, and mobile sizing for the crash cause.
+- [x] Add safe initialization, reset, and error recovery without changing core game rules.
+- [x] Add regression coverage and validate both modes on mobile and desktop before checkpointing.

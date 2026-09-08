@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { createPopState, createStackState, getDropWinner, movePopAim, moveStack, rotateStack, shootPop, softDropStack } from "@shared/pacinDrop";
 
 describe("PacinDrop engine", () => {
@@ -31,5 +33,11 @@ describe("PacinDrop engine", () => {
     expect(getDropWinner(120, 90)).toBe("operator");
     expect(getDropWinner(90, 120)).toBe("ai");
     expect(getDropWinner(90, 90)).toBeNull();
+  });
+
+  it("keeps the live renderer independent of an unmounted AI canvas", () => {
+    const page = readFileSync(resolve(process.cwd(), "client/src/pages/PacinDrop.tsx"), "utf8");
+    expect(page).not.toContain("aiCanvasRef");
+    expect(page).toContain("const canvas = canvasRef.current;");
   });
 });

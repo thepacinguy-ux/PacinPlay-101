@@ -34,7 +34,6 @@ function playTone(enabled: boolean, frequency: number, duration = 0.08) {
 
 export default function PacinDrop() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const aiCanvasRef = useRef<HTMLCanvasElement>(null);
   const stackRef = useRef<StackState | null>(null);
   const popRef = useRef<PopState | null>(null);
   const frameRef = useRef<number | null>(null);
@@ -131,20 +130,15 @@ export default function PacinDrop() {
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    const aiCanvas = aiCanvasRef.current;
-    if (!canvas || !aiCanvas) return;
+    if (!canvas) return;
     const context = canvas.getContext("2d");
-    const aiContext = aiCanvas.getContext("2d");
-    if (!context || !aiContext) return;
+    if (!context) return;
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.max(300, Math.floor(rect.width * dpr));
       canvas.height = Math.max(440, Math.floor(rect.height * dpr));
       context.setTransform(dpr, 0, 0, dpr, 0, 0);
-      aiCanvas.width = 180 * dpr;
-      aiCanvas.height = 260 * dpr;
-      aiContext.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     resize();
     const observer = new ResizeObserver(resize);
@@ -170,12 +164,11 @@ export default function PacinDrop() {
           context.strokeStyle = "#fef3c7"; context.lineWidth = 3; context.beginPath(); context.moveTo((state.aimX + 0.5) * size, rect.height - 18); context.lineTo((state.aimX + 0.5) * size, rect.height - 88); context.stroke(); context.fillStyle = COLORS[state.currentColor % COLORS.length]; context.beginPath(); context.arc((state.aimX + 0.5) * size, rect.height - 34, size * 0.42, 0, Math.PI * 2); context.fill();
         }
       }
-      aiContext.clearRect(0, 0, 180, 260); aiContext.fillStyle = "#111827"; aiContext.fillRect(0, 0, 180, 260); aiContext.fillStyle = "#f87171"; aiContext.font = "700 12px monospace"; aiContext.fillText(selectedAI.name.toUpperCase(), 12, 22); aiContext.fillStyle = "#94a3b8"; aiContext.fillText("AI SIGNAL", 12, 42); aiContext.fillStyle = "#f87171"; aiContext.fillRect(24, 80, Math.min(132, 36 + score.ai * 0.18), 14); aiContext.fillStyle = "#38bdf8"; aiContext.fillRect(24, 128, Math.min(132, 36 + score.operator * 0.18), 14); aiContext.fillStyle = "#e2e8f0"; aiContext.fillText(`KC ${Math.max(0, score.ai)}`, 24, 178); aiContext.fillStyle = "#38bdf8"; aiContext.fillText(`OP ${score.operator}`, 24, 202);
       frameRef.current = window.requestAnimationFrame(render);
     };
     render();
     return () => { observer.disconnect(); if (frameRef.current) window.cancelAnimationFrame(frameRef.current); };
-  }, [mode, score, selectedAI.name]);
+  }, [mode, score]);
 
   const pointerAction = (event: ReactPointerEvent<HTMLCanvasElement>) => {
     if (mode !== "pacipop" || !running) return;
