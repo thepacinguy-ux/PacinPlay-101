@@ -1062,3 +1062,9 @@
 - [x] Add PacinStack garbage-row pressure and safer piece collision/drop handling without reintroducing the blank-canvas crash.
 - [x] Preserve shared theme/sound controls, mode switching, local AI, mobile input, and offline behavior.
 - [x] Add regression coverage, validate both modes, and save the updated checkpoint.
+
+## PacinDrop Playfield and Compass Refinement
+- [x] Widen PacinStack’s responsive playfield and preserve readable block proportions on mobile.
+- [x] Replace PacinPop’s static aim line with an animated directional compass guide tied to the current aim.
+- [x] Preserve touch controls, hold-to-repeat input, canvas crash recovery, themes, sound, and offline behavior.
+- [x] Add regression coverage, validate mobile/desktop visuals, and save the updated checkpoint.

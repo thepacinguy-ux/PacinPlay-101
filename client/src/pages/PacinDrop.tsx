@@ -147,6 +147,7 @@ export default function PacinDrop() {
     const drawCell = (ctx: CanvasRenderingContext2D, x: number, y: number, size: number, color: string) => { ctx.fillStyle = color; ctx.fillRect(x + 1, y + 1, size - 2, size - 2); ctx.strokeStyle = "rgba(255,255,255,.15)"; ctx.strokeRect(x + 1, y + 1, size - 2, size - 2); };
     const render = () => {
       const rect = canvas.getBoundingClientRect();
+      const now = performance.now();
       context.clearRect(0, 0, rect.width, rect.height);
       context.fillStyle = "#071126";
       context.fillRect(0, 0, rect.width, rect.height);
@@ -166,7 +167,26 @@ export default function PacinDrop() {
           state.bubbles.forEach((bubble) => { context.fillStyle = COLORS[bubble.color % COLORS.length]; context.shadowColor = context.fillStyle; context.shadowBlur = 10; context.beginPath(); context.arc((bubble.x + 0.5) * size, 28 + bubble.y * size, size * 0.42, 0, Math.PI * 2); context.fill(); context.shadowBlur = 0; });
           state.particles.forEach((particle) => { context.globalAlpha = Math.max(0, particle.life); context.fillStyle = COLORS[particle.color % COLORS.length]; context.beginPath(); context.arc((particle.x + 0.5) * size, 28 + particle.y * size, Math.max(2, size * particle.life * 0.18), 0, Math.PI * 2); context.fill(); });
           context.globalAlpha = 1;
-          context.strokeStyle = "#fef3c7"; context.lineWidth = 3; context.beginPath(); context.moveTo((state.aimX + 0.5) * size, rect.height - 18); context.lineTo((state.aimX + 0.5) * size, rect.height - 88); context.stroke(); context.fillStyle = COLORS[state.currentColor % COLORS.length]; context.beginPath(); context.arc((state.aimX + 0.5) * size, rect.height - 34, size * 0.42, 0, Math.PI * 2); context.fill();
+          const compassX = rect.width / 2;
+          const compassY = rect.height - 58;
+          const compassRadius = Math.min(34, rect.width * 0.08);
+          const aimOffset = (state.aimX - 4.5) / 4.5;
+          const compassAngle = -Math.PI / 2 + aimOffset * 0.92;
+          const pulse = 1 + Math.sin(now / 180) * 0.08;
+          context.save();
+          context.translate(compassX, compassY);
+          context.globalAlpha = 0.28;
+          context.strokeStyle = "#fef3c7"; context.lineWidth = 2; context.beginPath(); context.arc(0, 0, compassRadius * pulse, 0, Math.PI * 2); context.stroke();
+          context.globalAlpha = 0.9;
+          context.strokeStyle = "#38bdf8"; context.lineWidth = 2; context.beginPath(); context.arc(0, 0, compassRadius, 0, Math.PI * 2); context.stroke();
+          context.strokeStyle = "rgba(254,243,199,.65)"; context.lineWidth = 1;
+          for (let tick = 0; tick < 8; tick += 1) { const tickAngle = (tick * Math.PI) / 4; context.beginPath(); context.moveTo(Math.cos(tickAngle) * (compassRadius - 7), Math.sin(tickAngle) * (compassRadius - 7)); context.lineTo(Math.cos(tickAngle) * compassRadius, Math.sin(tickAngle) * compassRadius); context.stroke(); }
+          context.rotate(compassAngle);
+          context.fillStyle = "#fef3c7"; context.beginPath(); context.moveTo(0, -compassRadius + 4); context.lineTo(-7, 10); context.lineTo(0, 6); context.lineTo(7, 10); context.closePath(); context.fill();
+          context.strokeStyle = "#fb923c"; context.lineWidth = 2; context.beginPath(); context.moveTo(0, 8); context.lineTo(0, compassRadius - 4); context.stroke();
+          context.restore();
+          context.fillStyle = "#fef3c7"; context.font = "700 10px ui-monospace,monospace"; context.textAlign = "center"; context.fillText("AIM", compassX, compassY + compassRadius + 16);
+          context.fillStyle = COLORS[state.currentColor % COLORS.length]; context.beginPath(); context.arc((state.aimX + 0.5) * size, rect.height - 34, size * 0.42, 0, Math.PI * 2); context.fill();
         }
       }
       frameRef.current = window.requestAnimationFrame(render);
