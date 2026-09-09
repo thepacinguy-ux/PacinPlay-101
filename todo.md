@@ -1055,3 +1055,10 @@
 - [x] Trace canvas initialization, mode switching, animation/AI loops, and mobile sizing for the crash cause.
 - [x] Add safe initialization, reset, and error recovery without changing core game rules.
 - [x] Add regression coverage and validate both modes on mobile and desktop before checkpointing.
+
+## PacinDrop V2 Corrective Code
+- [x] Add continuous PacinPop aiming with safe angle bounds and held directional controls.
+- [x] Add bubble projectile collision, safe placement, cluster clearing, particle-pop feedback, and shot limits.
+- [x] Add PacinStack garbage-row pressure and safer piece collision/drop handling without reintroducing the blank-canvas crash.
+- [x] Preserve shared theme/sound controls, mode switching, local AI, mobile input, and offline behavior.
+- [x] Add regression coverage, validate both modes, and save the updated checkpoint.

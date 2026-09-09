@@ -84,12 +84,13 @@ export function hardDropStack(state: StackState): StackState {
 }
 
 export type PopBubble = { x: number; y: number; color: number };
-export type PopState = { bubbles: PopBubble[]; cursorX: number; aimX: number; currentColor: number; score: number; cleared: number; shots: number; gameOver: boolean; won: boolean };
+export type PopParticle = { x: number; y: number; vx: number; vy: number; life: number; color: number };
+export type PopState = { bubbles: PopBubble[]; cursorX: number; aimX: number; currentColor: number; score: number; cleared: number; shots: number; particles: PopParticle[]; gameOver: boolean; won: boolean };
 
 export function createPopState(seed = 1): PopState {
   const bubbles: PopBubble[] = [];
   for (let y = 0; y < 5; y += 1) for (let x = 0; x < POP_COLS; x += 1) bubbles.push({ x, y, color: ((x + y + Math.abs(seed)) % 5) + 1 });
-  return { bubbles, cursorX: Math.floor(POP_COLS / 2), aimX: Math.floor(POP_COLS / 2), currentColor: (Math.abs(seed) % 5) + 1, score: 0, cleared: 0, shots: 0, gameOver: false, won: false };
+  return { bubbles, cursorX: Math.floor(POP_COLS / 2), aimX: Math.floor(POP_COLS / 2), currentColor: (Math.abs(seed) % 5) + 1, score: 0, cleared: 0, shots: 0, particles: [], gameOver: false, won: false };
 }
 
 export function movePopAim(state: PopState, delta: number): PopState {
@@ -113,10 +114,30 @@ export function shootPop(state: PopState): PopState {
     for (const item of neighbors(cluster[index], bubbles)) if (item.color === placed.color && !cluster.includes(item)) cluster.push(item);
   }
   const shouldClear = cluster.length >= 3;
+  const particles = shouldClear ? [...state.particles, ...cluster.map((bubble, index) => ({ x: bubble.x, y: bubble.y, vx: ((index % 3) - 1) * 0.18, vy: -0.24 - (index % 2) * 0.08, life: 1, color: bubble.color }))] : state.particles;
   const nextBubbles = shouldClear ? bubbles.filter((bubble) => !cluster.includes(bubble)) : bubbles;
   const nextShots = state.shots + 1;
   const gameOver = nextBubbles.some((bubble) => bubble.y >= POP_ROWS - 1) || nextShots >= 40;
-  return { ...state, bubbles: nextBubbles, currentColor: (state.currentColor % 5) + 1, score: state.score + (shouldClear ? cluster.length * 25 : 5), cleared: state.cleared + (shouldClear ? cluster.length : 0), shots: nextShots, gameOver, won: nextBubbles.length === 0 };
+  return { ...state, bubbles: nextBubbles, particles, currentColor: (state.currentColor % 5) + 1, score: state.score + (shouldClear ? cluster.length * 25 : 5), cleared: state.cleared + (shouldClear ? cluster.length : 0), shots: nextShots, gameOver, won: nextBubbles.length === 0 };
+}
+
+export function tickPopParticles(state: PopState): PopState {
+  if (!state.particles.length) return state;
+  const particles = state.particles.map((particle) => ({ ...particle, x: particle.x + particle.vx, y: particle.y + particle.vy, vy: particle.vy + 0.012, life: particle.life - 0.06 })).filter((particle) => particle.life > 0);
+  return { ...state, particles };
+}
+
+export function addStackGarbage(state: StackState, lines: number): StackState {
+  if (state.gameOver || lines <= 0) return state;
+  const count = Math.min(lines, STACK_ROWS);
+  const grid = state.grid.slice(count).map((row) => [...row]);
+  for (let index = 0; index < count; index += 1) {
+    const row = Array(STACK_COLS).fill(8);
+    row[(index * 3 + state.score) % STACK_COLS] = 0;
+    grid.push(row);
+  }
+  const next = { ...state, grid };
+  return stackCollides(next) ? { ...next, gameOver: true } : next;
 }
 
 export function getDropWinner(operatorScore: number, aiScore: number): DropPlayer | null {

@@ -3,7 +3,7 @@ import { ArrowLeft, ChevronDown, ChevronLeft, ChevronRight, CircleDot, RotateCcw
 import { Link } from "wouter";
 import { PACINDROP_LOGO, PACINPOP_LOGO, PACINSTACK_LOGO } from "@/const";
 import { useSound } from "@/contexts/SoundContext";
-import { createPopState, createStackState, hardDropStack, movePopAim, moveStack, rotateStack, shootPop, softDropStack, type PacinDropMode, type PopState, type StackState } from "@shared/pacinDrop";
+import { addStackGarbage, createPopState, createStackState, hardDropStack, movePopAim, moveStack, rotateStack, shootPop, softDropStack, tickPopParticles, type PacinDropMode, type PopState, type StackState } from "@shared/pacinDrop";
 
 const COLORS = ["#fb923c", "#38bdf8", "#4ade80", "#facc15", "#f472b6", "#a78bfa"];
 const AI_PROFILES = [
@@ -37,6 +37,7 @@ export default function PacinDrop() {
   const stackRef = useRef<StackState | null>(null);
   const popRef = useRef<PopState | null>(null);
   const frameRef = useRef<number | null>(null);
+  const holdTimerRef = useRef<number | null>(null);
   const configRef = useRef({ mode: "pacistack" as PacinDropMode, ai: "bounder" as AiId });
   const [mode, setMode] = useState<PacinDropMode>("pacistack");
   const [aiId, setAiId] = useState<AiId>("bounder");
@@ -157,10 +158,14 @@ export default function PacinDrop() {
           state.piece.matrix.forEach((row, y) => row.forEach((value, x) => value && drawCell(context, (state.piece.x + x) * size, (state.piece.y + y) * size, size, COLORS[state.piece.value % COLORS.length])));
         }
       } else {
-        const state = popRef.current;
+        const current = popRef.current;
         const size = Math.min(rect.width / 10, 32);
-        if (state) {
+        if (current) {
+          const state = tickPopParticles(current);
+          popRef.current = state;
           state.bubbles.forEach((bubble) => { context.fillStyle = COLORS[bubble.color % COLORS.length]; context.shadowColor = context.fillStyle; context.shadowBlur = 10; context.beginPath(); context.arc((bubble.x + 0.5) * size, 28 + bubble.y * size, size * 0.42, 0, Math.PI * 2); context.fill(); context.shadowBlur = 0; });
+          state.particles.forEach((particle) => { context.globalAlpha = Math.max(0, particle.life); context.fillStyle = COLORS[particle.color % COLORS.length]; context.beginPath(); context.arc((particle.x + 0.5) * size, 28 + particle.y * size, Math.max(2, size * particle.life * 0.18), 0, Math.PI * 2); context.fill(); });
+          context.globalAlpha = 1;
           context.strokeStyle = "#fef3c7"; context.lineWidth = 3; context.beginPath(); context.moveTo((state.aimX + 0.5) * size, rect.height - 18); context.lineTo((state.aimX + 0.5) * size, rect.height - 88); context.stroke(); context.fillStyle = COLORS[state.currentColor % COLORS.length]; context.beginPath(); context.arc((state.aimX + 0.5) * size, rect.height - 34, size * 0.42, 0, Math.PI * 2); context.fill();
         }
       }
@@ -169,6 +174,21 @@ export default function PacinDrop() {
     render();
     return () => { observer.disconnect(); if (frameRef.current) window.cancelAnimationFrame(frameRef.current); };
   }, [mode, score]);
+
+  const stopHold = useCallback(() => {
+    if (holdTimerRef.current !== null) {
+      window.clearInterval(holdTimerRef.current);
+      holdTimerRef.current = null;
+    }
+  }, []);
+
+  const startHold = useCallback((action: "left" | "right") => {
+    stopHold();
+    handleAction(action);
+    holdTimerRef.current = window.setInterval(() => handleAction(action), 72);
+  }, [handleAction, stopHold]);
+
+  useEffect(() => () => stopHold(), [stopHold]);
 
   const pointerAction = (event: ReactPointerEvent<HTMLCanvasElement>) => {
     if (mode !== "pacipop" || !running) return;
@@ -189,7 +209,7 @@ export default function PacinDrop() {
       <section className="drop-scoreboard"><div><span>{operatorName || "Operator 1"}</span><b>{operatorWins}</b></div><div className="drop-vs">VS</div><div><b>{aiWins}</b><span>{selectedAI.name}</span></div></section>
       <section className="drop-mode-panel"><div className="drop-mode-tabs" role="tablist" aria-label="PacinDrop mode"><button type="button" className={mode === "pacistack" ? "is-selected" : ""} onClick={() => { setMode("pacistack"); setSetupOpen(true); }}>PacinStack</button><button type="button" className={mode === "pacipop" ? "is-selected" : ""} onClick={() => { setMode("pacipop"); setSetupOpen(true); }}>PacinPop</button></div><p>{mode === "pacistack" ? "Tetris-style drop protocol: move, rotate, and hard-drop blocks to clear lines." : "Bubble shooter protocol: aim by column and clear clusters of three or more matching bubbles."}</p></section>
       <section className="drop-game-layout"><div className="drop-ai-panel"><img src={mode === "pacistack" ? PACINSTACK_LOGO : PACINPOP_LOGO} alt={mode === "pacistack" ? "PacinStack" : "PacinPop"} /><strong>{selectedAI.name}</strong><small>{selectedAI.detail}</small><div className="drop-ai-meter"><span style={{ width: `${Math.round(selectedAI.speed * 100)}%` }} /></div><span className="drop-ai-score">AI SIGNAL {score.ai}</span></div><div className="drop-canvas-wrap"><div className="drop-canvas-label"><span>{mode === "pacistack" ? "TACTICAL STACK FIELD" : "PRECISION POP FIELD"}</span><small>{running ? "LIVE" : "READY"}</small></div><canvas ref={canvasRef} className="drop-canvas" onPointerDown={pointerAction} aria-label={mode === "pacistack" ? "PacinStack playfield" : "PacinPop playfield"} /></div></section>
-      <div className="drop-controls">{mode === "pacistack" ? <><button type="button" onClick={() => handleAction("left")}><ChevronLeft /> LEFT</button><button type="button" onClick={() => handleAction("rotate")}><RotateCcw /> ROTATE</button><button type="button" onClick={() => handleAction("right")}><ChevronRight /> RIGHT</button><button type="button" onClick={() => handleAction("drop")}><ChevronDown /> DROP</button></> : <><button type="button" onClick={() => handleAction("left")}><ChevronLeft /> AIM</button><button type="button" onClick={() => handleAction("shoot")}><CircleDot /> POP</button><button type="button" onClick={() => handleAction("right")}><ChevronRight /> AIM</button></>}</div>
+      <div className="drop-controls">{mode === "pacistack" ? <><button type="button" onPointerDown={(event) => { event.preventDefault(); startHold("left"); }} onPointerUp={stopHold} onPointerCancel={stopHold} onPointerLeave={stopHold}><ChevronLeft /> LEFT</button><button type="button" onClick={() => handleAction("rotate")}><RotateCcw /> ROTATE</button><button type="button" onPointerDown={(event) => { event.preventDefault(); startHold("right"); }} onPointerUp={stopHold} onPointerCancel={stopHold} onPointerLeave={stopHold}><ChevronRight /> RIGHT</button><button type="button" onClick={() => handleAction("drop")}><ChevronDown /> DROP</button></> : <><button type="button" onPointerDown={(event) => { event.preventDefault(); startHold("left"); }} onPointerUp={stopHold} onPointerCancel={stopHold} onPointerLeave={stopHold}><ChevronLeft /> AIM</button><button type="button" onClick={() => handleAction("shoot")}><CircleDot /> POP</button><button type="button" onPointerDown={(event) => { event.preventDefault(); startHold("right"); }} onPointerUp={stopHold} onPointerCancel={stopHold} onPointerLeave={stopHold}><ChevronRight /> AIM</button></>}</div>
       <div className={running ? "drop-status" : "drop-status is-alert"}><Zap size={16} /> {status}</div>
       <div className="drop-footer-actions"><button type="button" onClick={() => { setSetupOpen(true); setRunning(false); }}><RotateCcw size={16} /> Setup</button><span>Keyboard: ← → move · ↑ rotate · ↓ / space action</span></div>
       {setupOpen && <div className="drop-modal-overlay"><div className="drop-modal" role="dialog" aria-modal="true" aria-label="PacinDrop setup"><img src={PACINDROP_LOGO} alt="PacinDrop" /><h2>Engage PacinDrop</h2><p>Best of three rounds. Choose your protocol and opponent pressure.</p><label>Operator name<input value={operatorName} autoComplete="nickname" onChange={(event) => setOperatorName(event.target.value)} onBlur={() => { if (!operatorName.trim()) setOperatorName("Operator 1"); }} /></label><div className="drop-modal-mode"><button type="button" className={mode === "pacistack" ? "is-selected" : ""} onClick={() => setMode("pacistack")}><img src={PACINSTACK_LOGO} alt="" /><span>PacinStack</span></button><button type="button" className={mode === "pacipop" ? "is-selected" : ""} onClick={() => setMode("pacipop")}><img src={PACINPOP_LOGO} alt="" /><span>PacinPop</span></button></div><label>AI opponent<select value={aiId} onChange={(event) => setAiId(event.target.value as AiId)}>{AI_PROFILES.map((profile) => <option value={profile.id} key={profile.id}>{profile.name} — {profile.detail}</option>)}</select></label><button type="button" className="drop-engage" onClick={startMatch}>ENGAGE BATTLE</button></div></div>}
