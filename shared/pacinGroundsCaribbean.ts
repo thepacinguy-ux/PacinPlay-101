@@ -115,9 +115,36 @@ export function passDominoTurn(state: CaribbeanState): CaribbeanState {
   return { ...state, domino: { ...round, passes, turn: nextTurn, selectedTile: null }, log: `> PLAYER ${round.turn + 1} PASSED — ENDS BLOCKED. NEXT: PLAYER ${nextTurn + 1}.` };
 }
 
-export function playDominoAI(state: CaribbeanState): CaribbeanState {
+export type DominoAIMode = "greedy" | "tactical";
+
+export function getDominoAIMove(state: CaribbeanState, mode: DominoAIMode = "greedy"): DominoMove | null {
+  if (state.protocol !== "domino" || !state.domino.active || state.domino.turn === 0) return null;
+  const round = state.domino;
+  const validMoves = getDominoValidMoves(round);
+  if (!validMoves.length) return null;
+  if (mode === "greedy") {
+    return [...validMoves].sort((left, right) => {
+      const leftTile = round.hands[round.turn][left.index];
+      const rightTile = round.hands[round.turn][right.index];
+      return (rightTile[0] + rightTile[1]) - (leftTile[0] + leftTile[1]);
+    })[0];
+  }
+  const suitCounts = Array.from({ length: 7 }, () => 0);
+  round.hands[round.turn].forEach(([a, b]) => { suitCounts[a] += 1; if (b !== a) suitCounts[b] += 1; });
+  return [...validMoves].sort((left, right) => {
+    const score = (move: DominoMove) => {
+      const tile = round.hands[round.turn][move.index];
+      const end = move.side === "left" ? round.boardEnds![0] : round.boardEnds![1];
+      const leaves = oppositePip(tile, end);
+      return tile[0] + tile[1] + suitCounts[leaves] * 2 + (tile[0] === tile[1] ? 5 : 0);
+    };
+    return score(right) - score(left);
+  })[0];
+}
+
+export function playDominoAI(state: CaribbeanState, mode: DominoAIMode = "greedy"): CaribbeanState {
   if (state.protocol !== "domino" || !state.domino.active || state.domino.turn === 0) return state;
-  const move = getDominoValidMoves(state.domino)[0];
+  const move = getDominoAIMove(state, mode);
   return move ? playDominoTile(state, state.domino.turn, move.index, move.side) : passDominoTurn(state);
 }
 

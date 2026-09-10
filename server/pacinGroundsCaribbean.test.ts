@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { advanceCricket, createCaribbeanState, getDominoValidMoves, passDominoTurn, playDominoTile, resolveCricket, rollLudo, startCaribbeanProtocol, startCricketDelivery } from "@shared/pacinGroundsCaribbean";
+import { advanceCricket, createCaribbeanState, getDominoAIMove, getDominoValidMoves, passDominoTurn, playDominoTile, resolveCricket, rollLudo, startCaribbeanProtocol, startCricketDelivery } from "@shared/pacinGroundsCaribbean";
 
 describe("PacinGrounds Caribbean Hub", () => {
   it("starts with shared capital and three available protocols", () => {
@@ -34,6 +34,17 @@ describe("PacinGrounds Caribbean Hub", () => {
     expect(played.capital).toBe(40);
     expect(played.domino.chain).toHaveLength(2);
     expect(played.domino.turn).toBe((passed.domino.turn + 1) % 4);
+  });
+
+  it("selects a legal tactical AI move for the PacinYard table", () => {
+    let state = startCaribbeanProtocol(createCaribbeanState(), "domino");
+    for (let attempt = 0; attempt < 8 && (state.domino.turn === 0 || getDominoValidMoves(state.domino).length === 0); attempt += 1) {
+      const moves = getDominoValidMoves(state.domino);
+      state = moves.length ? playDominoTile(state, state.domino.turn, moves[0].index, moves[0].side) : passDominoTurn(state);
+    }
+    const move = getDominoAIMove(state, "tactical");
+    expect(move).not.toBeNull();
+    expect(getDominoValidMoves(state.domino)).toContainEqual(move);
   });
 
   it("removes a Ludo saboteur when the operator lands on it", () => {

@@ -1068,3 +1068,20 @@
 - [x] Replace PacinPop’s static aim line with an animated directional compass guide tied to the current aim.
 - [x] Preserve touch controls, hold-to-repeat input, canvas crash recovery, themes, sound, and offline behavior.
 - [x] Add regression coverage, validate mobile/desktop visuals, and save the updated checkpoint.
+
+## PacinYard Dominoes Rebrand and Renderer
+- [ ] Register the supplied PacinYard Caribbean Dominoes Cricket graphic as a managed asset.
+- [ ] Rename the dominoes module title and user-facing surfaces from redundant PacingRounds to PacinYard while preserving route compatibility.
+- [ ] Add React-owned domino appearance controls for pips/numbers, spinner visibility, and ivory/obsidian themes.
+- [ ] Incorporate the supplied greedy/tactical AI move-selection behavior into the existing domino engine without breaking KC synchronization.
+- [ ] Add focused regression coverage and validate gameplay, mobile visuals, TypeScript, production build, and save the updated checkpoint.
+
+## PacinDrop Mobile Play-Area Recalibration
+- [ ] Recalibrate PacinStack mobile play area against supplied screenshot proportions
+- [ ] Recalibrate PacinPop mobile play area and keep floating controls clear of gameplay
+- [ ] Verify PacinDrop responsive screenshots and focused tests
+
+## PacinLeap Mobile Interface Repair
+- [x] Restore readable PacinLeap/PacinGrounds module branding and contrast
+- [x] Restore a visible mobile launch action for PacinLeap
+- [x] Verify PacinLeap route and responsive card rendering
