@@ -65,9 +65,7 @@ const sectors: Sector[] = [
     icon: TreePalm,
     accent: "#22c55e",
     description: "Caribbean protocols and grounded operator play.",
-    modules: [
-      { number: 16, name: "PacinYard", route: "/caribbean", note: "Dominoes, Ludi, Cee-lo, and Find the Lady", icon: TreePalm },
-    ],
+    modules: [],
   },
   {
     id: "cards",
@@ -87,6 +85,7 @@ const sectors: Sector[] = [
     accent: "#fef3c7",
     description: "Pacing, companionship, and restorative operator routines.",
     modules: [
+      { number: 16, name: "PacinYard", route: "/caribbean", note: "Dominoes, Ludi, Cee-lo, and Find the Lady", icon: TreePalm },
       { number: 7, name: "PacinPatch", route: "/patch", note: "Truth perimeter and 4-4-4", icon: HeartPulse },
       { number: 17, name: "PacinPets", route: "/pets", note: "Digital companionship", icon: HeartPulse },
       { number: 2, name: "MyMy123 Rally", route: "/mymy", note: "Cognitive pacing drill", icon: Activity },

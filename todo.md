@@ -1113,3 +1113,7 @@
 - [x] Categorize all active modules into Arcade, Boardroom, Brain & Puzzle, The Yard, Card Table, and Life & Wellness with working routes.
 - [x] Add a central Operator Core, native tap feedback, accessible keyboard navigation, responsive mobile stacking, and preserve existing global controls.
 - [x] Add regression coverage, mobile screenshots, TypeScript, full tests, production build, and checkpoint the redesign.
+
+## PacinYard Sector Reclassification
+- [x] Move PacinYard from The Yard into Life & Wellness in the Operator Hub and update its regression contract.
+- [x] Verify the updated mobile menu, focused tests, and checkpoint the change.

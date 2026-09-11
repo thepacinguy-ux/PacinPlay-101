@@ -17,6 +17,11 @@ describe("PacinGame Operator Hub main menu", () => {
     expect(hubSource).toContain('id: "yard"');
     expect(hubSource).toContain('id: "cards"');
     expect(hubSource).toContain('id: "life"');
+    const yardBlock = hubSource.match(/id: "yard"[\s\S]*?id: "cards"/)?.[0] ?? "";
+    const lifeBlock = hubSource.match(/id: "life"[\s\S]*?const allModules/)?.[0] ?? "";
+    expect(yardBlock).toContain("modules: []");
+    expect(lifeBlock).toContain('name: "PacinYard"');
+    expect(lifeBlock).toContain('route: "/caribbean"');
     expect(hubSource).not.toContain('className="oracle-card"');
     expect(hubSource).not.toContain('className="progress-hub-card"');
     expect(hubSource).toContain('title="Open The Kinetic Oracle"');
