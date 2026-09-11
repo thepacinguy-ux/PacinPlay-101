@@ -1090,3 +1090,9 @@
 - [x] Add the supplied OperatorAudio win/loss cue behavior to the shared sound layer.
 - [x] Wire celebration cues to module success and failure/end-state events while honoring the global sound preference.
 - [x] Add regression coverage, verify key mobile routes, run full validation, and checkpoint the update.
+
+## PacinDrop Gameplay Correction
+- [x] Align PacinPop aiming, bubble-hit detection, round flow, and feedback with the supplied reference code.
+- [x] Align PacinStack full-width movement, rotation, hard drop, line clearing, level speed, and reset behavior with the supplied reference code.
+- [x] Preserve React-safe animation loops, touch/keyboard controls, global sound, mobile calibration, and crash recovery.
+- [x] Add focused regression coverage, run TypeScript/build/full validation, verify mobile routes, and checkpoint the correction.

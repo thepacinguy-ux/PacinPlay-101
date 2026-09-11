@@ -1,13 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { createPopState, createStackState, getDropWinner, movePopAim, moveStack, rotateStack, shootPop, softDropStack } from "@shared/pacinDrop";
+import { createPopState, createStackState, getDropWinner, getStackDropMs, movePopAim, moveStack, rotateStack, shootPop, softDropStack, tickPopAim } from "@shared/pacinDrop";
 
 describe("PacinDrop engine", () => {
   it("creates a playable stack field and keeps lateral movement bounded", () => {
     const state = createStackState(1);
     expect(state.grid).toHaveLength(20);
     expect(state.grid[0]).toHaveLength(10);
+    expect(state.level).toBe(1);
+    expect(state.dropMs).toBe(800);
     expect(moveStack(state, -99).piece.x).toBe(state.piece.x);
     expect(moveStack(state, 99).piece.x).toBe(state.piece.x);
     expect(rotateStack(state).piece.matrix.length).toBeGreaterThan(0);
@@ -23,10 +25,26 @@ describe("PacinDrop engine", () => {
   it("creates a pop field, moves aim, and resolves a shot", () => {
     const state = createPopState(3);
     const aimed = movePopAim(state, 2);
-    const shot = shootPop(aimed);
+    const swept = tickPopAim(aimed, 0.5);
+    const shot = shootPop(swept);
     expect(aimed.aimX).toBeGreaterThan(state.aimX);
+    expect(swept.aimProgress).toBeGreaterThan(0);
     expect(shot.shots).toBe(1);
     expect(shot.score).toBeGreaterThan(0);
+  });
+
+  it("keeps Pop shots bounded instead of placing bubbles outside the playfield", () => {
+    let state = createPopState(7);
+    for (let index = 0; index < 40; index += 1) state = shootPop(state);
+    expect(state.shots).toBeLessThanOrEqual(40);
+    expect(state.bubbles.every((bubble) => bubble.y >= 0 && bubble.y < 14)).toBe(true);
+    expect(state.gameOver || state.won).toBe(true);
+  });
+
+  it("accelerates Stack timing as cleared lines increase", () => {
+    expect(getStackDropMs(1)).toBe(800);
+    expect(getStackDropMs(2)).toBe(730);
+    expect(getStackDropMs(20)).toBe(100);
   });
 
   it("returns the best-of-three round leader", () => {
