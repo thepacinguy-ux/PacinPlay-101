@@ -1107,3 +1107,9 @@
 - [x] Remove Calypso Strike and The Blockade from PacinYard user-facing navigation and architecture.
 - [x] Integrate the supplied PacinYard hub behavior for Dominoes, Ludi, Cee-lo, and Find the Lady while preserving the working Dominoes engine and KC economy.
 - [x] Add focused tests for the four-game selector and Cee-lo/Find the Lady outcomes, then verify sound, route compatibility, mobile layout, full tests, build, and checkpoint.
+
+## Operator Hub Main Menu
+- [x] Replace the current module-card landing shell with a six-sector Operator Hub inspired by the supplied map.
+- [x] Categorize all active modules into Arcade, Boardroom, Brain & Puzzle, The Yard, Card Table, and Life & Wellness with working routes.
+- [x] Add a central Operator Core, native tap feedback, accessible keyboard navigation, responsive mobile stacking, and preserve existing global controls.
+- [x] Add regression coverage, mobile screenshots, TypeScript, full tests, production build, and checkpoint the redesign.
