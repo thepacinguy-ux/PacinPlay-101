@@ -1096,3 +1096,9 @@
 - [x] Align PacinStack full-width movement, rotation, hard drop, line clearing, level speed, and reset behavior with the supplied reference code.
 - [x] Preserve React-safe animation loops, touch/keyboard controls, global sound, mobile calibration, and crash recovery.
 - [x] Add focused regression coverage, run TypeScript/build/full validation, verify mobile routes, and checkpoint the correction.
+
+## Pacin3 Match-3 Submodule
+- [x] Register the supplied Pacin3 match-3 logo as a managed web asset.
+- [x] Implement the Pacin3 8x8 match-3 engine with cursor navigation, adjacent swaps, invalid-swap rollback, cascades, gravity, scoring, and reset.
+- [x] Add Pacin3 responsive UI, touch/keyboard controls, optional synthesized BGM, global sound/theme behavior, route, and alphabetical hub card.
+- [x] Add focused regression coverage, validate mobile gameplay, run TypeScript/build/full tests, and checkpoint the module.
