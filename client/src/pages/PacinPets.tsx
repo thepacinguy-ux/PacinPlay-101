@@ -3,6 +3,7 @@ import { ArrowLeft, HeartPulse, Info, Mail, Sparkles, Volume2, VolumeX, Zap } fr
 import { useLocation } from "wouter";
 import ProductionCredit from "@/components/ProductionCredit";
 import { PACINPETS_LOGO } from "@/const";
+import { sounds } from "@/lib/sounds";
 import { applyPacinPetAction, applyPacinPetTrick, createPacinPetState, PACINPET_ACTIONS, PACINPET_TRICKS, renamePacinPet, type PacinPetAction, type PacinPetState, type PacinPetTrick } from "@shared/pacinPets";
 
 const ACTION_COLORS: Record<string, string> = { green: "#22c55e", gold: "#facc15", cyan: "#22d3ee", red: "#f87171", magenta: "#f0abfc", orange: "#fb923c", maroon: "#f43f5e" };
@@ -99,6 +100,11 @@ export default function PacinPets() {
   const stageIndex = getStageIndex(pet, selectedPet.hasMega); const stage = STAGES[stageIndex];
   const nextStage = STAGES[Math.min(stageIndex + 1, STAGES.length - 1)];
   const condition = getPetCondition(pet.stats);
+  const announcedStageRef = useRef(stageIndex);
+  useEffect(() => {
+    if (stageIndex > announcedStageRef.current) sounds.playWin();
+    announcedStageRef.current = stageIndex;
+  }, [stageIndex]);
   const spriteImage = stageIndex === 0 ? selectedPet.eggImage : stageIndex <= 2 ? selectedPet.babyImage : stageIndex <= 4 ? selectedPet.juvenileImage : null;
   const adultImage = stageIndex >= 6 && selectedPet.hasMega && "megaImage" in selectedPet ? selectedPet.megaImage : selectedPet.image;
   const performAction = (action: PacinPetAction) => { setPet((current) => applyPacinPetAction(current, action)); playTone(action === "heal" ? 720 : action === "dream" ? 480 : 420, 0.11); };

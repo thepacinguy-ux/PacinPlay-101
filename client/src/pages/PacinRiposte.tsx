@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "wouter";
 import { ArrowLeft, Clock3, Crosshair, RotateCcw, Shield, Swords, Volume2, VolumeX, Zap } from "lucide-react";
 import { PACIN_RIPOSTE_AVATARS, PACIN_RIPOSTE_LOGO } from "@/const";
+import { sounds } from "@/lib/sounds";
 import DynamicJoystick, { type JoystickVector } from "@/components/DynamicJoystick";
 import { classifySwipe, moveFor, nextPrompt, RIPOSTE_AVATAR_EMOJIS, RIPOSTE_MOVES, scoreResponse, type RiposteDirection, type RiposteMove } from "@shared/pacinRiposte";
 
@@ -59,6 +60,17 @@ export default function PacinRiposte() {
   const pointerStart = useRef<{ x: number; y: number } | null>(null);
   const player = PACIN_RIPOSTE_AVATARS.find((avatar) => avatar.id === playerAvatarId) ?? PACIN_RIPOSTE_AVATARS[0];
   const opponent = PACIN_RIPOSTE_AVATARS.find((avatar) => avatar.id === opponentId) ?? PACIN_RIPOSTE_AVATARS[1];
+  const celebratedPhaseRef = useRef<Phase>("setup");
+
+  useEffect(() => {
+    if (phase === "complete" && celebratedPhaseRef.current !== "complete") {
+      celebratedPhaseRef.current = "complete";
+      if (sessionWon) sounds.playWin();
+      else sounds.playLoss();
+    } else if (phase === "setup") {
+      celebratedPhaseRef.current = "setup";
+    }
+  }, [phase, sessionWon]);
 
   useEffect(() => {
     if (phase !== "live") return;

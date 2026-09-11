@@ -1,7 +1,7 @@
 import ChessBoard from "@/components/ChessBoard";
 import MoveSuggestions from "@/components/MoveSuggestions";
 import { trpc } from "@/lib/trpc";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useRoute } from "wouter";
 import { Copy, Crown, ExternalLink, LoaderCircle, Plus, RotateCcw, Send, Share2, Swords } from "lucide-react";
 import { toast } from "sonner";
@@ -22,6 +22,7 @@ export default function AIGame() {
   const [selected, setSelected] = useState<string | null>(null);
   const [animatingMove, setAnimatingMove] = useState<{ from: string; to: string } | null>(null);
   const [promotionData, setPromotionData] = useState<{ from: string; to: string } | null>(null);
+  const celebratedResultRef = useRef<string | null>(null);
   const [pieceStyle, setPieceStyle] = useState<PieceStyleId>(() => {
     try {
       return (readPacingStorage(window.localStorage, "piece:style") as PieceStyleId) ?? DEFAULT_PIECE_STYLE;
@@ -83,6 +84,16 @@ export default function AIGame() {
 
   const game = gameQuery.data;
   const yourTurn = Boolean(game && game.turn === game.playerColor && game.status === "active");
+  useEffect(() => {
+    if (!game || !["checkmate", "stalemate", "draw"].includes(game.status)) return;
+    const marker = `${game.status}:${game.result ?? ""}`;
+    if (celebratedResultRef.current === marker) return;
+    celebratedResultRef.current = marker;
+    const playerWon = game.result?.toLowerCase().includes(`${game.playerColor} wins`);
+    if (playerWon) sounds.playWin();
+    else sounds.playLoss();
+  }, [game?.status, game?.result, game?.playerColor]);
+
   const statusText = useMemo(() => {
     if (!game) return "Opening the board…";
     if (game.status === "checkmate" || game.status === "stalemate" || game.status === "draw") return game.result ?? "Match complete";

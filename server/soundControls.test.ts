@@ -23,6 +23,10 @@ describe("unified sound controls", () => {
     const css = read("client/src/index.css");
     expect(sounds).toContain("isSoundEnabled");
     expect(sounds).toContain("function withAudio");
+    expect(sounds).toContain("playWin");
+    expect(sounds).toContain("playLoss");
+    expect(sounds).toContain("WIN_CELEBRATION");
+    expect(sounds).toContain("LOSS_CELEBRATION");
     expect(css).toContain(".sound-dock");
     expect(css).toContain(".sound-toggle");
     expect(css).toContain(".dark .sound-toggle");

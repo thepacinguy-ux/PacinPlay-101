@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import { Link } from "wouter";
 import { ArrowLeft, Check, Copy, History, RotateCcw, Share2, Sparkles } from "lucide-react";
 import { PACICHESS_LOGO, PACINLEAP_LOGO, PACIN_RIPOSTE_AVATARS } from "@/const";
+import { sounds } from "@/lib/sounds";
 import { getUserAvatar, PROFILE_AVATARS } from "@shared/userProfile";
 import { applyUnifiedKcDelta, readUnifiedKc } from "@shared/kineticArbitrage";
 import { applyGroundsMove, cloneGrounds, decodeGrounds, encodeGrounds, getGroundsAIMove, getGroundsContinuationMoves, getGroundsMoves, getGroundsWinner, initializeGrounds, nextGroundsPlayer, GROUNDS_AI_PROFILES, type GroundsAIProfile, type GroundsBoard, type GroundsMove, type GroundsPiece, type GroundsPlayer } from "@shared/pacinGrounds";
@@ -47,6 +48,7 @@ export default function PacinGrounds() {
     return Number.isInteger(stored) && stored > 0 ? stored : 1;
   });
   const [kcBank, setKcBank] = useState(() => readUnifiedKc(0));
+  const celebratedOutcomeRef = useRef<string | null>(null);
   const winner = getGroundsWinner(board, turn);
   const draw = quietPlyCount >= 80 || Object.values(positionCounts).some((count) => count >= 3);
   const gameOver = Boolean(winner || draw);
@@ -60,6 +62,15 @@ export default function PacinGrounds() {
   const predatorCount = mode === "ai" ? 1 : 0;
   const predatorSpeed = mode === "ai" ? Math.max(180, 650 - (level - 1) * 40) : 0;
   const nodesLeft = board.flat().filter((piece) => piece === 0).length;
+
+  useEffect(() => {
+    if (!gameOver) return;
+    const marker = winner ? `winner:${winner}` : "draw";
+    if (celebratedOutcomeRef.current === marker) return;
+    celebratedOutcomeRef.current = marker;
+    if (winner === 1) sounds.playWin();
+    else sounds.playLoss();
+  }, [gameOver, winner]);
 
   useEffect(() => {
     window.localStorage.setItem("pacinggrounds:level", String(level));

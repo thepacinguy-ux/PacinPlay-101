@@ -4,6 +4,7 @@ import { useLocation } from "wouter";
 import ProductionCredit from "@/components/ProductionCredit";
 import { calculateOracleTelemetry, type OracleTelemetry } from "@shared/kineticOracle";
 import { KINETIC_ORACLE_ART } from "@/const";
+import { sounds } from "@/lib/sounds";
 
 const LOGO = KINETIC_ORACLE_ART;
 
@@ -57,6 +58,8 @@ export default function KineticOracle() {
       setIsQuerying(false);
       setCoreLabel("8");
       setCoreColor("#00ff00");
+      if (data.response === "YES") sounds.playWin();
+      else if (data.response === "NO") sounds.playLoss();
       const responseFrequency = data.response === "YES" ? 880 : data.response === "NO" ? 220 : 520;
       playCue(responseFrequency, 0.22);
       window.setTimeout(() => playCue(responseFrequency * 1.25, 0.16), 180);

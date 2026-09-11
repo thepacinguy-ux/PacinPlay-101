@@ -3,6 +3,7 @@ import { ArrowLeft, CircleDot, Focus, Play, RotateCcw, Square, Volume2, VolumeX,
 import { Link } from "wouter";
 import { useTheme } from "@/contexts/ThemeContext";
 import { PACINPATCH_LOGO, PACINPATCH_TRUTH_FOCUS_ART } from "@/const";
+import { sounds } from "@/lib/sounds";
 import { PACIN_PATCH_QUADRANTS, beginPacinPatchBreathing, countLockedPacinPatchQuadrants, createPacinPatchState, getPacinPatchBreathingLabel, isPacinPatchBreathing, lockPacinPatchQuadrant, resetPacinPatch, type PacinPatchQuadrantId, type PacinPatchState } from "@shared/pacinPatch";
 
 type VoiceProfile = "male" | "female" | "robotic";
@@ -88,6 +89,7 @@ export default function PacinPatch() {
     setCompletedSessionMs(duration);
     setSession("ended");
     speak("This session has ended. Notice what you are doing well.");
+    sounds.playWin();
     celebrate();
   };
 

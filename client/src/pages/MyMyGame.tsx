@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { Link } from "wouter";
 import { ArrowLeft, Zap, Trophy, RotateCcw, Volume2, VolumeX, ShieldAlert, Sparkles } from "lucide-react";
 import { MYMY123_HUB_ART } from "@/const";
+import { sounds } from "@/lib/sounds";
 import ProductionCredit from "@/components/ProductionCredit";
 import { MODE_CONFIG, ROUND_GOAL, ROUND_GOAL_OPTIONS, getAmayaDelayMs, getPacingLevel, type GameMode, type RoundGoal } from "@shared/mymy123";
 import { generateWellnessReport, type TimePeriod, type WellnessReport } from "@shared/wellnessReporting";
@@ -164,6 +165,8 @@ export default function MyMyGame() {
       aiTimerRef.current = null;
     }
     setReport(nextReport);
+    if (nextReport.result === "success") sounds.playWin();
+    else sounds.playLoss();
     setGameActive(false);
     setAiThinking(false);
     setIsPlayerTurn(false);

@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "wouter";
 import { ArrowLeft, BookOpen, Brain, ChevronRight, Coins, Eye, RotateCcw, ShieldAlert, Sparkles } from "lucide-react";
 import { PACINPOKER_LOGO } from "@/const";
+import { sounds } from "@/lib/sounds";
 import {
   AI_POKER_ROSTER,
   advisorForHand,
@@ -41,6 +42,7 @@ export default function PacinPoker() {
   const [state, setState] = useState<PokerState>(() => createPokerState("texas", 4, true, 101));
   const [deployed, setDeployed] = useState(false);
   const [telemetry, setTelemetry] = useState<Record<number, PokerTell>>({});
+  const showdownCueRef = useRef(false);
 
   const humanTurn = deployed && state.street !== "showdown" && state.currentPlayer === 0;
   const advisorText = useMemo(() => advisorForHand(state), [state]);
@@ -48,6 +50,15 @@ export default function PacinPoker() {
   const selectedVariant = variantOptions.find((option) => option.value === state.variant) ?? variantOptions[0];
   const humanNeedsToCall = state.currentBet > state.players[0].currentBet;
   const humanCanCheck = humanTurn && !humanNeedsToCall;
+
+  useEffect(() => {
+    if (state.street === "showdown" && !showdownCueRef.current) {
+      showdownCueRef.current = true;
+      if (state.winners.includes(0)) sounds.playWin();
+      else sounds.playLoss();
+    }
+    if (state.street !== "showdown") showdownCueRef.current = false;
+  }, [state.street, state.winners]);
 
   useEffect(() => {
     if (!deployed || state.street === "showdown" || state.currentPlayer === 0) return;

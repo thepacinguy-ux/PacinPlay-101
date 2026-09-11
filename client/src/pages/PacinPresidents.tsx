@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Crown, RotateCcw, Sparkles, Zap } from "lucide-react";
 import { Link } from "wouter";
 import { PACINPRESIDENTS_LOGO } from "@/const";
+import { sounds } from "@/lib/sounds";
 import {
   PRESIDENT_AI_PROFILES,
   type PresidentRank,
@@ -22,6 +23,7 @@ export default function PacinPresidents() {
   const [state, setState] = useState<PresidentState>(() => createPresidentState(3, 23));
   const [selected, setSelected] = useState<number[]>([]);
   const [roundSeed, setRoundSeed] = useState(23);
+  const celebratedWinnerRef = useRef<number | null>(null);
   const timerRef = useRef<number | undefined>(undefined);
   const humanTurn = state.turnIndex === 0 && state.winner === null;
   const human = state.players[0];
@@ -29,6 +31,16 @@ export default function PacinPresidents() {
   const legalMoves = useMemo(() => enumeratePresidentMoves(human.hand, state.pile), [human.hand, state.pile]);
   const selectedCards = selected.map((index) => human.hand[index]).filter(Boolean) as PresidentRank[];
   const canStrike = selectedCards.length > 0 && legalMoves.some((move) => move.indices.length === selected.length && move.cards[0] === selectedCards[0] && move.indices.every((index) => selected.includes(index)));
+
+  useEffect(() => {
+    if (state.winner !== null && celebratedWinnerRef.current !== state.winner) {
+      celebratedWinnerRef.current = state.winner;
+      if (state.winner === 0) sounds.playWin();
+      else sounds.playLoss();
+    } else if (state.winner === null) {
+      celebratedWinnerRef.current = null;
+    }
+  }, [state.winner]);
 
   useEffect(() => () => { if (timerRef.current) window.clearTimeout(timerRef.current); }, []);
 

@@ -117,6 +117,7 @@ export default function OfflineGame() {
   const [undoStack, setUndoStack] = useState<Snapshot[]>(() => savedMatch?.undoStack ?? []);
   const [status, setStatus] = useState<MatchStatus>(() => savedMatch?.status ?? "active");
   const [result, setResult] = useState<string | null>(() => savedMatch?.result ?? null);
+  const celebratedResultRef = useRef<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [promotionData, setPromotionData] = useState<{ from: string; to: string } | null>(null);
   const [aiThinking, setAiThinking] = useState(false);
@@ -150,6 +151,15 @@ export default function OfflineGame() {
   const yourTurn = status === "active" && board.turn() === playerTurn && !aiThinking;
   const matchComplete = status !== "active";
   const analysis = useMemo(() => matchComplete ? buildAnalysis(moveHistory, playerColor, opponentProfile.name, status, result) : null, [matchComplete, moveHistory, playerColor, opponentProfile.name, status, result]);
+
+  useEffect(() => {
+    if (!matchComplete) return;
+    const marker = `${status}:${result ?? ""}`;
+    if (celebratedResultRef.current === marker) return;
+    celebratedResultRef.current = marker;
+    if (result?.toLowerCase().includes(`${playerColor} wins`)) sounds.playWin();
+    else sounds.playLoss();
+  }, [matchComplete, status, result, playerColor]);
 
   useEffect(() => {
     const persisted: PersistedMatch = { opponent, playerColor, fen, moveHistory, undoStack, status, result };

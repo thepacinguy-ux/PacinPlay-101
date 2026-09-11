@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ArrowLeft, RotateCcw, Grid3X3, Users, Sparkles } from "lucide-react";
 import { useLocation } from "wouter";
 import ProductionCredit from "@/components/ProductionCredit";
+import { sounds } from "@/lib/sounds";
 import { evaluatePacinGrid, PacinGridAI, type GridMark } from "@shared/miniGames";
 import { triggerHapticFeedback, playEcosystemSound } from "@shared/leaderboardAndFeedback";
 
@@ -47,6 +48,7 @@ export default function PacinGrid() {
     triggerHapticFeedback("light");
 
     if (result) {
+      if (result === "X") sounds.playWin(); else sounds.playLoss();
       setWinner(result as Mark | "Gridlock");
       playEcosystemSound("success");
       triggerHapticFeedback("success");
@@ -73,6 +75,7 @@ export default function PacinGrid() {
           aiNext[move] = "O";
           const aiResult = evaluatePacinGrid(aiNext);
           if (aiResult) {
+            sounds.playLoss();
             setWinner(aiResult as Mark | "Gridlock");
           } else {
             setTurn("X");

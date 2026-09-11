@@ -4,6 +4,7 @@ import DynamicJoystick, { type JoystickVector } from "@/components/DynamicJoysti
 import { useLocation } from "wouter";
 import ProductionCredit from "@/components/ProductionCredit";
 import { PACINPUZZLE_LOGO } from "@/const";
+import { sounds } from "@/lib/sounds";
 import { AI_HELP_QUOTES, ASSEMBLY_PUZZLES, createAssemblyOrder, createAssemblyTileOrder, createWordSearch, flashcardCategories, flashcardDeck, generateFlashcard, createFlashcardReport, createFlashcardTracker, getAssemblyDimensions, getAssemblyReward, getPuzzleModeLabel, isAssemblySolved, recordFlashcardAnswer, swapAssemblyPieces, toggleWordSearchCell, CROSSWORD_CLUES, CROSSWORD_LAYOUT, type AssemblyDifficulty, type AssemblyPuzzle, type Flashcard, type FlashcardCategory, type FlashcardTracker, type PuzzleMode } from "@shared/pacinPuzzle";
 
 export default function PacinPuzzle() {
@@ -43,6 +44,7 @@ export default function PacinPuzzle() {
     const response = value.trim().toUpperCase(); const correct = response === card.correctAnswer.toUpperCase();
     setAnswered(response); setTracker((current) => recordFlashcardAnswer(current, grade, correct));
     setFlashFeedback(correct ? "Correct. Signal aligned—carry that reasoning into the next card." : `Not quite. The aligned response is ${card.correctAnswer}. Review the prompt, then continue with the next card.`);
+    if (correct) sounds.playWin(); else sounds.playLoss();
     playTone(correct ? 780 : 220);
   };
   const clearFlashcardResponse = () => { setAnswered(null); setAnswerInput(""); setFlashFeedback(null); playTone(360); };
@@ -55,7 +57,7 @@ export default function PacinPuzzle() {
     setAiDialogue(`${getPuzzleModeLabel(mode)} reset. New local challenge ready.`); playTone(360);
   };
   const celebrateAssembly = () => {
-    if (assemblyCelebrated) return; const reward = getAssemblyReward(assemblyDifficulty); setAssemblyCelebrated(true); setAssemblyKc((current) => { const next = current + reward; localStorage.setItem("pacingame:assembly-kc", String(next)); return next; }); setAiDialogue("Assembly aligned. Cool cool cool."); playTone(980);
+    if (assemblyCelebrated) return; const reward = getAssemblyReward(assemblyDifficulty); sounds.playWin(); setAssemblyCelebrated(true); setAssemblyKc((current) => { const next = current + reward; localStorage.setItem("pacingame:assembly-kc", String(next)); return next; }); setAiDialogue("Assembly aligned. Cool cool cool."); playTone(980);
     if (muted || typeof window === "undefined" || !("speechSynthesis" in window)) return;
     try { const voice = new SpeechSynthesisUtterance("cool cool cool"); voice.rate = 0.76; voice.pitch = 0.42; voice.volume = 0.72; window.speechSynthesis.cancel(); window.speechSynthesis.speak(voice); } catch { /* Voice is optional. */ }
   };

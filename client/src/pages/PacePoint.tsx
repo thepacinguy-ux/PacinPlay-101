@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { ArrowLeft, RotateCcw, CircleDot, Users, User, Smile } from "lucide-react";
 import { useLocation } from "wouter";
 import ProductionCredit from "@/components/ProductionCredit";
+import { sounds } from "@/lib/sounds";
 import { dropPacePointToken, hasPacePointFour, findPacePointBestMoveAdvanced, PACEPOINT_COLS, PACEPOINT_ROWS, type PacePointToken } from "@shared/miniGames";
 import { triggerHapticFeedback, playEcosystemSound } from "@shared/leaderboardAndFeedback";
 
@@ -51,6 +52,7 @@ export default function PacePoint() {
         if (!result) { setIsAiThinking(false); return current; }
         const nextWinner = hasPacePointFour(result.grid, result.row, column, "Saboteur") ? "Saboteur" : result.grid[0].every(Boolean) ? "Gridlock" : null;
         if (nextWinner) {
+          sounds.playLoss();
           setWinner(nextWinner);
           setMessage(nextWinner === "Gridlock" ? "Suspended gridlock. No vertical lock secured." : `${opponent.name} secured a four-point lock.`);
         } else {
@@ -76,6 +78,7 @@ export default function PacePoint() {
     setGrid(result.grid);
 
     if (nextWinner) {
+      if (nextWinner === "Operator") sounds.playWin(); else sounds.playLoss();
       setWinner(nextWinner);
       playEcosystemSound("success");
       triggerHapticFeedback("success");

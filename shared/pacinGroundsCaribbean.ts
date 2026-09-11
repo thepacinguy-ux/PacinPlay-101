@@ -57,7 +57,7 @@ function buildDominoRound(): DominoRound {
 }
 
 export function createCaribbeanState(): CaribbeanState {
-  return { capital: STARTING_CAPITAL, protocol: "menu", cricket: { position: 0, active: false, outcome: null }, domino: buildDominoRound(), ludo: { playerPosition: 12, saboteurPositions: [0, 4, 20, 24], die: null, active: false, outcome: null }, log: "> PACINGROUNDS CARIBBEAN HUB INITIALIZED. SELECT A PROTOCOL." };
+  return { capital: STARTING_CAPITAL, protocol: "menu", cricket: { position: 0, active: false, outcome: null }, domino: buildDominoRound(), ludo: { playerPosition: 12, saboteurPositions: [0, 4, 20, 24], die: null, active: false, outcome: null }, log: "> PACINYARD CARIBBEAN DOMINOES CRICKET INITIALIZED. SELECT A PROTOCOL." };
 }
 
 export function startCaribbeanProtocol(state: CaribbeanState, protocol: Exclude<CaribbeanProtocol, "menu">): CaribbeanState {

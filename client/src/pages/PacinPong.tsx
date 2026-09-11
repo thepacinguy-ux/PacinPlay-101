@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } f
 import { Link } from "wouter";
 import { ArrowLeft, CircleDot, RotateCcw, Volume2, VolumeX, Zap } from "lucide-react";
 import { PACINPONG_LOGO, PACINPONG_OPPONENTS } from "@/const";
+import { sounds } from "@/lib/sounds";
 import { advancePong, createPongState, getPongAITargetCenter, hasPongWinner, movePaddle, PONG_DIFFICULTIES, type PongDifficulty, type PongOpponentId, type PongSide, type PongState } from "@shared/pacinPong";
 
 const TOKEN_OPTIONS = ["🟢", "🔴", "⭐", "🦊", "👑", "🐙"] as const;
@@ -91,6 +92,8 @@ export default function PacinPong() {
         const nextWinner = hasPongWinner(next, SCORE_LIMIT);
         if (nextWinner) {
           runningRef.current = false;
+          if (config.mode === "ai" && nextWinner === "top") sounds.playLoss();
+          else sounds.playWin();
           setWinner(nextWinner);
           setStatus(winnerLabel(nextWinner, nameRef.current.top, nameRef.current.bottom));
         }

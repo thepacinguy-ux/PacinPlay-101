@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { Link } from "wouter";
 import { ArrowLeft, Dice5, Sparkles, RotateCcw, MapPin, Building2, UsersRound } from "lucide-react";
 import { PACINGPOLY_LOGO } from "@/const";
+import { sounds } from "@/lib/sounds";
 import ProductionCredit from "@/components/ProductionCredit";
 import UserProfileEditor from "@/components/UserProfileEditor";
 import { readUserProfile, type UserProfile } from "@shared/userProfile";
@@ -217,6 +218,7 @@ export default function TorontoGame() {
   const aiRecoveryAttemptedRef = useRef(false);
   const rollingRef = useRef(false);
   const movingRef = useRef(false);
+  const simulationCueRef = useRef(false);
 
   const clearPendingTurnTimers = useCallback(() => {
     if (aiTimerRef.current !== null) {
@@ -270,7 +272,9 @@ export default function TorontoGame() {
   const winner = operators.length > 0 ? operators.reduce((best, operator) => getOperatorNetWorth(operator) > getOperatorNetWorth(best) ? operator : best, operators[0]) : null;
 
   const handleEndSimulation = () => {
-    if (!winner) return;
+    if (!winner || simulationCueRef.current) return;
+    simulationCueRef.current = true;
+    if (winner.isAI) sounds.playLoss(); else sounds.playWin();
     clearPendingTurnTimers();
     setIsRollingDice(false);
     setIsMovingToken(false);
@@ -304,6 +308,7 @@ export default function TorontoGame() {
     setIsRollingDice(false);
     setIsMovingToken(false);
     setSimulationOver(false);
+    simulationCueRef.current = false;
     const freshOps = tableMode === "local"
       ? createPacinPolyLocalOperators(localPlayerCount, chosenAvatarId, playerProfile.name, { startingCapital: difficulty.startingCapital, humanBadgeColor: playerProfile.badgeColor })
       : createPacinPolyOperators(chosenAvatarId, playerProfile.name, selectedOpponentIds, { startingCapital: difficulty.startingCapital, humanBadgeColor: playerProfile.badgeColor });

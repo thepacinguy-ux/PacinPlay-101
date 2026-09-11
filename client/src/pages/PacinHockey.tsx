@@ -91,6 +91,7 @@ export default function PacinHockey() {
   const dockRef = useRef<HTMLDivElement>(null);
   const dockDragRef = useRef<{ pointerId: number; offsetX: number; offsetY: number } | null>(null);
   const recoveryRef = useRef({ aiIdleMs: 0, puckIdleMs: 0, countdown: null as number | null });
+  const celebratedWinnerRef = useRef<"player" | "ai" | null>(null);
   const dockPresetRef = useRef(0);
   const { soundEnabled, toggleSound } = useSound();
   const { theme, setTheme } = useTheme();
@@ -190,13 +191,13 @@ export default function PacinHockey() {
     const state = stateRef.current;
     configureHockeyMatch(state, preferences.mode, preferences.difficulty, preferences.theme);
     state.running = true; state.winner = null; state.score = { ai: 0, player: 0 }; resetHockeyPuck(state, 1); recoveryRef.current.aiIdleMs = 0; recoveryRef.current.puckIdleMs = 0; setRecoveryAlert(false); setRecoveryCountdown(3);
-    setScore({ ai: 0, player: 0 }); setWinner(null); setStarted(true); setSettingsOpen(false);
+    setScore({ ai: 0, player: 0 }); celebratedWinnerRef.current = null; setWinner(null); setStarted(true); setSettingsOpen(false);
     setLastEvent(preferences.mode === "local" ? "Pass-and-play live · both paddles active" : `AI live · ${DIFFICULTY_LABELS[preferences.difficulty]} tracking active`);
     if (soundEnabled) sounds.playMove();
   };
 
   const resetMatch = () => {
-    stateRef.current = createHockeyState(); pointerSidesRef.current.clear(); recoveryRef.current.aiIdleMs = 0; recoveryRef.current.puckIdleMs = 0; setRecoveryAlert(false); setRecoveryCountdown(3); setStarted(false); setSettingsOpen(true); setWinner(null); setScore({ ai: 0, player: 0 }); setLastEvent("Ready for serve");
+    stateRef.current = createHockeyState(); pointerSidesRef.current.clear(); recoveryRef.current.aiIdleMs = 0; recoveryRef.current.puckIdleMs = 0; celebratedWinnerRef.current = null; setRecoveryAlert(false); setRecoveryCountdown(3); setStarted(false); setSettingsOpen(true); setWinner(null); setScore({ ai: 0, player: 0 }); setLastEvent("Ready for serve");
   };
 
   const openSettings = () => { stateRef.current.running = false; setSettingsOpen(true); };
@@ -241,7 +242,7 @@ export default function PacinHockey() {
       }
       if (result.goal) { setScore({ ...state.score }); setLastEvent(result.goal === "player" ? "Goal secured · puck reset" : `${state.mode === "local" ? "Player 2" : "AI"} goal · counter-strike`); if (soundEnabled) sounds.playCapture(); }
       if (result.hit && soundEnabled) sounds.playPieceSelect();
-      if (state.winner) { setWinner(state.winner); setLastEvent(state.winner === "player" ? "GRID SECURED · PLAYER 1 WINS" : `${state.mode === "local" ? "PLAYER 2" : "AI"} WINS · RESET AND RETRY`); }
+      if (state.winner) { if (celebratedWinnerRef.current !== state.winner) { celebratedWinnerRef.current = state.winner; if (state.winner === "player") sounds.playWin(); else sounds.playLoss(); } setWinner(state.winner); setLastEvent(state.winner === "player" ? "GRID SECURED · PLAYER 1 WINS" : `${state.mode === "local" ? "PLAYER 2" : "AI"} WINS · RESET AND RETRY`); }
       drawHockey(ctx, state);
       frameRef.current = requestAnimationFrame(loop);
     };

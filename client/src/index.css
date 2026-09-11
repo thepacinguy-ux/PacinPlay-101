@@ -2191,3 +2191,27 @@ body.theme-optimal { --pet-bg: #f5f1e8; }
 .grounds-card .grounds-btn:active{transform:translate(0,0) scale(.98);box-shadow:2px 2px 0 #0f172a;}
 @media(max-width:700px){.grounds-card{padding:1rem;box-shadow:5px 5px 0 #0f172a}.grounds-card .hub-card-art-wrap{min-height:9.25rem;margin:-.1rem -.1rem .85rem}.grounds-card .hub-card-art{height:9.25rem}.grounds-card h2{font-size:1.45rem}.grounds-card p{font-size:.9rem;line-height:1.5;margin-bottom:1.05rem}.grounds-card .grounds-btn{width:100%;min-height:3.25rem;font-size:.78rem;letter-spacing:.06em}}
 @media(prefers-reduced-motion:reduce){.grounds-card .grounds-btn{transition:none;transform:none!important}}
+
+/* PacinDrop mobile calibration: never let the desktop two-column field overflow the viewport. */
+.drop-shell{padding-bottom:calc(7rem + env(safe-area-inset-bottom));}
+@media(max-width:700px){
+  .drop-game-layout{grid-template-columns:minmax(0,1fr)!important;gap:10px;max-width:520px;margin-inline:auto;}
+  .drop-ai-panel{display:grid;grid-template-columns:86px minmax(0,1fr);align-items:center;min-height:0;}
+  .drop-ai-panel img{width:86px;height:86px;grid-row:span 4;}
+  .drop-canvas-wrap{width:100%;max-width:520px;margin-inline:auto;padding:8px;}
+  .drop-canvas{width:100%;height:min(500px,110vw)!important;min-height:360px!important;max-height:500px;}
+  .drop-canvas.is-stack{aspect-ratio:10 / 20;}
+  .drop-canvas.is-pop{aspect-ratio:10 / 13;}
+  .drop-controls{max-width:520px;margin-inline:auto;}
+  .drop-status,.drop-footer-actions{max-width:520px;margin-inline:auto;}
+}
+@media(max-width:380px){
+  .drop-canvas{height:min(450px,112vw)!important;min-height:340px!important;}
+  .drop-ai-panel{grid-template-columns:72px minmax(0,1fr);font-size:11px;}
+  .drop-ai-panel img{width:72px;height:72px;}
+}
+@media(prefers-reduced-motion:reduce){.drop-canvas{scroll-behavior:auto;}}
+
+.pacinyard-audio-test{min-height:28px!important;padding:5px 9px!important;border:1px solid #0b3b47!important;border-radius:6px!important;font:900 9px monospace!important;letter-spacing:.04em;text-transform:uppercase;cursor:pointer}.pacinyard-audio-win{background:#22c55e!important;color:#052e16!important}.pacinyard-audio-loss{background:#ef4444!important;color:#fff!important}.pacinyard-audio-test:active{transform:scale(.97)}
+@media(max-width:700px){.pacinyard-audio-test{flex:1 1 132px}.caribbean-domino-tools>.pacinyard-audio-test{width:auto;margin-left:0}}
+@media(prefers-reduced-motion:reduce){.pacinyard-audio-test{transition:none;transform:none!important}}
