@@ -1,10 +1,12 @@
-export type CaribbeanProtocol = "menu" | "cricket" | "domino" | "ludo";
+export type CaribbeanProtocol = "menu" | "domino" | "ludi" | "ceelo" | "lady";
 export type CaribbeanOutcome = "success" | "failure" | null;
 export type DominoBone = readonly [number, number];
 export type DominoPlayer = 0 | 1 | 2 | 3;
 export type DominoSide = "left" | "right";
 export type DominoMove = { index: number; side: DominoSide };
 export type DominoChainBone = { a: number; b: number };
+export type LadyCard = "Q♥" | "J♠" | "J♣";
+export type CeeLoDice = [number, number, number];
 
 export type DominoRound = {
   hands: [DominoBone[], DominoBone[], DominoBone[], DominoBone[]];
@@ -19,18 +21,46 @@ export type DominoRound = {
   selectedTile: { player: DominoPlayer; index: number } | null;
 };
 
+export type LudiRound = {
+  playerPosition: number;
+  laps: number;
+  die: number | null;
+  active: boolean;
+  outcome: CaribbeanOutcome;
+};
+
+export type CeeLoRound = {
+  dice: CeeLoDice;
+  message: string;
+  outcome: CaribbeanOutcome;
+};
+
+export type LadyRound = {
+  cards: [LadyCard, LadyCard, LadyCard] | null;
+  revealed: boolean;
+  active: boolean;
+  selected: number | null;
+  outcome: CaribbeanOutcome;
+};
+
 export type CaribbeanState = {
   capital: number;
   protocol: CaribbeanProtocol;
-  cricket: { position: number; active: boolean; outcome: CaribbeanOutcome };
   domino: DominoRound;
-  ludo: { playerPosition: number; saboteurPositions: number[]; die: number | null; active: boolean; outcome: CaribbeanOutcome };
+  ludi: LudiRound;
+  ceelo: CeeLoRound;
+  lady: LadyRound;
   log: string;
 };
 
 const STARTING_CAPITAL = 50;
 const DOMINO_BUY_IN = 10;
-const LUDO_BUY_IN = 15;
+const LUDI_BUY_IN = 15;
+const CEELO_BUY_IN = 5;
+const LADY_BUY_IN = 5;
+const LUDI_LAPS_TO_WIN = 3;
+
+function randomDie(): number { return Math.floor(Math.random() * 6) + 1; }
 
 function generateDominoSet(): DominoBone[] {
   const set: DominoBone[] = [];
@@ -56,20 +86,29 @@ function buildDominoRound(): DominoRound {
   return { hands, boneyard: [], chain, boardEnds, turn: ((starter + 1) % 4) as DominoPlayer, passes: 0, active: true, outcome: null, winner: null, selectedTile: null };
 }
 
+const emptyLudi = (): LudiRound => ({ playerPosition: 0, laps: 0, die: null, active: false, outcome: null });
+const emptyCeeLo = (): CeeLoRound => ({ dice: [0, 0, 0], message: "Roll to set your point.", outcome: null });
+const emptyLady = (): LadyRound => ({ cards: null, revealed: false, active: false, selected: null, outcome: null });
+
 export function createCaribbeanState(): CaribbeanState {
-  return { capital: STARTING_CAPITAL, protocol: "menu", cricket: { position: 0, active: false, outcome: null }, domino: buildDominoRound(), ludo: { playerPosition: 12, saboteurPositions: [0, 4, 20, 24], die: null, active: false, outcome: null }, log: "> PACINYARD CARIBBEAN DOMINOES CRICKET INITIALIZED. SELECT A PROTOCOL." };
+  return { capital: STARTING_CAPITAL, protocol: "menu", domino: buildDominoRound(), ludi: emptyLudi(), ceelo: emptyCeeLo(), lady: emptyLady(), log: "> PACINYARD HUB INITIALIZED. SELECT DOMINOES, LUDI, CEE-LO, OR FIND THE LADY." };
 }
 
 export function startCaribbeanProtocol(state: CaribbeanState, protocol: Exclude<CaribbeanProtocol, "menu">): CaribbeanState {
   if (state.protocol !== "menu") return state;
-  const cost = protocol === "domino" ? DOMINO_BUY_IN : protocol === "ludo" ? LUDO_BUY_IN : 0;
+  const cost = protocol === "domino" ? DOMINO_BUY_IN : protocol === "ludi" ? LUDI_BUY_IN : protocol === "ceelo" ? CEELO_BUY_IN : LADY_BUY_IN;
   if (state.capital < cost) return { ...state, log: "> INSUFFICIENT KINETIC CAPITAL." };
-  return { ...state, capital: state.capital - cost, protocol, cricket: protocol === "cricket" ? { position: 0, active: false, outcome: null } : state.cricket, domino: protocol === "domino" ? buildDominoRound() : state.domino, ludo: protocol === "ludo" ? { ...state.ludo, active: true, outcome: null, die: null } : state.ludo, log: `> ${protocol.toUpperCase()} PROTOCOL ACTIVE.` };
+  return {
+    ...state,
+    capital: state.capital - cost,
+    protocol,
+    domino: protocol === "domino" ? buildDominoRound() : state.domino,
+    ludi: protocol === "ludi" ? { ...emptyLudi(), active: true } : state.ludi,
+    ceelo: protocol === "ceelo" ? emptyCeeLo() : state.ceelo,
+    lady: protocol === "lady" ? emptyLady() : state.lady,
+    log: `> ${protocol.toUpperCase()} PROTOCOL ACTIVE.`,
+  };
 }
-
-export function startCricketDelivery(state: CaribbeanState): CaribbeanState { if (state.protocol !== "cricket" || state.cricket.active || state.cricket.outcome) return state; return { ...state, cricket: { ...state.cricket, active: true, position: 0 }, log: "> DELIVERY INITIATED. WAIT FOR THE TARGET ZONE." }; }
-export function advanceCricket(state: CaribbeanState): CaribbeanState { if (state.protocol !== "cricket" || !state.cricket.active) return state; const position = state.cricket.position + 1; return position > 12 ? resolveCricket(state, false, "BYPASS") : { ...state, cricket: { ...state.cricket, position }, log: "> PAYLOAD MOVING THROUGH THE PITCH." }; }
-export function resolveCricket(state: CaribbeanState, hit: boolean, marker = hit ? "BOUNDARY" : "MISS"): CaribbeanState { if (state.protocol !== "cricket" || !state.cricket.active) return state; return { ...state, capital: hit ? state.capital + 6 : state.capital, cricket: { ...state.cricket, active: false, outcome: hit ? "success" : "failure" }, log: hit ? `> KINETIC ALIGNMENT: ${marker}. +$6 CAPITAL.` : `> SLUDGE ERROR: ${marker}. DELIVERY LOST.` }; }
 
 export function getDominoValidMoves(round: DominoRound, player: DominoPlayer = round.turn): DominoMove[] {
   if (!round.active || player !== round.turn || !round.boardEnds) return [];
@@ -150,6 +189,48 @@ export function playDominoAI(state: CaribbeanState, mode: DominoAIMode = "greedy
 
 export function beginNextDominoRound(state: CaribbeanState): CaribbeanState { return state.protocol === "domino" ? { ...state, domino: buildDominoRound(), log: "> NEW FOUR-PLAYER ROUND SECURED. PLAYER INITIATIVE." } : state; }
 
-export function rollLudo(state: CaribbeanState, die: number): CaribbeanState { if (state.protocol !== "ludo" || !state.ludo.active || state.ludo.outcome || die < 1 || die > 6) return state; const playerPosition = (state.ludo.playerPosition + die) % 25; const hitIndex = state.ludo.saboteurPositions.indexOf(playerPosition); const hit = hitIndex >= 0; const saboteurPositions = hit ? state.ludo.saboteurPositions.filter((_, index) => index !== hitIndex) : state.ludo.saboteurPositions; const outcome = saboteurPositions.length === 0 ? "success" : null; return { ...state, capital: hit ? state.capital + 8 : state.capital, ludo: { ...state.ludo, playerPosition, saboteurPositions, die, active: outcome === null, outcome }, log: hit ? (outcome ? "> ALL SABOTEURS RETURNED TO BASE. BLOCKADE CLEARED. +$8 CAPITAL." : "> SABOTEUR STRUCK. THE BLOCKADE WEAKENS. +$8 CAPITAL.") : "> TACTICAL DIE RESOLVED. AVOID THE RED NODES." }; }
+export function rollLudi(state: CaribbeanState, die: number): CaribbeanState {
+  if (state.protocol !== "ludi" || !state.ludi.active || state.ludi.outcome || die < 1 || die > 6) return state;
+  const position = (state.ludi.playerPosition + die) % 24;
+  const laps = state.ludi.laps + (position < state.ludi.playerPosition ? 1 : 0);
+  const outcome: CaribbeanOutcome = laps >= LUDI_LAPS_TO_WIN ? "success" : null;
+  return { ...state, capital: outcome === "success" ? state.capital + 8 : state.capital, ludi: { ...state.ludi, playerPosition: position, laps, die, active: outcome === null, outcome }, log: outcome === "success" ? "> THREE LAPS COMPLETE. LUDI CIRCUIT CLEARED. +$8 CAPITAL." : `> LUDI TOKEN ADVANCED TO NODE ${position}. ${LUDI_LAPS_TO_WIN - laps} LAPS REMAIN.` };
+}
 
-export function returnToCaribbeanMenu(state: CaribbeanState): CaribbeanState { return { ...state, protocol: "menu", cricket: { ...state.cricket, active: false }, domino: { ...state.domino, active: false }, ludo: { ...state.ludo, active: false }, log: "> RETURNED TO ROOT MENU." }; }
+export function rollCeeLo(state: CaribbeanState, rolls: CeeLoDice = [randomDie(), randomDie(), randomDie()]): CaribbeanState {
+  if (state.protocol !== "ceelo" || rolls.some((die) => die < 1 || die > 6)) return state;
+  const sorted = [...rolls].sort((left, right) => left - right);
+  let message = "No point. Roll again.";
+  let outcome: CaribbeanOutcome = null;
+  let reward = 0;
+  if (sorted.join() === "4,5,6") { message = "4-5-6! AUTOMATIC WIN!"; outcome = "success"; reward = 12; }
+  else if (sorted.join() === "1,2,3") { message = "1-2-3! AUTOMATIC LOSS!"; outcome = "failure"; }
+  else if (sorted[0] === sorted[2]) { message = `TRIPS! (${sorted[0]}'s) Very strong!`; outcome = "success"; reward = 8; }
+  else if (sorted[0] === sorted[1]) message = `Point is set to: ${sorted[2]}`;
+  else if (sorted[1] === sorted[2]) message = `Point is set to: ${sorted[0]}`;
+  return { ...state, capital: state.capital + reward, ceelo: { dice: rolls, message, outcome }, log: `> CEE-LO ${rolls.join("-")}: ${message}${reward ? ` +$${reward} CAPITAL.` : ""}` };
+}
+
+function shuffleLadyCards(random: () => number): [LadyCard, LadyCard, LadyCard] {
+  const cards: LadyCard[] = ["Q♥", "J♠", "J♣"];
+  for (let index = cards.length - 1; index > 0; index -= 1) {
+    const target = Math.floor(random() * (index + 1));
+    [cards[index], cards[target]] = [cards[target], cards[index]];
+  }
+  return cards as [LadyCard, LadyCard, LadyCard];
+}
+
+export function startFindLady(state: CaribbeanState, random: () => number = Math.random): CaribbeanState {
+  if (state.protocol !== "lady") return state;
+  return { ...state, lady: { cards: shuffleLadyCards(random), revealed: false, active: true, selected: null, outcome: null }, log: "> FIND THE LADY DEALT. FOLLOW THE QUEEN OF HEARTS." };
+}
+
+export function revealLady(state: CaribbeanState, index: number): CaribbeanState {
+  if (state.protocol !== "lady" || !state.lady.active || !state.lady.cards || index < 0 || index > 2) return state;
+  const won = state.lady.cards[index] === "Q♥";
+  return { ...state, capital: won ? state.capital + 10 : state.capital, lady: { ...state.lady, revealed: true, active: false, selected: index, outcome: won ? "success" : "failure" }, log: won ? "> QUEEN OF HEARTS FOUND. OPERATOR WINS. +$10 CAPITAL." : "> WRONG CARD. THE HOUSE WINS THIS HAND." };
+}
+
+export function returnToCaribbeanMenu(state: CaribbeanState): CaribbeanState {
+  return { ...state, protocol: "menu", domino: { ...state.domino, active: false }, ludi: { ...state.ludi, active: false }, lady: { ...state.lady, active: false }, log: "> RETURNED TO PACINYARD ROOT MENU." };
+}

@@ -1102,3 +1102,8 @@
 - [x] Implement the Pacin3 8x8 match-3 engine with cursor navigation, adjacent swaps, invalid-swap rollback, cascades, gravity, scoring, and reset.
 - [x] Add Pacin3 responsive UI, touch/keyboard controls, optional synthesized BGM, global sound/theme behavior, route, and alphabetical hub card.
 - [x] Add focused regression coverage, validate mobile gameplay, run TypeScript/build/full tests, and checkpoint the module.
+
+## PacinYard Four-Game Refocus
+- [x] Remove Calypso Strike and The Blockade from PacinYard user-facing navigation and architecture.
+- [x] Integrate the supplied PacinYard hub behavior for Dominoes, Ludi, Cee-lo, and Find the Lady while preserving the working Dominoes engine and KC economy.
+- [x] Add focused tests for the four-game selector and Cee-lo/Find the Lady outcomes, then verify sound, route compatibility, mobile layout, full tests, build, and checkpoint.

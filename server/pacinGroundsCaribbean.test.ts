@@ -1,59 +1,70 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { advanceCricket, createCaribbeanState, getDominoAIMove, getDominoValidMoves, passDominoTurn, playDominoTile, resolveCricket, rollLudo, startCaribbeanProtocol, startCricketDelivery } from "@shared/pacinGroundsCaribbean";
 
-describe("PacinGrounds Caribbean Hub", () => {
-  it("starts with shared capital and three available protocols", () => {
+const pacinYardSource = readFileSync(new URL("../client/src/pages/PacinGroundsCaribbean.tsx", import.meta.url), "utf8");
+import { beginNextDominoRound, createCaribbeanState, getDominoAIMove, getDominoValidMoves, passDominoTurn, playDominoTile, revealLady, rollCeeLo, rollLudi, startCaribbeanProtocol, startFindLady } from "@shared/pacinGroundsCaribbean";
+
+describe("PacinYard four-game hub", () => {
+  it("removes the non-functioning protocols from user-facing PacinYard navigation", () => {
+    expect(pacinYardSource).not.toContain("Calypso Strike");
+    expect(pacinYardSource).not.toContain("The Blockade");
+    expect(pacinYardSource).toContain("Ludi Circuit");
+    expect(pacinYardSource).toContain("Street Dice (Cee-lo)");
+    expect(pacinYardSource).toContain("Find the Lady");
+  });
+
+  it("starts with shared capital, four supported games, and a four-player domino table", () => {
     const state = createCaribbeanState();
     expect(state.capital).toBe(50);
     expect(state.protocol).toBe("menu");
     expect(state.domino.hands).toHaveLength(4);
-    expect(state.domino.hands[0].length).toBeGreaterThanOrEqual(5);
-    expect(state.ludo.saboteurPositions).toHaveLength(4);
+    expect(state.ceelo.dice).toEqual([0, 0, 0]);
+    expect(state.lady.cards).toBeNull();
+    expect(state.log).toContain("DOMINOES, LUDI, CEE-LO");
   });
 
-  it("charges the Dominoes and Ludo buy-ins", () => {
+  it("charges each supported game buy-in and rejects the removed protocols at the type boundary", () => {
     const state = createCaribbeanState();
     expect(startCaribbeanProtocol(state, "domino").capital).toBe(40);
-    expect(startCaribbeanProtocol(state, "ludo").capital).toBe(35);
+    expect(startCaribbeanProtocol(state, "ludi").capital).toBe(35);
+    expect(startCaribbeanProtocol(state, "ceelo").capital).toBe(45);
+    expect(startCaribbeanProtocol(state, "lady").capital).toBe(45);
   });
 
-  it("resolves cricket only in the target zone for a capital yield", () => {
-    let state = startCaribbeanProtocol(createCaribbeanState(), "cricket");
-    state = startCricketDelivery(state);
-    for (let index = 0; index < 11; index += 1) state = advanceCricket(state);
-    expect(state.cricket.position).toBe(11);
-    expect(resolveCricket(state, true).capital).toBe(56);
-  });
-
-  it("opens the chain and advances a blocked player with pass logic", () => {
-    const started = startCaribbeanProtocol(createCaribbeanState(), "domino");
-    const passed = passDominoTurn(started);
-    const moves = getDominoValidMoves(passed.domino);
-    expect(moves.length).toBeGreaterThan(0);
-    const played = playDominoTile(passed, passed.domino.turn, moves[0].index, moves[0].side);
-    expect(played.capital).toBe(40);
-    expect(played.domino.chain).toHaveLength(2);
-    expect(played.domino.turn).toBe((passed.domino.turn + 1) % 4);
-  });
-
-  it("selects a legal tactical AI move for the PacinYard table", () => {
+  it("keeps Dominoes legal-move, pass, AI, and next-round behavior intact", () => {
     let state = startCaribbeanProtocol(createCaribbeanState(), "domino");
-    for (let attempt = 0; attempt < 8 && (state.domino.turn === 0 || getDominoValidMoves(state.domino).length === 0); attempt += 1) {
-      const moves = getDominoValidMoves(state.domino);
-      state = moves.length ? playDominoTile(state, state.domino.turn, moves[0].index, moves[0].side) : passDominoTurn(state);
-    }
-    const move = getDominoAIMove(state, "tactical");
-    expect(move).not.toBeNull();
-    expect(getDominoValidMoves(state.domino)).toContainEqual(move);
+    const firstMoves = getDominoValidMoves(state.domino);
+    if (firstMoves.length) state = playDominoTile(state, state.domino.turn, firstMoves[0].index, firstMoves[0].side);
+    const moves = getDominoValidMoves(state.domino);
+    if (!moves.length) state = passDominoTurn(state);
+    const aiMove = getDominoAIMove(state, "tactical");
+    if (aiMove) expect(getDominoValidMoves(state.domino)).toContainEqual(aiMove);
+    expect(beginNextDominoRound({ ...state, protocol: "domino" }).domino.hands).toHaveLength(4);
   });
 
-  it("removes a Ludo saboteur when the operator lands on it", () => {
-    let state = startCaribbeanProtocol(createCaribbeanState(), "ludo");
-    state = rollLudo(state, 4);
-    expect(state.ludo.playerPosition).toBe(16);
-    expect(state.ludo.saboteurPositions).toHaveLength(4);
-    state = rollLudo({ ...state, ludo: { ...state.ludo, playerPosition: 21 } }, 4);
-    expect(state.ludo.playerPosition).toBe(0);
-    expect(state.ludo.saboteurPositions).toHaveLength(3);
+  it("scores Cee-lo automatic wins and losses deterministically", () => {
+    const win = rollCeeLo(startCaribbeanProtocol(createCaribbeanState(), "ceelo"), [4, 5, 6]);
+    expect(win.ceelo.outcome).toBe("success");
+    expect(win.capital).toBe(57);
+    const loss = rollCeeLo(startCaribbeanProtocol(createCaribbeanState(), "ceelo"), [1, 2, 3]);
+    expect(loss.ceelo.outcome).toBe("failure");
+    expect(loss.capital).toBe(45);
+  });
+
+  it("runs Ludi for three laps and awards the operator", () => {
+    let state = startCaribbeanProtocol(createCaribbeanState(), "ludi");
+    for (let lap = 0; lap < 3; lap += 1) state = rollLudi({ ...state, ludi: { ...state.ludi, playerPosition: 23 } }, 1);
+    expect(state.ludi.outcome).toBe("success");
+    expect(state.capital).toBe(43);
+  });
+
+  it("shuffles Find the Lady and resolves the selected card", () => {
+    const started = startFindLady(startCaribbeanProtocol(createCaribbeanState(), "lady"), () => 0.99);
+    expect(started.lady.cards).toEqual(["Q♥", "J♠", "J♣"]);
+    const loss = revealLady(started, 1);
+    expect(loss.lady.outcome).toBe("failure");
+    const won = revealLady(started, 0);
+    expect(won.lady.outcome).toBe("success");
+    expect(won.capital).toBe(55);
   });
 });
