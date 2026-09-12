@@ -11,7 +11,7 @@ describe("Kinetic Progress Report", () => {
 
   it("keeps the exertion number explicitly non-medical", () => {
     const report = buildKineticProgressReport();
-    expect(report.estimatedEnergyKcal).toBe(64);
+    expect(report.estimatedEnergyKcal).toBe(243);
     expect(report.disclaimer.toLowerCase()).toContain("non-medical");
     expect(KINETIC_PROGRESS_DISCLAIMER).toContain("not a measure");
   });
@@ -27,6 +27,7 @@ describe("Kinetic Progress Report", () => {
   it("formats a local download with session times and commentary", () => {
     const content = formatKineticProgressDownload(buildKineticProgressReport());
     expect(content).toContain("PacinGame — Kinetic Progress Report");
+    expect(content).toContain("Operator Metrics Protocol");
     expect(content).toContain("Today’s total practice: 2h 15m");
     expect(content).toContain("Neurocognitive practice commentary");
     expect(content).toContain("Reaction practice");

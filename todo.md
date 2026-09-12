@@ -1121,3 +1121,8 @@
 ## Remove Empty The Yard Category
 - [x] Remove the empty The Yard sector from the Operator Hub and update its regression contract.
 - [x] Verify the shortened mobile menu and checkpoint the change.
+
+## Operator Metrics Progress Report Correction
+- [x] Integrate the supplied Operator Metrics Protocol into Kinetic Progress Report with operator identity, live session timer, lifetime timeframe views, success/failure table, and non-medical calorie estimate.
+- [x] Preserve or improve PacinGame-specific tracking, theme/sound controls, download/export, hard reset, mobile layout, and safe editable operator-name behavior.
+- [x] Add regression coverage, verify the report route responsively, run full tests/build, and checkpoint the correction.
