@@ -1117,3 +1117,7 @@
 ## PacinYard Sector Reclassification
 - [x] Move PacinYard from The Yard into Life & Wellness in the Operator Hub and update its regression contract.
 - [x] Verify the updated mobile menu, focused tests, and checkpoint the change.
+
+## Remove Empty The Yard Category
+- [x] Remove the empty The Yard sector from the Operator Hub and update its regression contract.
+- [x] Verify the shortened mobile menu and checkpoint the change.

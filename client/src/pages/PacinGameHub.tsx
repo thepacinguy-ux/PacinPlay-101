@@ -12,7 +12,7 @@ import { getUserAvatar, readUserProfile, type UserProfile } from "@shared/userPr
 import { playEcosystemSound, triggerHapticFeedback } from "@shared/leaderboardAndFeedback";
 import { buildPacinGameSharePayload } from "@shared/shareLink";
 
-type SectorId = "arcade" | "boardroom" | "brain" | "yard" | "cards" | "life";
+type SectorId = "arcade" | "boardroom" | "brain" | "cards" | "life";
 type ModuleItem = { number: number; name: string; route: string; note: string; icon: LucideIcon };
 type Sector = { id: SectorId; title: string; icon: LucideIcon; accent: string; description: string; modules: ModuleItem[] };
 
@@ -58,14 +58,6 @@ const sectors: Sector[] = [
       { number: 18, name: "PacinPuzzle: Cognitive Crypt", route: "/puzzle", note: "Three-mode puzzle matrix", icon: Puzzle },
       { number: 4, name: "PacinGleich", route: "/matching", note: "Image and emoji recall", icon: Grid3X3 },
     ],
-  },
-  {
-    id: "yard",
-    title: "The Yard",
-    icon: TreePalm,
-    accent: "#22c55e",
-    description: "Caribbean protocols and grounded operator play.",
-    modules: [],
   },
   {
     id: "cards",

@@ -10,16 +10,14 @@ describe("PacinGame Operator Hub main menu", () => {
     expect([...new Set(numbers)].sort((a, b) => a - b)).toEqual(Array.from({ length: 21 }, (_, index) => index + 1));
   });
 
-  it("organizes the catalogue into six sectors and preserves top-level utility routes", () => {
+  it("organizes the catalogue into five sectors and preserves top-level utility routes", () => {
     expect(hubSource).toContain('id: "arcade"');
     expect(hubSource).toContain('id: "boardroom"');
     expect(hubSource).toContain('id: "brain"');
-    expect(hubSource).toContain('id: "yard"');
+    expect(hubSource).not.toContain('id: "yard"');
     expect(hubSource).toContain('id: "cards"');
     expect(hubSource).toContain('id: "life"');
-    const yardBlock = hubSource.match(/id: "yard"[\s\S]*?id: "cards"/)?.[0] ?? "";
     const lifeBlock = hubSource.match(/id: "life"[\s\S]*?const allModules/)?.[0] ?? "";
-    expect(yardBlock).toContain("modules: []");
     expect(lifeBlock).toContain('name: "PacinYard"');
     expect(lifeBlock).toContain('route: "/caribbean"');
     expect(hubSource).not.toContain('className="oracle-card"');
