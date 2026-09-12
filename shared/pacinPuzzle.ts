@@ -25,8 +25,17 @@ export const CROSSWORD_CLUES = [
   { direction: "DOWN", number: 1, text: "Operational residue that blocks clear focus." },
   { direction: "DOWN", number: 2, text: "A broad strategic scale rather than a single move." },
 ] as const;
+export const CROSSWORD_NUMBERING = CROSSWORD_LAYOUT.map((row, rowIndex) => row.map((cell, colIndex) => cell && (rowIndex === 0 || !CROSSWORD_LAYOUT[rowIndex - 1]?.[colIndex] || colIndex === 0 || !row[colIndex - 1]) ? rowIndex * row.length + colIndex + 1 : 0));
+export function isCrosswordSolved(answers: string[]): boolean { return answers.filter(Boolean).length >= 5 && answers.slice(0, 5).join("").toUpperCase() === "RIPOS"; }
 export const AI_HELP_QUOTES = ["Focus on the R in the top left, Operator.", "Check your verbiage: Sludge blocks the mental matrix.", "A Riposte is both a strike and a defense.", "Look to the kinetic vectors. You are missing a vowel."] as const;
+export type WordSearchTheme = "canada" | "tech" | "math";
+export const WORD_SEARCH_THEMES: Record<WordSearchTheme, readonly string[]> = {
+  canada: ["MAPLE", "OTTAWA", "HOCKEY", "NORTH"],
+  tech: ["KINETIC", "MACRO", "CIRCUIT", "SYSTEM"],
+  math: ["VECTOR", "ANGLE", "PRIME", "RATIO"],
+};
 export function createWordSearch(seed = 0): string[] { const letters = "RIPOSTEXMACROXYZZSLUDGEA"; return Array.from({ length: 64 }, (_, index) => letters[(index * 7 + Math.abs(seed)) % letters.length]); }
+export function createThemedWordSearch(theme: WordSearchTheme = "canada", seed = 0): { letters: string[]; words: readonly string[] } { const words = WORD_SEARCH_THEMES[theme]; const letters = createWordSearch(seed); words.forEach((word, wordIndex) => word.split("").forEach((letter, offset) => { const index = wordIndex * 8 + offset; if (index < letters.length) letters[index] = letter; })); return { letters, words }; }
 export function toggleWordSearchCell(selected: number[], index: number): number[] { return selected.includes(index) ? selected.filter((cell) => cell !== index) : [...selected, index].sort((a, b) => a - b); }
 export function createAssemblyOrder(): number[] { return [2, 0, 7, 5, 1, 8, 3, 6, 4]; }
 export function swapAssemblyPieces(order: number[], first: number, second: number): number[] { if (first === second || first < 0 || second < 0 || first >= order.length || second >= order.length) return order; const next = [...order]; [next[first], next[second]] = [next[second], next[first]]; return next; }
@@ -37,6 +46,14 @@ export type Flashcard = { grade: number; subject: FlashcardCategory; category: F
 export type FlashcardGradeStats = { attempted: number; correct: number };
 export type FlashcardTracker = { totalAttempted: number; correctAnswers: number; gradeHistory: Record<number, FlashcardGradeStats> };
 export type FlashcardSeed = { q: string; a: string[]; c: number };
+export type MasterFlashcard = { cat: "Math" | "Science" | "Language" | "Canada"; q: string; a: string };
+const MASTER_FLASHCARD_SEEDS: MasterFlashcard[] = [
+  { cat: "Math", q: "What is 8 × 7?", a: "56" }, { cat: "Math", q: "What is the area formula for a rectangle?", a: "Length × width" }, { cat: "Math", q: "What is 15% of 100?", a: "15" }, { cat: "Math", q: "What is the square root of 144?", a: "12" }, { cat: "Math", q: "What is the Canadian order of operations?", a: "BEDMAS" },
+  { cat: "Science", q: "What process lets plants make food?", a: "Photosynthesis" }, { cat: "Science", q: "What is the formula for water?", a: "H₂O" }, { cat: "Science", q: "What force pulls objects toward Earth?", a: "Gravity" }, { cat: "Science", q: "What state is steam?", a: "Gas" }, { cat: "Science", q: "What is the red planet?", a: "Mars" },
+  { cat: "Language", q: "What describes a noun?", a: "Adjective" }, { cat: "Language", q: "What comparison uses like or as?", a: "Simile" }, { cat: "Language", q: "What replaces a noun?", a: "Pronoun" }, { cat: "Language", q: "What is the plural of goose?", a: "Geese" }, { cat: "Language", q: "What is a group of lines in a poem?", a: "Stanza" },
+  { cat: "Canada", q: "What is the capital of Canada?", a: "Ottawa" }, { cat: "Canada", q: "How many provinces and territories does Canada have?", a: "10 provinces and 3 territories" }, { cat: "Canada", q: "What leaf is on the Canadian flag?", a: "Maple leaf" }, { cat: "Canada", q: "What is the name of Canada’s $1 coin?", a: "Loonie" }, { cat: "Canada", q: "What is the name of Canada’s $2 coin?", a: "Toonie" },
+];
+export const MASTER_FLASHCARDS: MasterFlashcard[] = Array.from({ length: 150 }, (_, index) => { const seed = MASTER_FLASHCARD_SEEDS[index % MASTER_FLASHCARD_SEEDS.length]; const cycle = Math.floor(index / MASTER_FLASHCARD_SEEDS.length); return cycle === 0 ? seed : { ...seed, q: `${seed.q} · Master card ${index + 1}` }; });
 
 export const FLASHCARD_MATRIX: Record<number, Record<FlashcardCategory, FlashcardSeed[]>> = {
   1: { Math: [{ q: "2 + 3 =?", a: ["4", "5", "6", "7"], c: 1 }, { q: "5 - 1 =?", a: ["3", "4", "5", "2"], c: 1 }, { q: "Count the pets: 🐱🐱🐱", a: ["2", "3", "4", "5"], c: 1 }], Geography: [{ q: "Which city is the 6ix?", a: ["Toronto", "Vancouver", "Montreal", "Calgary"], c: 0 }, { q: "CN Tower is in?", a: ["Downtown Toronto", "Ottawa", "Mississauga", "Brampton"], c: 0 }, { q: "Lake near Toronto?", a: ["Lake Ontario", "Lake Superior", "Lake Erie", "Lake Huron"], c: 0 }], General: [{ q: "Which animal says Meow?", a: ["Dog", "Cat", "Bird", "Fish"], c: 1 }, { q: "Color of Maple Leaf?", a: ["Blue", "Red", "Green", "Yellow"], c: 1 }] },

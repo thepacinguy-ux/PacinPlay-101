@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { AI_HELP_QUOTES, ASSEMBLY_PUZZLES, CAPITAL_SCAVENGE_WORDS, CROSSWORD_CLUES, createAssemblyOrder, createAssemblyTileOrder, createCapitalScavenge, createFlashcardReport, createFlashcardTracker, createWordSearch, flashcardCategories, flashcardDeck, generateFlashcard, getAssemblyDimensions, getAssemblyReward, getPuzzleModeLabel, getStraightPath, isAssemblySolved, recordFlashcardAnswer, swapAssemblyPieces, toggleWordSearchCell } from "@shared/pacinPuzzle";
+import { AI_HELP_QUOTES, ASSEMBLY_PUZZLES, CAPITAL_SCAVENGE_WORDS, CROSSWORD_CLUES, CROSSWORD_NUMBERING, MASTER_FLASHCARDS, createAssemblyOrder, createAssemblyTileOrder, createCapitalScavenge, createFlashcardReport, createFlashcardTracker, createThemedWordSearch, createWordSearch, flashcardCategories, flashcardDeck, generateFlashcard, getAssemblyDimensions, getAssemblyReward, getPuzzleModeLabel, getStraightPath, isAssemblySolved, isCrosswordSolved, recordFlashcardAnswer, swapAssemblyPieces, toggleWordSearchCell } from "@shared/pacinPuzzle";
 
 describe("PacinPuzzle Cognitive Crypt engine", () => {
   it("creates deterministic crossword and word-search data", () => {
@@ -43,6 +43,17 @@ describe("PacinPuzzle Cognitive Crypt engine", () => {
     expect(createAssemblyTileOrder("medium", 4)).toEqual(createAssemblyTileOrder("medium", 4));
     expect(isAssemblySolved([0, 1, 2])).toBe(true);
     expect(isAssemblySolved([1, 0, 2])).toBe(false);
+  });
+
+  it("supports the supplied master-engine content contracts", () => {
+    expect(MASTER_FLASHCARDS).toHaveLength(150);
+    expect(new Set(MASTER_FLASHCARDS.map((card) => card.cat))).toEqual(new Set(["Math", "Science", "Language", "Canada"]));
+    expect(CROSSWORD_NUMBERING.flat().filter(Boolean).length).toBeGreaterThan(4);
+    expect(isCrosswordSolved(["R", "I", "P", "O", "S"])).toBe(true);
+    expect(isCrosswordSolved(["R", "I", "P", "X", "S"])).toBe(false);
+    const themed = createThemedWordSearch("tech", 11);
+    expect(themed.words).toContain("KINETIC");
+    expect(themed.letters.slice(0, 7).join("")).toBe("KINETIC");
   });
 
   it("toggles word-search cells without duplicates", () => {
