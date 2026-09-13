@@ -6,21 +6,20 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Game from "./pages/Game";
 import AIGame from "./pages/AIGame";
-import Home from "./pages/Home";
+import PacinChess from "./pages/PacinChess";
 import PacinGameHub from "./pages/PacinGameHub";
 import OfflineGame from "./pages/OfflineGame";
-import TorontoGame from "./pages/TorontoGame";
-import MyMyGame from "./pages/MyMyGame";
+import PacinPoly from "./pages/PacinPoly";
+import PacinRally from "./pages/PacinRally";
 import PacinGrid from "./pages/PacinGrid";
 import PacinPerimeter from "./pages/PacinPerimeter";
-import PacePoint from "./pages/PacePoint";
+import PacinPoint from "./pages/PacinPoint";
 import KineticOracle from "./pages/KineticOracle";
 import MatchingGame from "./pages/MatchingGame";
 import PacinRiposte from "./pages/PacinRiposte";
 import PacinPong from "./pages/PacinPong";
 import PacinGrounds from "./pages/PacinGrounds";
 import KineticArbitrage from "./pages/KineticArbitrage";
-import PacinPresidents from "./pages/PacinPresidents";
 import PacinPoker from "./pages/PacinPoker";
 import KineticProgressReport from "./pages/KineticProgressReport";
 import PacinPath from "./pages/PacinPath";
@@ -28,11 +27,11 @@ import PacinPatch from "./pages/PacinPatch";
 import PacinGroundsCaribbean from "./pages/PacinGroundsCaribbean";
 import PacinHockey from "./pages/PacinHockey";
 import PacinPets from "./pages/PacinPets";
-import PacinPuzzle from "./pages/PacinPuzzle";
+import PacinCrypt from "./pages/PacinCrypt";
 import PacinDrop from "./pages/PacinDrop";
 import Pacin3 from "./pages/Pacin3";
 import PacinGraph from "./pages/PacinGraph";
-import PacinCards from "./pages/PacinCards";
+import PacinTrio from "./pages/PacinTrio";
 import PacinConquest from "./pages/PacinConquest";
 import ThemeDock from "./components/ThemeDock";
 import SoundDock from "./components/SoundDock";
@@ -43,15 +42,15 @@ function Router() {
   return (
     <Switch>
       <Route path={"/"} component={PacinGameHub} />
-      <Route path={"/chess"} component={Home} />
+      <Route path={"/chess"} component={PacinChess} />
       <Route path={"/g/:code"} component={Game} />
       <Route path={"/ai/:code"} component={AIGame} />
       <Route path={"/offline"} component={OfflineGame} />
-      <Route path={"/toronto"} component={TorontoGame} />
-      <Route path={"/mymy"} component={MyMyGame} />
+      <Route path={"/toronto"} component={PacinPoly} />
+      <Route path={"/mymy"} component={PacinRally} />
       <Route path={"/pacingrid"} component={PacinGrid} />
       <Route path={"/pacinperimeter"} component={PacinPerimeter} />
-      <Route path={"/pacepoint"} component={PacePoint} />
+      <Route path={"/pacepoint"} component={PacinPoint} />
       <Route path={"/oracle"} component={KineticOracle} />
       <Route path={"/matching"} component={MatchingGame} />
       <Route path={"/riposte"} component={PacinRiposte} />
@@ -59,7 +58,7 @@ function Router() {
       <Route path={"/grounds"} component={PacinGrounds} />
       <Route path={"/leap"} component={PacinGrounds} />
       <Route path={"/arbitrage"} component={KineticArbitrage} />
-      <Route path={"/presidents"} component={PacinPresidents} />
+      <Route path={"/presidents"} component={PacinTrio} />
       <Route path={"/poker"} component={PacinPoker} />
       <Route path={"/progress"} component={KineticProgressReport} />
       <Route path={"/path"} component={PacinPath} />
@@ -67,11 +66,12 @@ function Router() {
       <Route path={"/caribbean"} component={PacinGroundsCaribbean} />
       <Route path={"/hockey"} component={PacinHockey} />
       <Route path={"/pets"} component={PacinPets} />
-      <Route path={"/puzzle"} component={PacinPuzzle} />
+      <Route path={"/puzzle"} component={PacinCrypt} />
       <Route path={"/drop"} component={PacinDrop} />
       <Route path={"/pacin3"} component={Pacin3} />
       <Route path={"/pacingraph"} component={PacinGraph} />
-      <Route path={"/cards"} component={PacinCards} />
+      <Route path={"/trio"} component={PacinTrio} />
+      <Route path={"/cards"} component={PacinTrio} />
       <Route path={"/conquest"} component={PacinConquest} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}

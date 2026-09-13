@@ -177,7 +177,7 @@ export default function AIGame() {
     <main className="app-shell game-page">
       <MemphisField />
       <section className="game-topbar">
-        <Link href="/" className="brand-mark" aria-label="PacingChess home"><img className="brand-mark-image" src={PACINGUY_PRODUCTIONS_LOGO} alt="PacinGuy Productions logo" /></Link>
+        <Link href="/" className="brand-mark" aria-label="PacinChess home"><img className="brand-mark-image" src={PACINGUY_PRODUCTIONS_LOGO} alt="PacinGuy Productions logo" /></Link>
         <div className="topbar-copy">
           <p className="eyebrow">Practice vs</p>
           <strong>{game.opponentName}</strong>

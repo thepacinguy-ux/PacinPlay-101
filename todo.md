@@ -1159,3 +1159,20 @@
 - [x] Implement the Phase 1 North America skirmish engine with nine territories, recruit/attack/fortify phases, virtual dice combat, win detection, and synthetic opponent turns.
 - [x] Add the PacinConquest route, Boardroom hub card, theme/sound/KC compatibility, mobile controls, and focused regression coverage.
 - [x] Run full tests/build and responsive mobile verification, then checkpoint the module.
+
+## Canonical Module Names and Artwork Thumbnails
+- [ ] Normalize the Operator Hub to the supplied 23-module canonical names, order, numbers, sectors, and descriptions.
+- [ ] Merge the card-table catalogue to PacinPoker and PacinTrio, preserving compatible legacy routes.
+- [ ] Replace each module’s left-side symbol with a small managed artwork thumbnail and preserve accessible fallback labels.
+- [ ] Audit stale labels, update regression coverage, verify mobile/desktop hub presentation, run full validation, and checkpoint.
+
+## Canonical Branding Audit — Sep 13, 2026
+- [x] Normalize the Operator Hub to the supplied 23-module canonical names, order, numbers, sectors, and descriptions.
+- [x] Merge the card-table catalogue to PacinPoker and PacinTrio, preserving compatible legacy routes.
+- [x] Replace each module’s left-side symbol with a small managed artwork thumbnail and preserve accessible fallback labels.
+- [x] Replace visible PacingChess, PacePoint, MyMy123 Rally, and PacinPuzzle labels with PacinChess, PacinPoint, PacinRally, and PacinCrypt.
+- [x] Add canonical entry files for PacinChess, PacinPoint, PacinRally, PacinCrypt, PacinPoly, and PacinTrio.
+- [x] Route /presidents and /cards to the merged PacinTrio entry and remove the retired standalone PacinPresidents page.
+- [x] Normalize leaderboard, rules manual, invitation, and PacinPoly opponent copy to canonical names.
+- [x] Verify the 23-module Operator Hub catalogue, mobile thumbnails, sector layout, and canonical aliases.
+- [x] Run full Vitest suite, TypeScript validation, production build, and mobile visual verification.

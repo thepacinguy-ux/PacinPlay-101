@@ -17,7 +17,7 @@ function appLink(code: string) {
 }
 
 function invitationText(code: string) {
-  return `Your move is waiting. Join my PacingChess game: ${appLink(code)}`;
+  return `Your move is waiting. Join my PacinChess game: ${appLink(code)}`;
 }
 
 export default function Game() {
@@ -165,7 +165,7 @@ export default function Game() {
     <main className="app-shell game-page">
       <MemphisField />
       <section className="game-topbar">
-        <Link href="/" className="brand-mark" aria-label="PacingChess home"><img className="brand-mark-image" src={PACINGUY_PRODUCTIONS_LOGO} alt="PacinGuy Productions logo" /></Link>
+        <Link href="/" className="brand-mark" aria-label="PacinChess home"><img className="brand-mark-image" src={PACINGUY_PRODUCTIONS_LOGO} alt="PacinGuy Productions logo" /></Link>
         <div className="topbar-copy">
           <p className="eyebrow">Game room</p>
           <strong>#{game.code}</strong>

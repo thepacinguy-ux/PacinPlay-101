@@ -19,16 +19,16 @@ export default function RulesManualModal({ onClose }: RulesManualModalProps) {
         <div className="rules-manual-scroll space-y-4 text-sm text-neutral-800">
           <div className="p-3 bg-neutral-50 border border-neutral-200 rounded-lg">
             <div className="flex items-center gap-2 font-bold text-orange-600 mb-1">
-              <Zap size={16} /> MyMy123 Rally (Cognitive Pacing Drill)
+              <Zap size={16} /> PacinRally (Cognitive Pacing Drill)
             </div>
             <p className="text-xs text-neutral-600">
-              Alternate counting 1, 2, 3 with MyMy across three modes (Exact match, One-ahead wraparound, or One-behind mirror). Dodge the saboteur trap (4) and survive progressive speed levels as Amaya’s response window accelerates.
+              Alternate counting 1, 2, 3 with Amaya across three modes (Exact match, One-ahead wraparound, or One-behind mirror). Dodge the saboteur trap (4) and survive progressive speed levels as Amaya’s response window accelerates.
             </p>
           </div>
 
           <div className="p-3 bg-neutral-50 border border-neutral-200 rounded-lg">
             <div className="flex items-center gap-2 font-bold text-blue-600 mb-1">
-              <Swords size={16} /> PacingChess (WhatsApp Group-Chat Chess)
+              <Swords size={16} /> PacinChess (WhatsApp Group-Chat Chess)
             </div>
             <p className="text-xs text-neutral-600">
               Play 64-square turn-based chess against 10 distinct AI practice opponents (ranging from Demmy to Apex Prime and Sovereign X). Select from 3 piece design styles, use up to 3 undo moves, and share match links directly via WhatsApp.
@@ -37,7 +37,7 @@ export default function RulesManualModal({ onClose }: RulesManualModalProps) {
 
           <div className="p-3 bg-neutral-50 border border-neutral-200 rounded-lg">
             <div className="flex items-center gap-2 font-bold text-red-600 mb-1">
-              <MapPin size={16} /> PacinPoly: GTA Edition (40-Node Real Estate)
+              <MapPin size={16} /> PacinPoly (GTA Edition · 40-Node Real Estate)
             </div>
             <p className="text-xs text-neutral-600">
               Navigate the Greater Toronto Area board using 8 sovereign hardware tokens. Deploy Solar Nodes, Master Command Centers, and collect Free Parking dividends at Node 20. Trade properties with AI opponents and customize your player profile.
@@ -55,7 +55,7 @@ export default function RulesManualModal({ onClose }: RulesManualModalProps) {
 
           <div className="p-3 bg-neutral-50 border border-neutral-200 rounded-lg">
             <div className="flex items-center gap-2 font-bold text-orange-600 mb-1">
-              <CircleDot size={16} /> PacePoint (Gravitational 4-Point Hard-Lock)
+              <CircleDot size={16} /> PacinPoint (Gravitational 4-Point Hard-Lock)
             </div>
             <p className="text-xs text-neutral-600">
               Drop tokens into a 7×6 gravitational array to connect four in a row horizontally, vertically, or diagonally. Play solo against roster AIs or elite unbeatable profiles (Apex Prime, Sovereign X) with Battleship-style turn exchange and WhatsApp play.

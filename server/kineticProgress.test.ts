@@ -5,7 +5,7 @@ describe("Kinetic Progress Report", () => {
   it("ships the requested illustrative activity rows", () => {
     const report = buildKineticProgressReport();
     expect(report.rows).toHaveLength(4);
-    expect(report.rows.map((row) => row.module)).toEqual(["MyMy123", "PacingChess", "PacinGrid", "PacinPoker"]);
+    expect(report.rows.map((row) => row.module)).toEqual(["PacinRally", "PacinChess", "PacinGrid", "PacinPoker"]);
     expect(report.todayMinutes).toBe(135);
   });
 

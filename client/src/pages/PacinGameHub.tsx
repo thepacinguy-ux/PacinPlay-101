@@ -2,7 +2,7 @@ import { Link, useLocation } from "wouter";
 import { useState } from "react";
 import { useTheme } from "@/contexts/ThemeContext";
 import { Activity, ArrowUpRight, BookOpen, Brain, Check, CircleDot, Coins, Compass, Crown, Download, Gamepad2, Grid3X3, HeartPulse, MapPin, Moon, Puzzle, Radar, RefreshCw, Share2, Sparkles, Spade, Sun, Swords, Table2, Trophy, TreePalm, Users, Volume2, VolumeX, type LucideIcon } from "lucide-react";
-import { PACINGAME_HUB_ART } from "@/const";
+import { PACICHESS_LOGO, PACIN3_LOGO, PACINCARD_LOGO, PACINCONQUEST_LOGO, PACINDROP_LOGO, PACINGLEICH_LOGO, PACINGAME_HUB_ART, PACINGRID_LOGO, PACINGRAPH_LOGO, PACINGPOLY_LOGO, PACIN_GROUNDS_ARBITRAGE_LOGO, PACINPATH_LOGO, PACINPATCH_LOGO, PACINPETS_LOGO, PACINPERIMETER_LOGO, PACINPOKER_LOGO, PACINPONG_LOGO, PACINPUZZLE_LOGO, PACIN_RIPOSTE_LOGO, PACINHOCKEY_LOGO, PACINLEAP_LOGO, PACINYARD_LOGO, MYMY123_HUB_ART, PACEPOINT_LOGO } from "@/const";
 import ProductionCredit from "@/components/ProductionCredit";
 import UserProfileEditor from "@/components/UserProfileEditor";
 import LeaderboardModal from "@/components/LeaderboardModal";
@@ -13,79 +13,43 @@ import { playEcosystemSound, triggerHapticFeedback } from "@shared/leaderboardAn
 import { buildPacinGameSharePayload } from "@shared/shareLink";
 
 type SectorId = "arcade" | "boardroom" | "brain" | "cards" | "life";
-type ModuleItem = { number: number; name: string; route: string; note: string; icon: LucideIcon };
+type ModuleItem = { number: number; name: string; route: string; note: string; icon: LucideIcon; image: string };
 type Sector = { id: SectorId; title: string; icon: LucideIcon; accent: string; description: string; modules: ModuleItem[] };
 
 const sectors: Sector[] = [
-  {
-    id: "arcade",
-    title: "Arcade",
-    icon: Gamepad2,
-    accent: "#f97316",
-    description: "Fast reaction, timing, physics, and swipe protocols.",
-    modules: [
-      { number: 19, name: "PacinHockey", route: "/hockey", note: "60FPS air hockey", icon: Activity },
-      { number: 20, name: "PacinDrop", route: "/drop", note: "Stack and Pop arcade", icon: CircleDot },
-      { number: 14, name: "PacinRiposte", route: "/riposte", note: "Swipe fencing", icon: Swords },
-      { number: 8, name: "PacinPath", route: "/path", note: "Kinetic maze", icon: Compass },
-      { number: 12, name: "PacinPong", route: "/pong", note: "Local two-player defense", icon: CircleDot },
-    ],
-  },
-  {
-    id: "boardroom",
-    title: "Boardroom",
-    icon: Table2,
-    accent: "#3b82f6",
-    description: "Competitive control rooms, markets, boards, and tactical grids.",
-    modules: [
-      { number: 15, name: "PacingChess", route: "/chess", note: "WhatsApp turn play", icon: Swords },
-      { number: 24, name: "PacinConquest", route: "/conquest", note: "North America world domination skirmish", icon: MapPin },
-      { number: 11, name: "PacinPoly: GTA Edition", route: "/toronto", note: "40-node property trading", icon: MapPin },
-      { number: 9, name: "PacinPerimeter", route: "/pacinperimeter", note: "10×10 fog of war", icon: Radar },
-      { number: 3, name: "PacePoint", route: "/pacepoint", note: "4-point hard-lock", icon: CircleDot },
-      { number: 5, name: "PacinGrid", route: "/pacingrid", note: "3×3 tactical lock", icon: Grid3X3 },
-      { number: 6, name: "PacinLeap", route: "/grounds", note: "8×8 tactical override", icon: Sparkles },
-      { number: 1, name: "PacinGrounds", route: "/arbitrage", note: "GTA market survival", icon: Activity },
-    ],
-  },
-  {
-    id: "brain",
-    title: "Brain & Puzzle",
-    icon: Brain,
-    accent: "#ec4899",
-    description: "Recall, assembly, matching, and flexible pattern recognition.",
-    modules: [
-      { number: 21, name: "Pacin3", route: "/pacin3", note: "8×8 match-3 puzzle", icon: Puzzle },
-      { number: 22, name: "PacinGraph", route: "/pacingraph", note: "Tactical Sudoku protocol", icon: Grid3X3 },
-      { number: 18, name: "PacinPuzzle: Cognitive Crypt", route: "/puzzle", note: "Three-mode puzzle matrix", icon: Puzzle },
-      { number: 4, name: "PacinGleich", route: "/matching", note: "Image and emoji recall", icon: Grid3X3 },
-    ],
-  },
-  {
-    id: "cards",
-    title: "Card Table",
-    icon: Spade,
-    accent: "#eab308",
-    description: "Capital, hierarchy, and traditional card-table decisions.",
-    modules: [
-      { number: 23, name: "PacinCards", route: "/cards", note: "World card table and solitaire", icon: Spade },
-      { number: 10, name: "PacinPoker", route: "/poker", note: "Play-money training table", icon: Coins },
-      { number: 13, name: "PacinPresidents", route: "/presidents", note: "Sovereign card hierarchy", icon: Crown },
-    ],
-  },
-  {
-    id: "life",
-    title: "Life & Wellness",
-    icon: HeartPulse,
-    accent: "#fef3c7",
-    description: "Pacing, companionship, and restorative operator routines.",
-    modules: [
-      { number: 16, name: "PacinYard", route: "/caribbean", note: "Dominoes, Ludi, Cee-lo, and Find the Lady", icon: TreePalm },
-      { number: 7, name: "PacinPatch", route: "/patch", note: "Truth perimeter and 4-4-4", icon: HeartPulse },
-      { number: 17, name: "PacinPets", route: "/pets", note: "Digital companionship", icon: HeartPulse },
-      { number: 2, name: "MyMy123 Rally", route: "/mymy", note: "Cognitive pacing drill", icon: Activity },
-    ],
-  },
+  { id: "arcade", title: "Arcade", icon: Gamepad2, accent: "#f97316", description: "Fast reaction, timing, physics, and swipe protocols.", modules: [
+    { number: 1, name: "PacinDrop", route: "/drop", note: "Stack and Pop arcade", icon: CircleDot, image: PACINDROP_LOGO },
+    { number: 2, name: "PacinHockey", route: "/hockey", note: "60FPS air hockey", icon: Activity, image: PACINHOCKEY_LOGO },
+    { number: 3, name: "PacinPath", route: "/path", note: "Kinetic maze", icon: Compass, image: PACINPATH_LOGO },
+    { number: 4, name: "PacinPong", route: "/pong", note: "Local two-player defense", icon: CircleDot, image: PACINPONG_LOGO },
+    { number: 5, name: "PacinRiposte", route: "/riposte", note: "Swipe fencing", icon: Swords, image: PACIN_RIPOSTE_LOGO },
+  ] },
+  { id: "boardroom", title: "Boardroom", icon: Table2, accent: "#3b82f6", description: "Competitive control rooms, markets, boards, and tactical grids.", modules: [
+    { number: 6, name: "PacinChess", route: "/chess", note: "WhatsApp turn play", icon: Swords, image: PACICHESS_LOGO },
+    { number: 7, name: "PacinConquest", route: "/conquest", note: "North America world domination skirmish", icon: MapPin, image: PACINCONQUEST_LOGO },
+    { number: 8, name: "PacinGrid", route: "/pacingrid", note: "3×3 tactical lock", icon: Grid3X3, image: PACINGRID_LOGO },
+    { number: 9, name: "PacinGrounds", route: "/arbitrage", note: "GTA market survival", icon: Activity, image: PACIN_GROUNDS_ARBITRAGE_LOGO },
+    { number: 10, name: "PacinLeap", route: "/grounds", note: "8×8 tactical override", icon: Sparkles, image: PACINLEAP_LOGO },
+    { number: 11, name: "PacinPerimeter", route: "/pacinperimeter", note: "10×10 fog of war", icon: Radar, image: PACINPERIMETER_LOGO },
+    { number: 12, name: "PacinPoint", route: "/pacepoint", note: "4-point hard-lock", icon: CircleDot, image: PACEPOINT_LOGO },
+    { number: 13, name: "PacinPoly", route: "/toronto", note: "GTA Edition · 40-node property trading", icon: MapPin, image: PACINGPOLY_LOGO },
+  ] },
+  { id: "brain", title: "Brain & Puzzle", icon: Brain, accent: "#ec4899", description: "Recall, assembly, matching, and flexible pattern recognition.", modules: [
+    { number: 14, name: "Pacin3", route: "/pacin3", note: "8×8 match-3 puzzle", icon: Puzzle, image: PACIN3_LOGO },
+    { number: 15, name: "PacinCrypt", route: "/puzzle", note: "Three-mode cognitive puzzle matrix", icon: Puzzle, image: PACINPUZZLE_LOGO },
+    { number: 16, name: "PacinGleich", route: "/matching", note: "Image and emoji recall", icon: Grid3X3, image: PACINGLEICH_LOGO },
+    { number: 17, name: "PacinGraph", route: "/pacingraph", note: "World Sudoku protocol", icon: Grid3X3, image: PACINGRAPH_LOGO },
+  ] },
+  { id: "cards", title: "Card Table", icon: Spade, accent: "#eab308", description: "Capital, hierarchy, and traditional card-table decisions.", modules: [
+    { number: 18, name: "PacinPoker", route: "/poker", note: "Play-money training table", icon: Coins, image: PACINPOKER_LOGO },
+    { number: 19, name: "PacinTrio", route: "/trio", note: "Presidents, Hearts, and Big Two", icon: Crown, image: PACINCARD_LOGO },
+  ] },
+  { id: "life", title: "Life & Wellness", icon: HeartPulse, accent: "#fef3c7", description: "Pacing, companionship, and restorative operator routines.", modules: [
+    { number: 20, name: "PacinPatch", route: "/patch", note: "Truth perimeter and 4-4-4", icon: HeartPulse, image: PACINPATCH_LOGO },
+    { number: 21, name: "PacinPets", route: "/pets", note: "Digital companionship", icon: HeartPulse, image: PACINPETS_LOGO },
+    { number: 22, name: "PacinRally", route: "/mymy", note: "Cognitive pacing drill", icon: Activity, image: MYMY123_HUB_ART },
+    { number: 23, name: "PacinYard", route: "/caribbean", note: "Dominoes, Ludi, Cee-lo, and Find the Lady", icon: TreePalm, image: PACINYARD_LOGO },
+  ] },
 ];
 
 const allModules = sectors.flatMap((sector) => sector.modules);
@@ -184,7 +148,7 @@ export default function PacinGameHub() {
           const SectorIcon = sector.icon;
           return <article key={sector.id} className={`operator-sector operator-sector-${sector.id}`} style={{ "--sector-accent": sector.accent } as React.CSSProperties}>
             <div className="operator-sector-heading"><span className="operator-sector-icon"><SectorIcon size={22} /></span><div><h2>{sector.title}</h2><p>{sector.description}</p></div></div>
-            <div className="operator-module-list">{sector.modules.map((module) => { const ModuleIcon = module.icon; return <button key={module.route} type="button" className="operator-module-btn" onClick={() => launchModule(module)} aria-label={`Module ${module.number} of ${allModules.length}: ${module.name}`}><span className="operator-module-icon"><ModuleIcon size={15} /></span><span className="operator-module-copy"><b>{module.name}</b><small>{module.note}</small></span><span className="operator-module-status" aria-hidden="true"><Check size={12} /></span></button>; })}</div>
+            <div className="operator-module-list">{sector.modules.map((module) => { const ModuleIcon = module.icon; return <button key={module.route} type="button" className="operator-module-btn" onClick={() => launchModule(module)} aria-label={`Module ${module.number} of ${allModules.length}: ${module.name}`}><span className="operator-module-icon"><img src={module.image} alt="" aria-hidden="true" /><ModuleIcon className="operator-module-icon-fallback" size={15} aria-hidden="true" /></span><span className="operator-module-copy"><b>{module.name}</b><small>{module.note}</small></span><span className="operator-module-status" aria-hidden="true"><Check size={12} /></span></button>; })}</div>
           </article>;
         })}
         <article className="operator-core" aria-label={`Operator core with ${allModules.length} active modules`}><div className="operator-core-orbit"><div className="operator-core-avatar"><img src={PACINGAME_HUB_ART} alt="PacinGame operator core" /></div></div><strong>SYSTEM ACTIVE</strong><span>OPERATOR CORE · {allModules.length} MODULES ONLINE</span><small>Select a sector to explore</small></article>

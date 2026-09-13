@@ -4,8 +4,8 @@ export type ProgressTimeframe = "day" | "week" | "month" | "year";
 export type OperatorModuleRow = { name: string; count: number; time: string; pass: number; fail: number };
 
 export const KINETIC_PROGRESS_ROWS: ProgressTimeRow[] = [
-  { module: "MyMy123", today: "0:15", week: "1:30", month: "4:45", year: "12:10" },
-  { module: "PacingChess", today: "0:45", week: "3:15", month: "10:20", year: "45:00" },
+  { module: "PacinRally", today: "0:15", week: "1:30", month: "4:45", year: "12:10" },
+  { module: "PacinChess", today: "0:45", week: "3:15", month: "10:20", year: "45:00" },
   { module: "PacinGrid", today: "0:05", week: "0:20", month: "1:15", year: "5:30" },
   { module: "PacinPoker", today: "1:10", week: "2:45", month: "8:00", year: "24:15" },
 ];

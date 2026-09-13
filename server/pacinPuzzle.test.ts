@@ -107,6 +107,6 @@ describe("PacinPuzzle Cognitive Crypt engine", () => {
     expect(page).toContain("GRADE {item}");
     expect(page).toContain("Not quite.");
     expect(page).toContain("Array.from({ length: 6 }");
-    expect(hub).toContain("PacinPuzzle: Cognitive Crypt");
+    expect(hub).toContain("PacinCrypt");
   });
 });

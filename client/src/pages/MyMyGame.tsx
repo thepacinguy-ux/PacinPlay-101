@@ -188,7 +188,7 @@ export default function MyMyGame() {
       finishGame({
         result: "failure",
         heading: "Rally ended — reset and try again.",
-        summary: `Mode ${mode} · ${activeMode.name.split("·")[1]?.trim() || "MyMy123"} ended after ${currentStreak} correct response${currentStreak === 1 ? "" : "s"}.`,
+        summary: `Mode ${mode} · ${activeMode.name.split("·")[1]?.trim() || "PacinRally"} ended after ${currentStreak} correct response${currentStreak === 1 ? "" : "s"}.`,
         achieved: currentStreak > 0 ? `You completed ${currentStreak} correct response${currentStreak === 1 ? "" : "s"} before the mistake.` : "You identified the response lane and can restart with a clean sequence.",
         failed: reason,
         streak: currentStreak,
@@ -259,8 +259,8 @@ export default function MyMyGame() {
       <header className="mymy-topbar">
         <Link href="/" className="mymy-back-link"><ArrowLeft size={16} /> PacinGame Hub</Link>
         <div className="mymy-wordmark">
-          <img className="mymy-logo-img" src={MYMY123_HUB_ART} alt="MyMy123 logo" />
-          <span>PACINGAME <b>MYMY123</b></span>
+          <img className="mymy-logo-img" src={MYMY123_HUB_ART} alt="PacinRally logo" />
+          <span>PACINGAME <b>PACINRALLY</b></span>
         </div>
         <div className="mymy-topbar-actions">
           <button type="button" className="mymy-wellness-btn" onClick={() => setWellnessModalOpen(true)}>
@@ -274,11 +274,11 @@ export default function MyMyGame() {
 
       <section className="mymy-hero">
         <div className="mymy-hero-badge"><Sparkles size={14} /> Cognitive Pacing Drill</div>
-        <h1>MYMY RALLY</h1>
+        <h1>PACINRALLY</h1>
         <p>A rapid-fire response drill. Follow Amaya's call, apply the active mode rule, and avoid the saboteur trap (4).</p>
       </section>
 
-      <section className="mymy-mode-panel" aria-label="Choose MyMy123 mode">
+      <section className="mymy-mode-panel" aria-label="Choose PacinRally mode">
         <div className="mymy-mode-heading"><span>SELECT MODE</span><small>{activeMode.name}</small></div>
         <div className="mymy-mode-options">
           {([1, 2, 3] as GameMode[]).map((modeOption) => (

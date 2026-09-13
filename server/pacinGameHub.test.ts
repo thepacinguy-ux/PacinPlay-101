@@ -3,14 +3,14 @@ import { describe, expect, it } from "vitest";
 
 const hubSource = readFileSync(new URL("../client/src/pages/PacinGameHub.tsx", import.meta.url), "utf8");
 
-describe("PacinGame Operator Hub main menu", () => {
-  it("keeps one numbered catalogue entry for every active module", () => {
+describe("PacinGame Operator Hub canonical catalogue", () => {
+  it("keeps one numbered catalogue entry for every canonical module", () => {
     const numbers = [...hubSource.matchAll(/number: (\d+)/g)].map((match) => Number(match[1]));
-    expect(numbers).toHaveLength(24);
-    expect([...new Set(numbers)].sort((a, b) => a - b)).toEqual(Array.from({ length: 24 }, (_, index) => index + 1));
+    expect(numbers).toHaveLength(23);
+    expect([...new Set(numbers)].sort((a, b) => a - b)).toEqual(Array.from({ length: 23 }, (_, index) => index + 1));
   });
 
-  it("organizes the catalogue into five sectors and preserves top-level utility routes", () => {
+  it("uses the five requested sectors and preserves top-level utility routes", () => {
     expect(hubSource).toContain('id: "arcade"');
     expect(hubSource).toContain('id: "boardroom"');
     expect(hubSource).toContain('id: "brain"');
@@ -19,25 +19,35 @@ describe("PacinGame Operator Hub main menu", () => {
     expect(hubSource).toContain('id: "life"');
     const lifeBlock = hubSource.match(/id: "life"[\s\S]*?const allModules/)?.[0] ?? "";
     expect(lifeBlock).toContain('name: "PacinYard"');
-    expect(lifeBlock).toContain('route: "/caribbean"');
-    expect(hubSource).not.toContain('className="oracle-card"');
-    expect(hubSource).not.toContain('className="progress-hub-card"');
+    expect(lifeBlock).toContain('name: "PacinRally"');
     expect(hubSource).toContain('title="Open The Kinetic Oracle"');
     expect(hubSource).toContain('title="Open Kinetic Progress Report"');
   });
 
-  it("keeps PacinCards in Card Table and the newest puzzle modules in the catalogue", () => {
+  it("uses the canonical card-table and puzzle names", () => {
     const cardsBlock = hubSource.match(/id: "cards"[\s\S]*?id: "life"/)?.[0] ?? "";
-    expect(cardsBlock).toContain('name: "PacinCards"');
-    expect(cardsBlock).toContain('route: "/cards"');
-    const boardroomBlock = hubSource.match(/id: "boardroom"[\s\S]*?id: "brain"/)?.[0] ?? "";
-    expect(boardroomBlock).toContain('name: "PacinConquest"');
-    expect(boardroomBlock).toContain('route: "/conquest"');
+    expect(cardsBlock).toContain('name: "PacinPoker"');
+    expect(cardsBlock).toContain('name: "PacinTrio"');
+    expect(cardsBlock).toContain('route: "/trio"');
+    expect(cardsBlock).not.toContain('PacinPresidents');
+    expect(hubSource).toContain('name: "PacinCrypt"');
+    expect(hubSource).not.toContain('PacinPuzzle: Cognitive Crypt');
     expect(hubSource).toContain('name: "PacinGraph"');
     expect(hubSource).toContain('route: "/pacingraph"');
-    expect(hubSource).toContain('name: "PacinPuzzle: Cognitive Crypt"');
-    expect(hubSource).toContain('route: "/puzzle"');
-    expect(hubSource).toContain('name: "Pacin3"');
-    expect(hubSource).toContain('route: "/pacin3"');
+  });
+
+  it("uses the corrected canonical module names", () => {
+    expect(hubSource).toContain('name: "PacinChess"');
+    expect(hubSource).toContain('name: "PacinPoint"');
+    expect(hubSource).toContain('name: "PacinPoly"');
+    expect(hubSource).not.toContain('PacingChess');
+    expect(hubSource).not.toContain('PacePoint');
+    expect(hubSource).not.toContain('PacinPoly: GTA Edition');
+    expect(hubSource).not.toContain('MyMy123 Rally');
+  });
+
+  it("renders managed artwork thumbnails for module entries", () => {
+    expect(hubSource).toContain('src={module.image}');
+    expect(hubSource).toContain('className="operator-module-icon-fallback"');
   });
 });

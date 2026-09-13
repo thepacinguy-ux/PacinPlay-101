@@ -111,7 +111,7 @@ export default function PacePoint() {
   };
 
   const shareWhatsApp = () => {
-    const text = encodeURIComponent(`Let's play PacePoint (4-Point Hard-Lock) on PacinGame! Join my turn-based match: ${window.location.href}`);
+    const text = encodeURIComponent(`Let's play PacinPoint (4-Point Hard-Lock) on PacinGame! Join my turn-based match: ${window.location.href}`);
     window.open(`https://api.whatsapp.com/send?text=${text}`, "_blank");
   };
 
@@ -124,13 +124,13 @@ export default function PacePoint() {
     <main className="mini-game-shell pacepoint-shell white-canvas-theme">
       <header className="mini-game-topbar">
         <button type="button" className="mini-back-btn" onClick={() => navigate("/")}><ArrowLeft size={17} /> PacinGame</button>
-        <img className="mini-game-logo" src={LOGO} alt="PacePoint" />
+        <img className="mini-game-logo" src={LOGO} alt="PacinPoint" />
         <span className="mini-game-badge">OFFLINE READY</span>
       </header>
 
       <section className="mini-game-hero">
         <span className="mini-game-kicker"><CircleDot size={15} /> MODULE 5 · GRAVITY ARRAY</span>
-        <h1>PacePoint <span>4-POINT HARD-LOCK</span></h1>
+        <h1>PacinPoint <span>4-POINT HARD-LOCK</span></h1>
         <p>Drop four tokens into alignment. Play solo against elite AI opponents, challenge a friend locally on the same device with custom emojis, or battle on WhatsApp.</p>
       </section>
 
@@ -209,7 +209,7 @@ export default function PacePoint() {
             <span>{message}</span>
             <b>{winner ? "LOCKED" : playMode === "ai" ? (turn === "Operator" ? "YOUR DROP" : `${opponent.name.toUpperCase()} DROP`) : `${(turn === "Operator" ? p1Label : p2Label).toUpperCase()} TURN`}</b>
           </div>
-          <div className="pacepoint-board" aria-label="PacePoint connect four board">
+          <div className="pacepoint-board" aria-label="PacinPoint connect four board">
             {grid.map((row, rowIndex) => row.map((token, colIndex) => {
               const isP1 = token === "Operator";
               const displayEmoji = token ? (isP1 ? p1Emoji : p2Emoji) : null;

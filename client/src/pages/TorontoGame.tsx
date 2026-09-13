@@ -188,7 +188,7 @@ export default function TorontoGame() {
   };
   const [selectedTileId, setSelectedTileId] = useState<number>(0);
   const [ledger, setLedger] = useState<string[]>(() => {
-    if (typeof window === "undefined") return ["Welcome to PacinPoly: GTA Edition. Roll dice and build your Kinetic Capital portfolio."];
+    if (typeof window === "undefined") return ["Welcome to PacinPoly. Roll dice and build your Kinetic Capital portfolio."];
     try {
       const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
       if (saved) {
@@ -198,7 +198,7 @@ export default function TorontoGame() {
     } catch {
       // fallback
     }
-    return ["Welcome to PacinPoly: GTA Edition. Roll dice and build your Kinetic Capital portfolio."];
+    return ["Welcome to PacinPoly. Roll dice and build your Kinetic Capital portfolio."];
   });
 
   const [activeModalCard, setActiveModalCard] = useState<TacticalCard | null>(null);
@@ -702,7 +702,7 @@ export default function TorontoGame() {
               <div>
                 <span className="gta-setup-kicker"><UsersRound size={14} /> NEW GAME SETUP</span>
                 <h2>Build your GTA table</h2>
-                <p>Set your player identity, then choose 2–6 PacingChess-aligned AI opponents for this simulation.</p>
+                <p>Set your player identity, then choose 2–6 PacinChess-aligned AI opponents for this simulation.</p>
               </div>
               <span className="gta-setup-count">{selectedOpponentIds.length} AI</span>
             </div>
@@ -719,7 +719,7 @@ export default function TorontoGame() {
               </div>
               <div className="gta-mode-grid">
                 <button type="button" className={`gta-mode-card ${tableMode === "ai" ? "is-selected" : ""}`} onClick={() => setTableMode("ai")} aria-pressed={tableMode === "ai"}>
-                  <strong>Single Player vs AI</strong><span>Keep the PacingChess-aligned tactical roster.</span>
+                  <strong>Single Player vs AI</strong><span>Keep the PacinChess-aligned tactical roster.</span>
                 </button>
                 <button type="button" className={`gta-mode-card ${tableMode === "local" ? "is-selected" : ""}`} onClick={() => setTableMode("local")} aria-pressed={tableMode === "local"}>
                   <strong>Local Pass &amp; Play</strong><span>Configure a shared table for 4–8 human operators.</span>
@@ -763,7 +763,7 @@ export default function TorontoGame() {
               <div className="gta-opponent-heading">
                 <div>
                   <h3>Choose your opponents</h3>
-                  <p>Select between 2 and 6 operators. Each card shows the opponent’s PacingChess profile.</p>
+                  <p>Select between 2 and 6 operators. Each card shows the opponent’s PacinChess profile.</p>
                 </div>
                 <span>{selectedOpponentIds.length} / 6 selected</span>
               </div>

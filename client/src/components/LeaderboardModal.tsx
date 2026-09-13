@@ -23,7 +23,7 @@ export default function LeaderboardModal({ onClose }: LeaderboardModalProps) {
           <div className="text-center py-8 px-4 text-neutral-500">
             <Medal size={40} className="mx-auto text-neutral-300 mb-2" />
             <p className="font-bold text-sm text-neutral-800">No Ecosystem Scores Recorded Yet</p>
-            <p className="text-xs text-neutral-500 mt-1">Play matches across MyMy123, PacingChess, PacinPoly, and PacePoint to log your personal best achievements here.</p>
+            <p className="text-xs text-neutral-500 mt-1">Play matches across PacinRally, PacinChess, PacinPoly, and PacinPoint to log your personal best achievements here.</p>
           </div>
         ) : (
           <div className="space-y-2 max-h-[60vh] overflow-y-auto pr-1">
