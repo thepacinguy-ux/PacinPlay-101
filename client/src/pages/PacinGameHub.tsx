@@ -55,6 +55,7 @@ const sectors: Sector[] = [
     description: "Recall, assembly, matching, and flexible pattern recognition.",
     modules: [
       { number: 21, name: "Pacin3", route: "/pacin3", note: "8×8 match-3 puzzle", icon: Puzzle },
+      { number: 22, name: "PacinGraph", route: "/pacingraph", note: "Tactical Sudoku protocol", icon: Grid3X3 },
       { number: 18, name: "PacinPuzzle: Cognitive Crypt", route: "/puzzle", note: "Three-mode puzzle matrix", icon: Puzzle },
       { number: 4, name: "PacinGleich", route: "/matching", note: "Image and emoji recall", icon: Grid3X3 },
     ],
@@ -181,7 +182,7 @@ export default function PacinGameHub() {
           const SectorIcon = sector.icon;
           return <article key={sector.id} className={`operator-sector operator-sector-${sector.id}`} style={{ "--sector-accent": sector.accent } as React.CSSProperties}>
             <div className="operator-sector-heading"><span className="operator-sector-icon"><SectorIcon size={22} /></span><div><h2>{sector.title}</h2><p>{sector.description}</p></div></div>
-            <div className="operator-module-list">{sector.modules.map((module) => { const ModuleIcon = module.icon; return <button key={module.route} type="button" className="operator-module-btn" onClick={() => launchModule(module)} aria-label={`Module ${module.number} of 21: ${module.name}`}><span className="operator-module-icon"><ModuleIcon size={15} /></span><span className="operator-module-copy"><b>{module.name}</b><small>{module.note}</small></span><span className="operator-module-status" aria-hidden="true"><Check size={12} /></span></button>; })}</div>
+            <div className="operator-module-list">{sector.modules.map((module) => { const ModuleIcon = module.icon; return <button key={module.route} type="button" className="operator-module-btn" onClick={() => launchModule(module)} aria-label={`Module ${module.number} of ${allModules.length}: ${module.name}`}><span className="operator-module-icon"><ModuleIcon size={15} /></span><span className="operator-module-copy"><b>{module.name}</b><small>{module.note}</small></span><span className="operator-module-status" aria-hidden="true"><Check size={12} /></span></button>; })}</div>
           </article>;
         })}
         <article className="operator-core" aria-label={`Operator core with ${allModules.length} active modules`}><div className="operator-core-orbit"><div className="operator-core-avatar"><img src={PACINGAME_HUB_ART} alt="PacinGame operator core" /></div></div><strong>SYSTEM ACTIVE</strong><span>OPERATOR CORE · {allModules.length} MODULES ONLINE</span><small>Select a sector to explore</small></article>

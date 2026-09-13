@@ -1131,3 +1131,9 @@
 - [x] Integrate tabbed Flashcards, Crosswords, and Word Search experiences from the supplied code.
 - [x] Add operator identity reuse, expanded flashcard content, interactive crossword rendering, dynamic themed word search, and preserve existing PacinPuzzle controls and sound/theme behavior.
 - [x] Add regression coverage, verify mobile layout, run full tests/build, and checkpoint the upgrade.
+
+## PacinGraph Sudoku Module
+- [x] Register the supplied PacinGraph logo as a managed web asset.
+- [x] Implement a safe 9x9 Sudoku engine with difficulty levels, valid generated boards, fixed-cell protection, selection/highlighting, duplicate validation, hints, and reset/reboot behavior.
+- [x] Add PacinGraph mobile UI with touch keypad, keyboard support, sound/theme compatibility, route, Brain & Puzzle hub card, and accessible status feedback.
+- [x] Add focused tests, verify mobile gameplay, run full tests/build, and checkpoint the module.
