@@ -1198,3 +1198,8 @@
 - [x] Improve origin/target selection states and retain the geographic tactical map, mobile layout, and existing Risk combat rules.
 - [x] Add regression coverage for setup, colors, reinforcement movement, invalid actions, and audio-safe state transitions.
 - [x] Run focused/full validation, production build, and mobile gameplay verification, then checkpoint the correction.
+
+## Canonical Module Artwork Replacement
+- [x] Prepare the six supplied 512x512 module artworks as managed web assets under canonical filenames.
+- [x] Replace PacinRally, PacinChess, PacinPoint, PacinPoly, PacinGraph, and PacinPets icon/thumbnail mappings across the hub and module metadata.
+- [x] Verify asset URLs, canonical labels, and responsive thumbnail rendering, then run tests/build and checkpoint.
