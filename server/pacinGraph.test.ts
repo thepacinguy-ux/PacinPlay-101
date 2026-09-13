@@ -34,3 +34,14 @@ describe("PacinGraph Sudoku engine", () => {
     expect(rowStart).toBeGreaterThanOrEqual(0);
   });
 });
+
+  it("supports compact world boards with size-aware removals and solved checks", () => {
+    for (const size of [4, 6] as const) {
+      const puzzle = createPacinGraphPuzzle("easy", () => 0.31, size);
+      expect(puzzle.size).toBe(size);
+      expect(puzzle.solution).toHaveLength(size * size);
+      expect(puzzle.current.filter((value) => value === 0)).toHaveLength(size === 4 ? 4 : 10);
+      expect(findPacinGraphConflicts(puzzle.solution, size).size).toBe(0);
+      expect(isPacinGraphSolved({ ...puzzle, current: puzzle.solution })).toBe(true);
+    }
+  });

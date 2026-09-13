@@ -1137,3 +1137,15 @@
 - [x] Implement a safe 9x9 Sudoku engine with difficulty levels, valid generated boards, fixed-cell protection, selection/highlighting, duplicate validation, hints, and reset/reboot behavior.
 - [x] Add PacinGraph mobile UI with touch keypad, keyboard support, sound/theme compatibility, route, Brain & Puzzle hub card, and accessible status feedback.
 - [x] Add focused tests, verify mobile gameplay, run full tests/build, and checkpoint the module.
+
+## PacinCards and World Puzzle Expansion
+- [x] Register the supplied PacinCards graphic as a managed web asset.
+- [x] Add PacinCards under Card Table with Solitaire, Big Two, Presidents, and Hearts tabs, a responsive lobby/solitaire experience, and draggable collapsible Pacin-HUD rules.
+- [x] Extend PacinGraph with smaller 4x4 and 6x6 Sudoku options plus world-themed puzzle labels while retaining the 9x9 protocol.
+- [x] Integrate routes, hub catalogue, themes, sound, accessibility, focused tests, mobile verification, full validation, and checkpoint the combined update.
+
+- [x] Fix PacinGraph mobile grid height so 4x4, 6x6, and 9x9 boards render as square playable fields instead of collapsing vertically.
+
+## PacinGuy Branding Normalization
+- [x] Replace visible standalone “PACIN GUY” branding with the canonical “PacinGuy” form across the hub, headers, metadata, and relevant module surfaces without renaming gameplay modules.
+- [x] Run a case-sensitive branding audit, validate the combined update, verify mobile presentation, and checkpoint the result.

@@ -67,6 +67,7 @@ const sectors: Sector[] = [
     accent: "#eab308",
     description: "Capital, hierarchy, and traditional card-table decisions.",
     modules: [
+      { number: 23, name: "PacinCards", route: "/cards", note: "World card table and solitaire", icon: Spade },
       { number: 10, name: "PacinPoker", route: "/poker", note: "Play-money training table", icon: Coins },
       { number: 13, name: "PacinPresidents", route: "/presidents", note: "Sovereign card hierarchy", icon: Crown },
     ],
@@ -150,7 +151,7 @@ export default function PacinGameHub() {
       <header className="operator-hub-header">
         <Link className="operator-brand" href="/" aria-label="Return to PacinGame Operator Hub">
           <img src={PACINGAME_HUB_ART} alt="PacinGame operator mascot" />
-          <span><strong>PACIN GUY</strong><b>UNIVERSE</b></span>
+          <span><strong>PacinGuy</strong><b>UNIVERSE</b></span>
         </Link>
         <div className="operator-header-actions">
           <button type="button" className="operator-utility-btn" onClick={() => { setLeaderboardOpen(true); tap(); }}><Trophy size={14} /> Leaderboard</button>
@@ -175,7 +176,7 @@ export default function PacinGameHub() {
       {rulesOpen && <RulesManualModal onClose={() => setRulesOpen(false)} />}
       {installModalOpen && <OfflineInstallModal onClose={() => setInstallModalOpen(false)} />}
 
-      <section className="operator-hub-intro"><div className="operator-kicker"><Sparkles size={14} /> Main page map · ecosystem overview</div><h1>PACIN GUY <span>UNIVERSE</span></h1><p>Select a sector to explore the PacinGame module system.</p>{shareMessage && <div className="operator-share-feedback" role="status">{shareMessage}</div>}</section>
+      <section className="operator-hub-intro"><div className="operator-kicker"><Sparkles size={14} /> Main page map · ecosystem overview</div><h1>PacinGuy <span>UNIVERSE</span></h1><p>Select a sector to explore the PacinGame module system.</p>{shareMessage && <div className="operator-share-feedback" role="status">{shareMessage}</div>}</section>
 
       <section className="operator-sector-grid" aria-label="PacinGame module sectors">
         {sectors.map((sector) => {

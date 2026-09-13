@@ -108,3 +108,5 @@ export const PACINPOP_LOGO = "/manus-storage/pacinpop_20373900.jpg";
 export const PACIN3_LOGO = "/manus-storage/pacin3-match3-logo_bd438a4f.jpg";
 
 export const PACINGRAPH_LOGO = "/manus-storage/pacingraph-logo_1a6ea05a.jpg";
+
+export const PACINCARD_LOGO = "/manus-storage/pacin-cards_51a8b219.jpg";
