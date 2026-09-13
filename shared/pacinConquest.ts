@@ -1,9 +1,11 @@
 export type ConquestPhase = "setup" | "recruit" | "attack" | "fortify" | "complete";
 export type ConquestTurn = "OP" | "AI";
+export type ConquestContinent = "NA" | "SA" | "EU" | "AF" | "AS" | "AU";
 
 export type ConquestTerritory = {
   id: string;
   name: string;
+  continent: ConquestContinent;
   adjacent: string[];
   owner: ConquestTurn;
   armies: number;
@@ -15,12 +17,20 @@ export type BattleReport = {
   attackerLosses: number;
   defenderLosses: number;
   conquered: boolean;
+  movedArmies: number;
+};
+
+export type ConquestReinforcementBreakdown = {
+  base: number;
+  continentBonuses: Partial<Record<ConquestContinent, number>>;
+  total: number;
 };
 
 export type ConquestState = {
   phase: ConquestPhase;
   turn: ConquestTurn;
   recruits: number;
+  reinforcementBreakdown: ConquestReinforcementBreakdown;
   selectedAttacker: string | null;
   selectedDefender: string | null;
   territories: Record<string, ConquestTerritory>;
@@ -30,20 +40,73 @@ export type ConquestState = {
   error: string | null;
 };
 
-const TERRITORY_DEFS: Array<Omit<ConquestTerritory, "owner" | "armies">> = [
-  { id: "alaska", name: "Alaska", adjacent: ["northwest", "alberta"] },
-  { id: "northwest", name: "NW Territory", adjacent: ["alaska", "alberta", "ontario", "greenland"] },
-  { id: "greenland", name: "Greenland", adjacent: ["northwest", "ontario", "quebec"] },
-  { id: "alberta", name: "Alberta", adjacent: ["alaska", "northwest", "ontario", "western-us"] },
-  { id: "ontario", name: "Ontario", adjacent: ["northwest", "alberta", "greenland", "quebec", "western-us", "eastern-us"] },
-  { id: "quebec", name: "Quebec", adjacent: ["greenland", "ontario", "eastern-us"] },
-  { id: "western-us", name: "Western US", adjacent: ["alberta", "ontario", "eastern-us", "central-america"] },
-  { id: "eastern-us", name: "Eastern US", adjacent: ["ontario", "quebec", "western-us", "central-america"] },
-  { id: "central-america", name: "Central America", adjacent: ["western-us", "eastern-us"] },
+export const PACIN_CONQUEST_CONTINENTS: Record<ConquestContinent, { name: string; bonus: number }> = {
+  NA: { name: "North America", bonus: 5 },
+  SA: { name: "South America", bonus: 2 },
+  EU: { name: "Europe", bonus: 5 },
+  AF: { name: "Africa", bonus: 3 },
+  AS: { name: "Asia", bonus: 7 },
+  AU: { name: "Australia", bonus: 2 },
+};
+
+type TerritoryDef = Omit<ConquestTerritory, "owner" | "armies">;
+
+const make = (id: string, name: string, continent: ConquestContinent, adjacent: string[]): TerritoryDef => ({ id, name, continent, adjacent });
+
+export const PACIN_CONQUEST_TERRITORY_DEFS: TerritoryDef[] = [
+  // North America
+  make("alaska", "Alaska", "NA", ["nw-territory", "alberta", "kamchatka"]),
+  make("nw-territory", "NW Territory", "NA", ["alaska", "alberta", "ontario", "greenland"]),
+  make("greenland", "Greenland", "NA", ["nw-territory", "ontario", "quebec", "iceland"]),
+  make("alberta", "Alberta", "NA", ["alaska", "nw-territory", "ontario", "western-us"]),
+  make("ontario", "Ontario", "NA", ["nw-territory", "greenland", "alberta", "quebec", "western-us", "eastern-us"]),
+  make("quebec", "Quebec", "NA", ["greenland", "ontario", "eastern-us"]),
+  make("western-us", "Western US", "NA", ["alberta", "ontario", "eastern-us", "central-america"]),
+  make("eastern-us", "Eastern US", "NA", ["ontario", "quebec", "western-us", "central-america"]),
+  make("central-america", "Central America", "NA", ["western-us", "eastern-us", "venezuela"]),
+  // South America
+  make("venezuela", "Venezuela", "SA", ["central-america", "peru", "brazil"]),
+  make("peru", "Peru", "SA", ["venezuela", "brazil", "argentina"]),
+  make("brazil", "Brazil", "SA", ["venezuela", "peru", "argentina", "north-africa"]),
+  make("argentina", "Argentina", "SA", ["peru", "brazil"]),
+  // Europe
+  make("iceland", "Iceland", "EU", ["greenland", "scandinavia", "great-britain"]),
+  make("scandinavia", "Scandinavia", "EU", ["iceland", "great-britain", "northern-europe", "ukraine"]),
+  make("great-britain", "Great Britain", "EU", ["iceland", "scandinavia", "northern-europe", "western-europe"]),
+  make("northern-europe", "Northern Europe", "EU", ["scandinavia", "great-britain", "western-europe", "southern-europe", "ukraine"]),
+  make("western-europe", "Western Europe", "EU", ["great-britain", "northern-europe", "southern-europe", "north-africa"]),
+  make("southern-europe", "Southern Europe", "EU", ["northern-europe", "western-europe", "ukraine", "north-africa", "egypt", "middle-east"]),
+  make("ukraine", "Ukraine", "EU", ["scandinavia", "northern-europe", "southern-europe", "ural", "afghanistan", "middle-east"]),
+  // Africa
+  make("north-africa", "North Africa", "AF", ["brazil", "western-europe", "southern-europe", "egypt", "east-africa", "congo"]),
+  make("egypt", "Egypt", "AF", ["north-africa", "southern-europe", "east-africa", "middle-east"]),
+  make("east-africa", "East Africa", "AF", ["egypt", "north-africa", "congo", "south-africa", "madagascar", "middle-east"]),
+  make("congo", "Congo", "AF", ["north-africa", "east-africa", "south-africa"]),
+  make("south-africa", "South Africa", "AF", ["congo", "east-africa", "madagascar"]),
+  make("madagascar", "Madagascar", "AF", ["east-africa", "south-africa"]),
+  // Asia
+  make("ural", "Ural", "AS", ["ukraine", "afghanistan", "china", "siberia"]),
+  make("siberia", "Siberia", "AS", ["ural", "china", "mongolia", "irkutsk", "yakutsk"]),
+  make("yakutsk", "Yakutsk", "AS", ["siberia", "irkutsk", "kamchatka"]),
+  make("kamchatka", "Kamchatka", "AS", ["yakutsk", "irkutsk", "mongolia", "japan", "alaska"]),
+  make("irkutsk", "Irkutsk", "AS", ["siberia", "yakutsk", "kamchatka", "mongolia"]),
+  make("mongolia", "Mongolia", "AS", ["siberia", "irkutsk", "kamchatka", "japan", "china"]),
+  make("afghanistan", "Afghanistan", "AS", ["ukraine", "ural", "china", "india", "middle-east"]),
+  make("china", "China", "AS", ["ural", "siberia", "mongolia", "afghanistan", "india", "siam"]),
+  make("japan", "Japan", "AS", ["kamchatka", "mongolia"]),
+  make("middle-east", "Middle East", "AS", ["ukraine", "southern-europe", "egypt", "east-africa", "afghanistan", "india"]),
+  make("india", "India", "AS", ["middle-east", "afghanistan", "china", "siam"]),
+  make("siam", "Siam", "AS", ["india", "china", "indonesia"]),
+  // Australia
+  make("indonesia", "Indonesia", "AU", ["siam", "new-guinea", "western-australia"]),
+  make("new-guinea", "New Guinea", "AU", ["indonesia", "western-australia", "eastern-australia"]),
+  make("western-australia", "Western Australia", "AU", ["indonesia", "new-guinea", "eastern-australia"]),
+  make("eastern-australia", "Eastern Australia", "AU", ["new-guinea", "western-australia"]),
 ];
 
 const clone = (state: ConquestState): ConquestState => ({
   ...state,
+  reinforcementBreakdown: { ...state.reinforcementBreakdown, continentBonuses: { ...state.reinforcementBreakdown.continentBonuses } },
   territories: Object.fromEntries(Object.entries(state.territories).map(([id, territory]) => [id, { ...territory, adjacent: [...territory.adjacent] }])),
   log: [...state.log],
   battle: state.battle ? { ...state.battle, attacker: [...state.battle.attacker], defender: [...state.battle.defender] } : null,
@@ -59,42 +122,54 @@ const shuffled = <T,>(items: T[], random: () => number): T[] => {
 };
 
 const ownedCount = (state: ConquestState, owner: ConquestTurn) => Object.values(state.territories).filter((territory) => territory.owner === owner).length;
-const addLog = (state: ConquestState, message: string) => { state.log = [...state.log.slice(-12), message]; };
+const controlsContinent = (state: ConquestState, owner: ConquestTurn, continent: ConquestContinent) => Object.values(state.territories).filter((territory) => territory.continent === continent).every((territory) => territory.owner === owner);
+const addLog = (state: ConquestState, message: string) => { state.log = [...state.log.slice(-14), message]; };
+
+export function calculatePacinConquestReinforcements(state: ConquestState, owner: ConquestTurn): ConquestReinforcementBreakdown {
+  const base = Math.max(3, Math.floor(ownedCount(state, owner) / 3));
+  const continentBonuses = (Object.keys(PACIN_CONQUEST_CONTINENTS) as ConquestContinent[]).reduce<Partial<Record<ConquestContinent, number>>>((bonuses, continent) => {
+    if (controlsContinent(state, owner, continent)) bonuses[continent] = PACIN_CONQUEST_CONTINENTS[continent].bonus;
+    return bonuses;
+  }, {});
+  const total = base + Object.values(continentBonuses).reduce((sum, bonus) => sum + (bonus ?? 0), 0);
+  return { base, continentBonuses, total };
+}
 
 export function createPacinConquestState(random: () => number = Math.random): ConquestState {
-  const order = shuffled(TERRITORY_DEFS, random);
-  const territories = Object.fromEntries(order.map((territory, index) => [territory.id, { ...territory, owner: (index % 2 === 0 ? "OP" : "AI") as ConquestTurn, armies: 3 as number }]));
+  const order = shuffled(PACIN_CONQUEST_TERRITORY_DEFS, random);
+  const territories = Object.fromEntries(order.map((territory, index) => [territory.id, { ...territory, owner: (index % 2 === 0 ? "OP" : "AI") as ConquestTurn, armies: 3 }]));
+  const draft = { territories } as ConquestState;
+  const reinforcementBreakdown = calculatePacinConquestReinforcements(draft, "OP");
   return {
-    phase: "setup", turn: "OP", recruits: 0, selectedAttacker: null, selectedDefender: null,
-    territories, log: ["[SYSTEM] Phase 1 North America skirmish initialized.", "[SYSTEM] Secure all nine territories to complete the protocol."],
+    phase: "setup", turn: "OP", recruits: 0, reinforcementBreakdown, selectedAttacker: null, selectedDefender: null,
+    territories, log: ["[SYSTEM] 42-territory global board initialized.", "[SYSTEM] Six continents mapped. Standby for reinforcement protocol."],
     battle: null, winner: null, error: null,
   };
 }
 
 export function startPacinConquest(state: ConquestState): ConquestState {
   const next = clone(state);
-  next.phase = "recruit"; next.turn = "OP"; next.recruits = Math.max(3, Math.floor(ownedCount(next, "OP") / 3)); next.error = null;
-  addLog(next, `[SYSTEM] Recruitment phase started. ${next.recruits} recruits available.`);
+  next.phase = "recruit"; next.turn = "OP"; next.reinforcementBreakdown = calculatePacinConquestReinforcements(next, "OP"); next.recruits = next.reinforcementBreakdown.total; next.error = null;
+  addLog(next, `[SYSTEM] Recruitment phase started. ${next.recruits} troops available (${next.reinforcementBreakdown.base} base + continent bonuses).`);
   return next;
 }
 
 export function deployPacinConquestRecruit(state: ConquestState, territoryId: string): ConquestState {
-  const next = clone(state);
-  const territory = next.territories[territoryId];
+  const next = clone(state); const territory = next.territories[territoryId];
   if (next.phase !== "recruit" || next.turn !== "OP" || !territory || territory.owner !== "OP" || next.recruits <= 0) {
-    next.error = "Select an operator-controlled territory while recruits remain.";
+    next.error = "Select an operator-controlled territory while reinforcements remain.";
     return next;
   }
   territory.armies += 1; next.recruits -= 1; next.error = null;
-  addLog(next, `[RECRUIT] Deployed 1 troop to ${territory.name}.`);
+  addLog(next, `[RECRUIT] Deployed 1 troop to ${territory.name}. ${next.recruits} remain.`);
   return next;
 }
 
 export function beginPacinConquestAttack(state: ConquestState): ConquestState {
   const next = clone(state);
-  if (next.recruits > 0) { next.error = "Deploy all recruits before entering attack phase."; return next; }
+  if (next.phase !== "recruit" || next.turn !== "OP" || next.recruits > 0) { next.error = "Deploy all reinforcements before entering attack phase."; return next; }
   next.phase = "attack"; next.selectedAttacker = null; next.selectedDefender = null; next.error = null; next.battle = null;
-  addLog(next, "[SYSTEM] Attack phase active. Select an attacker, then an adjacent enemy.");
+  addLog(next, "[SYSTEM] Attack phase active. Select an operator territory, then an adjacent hostile territory.");
   return next;
 }
 
@@ -106,7 +181,7 @@ export function selectPacinConquestAttacker(state: ConquestState, territoryId: s
 
 export function resolvePacinConquestBattle(state: ConquestState, defenderId: string, random: () => number = Math.random): ConquestState {
   const next = clone(state); const attacker = next.selectedAttacker ? next.territories[next.selectedAttacker] : null; const defender = next.territories[defenderId];
-  if (next.phase !== "attack" || !attacker || !defender || defender.owner === "OP" || !attacker.adjacent.includes(defenderId)) { next.error = "Target must be an adjacent enemy territory."; return next; }
+  if (next.phase !== "attack" || !attacker || !defender || attacker.owner !== next.turn || defender.owner === attacker.owner || !attacker.adjacent.includes(defenderId)) { next.error = "Target must be an adjacent hostile territory."; return next; }
   const attackDice = Math.min(3, attacker.armies - 1); const defendDice = Math.min(2, defender.armies);
   const attackRolls = Array.from({ length: attackDice }, () => Math.floor(random() * 6) + 1).sort((a, b) => b - a);
   const defendRolls = Array.from({ length: defendDice }, () => Math.floor(random() * 6) + 1).sort((a, b) => b - a);
@@ -115,24 +190,30 @@ export function resolvePacinConquestBattle(state: ConquestState, defenderId: str
     if (attackRolls[index] > defendRolls[index]) defenderLosses += 1; else attackerLosses += 1;
   }
   attacker.armies -= attackerLosses; defender.armies -= defenderLosses;
-  let conquered = false;
+  let conquered = false; let movedArmies = 0;
   if (defender.armies <= 0) {
-    defender.owner = "OP"; defender.armies = Math.max(1, attackDice - attackerLosses); attacker.armies = Math.max(1, attacker.armies - defender.armies); conquered = true;
-    addLog(next, `[BATTLE] ${attacker.name} conquered ${defender.name}.`);
+    const previousOwner = defender.owner;
+    movedArmies = Math.min(attackDice, Math.max(1, attacker.armies - 1));
+    attacker.armies -= movedArmies;
+    defender.owner = attacker.owner; defender.armies = movedArmies; conquered = true;
+    addLog(next, `[BATTLE] ${attacker.name} conquered ${defender.name} and advanced ${movedArmies} troops.`);
+    if (previousOwner !== defender.owner) next.selectedDefender = defenderId;
   } else addLog(next, `[BATTLE] ${defender.name} held. ATK -${attackerLosses}, DEF -${defenderLosses}.`);
-  next.battle = { attacker: attackRolls, defender: defendRolls, attackerLosses, defenderLosses, conquered }; next.selectedAttacker = null; next.selectedDefender = defenderId; next.error = null;
-  if (ownedCount(next, "AI") === 0) { next.phase = "complete"; next.winner = "OP"; addLog(next, "[SYSTEM] Mission accomplished. North America secured."); }
+  next.battle = { attacker: attackRolls, defender: defendRolls, attackerLosses, defenderLosses, conquered, movedArmies }; next.selectedAttacker = null; next.error = null;
+  if (ownedCount(next, "AI") === 0) { next.phase = "complete"; next.winner = "OP"; addLog(next, "[SYSTEM] Mission accomplished. Global board secured."); }
+  else if (ownedCount(next, "OP") === 0) { next.phase = "complete"; next.winner = "AI"; addLog(next, "[SYSTEM] Protocol failed. Operator territories lost."); }
   return next;
 }
 
 export function beginPacinConquestFortify(state: ConquestState): ConquestState {
-  const next = clone(state); next.phase = "fortify"; next.selectedAttacker = null; next.selectedDefender = null; next.error = null; addLog(next, "[SYSTEM] Fortification phase active. Hold position or end turn."); return next;
+  const next = clone(state); if (next.phase !== "attack" || next.turn !== "OP") { next.error = "Complete the operator attack phase before fortification."; return next; }
+  next.phase = "fortify"; next.selectedAttacker = null; next.selectedDefender = null; next.error = null; addLog(next, "[SYSTEM] Fortification phase active. Hold position or end turn."); return next;
 }
 
 export function endPacinConquestTurn(state: ConquestState): ConquestState {
   const next = clone(state); if (next.phase !== "fortify") { next.error = "Complete attack phase before ending the turn."; return next; }
-  next.turn = next.turn === "OP" ? "AI" : "OP"; next.phase = "recruit"; next.recruits = Math.max(3, Math.floor(ownedCount(next, next.turn) / 3)); next.error = null; next.battle = null;
-  addLog(next, `[SYSTEM] ${next.turn === "AI" ? "Pacin_Ghost" : "Operator"} recruitment phase. ${next.recruits} recruits available.`);
+  next.turn = next.turn === "OP" ? "AI" : "OP"; next.phase = "recruit"; next.reinforcementBreakdown = calculatePacinConquestReinforcements(next, next.turn); next.recruits = next.reinforcementBreakdown.total; next.error = null; next.battle = null;
+  addLog(next, `[SYSTEM] ${next.turn === "AI" ? "HOSTILE AI" : "Operator"} reinforcement phase. ${next.recruits} troops available.`);
   return next;
 }
 
@@ -140,16 +221,17 @@ export function simulatePacinConquestAiTurn(state: ConquestState, random: () => 
   const next = clone(state); if (next.turn !== "AI" || next.phase !== "recruit") return next;
   const aiTerritories = Object.values(next.territories).filter((territory) => territory.owner === "AI");
   if (aiTerritories.length === 0) { next.phase = "complete"; next.winner = "OP"; return next; }
-  aiTerritories[0].armies += next.recruits; addLog(next, `[PACIN_GHOST] reinforced ${aiTerritories[0].name}.`); next.recruits = 0;
-  const attacker = aiTerritories.find((territory) => territory.armies > 1 && territory.adjacent.some((id) => next.territories[id].owner === "OP"));
-  const targetId = attacker?.adjacent.find((id) => next.territories[id].owner === "OP");
+  const target = aiTerritories[0]; target.armies += next.recruits; addLog(next, `[HOSTILE AI] Reinforced ${target.name} with ${next.recruits} troops.`); next.recruits = 0;
+  const attacker = aiTerritories.find((territory) => territory.armies > 1 && territory.adjacent.some((id) => next.territories[id]?.owner === "OP"));
+  const targetId = attacker?.adjacent.find((id) => next.territories[id]?.owner === "OP");
   if (attacker && targetId) {
     next.selectedAttacker = attacker.id; next.phase = "attack";
-    const afterBattle = resolvePacinConquestBattle({ ...next, turn: "OP" }, targetId, random);
-    const restored = clone(afterBattle); restored.turn = "AI"; restored.phase = "fortify"; restored.selectedAttacker = null; restored.selectedDefender = null; addLog(restored, "[PACIN_GHOST] completed a tactical assault and holds position."); return restored;
+    const afterBattle = resolvePacinConquestBattle(next, targetId, random);
+    if (afterBattle.phase === "complete") return afterBattle;
+    const restored = clone(afterBattle); restored.turn = "AI"; restored.phase = "fortify"; restored.selectedAttacker = null; restored.selectedDefender = null; addLog(restored, "[HOSTILE AI] Tactical assault complete. Operator turn pending."); return restored;
   }
-  addLog(next, "[PACIN_GHOST] holds position."); next.phase = "fortify"; return next;
+  addLog(next, "[HOSTILE AI] Holds position. Operator turn pending."); next.phase = "fortify"; return next;
 }
 
 export function resetPacinConquest(random: () => number = Math.random): ConquestState { return createPacinConquestState(random); }
-export function getPacinConquestTerritories(): string[] { return TERRITORY_DEFS.map((territory) => territory.id); }
+export function getPacinConquestTerritories(): string[] { return PACIN_CONQUEST_TERRITORY_DEFS.map((territory) => territory.id); }

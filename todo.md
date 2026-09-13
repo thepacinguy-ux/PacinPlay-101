@@ -1176,3 +1176,10 @@
 - [x] Normalize leaderboard, rules manual, invitation, and PacinPoly opponent copy to canonical names.
 - [x] Verify the 23-module Operator Hub catalogue, mobile thumbnails, sector layout, and canonical aliases.
 - [x] Run full Vitest suite, TypeScript validation, production build, and mobile visual verification.
+
+## PacinConquest Risk-Style Gameplay Correction
+- [x] Replace the nine-territory prototype with the supplied 42-territory six-continent board and reinforcement bonuses.
+- [x] Implement strict attacker-up-to-3 versus defender-up-to-2 dice combat with defender wins on ties and visible dice results.
+- [x] Update PacinConquest’s responsive Workday-style board, phase controls, ownership display, and combat modal while preserving themes, sound, and mobile play.
+- [x] Add regression tests for the 42-territory topology, continent bonuses, reinforcement flow, combat rules, and terminal states.
+- [x] Run focused/full validation, production build, and mobile visual verification, then checkpoint the correction.
