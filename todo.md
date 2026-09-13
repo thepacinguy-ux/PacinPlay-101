@@ -1183,3 +1183,10 @@
 - [x] Update PacinConquest’s responsive Workday-style board, phase controls, ownership display, and combat modal while preserving themes, sound, and mobile play.
 - [x] Add regression tests for the 42-territory topology, continent bonuses, reinforcement flow, combat rules, and terminal states.
 - [x] Run focused/full validation, production build, and mobile visual verification, then checkpoint the correction.
+
+## PacinConquest Geographic Tactical Map Correction
+- [x] Add the supplied relative geographic coordinates, continent color classes, and dashed connection metadata for all 42 territories.
+- [x] Replace the continent-card board with a responsive SVG connection map while preserving territory selection, ownership, troop counts, phase controls, and combat results.
+- [x] Preserve theme, sound, mobile touch behavior, and the existing Risk-style engine contract.
+- [x] Add or update regression coverage for coordinate metadata and map rendering contracts.
+- [x] Run focused/full validation, production build, and mobile visual verification, then checkpoint the correction.

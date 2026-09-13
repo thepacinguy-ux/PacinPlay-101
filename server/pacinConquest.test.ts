@@ -6,7 +6,9 @@ import {
   createPacinConquestState,
   deployPacinConquestRecruit,
   endPacinConquestTurn,
+  PACIN_CONQUEST_CONTINENT_COLORS,
   PACIN_CONQUEST_CONTINENTS,
+  PACIN_CONQUEST_MAP_POSITIONS,
   resolvePacinConquestBattle,
   simulatePacinConquestAiTurn,
   startPacinConquest,
@@ -19,6 +21,13 @@ describe("PacinConquest engine", () => {
     expect(new Set(Object.values(state.territories).map((territory) => territory.continent))).toEqual(new Set(Object.keys(PACIN_CONQUEST_CONTINENTS)));
     expect(Object.values(state.territories).every((territory) => territory.armies === 3)).toBe(true);
     expect(Object.values(state.territories).filter((territory) => territory.owner === "OP")).toHaveLength(21);
+  });
+
+  it("provides geographic coordinates and color coding for every territory", () => {
+    const state = createPacinConquestState(() => 0.3);
+    expect(Object.keys(PACIN_CONQUEST_MAP_POSITIONS)).toHaveLength(42);
+    expect(Object.values(state.territories).every((territory) => PACIN_CONQUEST_MAP_POSITIONS[territory.id])).toBe(true);
+    expect(Object.keys(PACIN_CONQUEST_CONTINENT_COLORS)).toEqual(Object.keys(PACIN_CONQUEST_CONTINENTS));
   });
 
   it("awards the base reinforcement minimum plus completed continent bonuses", () => {
