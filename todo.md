@@ -1153,3 +1153,9 @@
 ## PacinCards Universal Tactical Correction
 - [x] Add the supplied active four-player table state with synthetic bot roster, turn loop, operator play/pass controls, table log, and rules-driven status updates while preserving the existing React PacinCards architecture.
 - [x] Preserve Solitaire, lobbies, draggable HUD, sound/theme behavior, responsive mobile layout, focused tests, full validation, and checkpoint the correction.
+
+## PacinConquest Boardroom Module
+- [x] Register the supplied PacinConquest World Domination graphic as a managed asset.
+- [x] Implement the Phase 1 North America skirmish engine with nine territories, recruit/attack/fortify phases, virtual dice combat, win detection, and synthetic opponent turns.
+- [x] Add the PacinConquest route, Boardroom hub card, theme/sound/KC compatibility, mobile controls, and focused regression coverage.
+- [x] Run full tests/build and responsive mobile verification, then checkpoint the module.

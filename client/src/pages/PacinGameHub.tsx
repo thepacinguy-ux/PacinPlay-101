@@ -39,6 +39,7 @@ const sectors: Sector[] = [
     description: "Competitive control rooms, markets, boards, and tactical grids.",
     modules: [
       { number: 15, name: "PacingChess", route: "/chess", note: "WhatsApp turn play", icon: Swords },
+      { number: 24, name: "PacinConquest", route: "/conquest", note: "North America world domination skirmish", icon: MapPin },
       { number: 11, name: "PacinPoly: GTA Edition", route: "/toronto", note: "40-node property trading", icon: MapPin },
       { number: 9, name: "PacinPerimeter", route: "/pacinperimeter", note: "10×10 fog of war", icon: Radar },
       { number: 3, name: "PacePoint", route: "/pacepoint", note: "4-point hard-lock", icon: CircleDot },

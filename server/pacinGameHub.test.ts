@@ -6,8 +6,8 @@ const hubSource = readFileSync(new URL("../client/src/pages/PacinGameHub.tsx", i
 describe("PacinGame Operator Hub main menu", () => {
   it("keeps one numbered catalogue entry for every active module", () => {
     const numbers = [...hubSource.matchAll(/number: (\d+)/g)].map((match) => Number(match[1]));
-    expect(numbers).toHaveLength(23);
-    expect([...new Set(numbers)].sort((a, b) => a - b)).toEqual(Array.from({ length: 23 }, (_, index) => index + 1));
+    expect(numbers).toHaveLength(24);
+    expect([...new Set(numbers)].sort((a, b) => a - b)).toEqual(Array.from({ length: 24 }, (_, index) => index + 1));
   });
 
   it("organizes the catalogue into five sectors and preserves top-level utility routes", () => {
@@ -30,6 +30,9 @@ describe("PacinGame Operator Hub main menu", () => {
     const cardsBlock = hubSource.match(/id: "cards"[\s\S]*?id: "life"/)?.[0] ?? "";
     expect(cardsBlock).toContain('name: "PacinCards"');
     expect(cardsBlock).toContain('route: "/cards"');
+    const boardroomBlock = hubSource.match(/id: "boardroom"[\s\S]*?id: "brain"/)?.[0] ?? "";
+    expect(boardroomBlock).toContain('name: "PacinConquest"');
+    expect(boardroomBlock).toContain('route: "/conquest"');
     expect(hubSource).toContain('name: "PacinGraph"');
     expect(hubSource).toContain('route: "/pacingraph"');
     expect(hubSource).toContain('name: "PacinPuzzle: Cognitive Crypt"');
