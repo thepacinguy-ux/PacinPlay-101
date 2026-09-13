@@ -3,12 +3,15 @@ import {
   beginPacinConquestAttack,
   beginPacinConquestFortify,
   calculatePacinConquestReinforcements,
+  configurePacinConquest,
   createPacinConquestState,
   deployPacinConquestRecruit,
   endPacinConquestTurn,
   PACIN_CONQUEST_CONTINENT_COLORS,
   PACIN_CONQUEST_CONTINENTS,
   PACIN_CONQUEST_MAP_POSITIONS,
+  PACIN_CONQUEST_PLAYER_COLORS,
+  movePacinConquestTroops,
   resolvePacinConquestBattle,
   simulatePacinConquestAiTurn,
   startPacinConquest,
@@ -30,6 +33,14 @@ describe("PacinConquest engine", () => {
     expect(Object.keys(PACIN_CONQUEST_CONTINENT_COLORS)).toEqual(Object.keys(PACIN_CONQUEST_CONTINENTS));
   });
 
+  it("accepts tactical setup choices for player count and operator color before initialization", () => {
+    let state = createPacinConquestState(() => 0.3);
+    state = configurePacinConquest(state, { playerCount: 6, operatorColor: "purple" });
+    expect(state.setup).toEqual({ playerCount: 6, operatorColor: "purple" });
+    expect(PACIN_CONQUEST_PLAYER_COLORS).toContain(state.setup.operatorColor);
+    expect(state.error).toBeNull();
+  });
+
   it("awards the base reinforcement minimum plus completed continent bonuses", () => {
     const state = createPacinConquestState(() => 0.3);
     for (const territory of Object.values(state.territories)) territory.owner = territory.continent === "NA" ? "OP" : "AI";
@@ -48,6 +59,19 @@ describe("PacinConquest engine", () => {
     expect(state.recruits).toBeGreaterThanOrEqual(0);
     const enemy = Object.values(state.territories).find((territory) => territory.owner === "AI")!;
     expect(deployPacinConquestRecruit(state, enemy.id).error).toContain("operator-controlled");
+  });
+
+  it("moves troops only across connected operator territories and preserves one troop behind", () => {
+    let state = startPacinConquest(createPacinConquestState(() => 0.2));
+    const source = Object.values(state.territories).find((territory) => territory.owner === "OP" && territory.adjacent.some((id) => state.territories[id].owner === "OP"))!;
+    const destination = source.adjacent.find((id) => state.territories[id].owner === "OP")!;
+    const sourceBefore = source.armies;
+    const destinationBefore = state.territories[destination].armies;
+    state = movePacinConquestTroops(state, source.id, destination, 1);
+    expect(state.territories[source.id].armies).toBe(sourceBefore - 1);
+    expect(state.territories[destination].armies).toBe(destinationBefore + 1);
+    const exposed = movePacinConquestTroops(state, source.id, destination, sourceBefore);
+    expect(exposed.error).toContain("preserving one troop");
   });
 
   it("uses up to three attacker dice versus two defender dice and awards ties to defense", () => {

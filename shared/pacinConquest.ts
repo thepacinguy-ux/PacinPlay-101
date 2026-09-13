@@ -1,6 +1,8 @@
 export type ConquestPhase = "setup" | "recruit" | "attack" | "fortify" | "complete";
 export type ConquestTurn = "OP" | "AI";
 export type ConquestContinent = "NA" | "SA" | "EU" | "AF" | "AS" | "AU";
+export type ConquestPlayerColor = "blue" | "red" | "green" | "yellow" | "purple" | "orange";
+export type ConquestSetup = { playerCount: 2 | 3 | 4 | 5 | 6; operatorColor: ConquestPlayerColor };
 
 export type ConquestTerritory = {
   id: string;
@@ -38,6 +40,8 @@ export type ConquestState = {
   battle: BattleReport | null;
   winner: ConquestTurn | null;
   error: string | null;
+  setup: ConquestSetup;
+  selectedFortifySource: string | null;
 };
 
 export const PACIN_CONQUEST_CONTINENTS: Record<ConquestContinent, { name: string; bonus: number }> = {
@@ -125,6 +129,18 @@ const ownedCount = (state: ConquestState, owner: ConquestTurn) => Object.values(
 const controlsContinent = (state: ConquestState, owner: ConquestTurn, continent: ConquestContinent) => Object.values(state.territories).filter((territory) => territory.continent === continent).every((territory) => territory.owner === owner);
 const addLog = (state: ConquestState, message: string) => { state.log = [...state.log.slice(-14), message]; };
 
+export const PACIN_CONQUEST_PLAYER_COLORS: ConquestPlayerColor[] = ["blue", "red", "green", "yellow", "purple", "orange"];
+export const PACIN_CONQUEST_PLAYER_COLOR_HEX: Record<ConquestPlayerColor, string> = { blue: "#3b82f6", red: "#ef4444", green: "#22c55e", yellow: "#eab308", purple: "#a855f7", orange: "#f97316" };
+
+export function configurePacinConquest(state: ConquestState, setup: Partial<ConquestSetup>): ConquestState {
+  const next = clone(state);
+  if (next.phase !== "setup") { next.error = "Setup can only be changed before initialization."; return next; }
+  next.setup = { ...next.setup, ...setup };
+  next.error = null;
+  addLog(next, `[SYSTEM] Setup matrix ready: ${next.setup.playerCount} players, ${next.setup.operatorColor.toUpperCase()} operator color.`);
+  return next;
+}
+
 export function calculatePacinConquestReinforcements(state: ConquestState, owner: ConquestTurn): ConquestReinforcementBreakdown {
   const base = Math.max(3, Math.floor(ownedCount(state, owner) / 3));
   const continentBonuses = (Object.keys(PACIN_CONQUEST_CONTINENTS) as ConquestContinent[]).reduce<Partial<Record<ConquestContinent, number>>>((bonuses, continent) => {
@@ -143,13 +159,13 @@ export function createPacinConquestState(random: () => number = Math.random): Co
   return {
     phase: "setup", turn: "OP", recruits: 0, reinforcementBreakdown, selectedAttacker: null, selectedDefender: null,
     territories, log: ["[SYSTEM] 42-territory global board initialized.", "[SYSTEM] Six continents mapped. Standby for reinforcement protocol."],
-    battle: null, winner: null, error: null,
+    battle: null, winner: null, error: null, setup: { playerCount: 2, operatorColor: "blue" }, selectedFortifySource: null,
   };
 }
 
 export function startPacinConquest(state: ConquestState): ConquestState {
   const next = clone(state);
-  next.phase = "recruit"; next.turn = "OP"; next.reinforcementBreakdown = calculatePacinConquestReinforcements(next, "OP"); next.recruits = next.reinforcementBreakdown.total; next.error = null;
+  next.phase = "recruit"; next.turn = "OP"; next.reinforcementBreakdown = calculatePacinConquestReinforcements(next, "OP"); next.recruits = next.reinforcementBreakdown.total; next.selectedFortifySource = null; next.error = null;
   addLog(next, `[SYSTEM] Recruitment phase started. ${next.recruits} troops available (${next.reinforcementBreakdown.base} base + continent bonuses).`);
   return next;
 }
@@ -162,6 +178,23 @@ export function deployPacinConquestRecruit(state: ConquestState, territoryId: st
   }
   territory.armies += 1; next.recruits -= 1; next.error = null;
   addLog(next, `[RECRUIT] Deployed 1 troop to ${territory.name}. ${next.recruits} remain.`);
+  return next;
+}
+
+export function movePacinConquestTroops(state: ConquestState, fromId: string, toId: string, armies = 1): ConquestState {
+  const next = clone(state);
+  const from = next.territories[fromId];
+  const to = next.territories[toId];
+  const validPhase = next.phase === "recruit" || next.phase === "fortify";
+  if (!validPhase || next.turn !== "OP" || !from || !to || from.owner !== "OP" || to.owner !== "OP" || !from.adjacent.includes(toId) || !Number.isInteger(armies) || armies <= 0 || from.armies - armies < 1) {
+    next.error = "Move troops only between adjacent operator territories while preserving one troop behind.";
+    return next;
+  }
+  from.armies -= armies;
+  to.armies += armies;
+  next.selectedFortifySource = null;
+  next.error = null;
+  addLog(next, `[MOVE] Shifted ${armies} troop${armies === 1 ? "" : "s"} from ${from.name} to ${to.name}.`);
   return next;
 }
 
@@ -207,12 +240,12 @@ export function resolvePacinConquestBattle(state: ConquestState, defenderId: str
 
 export function beginPacinConquestFortify(state: ConquestState): ConquestState {
   const next = clone(state); if (next.phase !== "attack" || next.turn !== "OP") { next.error = "Complete the operator attack phase before fortification."; return next; }
-  next.phase = "fortify"; next.selectedAttacker = null; next.selectedDefender = null; next.error = null; addLog(next, "[SYSTEM] Fortification phase active. Hold position or end turn."); return next;
+  next.phase = "fortify"; next.selectedAttacker = null; next.selectedDefender = null; next.selectedFortifySource = null; next.error = null; addLog(next, "[SYSTEM] Fortification phase active. Select connected blue territories to move troops, or end turn."); return next;
 }
 
 export function endPacinConquestTurn(state: ConquestState): ConquestState {
   const next = clone(state); if (next.phase !== "fortify") { next.error = "Complete attack phase before ending the turn."; return next; }
-  next.turn = next.turn === "OP" ? "AI" : "OP"; next.phase = "recruit"; next.reinforcementBreakdown = calculatePacinConquestReinforcements(next, next.turn); next.recruits = next.reinforcementBreakdown.total; next.error = null; next.battle = null;
+  next.turn = next.turn === "OP" ? "AI" : "OP"; next.phase = "recruit"; next.reinforcementBreakdown = calculatePacinConquestReinforcements(next, next.turn); next.recruits = next.reinforcementBreakdown.total; next.selectedFortifySource = null; next.error = null; next.battle = null;
   addLog(next, `[SYSTEM] ${next.turn === "AI" ? "HOSTILE AI" : "Operator"} reinforcement phase. ${next.recruits} troops available.`);
   return next;
 }

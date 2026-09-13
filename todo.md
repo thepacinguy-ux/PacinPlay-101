@@ -1190,3 +1190,11 @@
 - [x] Preserve theme, sound, mobile touch behavior, and the existing Risk-style engine contract.
 - [x] Add or update regression coverage for coordinate metadata and map rendering contracts.
 - [x] Run focused/full validation, production build, and mobile visual verification, then checkpoint the correction.
+
+## PacinConquest Tactical Gameplay Correction
+- [x] Add safe setup controls for 2–6 players and operator color selection without breaking the existing single-operator/Hostile AI flow.
+- [x] Add validated synthesized feedback for valid selections, invalid moves, combat, and conquest outcomes with sound preference gating.
+- [x] Support connected troop movement during reinforcement/fortification without bypassing ownership, adjacency, or minimum-army rules.
+- [x] Improve origin/target selection states and retain the geographic tactical map, mobile layout, and existing Risk combat rules.
+- [x] Add regression coverage for setup, colors, reinforcement movement, invalid actions, and audio-safe state transitions.
+- [x] Run focused/full validation, production build, and mobile gameplay verification, then checkpoint the correction.

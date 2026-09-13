@@ -66,6 +66,9 @@ function playCelebration(notes: CelebrationNote[]) {
 
 export const sounds = {
   playPieceSelect: () => tone(800, 0.1, 0.3),
+  playInvalid: () => { tone(150, 0.28, 0.22); tone(100, 0.34, 0.2, 0.08); },
+  playCombat: () => { tone(200, 0.1, 0.2); tone(150, 0.2, 0.2, 0.1); },
+  playConquest: () => [400, 600, 800].forEach((frequency, index) => tone(frequency, 0.12, 0.2, index * 0.1)),
   playMove: () => {
     tone(600, 0.15, 0.2);
     tone(400, 0.1, 0.18, 0.05);
