@@ -1161,10 +1161,10 @@
 - [x] Run full tests/build and responsive mobile verification, then checkpoint the module.
 
 ## Canonical Module Names and Artwork Thumbnails
-- [ ] Normalize the Operator Hub to the supplied 23-module canonical names, order, numbers, sectors, and descriptions.
-- [ ] Merge the card-table catalogue to PacinPoker and PacinTrio, preserving compatible legacy routes.
-- [ ] Replace each module’s left-side symbol with a small managed artwork thumbnail and preserve accessible fallback labels.
-- [ ] Audit stale labels, update regression coverage, verify mobile/desktop hub presentation, run full validation, and checkpoint.
+- [x] Normalize the Operator Hub to the supplied 23-module canonical names, order, numbers, sectors, and descriptions.
+- [x] Merge the card-table catalogue to PacinPoker and PacinTrio, preserving compatible legacy routes.
+- [x] Replace each module’s left-side symbol with a small managed artwork thumbnail and preserve accessible fallback labels.
+- [x] Audit stale labels, update regression coverage, verify mobile/desktop hub presentation, run full validation, and checkpoint.
 
 ## Canonical Branding Audit — Sep 13, 2026
 - [x] Normalize the Operator Hub to the supplied 23-module canonical names, order, numbers, sectors, and descriptions.
