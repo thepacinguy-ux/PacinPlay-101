@@ -1149,3 +1149,7 @@
 ## PacinGuy Branding Normalization
 - [x] Replace visible standalone “PACIN GUY” branding with the canonical “PacinGuy” form across the hub, headers, metadata, and relevant module surfaces without renaming gameplay modules.
 - [x] Run a case-sensitive branding audit, validate the combined update, verify mobile presentation, and checkpoint the result.
+
+## PacinCards Universal Tactical Correction
+- [x] Add the supplied active four-player table state with synthetic bot roster, turn loop, operator play/pass controls, table log, and rules-driven status updates while preserving the existing React PacinCards architecture.
+- [x] Preserve Solitaire, lobbies, draggable HUD, sound/theme behavior, responsive mobile layout, focused tests, full validation, and checkpoint the correction.
