@@ -119,3 +119,4 @@ export const PACINGRAPH_LOGO = PACIN_GRAPH_ICON;
 export const PACINCARD_LOGO = "/manus-storage/pacin-cards_51a8b219.jpg";
 
 export const PACINCONQUEST_LOGO = "/manus-storage/pacinconquest-world-domination_d2f07bc9.jpg";
+export const PACINFLOW_LOGO = "/manus-storage/PacinFlow_fd708d3b.jpg";

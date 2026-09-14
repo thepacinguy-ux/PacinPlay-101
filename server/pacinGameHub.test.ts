@@ -6,8 +6,8 @@ const hubSource = readFileSync(new URL("../client/src/pages/PacinGameHub.tsx", i
 describe("PacinGame Operator Hub canonical catalogue", () => {
   it("keeps one numbered catalogue entry for every canonical module", () => {
     const numbers = [...hubSource.matchAll(/number: (\d+)/g)].map((match) => Number(match[1]));
-    expect(numbers).toHaveLength(23);
-    expect([...new Set(numbers)].sort((a, b) => a - b)).toEqual(Array.from({ length: 23 }, (_, index) => index + 1));
+    expect(numbers).toHaveLength(24);
+    expect([...new Set(numbers)].sort((a, b) => a - b)).toEqual(Array.from({ length: 24 }, (_, index) => index + 1));
   });
 
   it("uses the five requested sectors and preserves top-level utility routes", () => {
@@ -20,6 +20,8 @@ describe("PacinGame Operator Hub canonical catalogue", () => {
     const lifeBlock = hubSource.match(/id: "life"[\s\S]*?const allModules/)?.[0] ?? "";
     expect(lifeBlock).toContain('name: "PacinYard"');
     expect(lifeBlock).toContain('name: "PacinRally"');
+    expect(lifeBlock).toContain('name: "PacinFlow"');
+    expect(lifeBlock).toContain('route: "/flow"');
     expect(hubSource).toContain('title="Open The Kinetic Oracle"');
     expect(hubSource).toContain('title="Open Kinetic Progress Report"');
   });

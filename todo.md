@@ -1211,3 +1211,10 @@
 - [x] Audit and correct map adjacency metadata used by claiming, movement, and combat.
 - [x] Update the geographic map UI and controls for neutral territories, active claimant, claim/reinforce/attack status, and player colors.
 - [x] Add regression coverage for claim order, starting-army distribution, adjacency validation, and phase transitions; run full validation and checkpoint.
+
+## PacinFlow Module
+- [x] Prepare the supplied PacinFlow artwork as a managed web asset with canonical naming.
+- [x] Implement PacinFlow breath, task, and yoga modes with safe timer cleanup, tier gating, pause/reset behavior, and Mind Cleanse audio guarded by the global sound preference.
+- [x] Add the PacinFlow route, artwork, module metadata, and Life & Wellness hub card without disturbing the existing catalogue.
+- [x] Add focused regression coverage for timers, mode access, cleanse state, and canonical hub integration.
+- [x] Run focused/full validation, production build, and mobile visual verification, then checkpoint the module.

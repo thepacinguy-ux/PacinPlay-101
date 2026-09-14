@@ -33,6 +33,7 @@ import Pacin3 from "./pages/Pacin3";
 import PacinGraph from "./pages/PacinGraph";
 import PacinTrio from "./pages/PacinTrio";
 import PacinConquest from "./pages/PacinConquest";
+import PacinFlow from "./pages/PacinFlow";
 import ThemeDock from "./components/ThemeDock";
 import SoundDock from "./components/SoundDock";
 import { SoundProvider } from "./contexts/SoundContext";
@@ -73,6 +74,7 @@ function Router() {
       <Route path={"/trio"} component={PacinTrio} />
       <Route path={"/cards"} component={PacinTrio} />
       <Route path={"/conquest"} component={PacinConquest} />
+      <Route path={"/flow"} component={PacinFlow} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />
