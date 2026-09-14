@@ -122,3 +122,4 @@ export const PACINCONQUEST_LOGO = "/manus-storage/pacinconquest-world-domination
 export const PACINFLOW_LOGO = "/manus-storage/PacinFlow_fd708d3b.jpg";
 export const PACINSOLITAIRE_LOGO = "/manus-storage/PacinSolitaire_aeca44cf.jpg";
 export const PACINGIN_LOGO = "/manus-storage/PacinGin_0e9d669c.jpg";
+export const PACINPULSE_LOGO = "/manus-storage/PacinPulse_8e1b46ca.jpg";

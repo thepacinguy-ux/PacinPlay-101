@@ -1232,3 +1232,11 @@
 - [x] Add the PacinGin route, module metadata, and Card Table hub card without disturbing existing card-table entries.
 - [x] Add focused regression coverage for deck integrity, hand sizes, draw/discard transitions, knock state, and canonical hub integration.
 - [x] Run focused/full validation, production build, and mobile visual verification, then checkpoint the module.
+
+## PacinPulse Module Split
+- [x] Prepare the supplied PacinPulse artwork as a managed web asset with canonical naming.
+- [x] Extract PacinPulse from PacinPatch as a dedicated frequency-mode module with Alpha, Beta, and tier-gated Theta states.
+- [x] Implement safe isochronic-tone Web Audio lifecycle, mode switching, pause/fade, global sound preference gating, and unmount cleanup.
+- [x] Add the PacinPulse route, metadata, and Life & Wellness hub card while preserving PacinPatch behavior.
+- [x] Add focused regression coverage for mode access, frequency configuration, audio-safe lifecycle, and canonical hub integration.
+- [x] Run focused/full validation, production build, and mobile visual verification, then checkpoint the split.
