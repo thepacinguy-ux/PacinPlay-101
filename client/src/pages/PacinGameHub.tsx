@@ -2,7 +2,7 @@ import { Link, useLocation } from "wouter";
 import { useState } from "react";
 import { useTheme } from "@/contexts/ThemeContext";
 import { Activity, ArrowUpRight, BookOpen, Brain, Check, CircleDot, Coins, Compass, Crown, Download, Gamepad2, Grid3X3, HeartPulse, MapPin, Moon, Puzzle, Radar, RefreshCw, Share2, Sparkles, Spade, Sun, Swords, Table2, Trophy, TreePalm, Users, Volume2, VolumeX, type LucideIcon } from "lucide-react";
-import { PACICHESS_LOGO, PACIN3_LOGO, PACINCARD_LOGO, PACINCONQUEST_LOGO, PACINDROP_LOGO, PACINGLEICH_LOGO, PACINGAME_HUB_ART, PACINGRID_LOGO, PACINGRAPH_LOGO, PACINGPOLY_LOGO, PACIN_GROUNDS_ARBITRAGE_LOGO, PACINPATH_LOGO, PACINPATCH_LOGO, PACINPETS_LOGO, PACINPERIMETER_LOGO, PACINPOKER_LOGO, PACINPONG_LOGO, PACINPUZZLE_LOGO, PACIN_RIPOSTE_LOGO, PACINHOCKEY_LOGO, PACINLEAP_LOGO, PACINYARD_LOGO, PACINFLOW_LOGO, PACINSOLITAIRE_LOGO, PACINGIN_LOGO, PACINPULSE_LOGO, MYMY123_HUB_ART, PACEPOINT_LOGO } from "@/const";
+import { PACICHESS_LOGO, PACIN3_LOGO, PACINCARD_LOGO, PACINCONQUEST_LOGO, PACINDROP_LOGO, PACINGLEICH_LOGO, PACINGAME_HUB_ART, PACINGRID_LOGO, PACINGRAPH_LOGO, PACINGPOLY_LOGO, PACIN_GROUNDS_ARBITRAGE_LOGO, PACINPATH_LOGO, PACINPATCH_LOGO, PACINPETS_LOGO, PACINPERIMETER_LOGO, PACINPOKER_LOGO, PACINPONG_LOGO, PACINPUZZLE_LOGO, PACIN_RIPOSTE_LOGO, PACINHOCKEY_LOGO, PACINLEAP_LOGO, PACINYARD_LOGO, PACINFLOW_LOGO, PACINSOLITAIRE_LOGO, PACINGIN_LOGO, PACINPULSE_LOGO, PACINSPADES_LOGO, MYMY123_HUB_ART, PACEPOINT_LOGO } from "@/const";
 import ProductionCredit from "@/components/ProductionCredit";
 import UserProfileEditor from "@/components/UserProfileEditor";
 import LeaderboardModal from "@/components/LeaderboardModal";
@@ -45,14 +45,15 @@ const sectors: Sector[] = [
     { number: 19, name: "PacinTrio", route: "/trio", note: "Presidents, Hearts, and Big Two", icon: Crown, image: PACINCARD_LOGO },
     { number: 20, name: "PacinSolitaire", route: "/solitaire", note: "Frictionless Klondike focus table", icon: Spade, image: PACINSOLITAIRE_LOGO },
     { number: 21, name: "PacinGin", route: "/gin", note: "Frictionless pattern-recognition table", icon: Spade, image: PACINGIN_LOGO },
+    { number: 22, name: "PacinSpades", route: "/spades", note: "Solo strategic rhythm table", icon: Spade, image: PACINSPADES_LOGO },
   ] },
   { id: "life", title: "Life & Wellness", icon: HeartPulse, accent: "#fef3c7", description: "Pacing, companionship, and restorative operator routines.", modules: [
-    { number: 22, name: "PacinPatch", route: "/patch", note: "Truth perimeter and 4-4-4", icon: HeartPulse, image: PACINPATCH_LOGO },
-    { number: 23, name: "PacinPets", route: "/pets", note: "Digital companionship", icon: HeartPulse, image: PACINPETS_LOGO },
-    { number: 24, name: "PacinRally", route: "/mymy", note: "Cognitive pacing drill", icon: Activity, image: MYMY123_HUB_ART },
-    { number: 25, name: "PacinYard", route: "/caribbean", note: "Dominoes, Ludi, Cee-lo, and Find the Lady", icon: TreePalm, image: PACINYARD_LOGO },
-    { number: 26, name: "PacinFlow", route: "/flow", note: "Breath, task, and yoga flow protocols", icon: HeartPulse, image: PACINFLOW_LOGO },
-    { number: 27, name: "PacinPulse", route: "/pulse", note: "Cognitive resonance pause", icon: HeartPulse, image: PACINPULSE_LOGO },
+    { number: 23, name: "PacinPatch", route: "/patch", note: "Truth perimeter and 4-4-4", icon: HeartPulse, image: PACINPATCH_LOGO },
+    { number: 24, name: "PacinPets", route: "/pets", note: "Digital companionship", icon: HeartPulse, image: PACINPETS_LOGO },
+    { number: 25, name: "PacinRally", route: "/mymy", note: "Cognitive pacing drill", icon: Activity, image: MYMY123_HUB_ART },
+    { number: 26, name: "PacinYard", route: "/caribbean", note: "Dominoes, Ludi, Cee-lo, and Find the Lady", icon: TreePalm, image: PACINYARD_LOGO },
+    { number: 27, name: "PacinFlow", route: "/flow", note: "Breath, task, and yoga flow protocols", icon: HeartPulse, image: PACINFLOW_LOGO },
+    { number: 28, name: "PacinPulse", route: "/pulse", note: "Cognitive resonance pause", icon: HeartPulse, image: PACINPULSE_LOGO },
   ] },
 ];
 

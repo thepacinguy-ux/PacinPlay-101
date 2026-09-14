@@ -1240,3 +1240,10 @@
 - [x] Add the PacinPulse route, metadata, and Life & Wellness hub card while preserving PacinPatch behavior.
 - [x] Add focused regression coverage for mode access, frequency configuration, audio-safe lifecycle, and canonical hub integration.
 - [x] Run focused/full validation, production build, and mobile visual verification, then checkpoint the split.
+
+## PacinSpades Module
+- [x] Prepare the supplied PacinSpades artwork as a managed web asset with canonical naming.
+- [x] Implement Solo Spades deal, bidding, follow-suit legality, spade trump evaluation, AI pacing, bag scoring, round transitions, and safe reset behavior.
+- [x] Add the PacinSpades route, module metadata, and Card Table hub card without disturbing existing Card Table modules.
+- [x] Add focused regression coverage for deck integrity, hand sizes, legal play, trick winners, scoring, and canonical hub integration.
+- [x] Run focused/full validation, production build, and mobile visual verification, then checkpoint the module.
