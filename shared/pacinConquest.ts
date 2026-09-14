@@ -1,5 +1,6 @@
-export type ConquestPhase = "setup" | "recruit" | "attack" | "fortify" | "complete";
+export type ConquestPhase = "setup" | "claim" | "recruit" | "attack" | "fortify" | "complete";
 export type ConquestTurn = "OP" | "AI";
+export type ConquestOwner = ConquestTurn | "NEUTRAL";
 export type ConquestContinent = "NA" | "SA" | "EU" | "AF" | "AS" | "AU";
 export type ConquestPlayerColor = "blue" | "red" | "green" | "yellow" | "purple" | "orange";
 export type ConquestSetup = { playerCount: 2 | 3 | 4 | 5 | 6; operatorColor: ConquestPlayerColor };
@@ -9,7 +10,7 @@ export type ConquestTerritory = {
   name: string;
   continent: ConquestContinent;
   adjacent: string[];
-  owner: ConquestTurn;
+  owner: ConquestOwner;
   armies: number;
 };
 
@@ -41,6 +42,10 @@ export type ConquestState = {
   winner: ConquestTurn | null;
   error: string | null;
   setup: ConquestSetup;
+  claimIndex: number;
+  startingArmies: number;
+  claimOrder: ConquestTurn[];
+
   selectedFortifySource: string | null;
 };
 
@@ -126,6 +131,16 @@ const shuffled = <T,>(items: T[], random: () => number): T[] => {
 };
 
 const ownedCount = (state: ConquestState, owner: ConquestTurn) => Object.values(state.territories).filter((territory) => territory.owner === owner).length;
+const startingArmyPool = (playerCount: ConquestSetup["playerCount"]) => ({ 2: 40, 3: 35, 4: 30, 5: 25, 6: 20 }[playerCount]);
+const claimComplete = (state: ConquestState) => Object.values(state.territories).every((territory) => territory.owner !== "NEUTRAL");
+const distributeStartingArmies = (state: ConquestState) => {
+  for (const owner of ["OP", "AI"] as const) {
+    const held = Object.values(state.territories).filter((territory) => territory.owner === owner);
+    let remaining = Math.max(0, state.startingArmies - held.length);
+    let index = 0;
+    while (remaining > 0 && held.length > 0) { held[index % held.length].armies += 1; remaining -= 1; index += 1; }
+  }
+};
 const controlsContinent = (state: ConquestState, owner: ConquestTurn, continent: ConquestContinent) => Object.values(state.territories).filter((territory) => territory.continent === continent).every((territory) => territory.owner === owner);
 const addLog = (state: ConquestState, message: string) => { state.log = [...state.log.slice(-14), message]; };
 
@@ -153,20 +168,34 @@ export function calculatePacinConquestReinforcements(state: ConquestState, owner
 
 export function createPacinConquestState(random: () => number = Math.random): ConquestState {
   const order = shuffled(PACIN_CONQUEST_TERRITORY_DEFS, random);
-  const territories = Object.fromEntries(order.map((territory, index) => [territory.id, { ...territory, owner: (index % 2 === 0 ? "OP" : "AI") as ConquestTurn, armies: 3 }]));
+  const territories = Object.fromEntries(order.map((territory) => [territory.id, { ...territory, owner: "NEUTRAL" as const, armies: 0 }]));
   const draft = { territories } as ConquestState;
   const reinforcementBreakdown = calculatePacinConquestReinforcements(draft, "OP");
   return {
     phase: "setup", turn: "OP", recruits: 0, reinforcementBreakdown, selectedAttacker: null, selectedDefender: null,
-    territories, log: ["[SYSTEM] 42-territory global board initialized.", "[SYSTEM] Six continents mapped. Standby for reinforcement protocol."],
-    battle: null, winner: null, error: null, setup: { playerCount: 2, operatorColor: "blue" }, selectedFortifySource: null,
+    territories, log: ["[SYSTEM] 42-territory global board initialized.", "[SYSTEM] Six continents mapped. Standby for classic claim protocol."],
+    battle: null, winner: null, error: null, setup: { playerCount: 2, operatorColor: "blue" }, claimIndex: 0, startingArmies: 40, claimOrder: ["OP", "AI"], selectedFortifySource: null,
   };
 }
 
 export function startPacinConquest(state: ConquestState): ConquestState {
   const next = clone(state);
-  next.phase = "recruit"; next.turn = "OP"; next.reinforcementBreakdown = calculatePacinConquestReinforcements(next, "OP"); next.recruits = next.reinforcementBreakdown.total; next.selectedFortifySource = null; next.error = null;
-  addLog(next, `[SYSTEM] Recruitment phase started. ${next.recruits} troops available (${next.reinforcementBreakdown.base} base + continent bonuses).`);
+  next.phase = "claim"; next.turn = "OP"; next.claimIndex = 0; next.claimOrder = ["OP", "AI"]; next.startingArmies = startingArmyPool(next.setup.playerCount); next.recruits = 0; next.error = null; next.selectedFortifySource = null;
+  addLog(next, `[SYSTEM] Classic claim phase started. ${Object.keys(next.territories).length} neutral territories await alternating claims.`);
+  return next;
+}
+
+export function claimPacinConquestTerritory(state: ConquestState, territoryId: string): ConquestState {
+  const next = clone(state); const territory = next.territories[territoryId];
+  if (next.phase !== "claim" || !territory || territory.owner !== "NEUTRAL") { next.error = "Select an unclaimed neutral territory during the claim phase."; return next; }
+  const claimant = next.claimOrder[next.claimIndex % next.claimOrder.length];
+  territory.owner = claimant; territory.armies = 1; next.claimIndex += 1; next.turn = next.claimOrder[next.claimIndex % next.claimOrder.length]; next.error = null;
+  addLog(next, `[CLAIM] ${territory.name} assigned to ${claimant === "OP" ? "Operator" : "Hostile AI"}.`);
+  if (claimComplete(next)) {
+    distributeStartingArmies(next);
+    next.phase = "recruit"; next.turn = "OP"; next.reinforcementBreakdown = calculatePacinConquestReinforcements(next, "OP"); next.recruits = next.reinforcementBreakdown.total;
+    addLog(next, `[SYSTEM] Claim phase complete. Starting armies distributed. Operator reinforcement pool: ${next.recruits}.`);
+  }
   return next;
 }
 

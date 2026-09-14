@@ -3,6 +3,7 @@ import {
   beginPacinConquestAttack,
   beginPacinConquestFortify,
   calculatePacinConquestReinforcements,
+  claimPacinConquestTerritory,
   configurePacinConquest,
   createPacinConquestState,
   deployPacinConquestRecruit,
@@ -17,32 +18,53 @@ import {
   startPacinConquest,
 } from "@shared/pacinConquest";
 
+const completeClaims = (initial: ReturnType<typeof createPacinConquestState>) => {
+  let state = startPacinConquest(initial);
+  for (const territory of Object.values(state.territories)) state = claimPacinConquestTerritory(state, territory.id);
+  return state;
+};
+
 describe("PacinConquest engine", () => {
-  it("creates the complete 42-territory board across six continents", () => {
+  it("creates a neutral 42-territory board across six continents", () => {
     const state = createPacinConquestState(() => 0.2);
     expect(Object.keys(state.territories)).toHaveLength(42);
     expect(new Set(Object.values(state.territories).map((territory) => territory.continent))).toEqual(new Set(Object.keys(PACIN_CONQUEST_CONTINENTS)));
-    expect(Object.values(state.territories).every((territory) => territory.armies === 3)).toBe(true);
-    expect(Object.values(state.territories).filter((territory) => territory.owner === "OP")).toHaveLength(21);
+    expect(Object.values(state.territories).every((territory) => territory.armies === 0 && territory.owner === "NEUTRAL")).toBe(true);
   });
 
-  it("provides geographic coordinates and color coding for every territory", () => {
+  it("provides geographic coordinates, continent colors, and reciprocal adjacency for every territory", () => {
     const state = createPacinConquestState(() => 0.3);
     expect(Object.keys(PACIN_CONQUEST_MAP_POSITIONS)).toHaveLength(42);
     expect(Object.values(state.territories).every((territory) => PACIN_CONQUEST_MAP_POSITIONS[territory.id])).toBe(true);
     expect(Object.keys(PACIN_CONQUEST_CONTINENT_COLORS)).toEqual(Object.keys(PACIN_CONQUEST_CONTINENTS));
+    expect(Object.values(state.territories).every((territory) => territory.adjacent.every((id) => state.territories[id]?.adjacent.includes(territory.id)))).toBe(true);
   });
 
-  it("accepts tactical setup choices for player count and operator color before initialization", () => {
-    let state = createPacinConquestState(() => 0.3);
-    state = configurePacinConquest(state, { playerCount: 6, operatorColor: "purple" });
+  it("accepts setup choices and alternates operator and Hostile AI claims", () => {
+    let state = configurePacinConquest(createPacinConquestState(() => 0.3), { playerCount: 6, operatorColor: "purple" });
+    state = startPacinConquest(state);
+    expect(state.phase).toBe("claim");
+    const first = Object.values(state.territories)[0].id;
+    state = claimPacinConquestTerritory(state, first);
+    expect(state.territories[first].owner).toBe("OP");
+    const second = Object.values(state.territories).find((territory) => territory.owner === "NEUTRAL")!.id;
+    state = claimPacinConquestTerritory(state, second);
+    expect(state.territories[second].owner).toBe("AI");
     expect(state.setup).toEqual({ playerCount: 6, operatorColor: "purple" });
     expect(PACIN_CONQUEST_PLAYER_COLORS).toContain(state.setup.operatorColor);
-    expect(state.error).toBeNull();
+  });
+
+  it("distributes standard starting armies after all claims and transitions to reinforcement", () => {
+    const state = completeClaims(createPacinConquestState(() => 0.3));
+    expect(state.phase).toBe("recruit");
+    expect(Object.values(state.territories).filter((territory) => territory.owner === "OP")).toHaveLength(21);
+    expect(Object.values(state.territories).filter((territory) => territory.owner === "AI")).toHaveLength(21);
+    expect(Object.values(state.territories).filter((territory) => territory.owner === "OP").reduce((sum, territory) => sum + territory.armies, 0)).toBe(40);
+    expect(state.recruits).toBe(7);
   });
 
   it("awards the base reinforcement minimum plus completed continent bonuses", () => {
-    const state = createPacinConquestState(() => 0.3);
+    const state = completeClaims(createPacinConquestState(() => 0.3));
     for (const territory of Object.values(state.territories)) territory.owner = territory.continent === "NA" ? "OP" : "AI";
     const breakdown = calculatePacinConquestReinforcements(state, "OP");
     expect(breakdown.base).toBe(3);
@@ -50,19 +72,18 @@ describe("PacinConquest engine", () => {
     expect(breakdown.total).toBe(8);
   });
 
-  it("starts recruitment and only deploys to operator territory", () => {
-    let state = startPacinConquest(createPacinConquestState(() => 0.3));
+  it("starts reinforcement and only deploys to operator territory", () => {
+    let state = completeClaims(createPacinConquestState(() => 0.3));
     const operatorTerritory = Object.values(state.territories).find((territory) => territory.owner === "OP")!;
     const before = operatorTerritory.armies;
     state = deployPacinConquestRecruit(state, operatorTerritory.id);
     expect(state.territories[operatorTerritory.id].armies).toBe(before + 1);
-    expect(state.recruits).toBeGreaterThanOrEqual(0);
     const enemy = Object.values(state.territories).find((territory) => territory.owner === "AI")!;
     expect(deployPacinConquestRecruit(state, enemy.id).error).toContain("operator-controlled");
   });
 
   it("moves troops only across connected operator territories and preserves one troop behind", () => {
-    let state = startPacinConquest(createPacinConquestState(() => 0.2));
+    let state = completeClaims(createPacinConquestState(() => 0.2));
     const source = Object.values(state.territories).find((territory) => territory.owner === "OP" && territory.adjacent.some((id) => state.territories[id].owner === "OP"))!;
     const destination = source.adjacent.find((id) => state.territories[id].owner === "OP")!;
     const sourceBefore = source.armies;
@@ -75,7 +96,7 @@ describe("PacinConquest engine", () => {
   });
 
   it("uses up to three attacker dice versus two defender dice and awards ties to defense", () => {
-    let state = startPacinConquest(createPacinConquestState(() => 0.1));
+    let state = completeClaims(createPacinConquestState(() => 0.1));
     while (state.recruits > 0) state = deployPacinConquestRecruit(state, Object.values(state.territories).find((territory) => territory.owner === "OP")!.id);
     state = beginPacinConquestAttack(state);
     const attacker = Object.values(state.territories).find((territory) => territory.owner === "OP" && territory.adjacent.some((id) => state.territories[id].owner === "AI"))!;
@@ -92,7 +113,7 @@ describe("PacinConquest engine", () => {
   });
 
   it("supports fortify/end-turn and a synthetic Hostile AI response", () => {
-    let state = startPacinConquest(createPacinConquestState(() => 0.4));
+    let state = completeClaims(createPacinConquestState(() => 0.4));
     while (state.recruits > 0) state = deployPacinConquestRecruit(state, Object.values(state.territories).find((territory) => territory.owner === "OP")!.id);
     state = beginPacinConquestFortify(beginPacinConquestAttack(state));
     state = endPacinConquestTurn(state);

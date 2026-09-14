@@ -1203,3 +1203,11 @@
 - [x] Prepare the six supplied 512x512 module artworks as managed web assets under canonical filenames.
 - [x] Replace PacinRally, PacinChess, PacinPoint, PacinPoly, PacinGraph, and PacinPets icon/thumbnail mappings across the hub and module metadata.
 - [x] Verify asset URLs, canonical labels, and responsive thumbnail rendering, then run tests/build and checkpoint.
+
+## PacinConquest Classic Deployment Correction
+- [x] Replace randomized initial ownership with a neutral 42-territory claim phase that alternates across configured players.
+- [x] Add player-aware territory ownership and canonical six-color states while preserving the operator/Hostile AI compatibility contract.
+- [x] Automatically distribute remaining starting armies after all territories are claimed, then transition into reinforcement and attack phases.
+- [x] Audit and correct map adjacency metadata used by claiming, movement, and combat.
+- [x] Update the geographic map UI and controls for neutral territories, active claimant, claim/reinforce/attack status, and player colors.
+- [x] Add regression coverage for claim order, starting-army distribution, adjacency validation, and phase transitions; run full validation and checkpoint.

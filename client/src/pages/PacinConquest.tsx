@@ -7,6 +7,7 @@ import { getUserAvatar, readUserProfile } from "@shared/userProfile";
 import {
   beginPacinConquestAttack,
   beginPacinConquestFortify,
+  claimPacinConquestTerritory,
   configurePacinConquest,
   createPacinConquestState,
   deployPacinConquestRecruit,
@@ -26,7 +27,7 @@ import {
   type ConquestState,
 } from "@shared/pacinConquest";
 
-const phaseLabel: Record<ConquestPhase, string> = { setup: "SYSTEM STANDBY", recruit: "REINFORCEMENT", attack: "ATTACK", fortify: "FORTIFICATION", complete: "PROTOCOL COMPLETE" };
+const phaseLabel: Record<ConquestPhase, string> = { setup: "SYSTEM STANDBY", claim: "CLAIM PHASE", recruit: "REINFORCEMENT", attack: "ATTACK", fortify: "FORTIFICATION", complete: "PROTOCOL COMPLETE" };
 
 export default function PacinConquest() {
   const [, navigate] = useLocation();
@@ -55,7 +56,10 @@ export default function PacinConquest() {
   const onTerritory = (id: string) => {
     const territory = state.territories[id];
     if (!territory) return;
-    if (state.phase === "recruit") {
+    if (state.phase === "claim") {
+      if (territory.owner !== "NEUTRAL") update({ ...state, error: "That territory is already claimed. Select a neutral territory." });
+      else update(claimPacinConquestTerritory(state, id));
+    } else if (state.phase === "recruit") {
       if (fortifySource && territory.owner === "OP") { update(movePacinConquestTroops(state, fortifySource, id)); setFortifySource(null); }
       else update(deployPacinConquestRecruit(state, id));
     } else if (state.phase === "attack") {
@@ -73,7 +77,10 @@ export default function PacinConquest() {
   useEffect(() => {
     if (state.turn !== "AI" || state.phase === "complete") return;
     const timer = window.setTimeout(() => {
-      if (state.phase === "recruit") {
+      if (state.phase === "claim") {
+        const neutral = Object.values(state.territories).find((territory) => territory.owner === "NEUTRAL");
+        if (neutral) setState(claimPacinConquestTerritory(state, neutral.id));
+      } else if (state.phase === "recruit") {
         const next = simulatePacinConquestAiTurn(state);
         setState(next);
         if (next.battle) setShowBattle(true);
@@ -86,8 +93,8 @@ export default function PacinConquest() {
 
   const reset = () => { setState(resetPacinConquest()); setShowBattle(false); setFortifySource(null); cue("select"); };
   const configure = (key: "playerCount" | "operatorColor", value: string) => update(configurePacinConquest(state, key === "playerCount" ? { playerCount: Number(value) as 2 | 3 | 4 | 5 | 6 } : { operatorColor: value as ConquestState["setup"]["operatorColor"] }));
-  const buttonLabel = state.phase === "setup" ? "Initialize Board" : state.phase === "recruit" ? "Begin Attack Phase" : state.phase === "attack" ? "Begin Fortification" : state.phase === "fortify" ? "End Operator Turn" : "Reset Protocol";
-  const phaseHelp = state.phase === "recruit" ? `Deploy ${state.recruits} troop${state.recruits === 1 ? "" : "s"} to blue territories, or select a blue origin then a connected blue destination to move troops.` : state.phase === "attack" ? "Select a blue territory with 2+ troops, then an adjacent red territory." : state.phase === "fortify" ? "Select a connected blue origin and destination to move troops, or end the turn." : state.phase === "setup" ? "Choose the player count and operator color, then initialize the tactical map." : state.phase === "complete" ? `${state.winner === "OP" ? "MISSION ACCOMPLISHED" : "PROTOCOL FAILED"}.` : "";
+  const buttonLabel = state.phase === "setup" ? "Initialize Claim Phase" : state.phase === "claim" ? "Claim Territories on Map" : state.phase === "recruit" ? "Begin Attack Phase" : state.phase === "attack" ? "Begin Fortification" : state.phase === "fortify" ? "End Operator Turn" : "Reset Protocol";
+  const phaseHelp = state.phase === "recruit" ? `Deploy ${state.recruits} troop${state.recruits === 1 ? "" : "s"} to blue territories, or select a blue origin then a connected blue destination to move troops.` : state.phase === "claim" ? `Claim a neutral territory for the ${state.turn === "OP" ? "operator" : "Hostile AI"}. ${42 - state.claimIndex} territories remain.` : state.phase === "attack" ? "Select a blue territory with 2+ troops, then an adjacent red territory." : state.phase === "fortify" ? "Select a connected blue origin and destination to move troops, or end the turn." : state.phase === "setup" ? "Choose the player count and operator color, then initialize the classic claim phase." : state.phase === "complete" ? `${state.winner === "OP" ? "MISSION ACCOMPLISHED" : "PROTOCOL FAILED"}.` : "";
   const mapTerritories = Object.values(state.territories);
   const controlled = mapTerritories.filter((territory) => territory.owner === "OP").length;
   const hostile = Object.values(state.territories).filter((territory) => territory.owner === "AI").length;
@@ -100,7 +107,7 @@ export default function PacinConquest() {
       <div className="pacinconquest-status"><div className="pacinconquest-status-head"><strong>{phaseLabel[state.phase]}</strong><span>{state.turn === "OP" ? "OPERATOR" : "HOSTILE AI"}</span></div><div className="pacinconquest-stat-row"><b>{controlled}</b><small>BLUE CONTROL</small><b>{hostile}</b><small>RED CONTROL</small></div><div className="pacinconquest-troops">REINFORCEMENTS: <strong>{state.recruits}</strong></div></div>
       <p className="pacinconquest-help">{phaseHelp}</p>
       <div className="pacinconquest-log" aria-live="polite">{state.log.map((entry, index) => <div key={`${entry}-${index}`}>{entry}</div>)}</div>
-      <button className="pacinconquest-action" type="button" disabled={state.turn !== "OP" || (state.phase === "recruit" && state.recruits > 0)} onClick={state.phase === "complete" ? reset : nextPhase}>{buttonLabel}</button>
+      <button className="pacinconquest-action" type="button" disabled={state.phase === "claim" || state.turn !== "OP" || (state.phase === "recruit" && state.recruits > 0)} onClick={state.phase === "complete" ? reset : nextPhase}>{buttonLabel}</button>
       <button className="pacinconquest-reset" type="button" onClick={reset}><RotateCcw size={14} /> Reset Board</button>
       <button className="pacinconquest-sound" type="button" onClick={() => { const next = !muted; setMuted(next); localStorage.setItem("pacingame:sound", String(!next)); }}>{muted ? <VolumeX size={14} /> : <Volume2 size={14} />} {muted ? "Sound Off" : "Sound On"}</button>
     </aside>
@@ -123,7 +130,7 @@ export default function PacinConquest() {
         <div className="pacinconquest-map-label"><span>GLOBAL COMMAND MAP</span><strong>42 NODES · 6 CONTINENTS</strong></div>
         {mapTerritories.map((territory) => {
           const position = PACIN_CONQUEST_MAP_POSITIONS[territory.id];
-          return <button type="button" key={territory.id} className={`pacinconquest-map-node owner-${territory.owner.toLowerCase()} ${state.selectedAttacker === territory.id || fortifySource === territory.id ? "selected-attacker" : ""} ${state.selectedDefender === territory.id ? "selected-defender" : ""}`} style={{ left: `${position.x}%`, top: `${position.y}%`, backgroundColor: PACIN_CONQUEST_CONTINENT_COLORS[territory.continent] }} onClick={() => onTerritory(territory.id)} aria-label={`${territory.name}, ${territory.owner === "OP" ? "operator" : "hostile AI"}, ${territory.armies} troops`}><strong>{territory.armies}</strong><span>{territory.name}</span><small>{territory.owner === "OP" ? "BLUE" : "RED"}</small></button>;
+          return <button type="button" key={territory.id} className={`pacinconquest-map-node owner-${territory.owner.toLowerCase()} ${state.selectedAttacker === territory.id || fortifySource === territory.id ? "selected-attacker" : ""} ${state.selectedDefender === territory.id ? "selected-defender" : ""}`} style={{ left: `${position.x}%`, top: `${position.y}%`, backgroundColor: PACIN_CONQUEST_CONTINENT_COLORS[territory.continent] }} onClick={() => onTerritory(territory.id)} aria-label={`${territory.name}, ${territory.owner === "OP" ? "operator" : "hostile AI"}, ${territory.armies} troops`}><strong>{territory.armies}</strong><span>{territory.name}</span><small>{territory.owner === "OP" ? "BLUE" : territory.owner === "AI" ? "RED" : "NEUTRAL"}</small></button>;
         })}
       </div>
 
