@@ -1247,3 +1247,10 @@
 - [x] Add the PacinSpades route, module metadata, and Card Table hub card without disturbing existing Card Table modules.
 - [x] Add focused regression coverage for deck integrity, hand sizes, legal play, trick winners, scoring, and canonical hub integration.
 - [x] Run focused/full validation, production build, and mobile visual verification, then checkpoint the module.
+
+## PacinMemo Module
+- [x] Prepare the supplied PacinMemo artwork as a managed web asset with canonical naming.
+- [x] Implement local text capture, memo list/edit/delete, auto-title, canvas sketch attachment, optional media gating, native share fallback, and safe localStorage handling.
+- [x] Add the PacinMemo route, metadata, and Brain & Puzzle hub card while preserving existing puzzle modules.
+- [x] Add focused regression coverage for memo persistence contracts, tier-gated media, drawing/share states, and canonical hub integration.
+- [x] Run focused/full validation, production build, and mobile visual verification, then checkpoint the module.

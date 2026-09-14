@@ -125,3 +125,5 @@ export const PACINGIN_LOGO = "/manus-storage/PacinGin_0e9d669c.jpg";
 export const PACINPULSE_LOGO = "/manus-storage/PacinPulse_8e1b46ca.jpg";
 
 export const PACINSPADES_LOGO = "/manus-storage/PacinSpades_98f2004b.jpg";
+
+export const PACINMEMO_LOGO = "/manus-storage/PacinMemo_cf7f237c.jpg";
