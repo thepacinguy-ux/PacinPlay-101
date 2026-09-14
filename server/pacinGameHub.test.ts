@@ -6,8 +6,8 @@ const hubSource = readFileSync(new URL("../client/src/pages/PacinGameHub.tsx", i
 describe("PacinGame Operator Hub canonical catalogue", () => {
   it("keeps one numbered catalogue entry for every canonical module", () => {
     const numbers = [...hubSource.matchAll(/number: (\d+)/g)].map((match) => Number(match[1]));
-    expect(numbers).toHaveLength(24);
-    expect([...new Set(numbers)].sort((a, b) => a - b)).toEqual(Array.from({ length: 24 }, (_, index) => index + 1));
+    expect(numbers).toHaveLength(26);
+    expect([...new Set(numbers)].sort((a, b) => a - b)).toEqual(Array.from({ length: 26 }, (_, index) => index + 1));
   });
 
   it("uses the five requested sectors and preserves top-level utility routes", () => {
@@ -30,6 +30,9 @@ describe("PacinGame Operator Hub canonical catalogue", () => {
     const cardsBlock = hubSource.match(/id: "cards"[\s\S]*?id: "life"/)?.[0] ?? "";
     expect(cardsBlock).toContain('name: "PacinPoker"');
     expect(cardsBlock).toContain('name: "PacinTrio"');
+    expect(cardsBlock).toContain('name: "PacinSolitaire"');
+    expect(cardsBlock).toContain('name: "PacinGin"');
+    expect(cardsBlock).toContain('route: "/gin"');
     expect(cardsBlock).toContain('route: "/trio"');
     expect(cardsBlock).not.toContain('PacinPresidents');
     expect(hubSource).toContain('name: "PacinCrypt"');

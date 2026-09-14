@@ -1218,3 +1218,17 @@
 - [x] Add the PacinFlow route, artwork, module metadata, and Life & Wellness hub card without disturbing the existing catalogue.
 - [x] Add focused regression coverage for timers, mode access, cleanse state, and canonical hub integration.
 - [x] Run focused/full validation, production build, and mobile visual verification, then checkpoint the module.
+
+## PacinSolitaire Module
+- [ ] Prepare the supplied PacinSolitaire artwork as a managed web asset with canonical naming.
+- [ ] Implement frictionless click-to-move Klondike setup, stock/waste recycle, tableau/foundation validation, face-up flipping, move tracking, and restart behavior.
+- [ ] Add the PacinSolitaire route, module metadata, and Card Table hub card without disturbing existing PacinPoker and PacinTrio entries.
+- [ ] Add focused regression coverage for deck integrity, deal shape, legal moves, foundation rules, and canonical hub integration.
+- [ ] Run focused/full validation, production build, and mobile visual verification, then checkpoint the module.
+
+## PacinGin Module
+- [x] Prepare the supplied PacinGin artwork as a managed web asset with canonical naming.
+- [x] Implement frictionless Gin Rummy draw/discard flow, auto-sorting hand, knock/end-round behavior, deadwood display, and safe rhythmic AI cleanup.
+- [x] Add the PacinGin route, module metadata, and Card Table hub card without disturbing existing card-table entries.
+- [x] Add focused regression coverage for deck integrity, hand sizes, draw/discard transitions, knock state, and canonical hub integration.
+- [x] Run focused/full validation, production build, and mobile visual verification, then checkpoint the module.
