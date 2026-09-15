@@ -39,6 +39,7 @@ import PacinGin from "./pages/PacinGin";
 import PacinPulse from "./pages/PacinPulse";
 import PacinSpades from "./pages/PacinSpades";
 import PacinMemo from "./pages/PacinMemo";
+import PacinVault from "./pages/PacinVault";
 import ThemeDock from "./components/ThemeDock";
 import SoundDock from "./components/SoundDock";
 import { SoundProvider } from "./contexts/SoundContext";
@@ -85,6 +86,7 @@ function Router() {
       <Route path={"/pulse"} component={PacinPulse} />
       <Route path={"/spades"} component={PacinSpades} />
       <Route path={"/memo"} component={PacinMemo} />
+      <Route path={"/vault"} component={PacinVault} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />

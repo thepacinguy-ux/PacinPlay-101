@@ -6,8 +6,8 @@ const hubSource = readFileSync(new URL("../client/src/pages/PacinGameHub.tsx", i
 describe("PacinGame Operator Hub canonical catalogue", () => {
   it("keeps one numbered catalogue entry for every canonical module", () => {
     const numbers = [...hubSource.matchAll(/number: (\d+)/g)].map((match) => Number(match[1]));
-    expect(numbers).toHaveLength(29);
-    expect([...new Set(numbers)].sort((a, b) => a - b)).toEqual(Array.from({ length: 29 }, (_, index) => index + 1));
+    expect(numbers).toHaveLength(30);
+    expect([...new Set(numbers)].sort((a, b) => a - b)).toEqual(Array.from({ length: 30 }, (_, index) => index + 1));
   });
 
   it("uses the five requested sectors and preserves top-level utility routes", () => {
@@ -21,6 +21,8 @@ describe("PacinGame Operator Hub canonical catalogue", () => {
     expect(lifeBlock).toContain('name: "PacinYard"');
     expect(lifeBlock).toContain('name: "PacinRally"');
     expect(lifeBlock).toContain('name: "PacinFlow"');
+    expect(lifeBlock).toContain('name: "PacinMemo"');
+    expect(lifeBlock).toContain('route: "/memo"');
     expect(lifeBlock).toContain('route: "/flow"');
     expect(hubSource).toContain('title="Open The Kinetic Oracle"');
     expect(hubSource).toContain('title="Open Kinetic Progress Report"');
@@ -44,8 +46,8 @@ describe("PacinGame Operator Hub canonical catalogue", () => {
     expect(hubSource).toContain("PACINPULSE_LOGO");
     expect(hubSource).not.toContain('PacinPuzzle: Cognitive Crypt');
     expect(hubSource).toContain('name: "PacinGraph"');
-    expect(hubSource).toContain('name: "PacinMemo"');
-    expect(hubSource).toContain('route: "/memo"');
+    const brainBlock = hubSource.match(/id: "brain"[\s\S]*?id: "cards"/)?.[0] ?? "";
+    expect(brainBlock).not.toContain('name: "PacinMemo"');
     expect(hubSource).toContain("PACINMEMO_LOGO");
     expect(hubSource).toContain('route: "/pacingraph"');
   });
@@ -58,6 +60,8 @@ describe("PacinGame Operator Hub canonical catalogue", () => {
     expect(hubSource).not.toContain('PacePoint');
     expect(hubSource).not.toContain('PacinPoly: GTA Edition');
     expect(hubSource).not.toContain('MyMy123 Rally');
+    expect(hubSource).toContain('note: "Point Protocol · instant calm"');
+    expect(hubSource).not.toContain(["Truth perimeter", " and ", ["4", "-", "4", "-", "4"].join("")].join(""));
   });
 
   it("renders managed artwork thumbnails for module entries", () => {

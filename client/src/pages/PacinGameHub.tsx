@@ -1,8 +1,8 @@
 import { Link, useLocation } from "wouter";
 import { useState } from "react";
 import { useTheme } from "@/contexts/ThemeContext";
-import { Activity, ArrowUpRight, BookOpen, Brain, Check, CircleDot, Coins, Compass, Crown, Download, Gamepad2, Grid3X3, HeartPulse, MapPin, Moon, Puzzle, Radar, RefreshCw, Share2, Sparkles, Spade, Sun, Swords, Table2, Trophy, TreePalm, Users, Volume2, VolumeX, type LucideIcon } from "lucide-react";
-import { PACICHESS_LOGO, PACIN3_LOGO, PACINCARD_LOGO, PACINCONQUEST_LOGO, PACINDROP_LOGO, PACINGLEICH_LOGO, PACINGAME_HUB_ART, PACINGRID_LOGO, PACINGRAPH_LOGO, PACINGPOLY_LOGO, PACIN_GROUNDS_ARBITRAGE_LOGO, PACINPATH_LOGO, PACINPATCH_LOGO, PACINPETS_LOGO, PACINPERIMETER_LOGO, PACINPOKER_LOGO, PACINPONG_LOGO, PACINPUZZLE_LOGO, PACIN_RIPOSTE_LOGO, PACINHOCKEY_LOGO, PACINLEAP_LOGO, PACINYARD_LOGO, PACINFLOW_LOGO, PACINSOLITAIRE_LOGO, PACINGIN_LOGO, PACINPULSE_LOGO, PACINSPADES_LOGO, PACINMEMO_LOGO, MYMY123_HUB_ART, PACEPOINT_LOGO } from "@/const";
+import { Activity, ArrowUpRight, BookOpen, Brain, Check, CircleDot, Coins, Compass, Crown, Download, Gamepad2, Grid3X3, HeartPulse, MapPin, Moon, Puzzle, Radar, RefreshCw, ShieldCheck, Share2, Sparkles, Spade, Sun, Swords, Table2, Trophy, TreePalm, Users, Volume2, VolumeX, type LucideIcon } from "lucide-react";
+import { PACICHESS_LOGO, PACIN3_LOGO, PACINCARD_LOGO, PACINCONQUEST_LOGO, PACINDROP_LOGO, PACINGLEICH_LOGO, PACINGAME_HUB_ART, PACINGRID_LOGO, PACINGRAPH_LOGO, PACINGPOLY_LOGO, PACIN_GROUNDS_ARBITRAGE_LOGO, PACINPATH_LOGO, PACINPATCH_LOGO, PACINPETS_LOGO, PACINPERIMETER_LOGO, PACINPOKER_LOGO, PACINPONG_LOGO, PACINPUZZLE_LOGO, PACIN_RIPOSTE_LOGO, PACINHOCKEY_LOGO, PACINLEAP_LOGO, PACINYARD_LOGO, PACINFLOW_LOGO, PACINSOLITAIRE_LOGO, PACINGIN_LOGO, PACINPULSE_LOGO, PACINSPADES_LOGO, PACINMEMO_LOGO, PACINVAULT_LOGO, MYMY123_HUB_ART, PACEPOINT_LOGO } from "@/const";
 import ProductionCredit from "@/components/ProductionCredit";
 import UserProfileEditor from "@/components/UserProfileEditor";
 import LeaderboardModal from "@/components/LeaderboardModal";
@@ -39,7 +39,7 @@ const sectors: Sector[] = [
     { number: 15, name: "PacinCrypt", route: "/puzzle", note: "Three-mode cognitive puzzle matrix", icon: Puzzle, image: PACINPUZZLE_LOGO },
     { number: 16, name: "PacinGleich", route: "/matching", note: "Image and emoji recall", icon: Grid3X3, image: PACINGLEICH_LOGO },
     { number: 17, name: "PacinGraph", route: "/pacingraph", note: "World Sudoku protocol", icon: Grid3X3, image: PACINGRAPH_LOGO },
-    { number: 18, name: "PacinMemo", route: "/memo", note: "Local cognitive capture vault", icon: Brain, image: PACINMEMO_LOGO },
+    { number: 18, name: "PacinVault", route: "/vault", note: "Encrypted local vault", icon: ShieldCheck, image: PACINVAULT_LOGO },
   ] },
   { id: "cards", title: "Card Table", icon: Spade, accent: "#eab308", description: "Capital, hierarchy, and traditional card-table decisions.", modules: [
     { number: 19, name: "PacinPoker", route: "/poker", note: "Play-money training table", icon: Coins, image: PACINPOKER_LOGO },
@@ -49,12 +49,13 @@ const sectors: Sector[] = [
     { number: 23, name: "PacinSpades", route: "/spades", note: "Solo strategic rhythm table", icon: Spade, image: PACINSPADES_LOGO },
   ] },
   { id: "life", title: "Life & Wellness", icon: HeartPulse, accent: "#fef3c7", description: "Pacing, companionship, and restorative operator routines.", modules: [
-    { number: 24, name: "PacinPatch", route: "/patch", note: "Truth perimeter and 4-4-4", icon: HeartPulse, image: PACINPATCH_LOGO },
+    { number: 24, name: "PacinPatch", route: "/patch", note: "Point Protocol · instant calm", icon: HeartPulse, image: PACINPATCH_LOGO },
     { number: 25, name: "PacinPets", route: "/pets", note: "Digital companionship", icon: HeartPulse, image: PACINPETS_LOGO },
     { number: 26, name: "PacinRally", route: "/mymy", note: "Cognitive pacing drill", icon: Activity, image: MYMY123_HUB_ART },
     { number: 27, name: "PacinYard", route: "/caribbean", note: "Dominoes, Ludi, Cee-lo, and Find the Lady", icon: TreePalm, image: PACINYARD_LOGO },
     { number: 28, name: "PacinFlow", route: "/flow", note: "Breath, task, and yoga flow protocols", icon: HeartPulse, image: PACINFLOW_LOGO },
     { number: 29, name: "PacinPulse", route: "/pulse", note: "Cognitive resonance pause", icon: HeartPulse, image: PACINPULSE_LOGO },
+    { number: 30, name: "PacinMemo", route: "/memo", note: "Private notebook vault on device", icon: Brain, image: PACINMEMO_LOGO },
   ] },
 ];
 

@@ -29,10 +29,10 @@ describe("PacinMemo local-first contracts", () => {
 });
 
 describe("PacinMemo hub integration", () => {
-  it("exposes the canonical Brain & Puzzle route and artwork", () => {
-    const brainBlock = hubSource.match(/id: "brain"[\s\S]*?id: "cards"/)?.[0] ?? "";
-    expect(brainBlock).toContain('name: "PacinMemo"');
-    expect(brainBlock).toContain('route: "/memo"');
-    expect(brainBlock).toContain("PACINMEMO_LOGO");
+  it("exposes the canonical Life & Wellness route and artwork", () => {
+    const lifeBlock = hubSource.match(/id: "life"[\s\S]*?const allModules/)?.[0] ?? "";
+    expect(lifeBlock).toContain('name: "PacinMemo"');
+    expect(lifeBlock).toContain('route: "/memo"');
+    expect(lifeBlock).toContain("PACINMEMO_LOGO");
   });
 });

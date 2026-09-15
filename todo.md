@@ -1254,3 +1254,24 @@
 - [x] Add the PacinMemo route, metadata, and Brain & Puzzle hub card while preserving existing puzzle modules.
 - [x] Add focused regression coverage for memo persistence contracts, tier-gated media, drawing/share states, and canonical hub integration.
 - [x] Run focused/full validation, production build, and mobile visual verification, then checkpoint the module.
+
+## v29.1 Corrective Patch
+- [x] Remove PacinPatch 4-4-4 / perimeter legacy language and use Point Protocol copy with canonical wellness metadata.
+- [x] Move PacinMemo from Brain & Puzzle to Life & Wellness while preserving 29 total modules and unique numbering.
+- [x] Normalize PacinPatch and PacinMemo managed icon references and verify PacinFlow/PacinPulse asset references.
+- [x] Remove stale PacinPatch search terms and update focused regression coverage for sector counts, labels, routes, and assets.
+- [x] Run focused/full validation, production build, and mobile hub verification, then checkpoint the v29.1 correction.
+- [x] Add a movable, collapsible Sound On pillbox with touch/mouse drag support, bounded positioning, persisted placement, and preserved global sound toggling.
+
+## PacinVault Module
+- [x] Prepare the supplied PacinVault artwork as a managed web asset with canonical naming.
+- [x] Implement real Web Crypto local encryption with explicit unrecoverable-PIN warnings; do not ship the supplied mock encryption placeholder.
+- [x] Implement vault lock/unlock, password generation, strength scoring, health scan, entry create/edit/delete, clipboard timeout, and tier-gated limits.
+- [x] Add the PacinVault route, metadata, and Brain & Puzzle hub card while preserving the existing 29-module correction state.
+- [x] Add focused regression coverage for encryption round-trips, malformed storage, generator limits, health metrics, clipboard safety, and canonical hub integration.
+- [x] Run focused/full validation, production build, and mobile visual verification, then checkpoint the module.
+
+## PacinVault Delivery and PacinPulse Theta Unlock
+- [x] Unlock PacinPulse Theta for the current module experience while preserving global sound gating and safe Web Audio cleanup.
+- [x] Run focused and full validation for PacinVault and PacinPulse, including production build and mobile verification.
+- [x] Save and publish the combined update, then provide the latest project download link and live status.

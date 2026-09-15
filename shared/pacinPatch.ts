@@ -27,7 +27,7 @@ export function createPacinPatchState(): PacinPatchState {
     isFullyLocked: false,
     breathingStartedAt: null,
     lastLockedLabel: null,
-    log: "> INITIATING PACINPATCH PROTOCOL. TAP QUADRANTS TO SECURE THE PERIMETER.",
+    log: "> INITIATING PACINPATCH POINT PROTOCOL. TAP GUIDED POINTS TO SETTLE THE SIGNAL.",
   };
 }
 
@@ -45,7 +45,7 @@ export function lockPacinPatchQuadrant(
     isFullyLocked: fullyLocked,
     lastLockedLabel: label,
     log: fullyLocked
-      ? "> ALL SECTORS ALIGNED. INITIATING TPN HARD-LOCK (4-4-4). BREATHE."
+      ? "> POINT PROTOCOL COMPLETE. HOLD A STEADY BREATH."
       : `> SECTOR SECURED: ${label}`,
   };
 }
@@ -65,7 +65,7 @@ export function countLockedPacinPatchQuadrants(state: PacinPatchState): number {
 
 export function getPacinPatchBreathingLabel(elapsedMs: number): string {
   const phase = ((Math.max(0, elapsedMs) % 16000) / 4000) | 0;
-  return ["INHALE · 4", "HOLD · 4", "EXHALE · 4", "HOLD · 4"][phase] ?? "INHALE · 4";
+  return ["INHALE · 4s", "HOLD · 4s", "EXHALE · 4s", "HOLD · 4s"][phase] ?? "INHALE · 4s";
 }
 
 export function isPacinPatchBreathing(state: PacinPatchState): boolean {

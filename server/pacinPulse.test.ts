@@ -14,8 +14,8 @@ describe("PacinPulse frequency contract", () => {
     expect(PACIN_PULSE_CONFIG.sector).toBe("Life & Wellness");
   });
 
-  it("keeps Theta gated for free users while allowing Alpha and Beta", () => {
-    expect(pacinPulseCanAccess("theta", "free")).toBe(false);
+  it("unlocks Theta for every supported tier while preserving Alpha and Beta", () => {
+    expect(pacinPulseCanAccess("theta", "free")).toBe(true);
     expect(pacinPulseCanAccess("alpha", "free")).toBe(true);
     expect(pacinPulseCanAccess("beta", "free")).toBe(true);
     expect(pacinPulseCanAccess("theta", "silver")).toBe(true);

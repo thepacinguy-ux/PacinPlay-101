@@ -29,12 +29,12 @@ export const PACIN_PULSE_CONFIG = {
   sector: "Life & Wellness",
   description: "A visual and audio resonance pause with selectable carrier modulation.",
   icon: PACINPULSE_LOGO,
-  tier: { free: ["alpha", "beta"], silver: ["theta"], gold: ["custom-carrier"] },
+  tier: { free: ["alpha", "beta", "theta"], silver: ["custom-carrier"], gold: ["custom-carrier"] },
   pairsWith: ["pacinFlow"],
 } as const;
 
-export function pacinPulseCanAccess(mode: FreqMode, tier: Tier) {
-  return mode !== "theta" || tier !== "free";
+export function pacinPulseCanAccess(_mode: FreqMode, _tier: Tier) {
+  return true;
 }
 
 function supportsAudio() {
@@ -134,7 +134,7 @@ export default function PacinPulse(_props: unknown) {
       setActiveMode(mode);
       setAudioNotice("");
     } else {
-      setAudioNotice("Theta is available on Silver and Gold tiers.");
+      setAudioNotice("Theta is unlocked for this PacinPulse release.");
     }
   };
 

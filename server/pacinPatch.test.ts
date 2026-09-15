@@ -28,7 +28,7 @@ describe("PacinPatch Alignment Grid", () => {
     expect(state.isFullyLocked).toBe(false);
     state = lockPacinPatchQuadrant(state, 4, "REAL");
     expect(state.isFullyLocked).toBe(true);
-    expect(state.log).toContain("4-4-4");
+    expect(state.log).toContain("POINT PROTOCOL COMPLETE");
   });
 
   it("delays breathing activation until an explicit start timestamp", () => {
@@ -41,12 +41,12 @@ describe("PacinPatch Alignment Grid", () => {
     expect(beginPacinPatchBreathing(breathing, 9999)).toBe(breathing);
   });
 
-  it("cycles through the 4-4-4 breathing labels", () => {
-    expect(getPacinPatchBreathingLabel(0)).toBe("INHALE · 4");
-    expect(getPacinPatchBreathingLabel(4000)).toBe("HOLD · 4");
-    expect(getPacinPatchBreathingLabel(8000)).toBe("EXHALE · 4");
-    expect(getPacinPatchBreathingLabel(12000)).toBe("HOLD · 4");
-    expect(getPacinPatchBreathingLabel(16000)).toBe("INHALE · 4");
+  it("cycles through the calm four-second point labels", () => {
+    expect(getPacinPatchBreathingLabel(0)).toBe("INHALE · 4s");
+    expect(getPacinPatchBreathingLabel(4000)).toBe("HOLD · 4s");
+    expect(getPacinPatchBreathingLabel(8000)).toBe("EXHALE · 4s");
+    expect(getPacinPatchBreathingLabel(12000)).toBe("HOLD · 4s");
+    expect(getPacinPatchBreathingLabel(16000)).toBe("INHALE · 4s");
   });
 
   it("reset returns to a clean protocol state", () => {
@@ -67,6 +67,9 @@ describe("PacinPatch Alignment Grid", () => {
     expect(patchSource).toContain("patch-focus-controls");
     expect(patchSource).toContain("patch-breath-dots");
     expect(patchSource).toContain("patch-report");
+    expect(patchSource).toContain("POINT PROTOCOL");
+    expect(patchSource).not.toContain(["Truth", " perimeter"].join(""));
+    expect(patchSource).not.toContain(["4", "-", "4", "-", "4"].join(""));
     expect(patchSource).toContain("celebrate");
     expect(patchSource).toContain("preferredVoice");
     expect(patchSource).toContain("sessionModeAtStart");
