@@ -30,4 +30,11 @@ describe("PacinPortal arcade module", () => {
     expect((pageSource.match(/removeEventListener\("keydown"/g) ?? []).length).toBeGreaterThanOrEqual(3);
     expect(pageSource).toContain("delta / 16");
   });
+
+  it("uses shared audio, joystick input, and hidden-tab render suspension", () => {
+    expect(pageSource).toContain("useChipAudio");
+    expect(pageSource).toContain("VirtualJoystick");
+    expect(pageSource).toContain("visibilitychange");
+    expect(pageSource).toContain("contextRef");
+  });
 });
