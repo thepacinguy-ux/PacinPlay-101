@@ -9,7 +9,7 @@ describe("PacinPulse frequency contract", () => {
     expect(Object.keys(PACIN_PULSE_FREQUENCIES)).toEqual(["theta", "alpha", "beta"]);
     expect(PACIN_PULSE_FREQUENCIES.theta.hz).toBe(6);
     expect(PACIN_PULSE_FREQUENCIES.alpha.hz).toBe(10);
-    expect(PACIN_PULSE_FREQUENCIES.beta.hz).toBe(15);
+    expect(PACIN_PULSE_FREQUENCIES.beta.hz).toBe(18);
     expect(PACIN_PULSE_CONFIG.name).toBe("PacinPulse");
     expect(PACIN_PULSE_CONFIG.sector).toBe("Life & Wellness");
   });
@@ -45,5 +45,7 @@ describe("PacinPulse split integration", () => {
     expect(pageSource).toContain("PacinPulse — ${pulse.name}");
     expect(pageSource).toContain("WebAudio generators");
     expect(pageSource).toContain("Sound is off globally");
+    expect(pageSource).toContain("startFrequency");
+    expect(pageSource).toContain("frequency_${mode}");
   });
 });
