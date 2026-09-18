@@ -72,6 +72,8 @@ describe("PacinPets companion engine", () => {
     expect(page).toContain('id="spriteWrap"');
     expect(page).toContain('id="petImg"');
     expect(page).toContain("pacinpets-anim-${animation}");
+    expect(page).toContain("animationNonce");
+    expect(page).toContain("requestAnimationFrame(() => setAnimation(trick))");
     expect(page).toContain("animationDurations");
     expect(page).toContain("autoComplete=\"nickname\"");
     expect(page).toContain("onBlur");
@@ -87,6 +89,8 @@ describe("PacinPets companion engine", () => {
     expect(css).toContain("pacinpets-riposte-dash");
     expect(css).toContain("pacinpets-echo-protocol");
     expect(css).toContain("pacinpets-kinetic-calib");
+    expect(css).toContain("pacinpets-fixed-roll");
+    expect(css).toContain("#petImg.pacinpets-sprite.pacinpets-anim-jump");
     expect(css).toContain("@media (prefers-reduced-motion: reduce)");
   });
 });
