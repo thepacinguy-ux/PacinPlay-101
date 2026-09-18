@@ -14,12 +14,14 @@ const AI_PROFILES = [
 ] as const;
 type AiId = (typeof AI_PROFILES)[number]["id"];
 
-function playTone(enabled: boolean, frequency: number, duration = 0.08) {
+function playTone(enabled: boolean, frequency: number, duration: number, audioContextRef: { current: AudioContext | null }) {
   if (!enabled || typeof window === "undefined") return;
   try {
     const AudioContextCtor = window.AudioContext || (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AudioContextCtor) return;
-    const context = new AudioContextCtor();
+    const context = audioContextRef.current && audioContextRef.current.state !== "closed" ? audioContextRef.current : new AudioContextCtor();
+    audioContextRef.current = context;
+    void context.resume();
     const oscillator = context.createOscillator();
     const gain = context.createGain();
     oscillator.type = "square";
@@ -39,6 +41,9 @@ export default function PacinDrop() {
   const popRef = useRef<PopState | null>(null);
   const frameRef = useRef<number | null>(null);
   const holdTimerRef = useRef<number | null>(null);
+  const audioContextRef = useRef<AudioContext | null>(null);
+  const canvasMetricsRef = useRef({ width: 0, height: 0, dpr: 1 });
+  const scoreRef = useRef({ operator: 0, ai: 0 });
   const configRef = useRef({ mode: "pacistack" as PacinDropMode, ai: "bounder" as AiId });
   const modeRef = useRef<PacinDropMode>("pacistack");
   const runningRef = useRef(false);
@@ -59,10 +64,17 @@ export default function PacinDrop() {
   const { soundEnabled, toggleSound } = useSound();
   const selectedAI = AI_PROFILES.find((profile) => profile.id === aiId) ?? AI_PROFILES[1];
 
+  const publishScore = useCallback((nextScore: { operator: number; ai: number }) => {
+    if (scoreRef.current.operator === nextScore.operator && scoreRef.current.ai === nextScore.ai) return;
+    scoreRef.current = nextScore;
+    setScore(nextScore);
+  }, []);
+
   const resetRound = useCallback((nextRound = round) => {
     const seed = nextRound + (mode === "pacipop" ? 3 : 0);
     stackRef.current = createStackState(seed);
     popRef.current = createPopState(seed);
+    scoreRef.current = { operator: 0, ai: 0 };
     setScore({ operator: 0, ai: 0 });
     setStatus(`${mode === "pacistack" ? "Stack" : "Pop"} round ${nextRound} live. Build pressure, then clear the board.`);
     stackDropAtRef.current = typeof performance !== "undefined" ? performance.now() : 0;
@@ -116,8 +128,8 @@ export default function PacinDrop() {
       if (!current) return;
       const next = action === "left" ? moveStack(current, -1) : action === "right" ? moveStack(current, 1) : action === "rotate" ? rotateStack(current) : action === "drop" ? hardDropStack(current) : current;
       stackRef.current = next;
-      setScore({ operator: next.score, ai: Math.max(0, Math.floor(next.score * selectedAI.speed * 0.78)) });
-      playTone(soundEnabled, action === "rotate" ? 660 : action === "drop" ? 220 : 440);
+      publishScore({ operator: next.score, ai: Math.max(0, Math.floor(next.score * selectedAI.speed * 0.78)) });
+      playTone(soundEnabled, action === "rotate" ? 660 : action === "drop" ? 220 : 440, 0.08, audioContextRef);
       if (next.gameOver) finishRound(next.score, Math.max(0, Math.floor(next.score * selectedAI.speed * 0.78)));
     } else {
       const current = popRef.current;
@@ -125,11 +137,11 @@ export default function PacinDrop() {
       const next = action === "left" ? movePopAim(current, -1) : action === "right" ? movePopAim(current, 1) : action === "shoot" || action === "drop" ? shootPop(current) : current;
       popRef.current = next;
       const aiScore = Math.floor(next.shots * selectedAI.speed * 9);
-      setScore({ operator: next.score, ai: aiScore });
-      playTone(soundEnabled, action === "shoot" || action === "drop" ? 520 : 320);
+      publishScore({ operator: next.score, ai: aiScore });
+      playTone(soundEnabled, action === "shoot" || action === "drop" ? 520 : 320, 0.08, audioContextRef);
       if (next.gameOver || next.won) finishRound(next.score, aiScore);
     }
-  }, [finishRound, running, selectedAI.speed, soundEnabled]);
+  }, [audioContextRef, finishRound, publishScore, running, selectedAI.speed, soundEnabled]);
 
   useEffect(() => {
     configRef.current = { mode, ai: aiId };
@@ -158,21 +170,27 @@ export default function PacinDrop() {
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.max(300, Math.floor(rect.width * dpr));
-      canvas.height = Math.max(440, Math.floor(rect.height * dpr));
+      const width = Math.max(300, Math.floor(rect.width));
+      const height = Math.max(440, Math.floor(rect.height));
+      canvasMetricsRef.current = { width, height, dpr };
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
       context.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     resize();
     const observer = new ResizeObserver(resize);
     observer.observe(canvas);
     const drawCell = (ctx: CanvasRenderingContext2D, x: number, y: number, size: number, color: string) => { ctx.fillStyle = color; ctx.fillRect(x + 1, y + 1, size - 2, size - 2); ctx.strokeStyle = "rgba(255,255,255,.15)"; ctx.strokeRect(x + 1, y + 1, size - 2, size - 2); };
+    let visible = document.visibilityState !== "hidden";
     const render = () => {
-      const rect = canvas.getBoundingClientRect();
+      frameRef.current = null;
+      if (!visible) return;
+      const { width, height } = canvasMetricsRef.current;
       const now = performance.now();
       const activeMode = modeRef.current;
-      context.clearRect(0, 0, rect.width, rect.height);
+      context.clearRect(0, 0, width, height);
       context.fillStyle = "#071126";
-      context.fillRect(0, 0, rect.width, rect.height);
+      context.fillRect(0, 0, width, height);
       if (activeMode === "pacistack") {
         let state = stackRef.current;
         if (state && runningRef.current && now - stackDropAtRef.current >= state.dropMs) {
@@ -181,29 +199,29 @@ export default function PacinDrop() {
           stackDropAtRef.current = now;
           stackRef.current = state;
           const aiScore = Math.max(0, Math.floor(state.score * aiSpeedRef.current * 0.78));
-          setScore({ operator: state.score, ai: aiScore });
+          publishScore({ operator: state.score, ai: aiScore });
           if (state.gameOver) {
             runningRef.current = false;
             finishRoundRef.current(state.score, aiScore);
           }
         }
-        const size = Math.min(rect.width / 10, rect.height / 20);
+          const size = Math.min(width / 10, height / 20);
         if (state) {
           state.grid.forEach((row, y) => row.forEach((value, x) => value && drawCell(context, x * size, y * size, size, COLORS[value % COLORS.length])));
           state.piece.matrix.forEach((row, y) => row.forEach((value, x) => value && drawCell(context, (state.piece.x + x) * size, (state.piece.y + y) * size, size, COLORS[state.piece.value % COLORS.length])));
         }
       } else {
         const current = popRef.current;
-        const size = Math.min(rect.width / 10, 32);
+        const size = Math.min(width / 10, 32);
         if (current) {
           const state = runningRef.current ? tickPopAim(tickPopParticles(current)) : current;
           popRef.current = state;
           state.bubbles.forEach((bubble) => { context.fillStyle = COLORS[bubble.color % COLORS.length]; context.shadowColor = context.fillStyle; context.shadowBlur = 10; context.beginPath(); context.arc((bubble.x + 0.5) * size, 28 + bubble.y * size, size * 0.42, 0, Math.PI * 2); context.fill(); context.shadowBlur = 0; });
           state.particles.forEach((particle) => { context.globalAlpha = Math.max(0, particle.life); context.fillStyle = COLORS[particle.color % COLORS.length]; context.beginPath(); context.arc((particle.x + 0.5) * size, 28 + particle.y * size, Math.max(2, size * particle.life * 0.18), 0, Math.PI * 2); context.fill(); });
           context.globalAlpha = 1;
-          const compassX = rect.width / 2;
-          const compassY = rect.height - 58;
-          const compassRadius = Math.min(34, rect.width * 0.08);
+          const compassX = width / 2;
+          const compassY = height - 58;
+          const compassRadius = Math.min(34, width * 0.08);
           const aimOffset = (state.aimProgress - 4.5) / 4.5;
           const compassAngle = -Math.PI / 2 + aimOffset * 0.92;
           const pulse = 1 + Math.sin(now / 180) * 0.08;
@@ -220,14 +238,18 @@ export default function PacinDrop() {
           context.strokeStyle = "#fb923c"; context.lineWidth = 2; context.beginPath(); context.moveTo(0, 8); context.lineTo(0, compassRadius - 4); context.stroke();
           context.restore();
           context.fillStyle = "#fef3c7"; context.font = "700 10px ui-monospace,monospace"; context.textAlign = "center"; context.fillText("AIM", compassX, compassY + compassRadius + 16);
-          context.fillStyle = COLORS[state.currentColor % COLORS.length]; context.beginPath(); context.arc((state.aimProgress + 0.5) * size, rect.height - 34, size * 0.42, 0, Math.PI * 2); context.fill();
+          context.fillStyle = COLORS[state.currentColor % COLORS.length]; context.beginPath(); context.arc((state.aimProgress + 0.5) * size, height - 34, size * 0.42, 0, Math.PI * 2); context.fill();
         }
       }
       frameRef.current = window.requestAnimationFrame(render);
     };
+    const onVisibilityChange = () => { visible = document.visibilityState !== "hidden"; if (visible && frameRef.current === null) frameRef.current = window.requestAnimationFrame(render); };
+    document.addEventListener("visibilitychange", onVisibilityChange);
     render();
-    return () => { observer.disconnect(); if (frameRef.current) window.cancelAnimationFrame(frameRef.current); };
-  }, []);
+    return () => { observer.disconnect(); document.removeEventListener("visibilitychange", onVisibilityChange); if (frameRef.current !== null) window.cancelAnimationFrame(frameRef.current); };
+  }, [publishScore]);
+
+  useEffect(() => () => { const context = audioContextRef.current; if (context && context.state !== "closed") void context.close(); }, []);
 
   const stopHold = useCallback(() => {
     if (holdTimerRef.current !== null) {

@@ -58,4 +58,12 @@ describe("PacinDrop engine", () => {
     expect(page).not.toContain("aiCanvasRef");
     expect(page).toContain("const canvas = canvasRef.current;");
   });
+
+  it("hardens the live renderer for mobile performance", () => {
+    const page = readFileSync(resolve(process.cwd(), "client/src/pages/PacinDrop.tsx"), "utf8");
+    expect(page).toContain("audioContextRef");
+    expect(page).toContain("visibilitychange");
+    expect(page).toContain("publishScore");
+    expect(page).toContain("canvasMetricsRef");
+  });
 });
