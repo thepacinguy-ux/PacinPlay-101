@@ -42,12 +42,15 @@ import PacinMemo from "./pages/PacinMemo";
 import PacinVault from "./pages/PacinVault";
 import ThemeDock from "./components/ThemeDock";
 import SoundDock from "./components/SoundDock";
+import QuitToMenuDock from "./components/QuitToMenuDock";
 import { SoundProvider } from "./contexts/SoundContext";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
   return (
-    <Switch>
+    <>
+      <QuitToMenuDock />
+      <Switch>
       <Route path={"/"} component={PacinGameHub} />
       <Route path={"/chess"} component={PacinChess} />
       <Route path={"/g/:code"} component={Game} />
@@ -90,7 +93,8 @@ function Router() {
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />
-    </Switch>
+      </Switch>
+    </>
   );
 }
 
