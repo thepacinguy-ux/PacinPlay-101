@@ -1,0 +1,82 @@
+import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { ArrowLeft, Crown, Gamepad2, Lock, Save, ShieldCheck } from "lucide-react";
+import { useLocation } from "wouter";
+import { PACINPORTAL_LOGO } from "@/const";
+
+type ViewState = "locked" | "dashboard" | "invaders" | "prince" | "paccar";
+type TouchState = { left: boolean; right: boolean; shoot: boolean; jump: boolean };
+
+function useHeldControls() {
+  const controls = useRef<TouchState>({ left: false, right: false, shoot: false, jump: false });
+  const hold = (key: keyof TouchState) => ({
+    onPointerDown: (event: PointerEvent<HTMLButtonElement>) => { event.preventDefault(); controls.current[key] = true; event.currentTarget.setPointerCapture(event.pointerId); },
+    onPointerUp: () => { controls.current[key] = false; },
+    onPointerCancel: () => { controls.current[key] = false; },
+    onPointerLeave: () => { controls.current[key] = false; },
+  });
+  return { controls, hold };
+}
+
+function PortalButton({ children, onClick, className = "" }: { children: ReactNode; onClick: () => void; className?: string }) {
+  return <button type="button" onClick={onClick} className={`rounded-xl px-4 py-3 font-black uppercase transition active:scale-95 ${className}`}>{children}</button>;
+}
+
+function PacinInvaders() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const { controls, hold } = useHeldControls();
+  useEffect(() => {
+    const canvas = canvasRef.current; const ctx = canvas?.getContext("2d"); if (!canvas || !ctx) return;
+    let frame = 0; let score = 0; let lastShot = 0; let direction = 1; let speed = 0.6;
+    const keys: Record<string, boolean> = {};
+    const player = { x: 140, y: 350, w: 20, h: 12, speed: 4 };
+    const bullets: { x: number; y: number; w: number; h: number }[] = [];
+    const aliens = Array.from({ length: 32 }, (_, index) => ({ x: 30 + (index % 8) * 30, y: 30 + Math.floor(index / 8) * 25, w: 16, h: 16, active: true }));
+    const down = (event: KeyboardEvent) => { keys[event.code] = true; if (["Space", "ArrowLeft", "ArrowRight"].includes(event.code)) event.preventDefault(); };
+    const up = (event: KeyboardEvent) => { keys[event.code] = false; };
+    window.addEventListener("keydown", down); window.addEventListener("keyup", up);
+    const loop = (time: number) => {
+      ctx.fillStyle = "#0F172A"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      if (keys.ArrowLeft || controls.current.left) player.x = Math.max(0, player.x - player.speed);
+      if (keys.ArrowRight || controls.current.right) player.x = Math.min(canvas.width - player.w, player.x + player.speed);
+      if ((keys.Space || controls.current.shoot) && time - lastShot > 350) { bullets.push({ x: player.x + player.w / 2 - 2, y: player.y, w: 4, h: 10 }); lastShot = time; }
+      ctx.fillStyle = "#F59E0B"; ctx.fillRect(player.x, player.y, player.w, player.h);
+      ctx.fillStyle = "#FFFFFF";
+      for (let i = bullets.length - 1; i >= 0; i -= 1) { const bullet = bullets[i]; bullet.y -= 6; ctx.fillRect(bullet.x, bullet.y, bullet.w, bullet.h); if (bullet.y < 0) bullets.splice(i, 1); else for (const alien of aliens) if (alien.active && bullet.x < alien.x + alien.w && bullet.x + bullet.w > alien.x && bullet.y < alien.y + alien.h && bullet.y + bullet.h > alien.y) { alien.active = false; bullets.splice(i, 1); score += 10; speed += 0.02; break; } }
+      let edge = false; for (const alien of aliens) { if (!alien.active) continue; alien.x += speed * direction; if (alien.x <= 0 || alien.x + alien.w >= canvas.width) edge = true; ctx.fillStyle = "#FFFFFF"; ctx.fillRect(alien.x, alien.y, alien.w, alien.h); ctx.fillStyle = "#0F172A"; ctx.fillRect(alien.x + 4, alien.y + 4, 3, 3); ctx.fillRect(alien.x + 9, alien.y + 4, 3, 3); }
+      if (edge) { direction *= -1; aliens.forEach((alien) => { if (alien.active) alien.y += 12; }); }
+      ctx.fillStyle = "#F59E0B"; ctx.font = "bold 12px monospace"; ctx.fillText(`SCORE ${score}`, 10, 18);
+      frame = requestAnimationFrame(loop);
+    };
+    frame = requestAnimationFrame(loop);
+    return () => { cancelAnimationFrame(frame); window.removeEventListener("keydown", down); window.removeEventListener("keyup", up); localStorage.setItem("pacinportal_last_score", JSON.stringify({ game: "invaders", score, ts: Date.now() })); };
+  }, [controls]);
+  return <div className="flex flex-1 flex-col gap-2"><canvas ref={canvasRef} width={310} height={400} className="w-full rounded-xl border border-orange-400/20 bg-slate-950" /><div className="grid grid-cols-3 gap-2"><PortalButton {...hold("left")} onClick={() => undefined} className="bg-white/10">◀</PortalButton><PortalButton {...hold("shoot")} onClick={() => undefined} className="bg-orange-400 text-slate-950">SHOOT</PortalButton><PortalButton {...hold("right")} onClick={() => undefined} className="bg-white/10">▶</PortalButton></div></div>;
+}
+
+function PacinPrince() {
+  const canvasRef = useRef<HTMLCanvasElement>(null); const { controls, hold } = useHeldControls();
+  useEffect(() => {
+    const canvas = canvasRef.current; const ctx = canvas?.getContext("2d"); if (!canvas || !ctx) return;
+    let frame = 0; let time = 3600; let state = "play"; const keys: Record<string, boolean> = {}; const player = { x: 20, y: 50, vx: 0, vy: 0, w: 14, h: 20, ground: false }; const gravity = 0.55; const goal = { x: 10, y: 55, w: 22, h: 45 }; const platforms = [{ x: 0, y: 350, w: 310, h: 50 }, { x: 0, y: 250, w: 90, h: 10 }, { x: 130, y: 200, w: 60, h: 10 }, { x: 230, y: 120, w: 70, h: 10 }, { x: 0, y: 100, w: 80, h: 10 }];
+    const down = (event: KeyboardEvent) => { keys[event.code] = true; event.preventDefault(); }; const up = (event: KeyboardEvent) => { keys[event.code] = false; }; window.addEventListener("keydown", down); window.addEventListener("keyup", up);
+    const loop = () => { ctx.fillStyle = "#0F172A"; ctx.fillRect(0, 0, canvas.width, canvas.height); if (state === "play") { player.vy += gravity; if (keys.ArrowLeft || controls.current.left) player.vx = -3; else if (keys.ArrowRight || controls.current.right) player.vx = 3; else player.vx *= 0.8; if ((keys.ArrowUp || controls.current.jump) && player.ground) { player.vy = -9; player.ground = false; } player.x += player.vx; player.y += player.vy; player.ground = false; platforms.forEach((platform) => { if (player.x < platform.x + platform.w && player.x + player.w > platform.x && player.y < platform.y + platform.h && player.y + player.h > platform.y && player.vy > 0 && player.y + player.h - player.vy <= platform.y + 2) { player.y = platform.y - player.h; player.vy = 0; player.ground = true; } }); player.x = Math.max(0, Math.min(canvas.width - player.w, player.x)); if (player.y > canvas.height) state = "dead"; if (player.x < goal.x + goal.w && player.x + player.w > goal.x && player.y < goal.y + goal.h && player.y + player.h > goal.y) state = "won"; time -= 1; if (time <= 0) state = "timeout"; } ctx.fillStyle = "#1E293B"; platforms.forEach((platform) => ctx.fillRect(platform.x, platform.y, platform.w, platform.h)); ctx.fillStyle = "#F59E0B"; ctx.fillRect(goal.x, goal.y, goal.w, goal.h); ctx.fillStyle = "#FFFFFF"; ctx.fillRect(player.x, player.y, player.w, player.h); ctx.fillStyle = "#F59E0B"; ctx.font = "bold 11px monospace"; ctx.fillText(`TIME ${Math.max(0, Math.floor(time / 60))}`, 10, 18); if (state !== "play") { ctx.fillStyle = "rgba(15,23,42,.85)"; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.fillStyle = state === "won" ? "#F59E0B" : "#EF4444"; ctx.textAlign = "center"; ctx.font = "bold 18px monospace"; ctx.fillText(state === "won" ? "GHOST SAVED" : "FAILED", canvas.width / 2, canvas.height / 2); ctx.textAlign = "start"; } frame = requestAnimationFrame(loop); }; frame = requestAnimationFrame(loop); return () => { cancelAnimationFrame(frame); window.removeEventListener("keydown", down); window.removeEventListener("keyup", up); };
+  }, [controls]);
+  return <div className="flex flex-1 flex-col gap-2"><canvas ref={canvasRef} width={310} height={400} className="w-full rounded-xl border border-orange-400/20 bg-slate-950" /><div className="grid grid-cols-3 gap-2"><PortalButton {...hold("left")} onClick={() => undefined} className="bg-white/10">◀</PortalButton><PortalButton {...hold("jump")} onClick={() => undefined} className="bg-orange-400 text-slate-950">JUMP</PortalButton><PortalButton {...hold("right")} onClick={() => undefined} className="bg-white/10">▶</PortalButton></div></div>;
+}
+
+function PacinPacCar() {
+  const canvasRef = useRef<HTMLCanvasElement>(null); const { controls, hold } = useHeldControls();
+  useEffect(() => { const canvas = canvasRef.current; const ctx = canvas?.getContext("2d"); if (!canvas || !ctx) return; let frame = 0; let position = 0; let lateral = 0; let previous = performance.now(); const keys: Record<string, boolean> = {}; const down = (event: KeyboardEvent) => { keys[event.code] = true; }; const up = (event: KeyboardEvent) => { keys[event.code] = false; }; window.addEventListener("keydown", down); window.addEventListener("keyup", up); const loop = (now: number) => { const delta = Math.min(32, now - previous); previous = now; const speed = keys.ArrowUp ? 140 : 70; if (keys.ArrowLeft || controls.current.left) lateral -= 0.06; if (keys.ArrowRight || controls.current.right) lateral += 0.06; lateral = Math.max(-1.4, Math.min(1.4, lateral)); position += speed * delta / 16; const { width: W, height: H } = canvas; ctx.fillStyle = "#0F172A"; ctx.fillRect(0, 0, W, H / 2); for (let y = H / 2; y < H; y += 1) { const perspective = (y - H / 2) / (H / 2); const roadWidth = 20 + perspective * 120; const segment = Math.floor(position / 200) + (H - y); const curve = Math.sin(segment * 0.01) * roadWidth * 0.4; const center = W / 2 + curve - lateral * roadWidth; ctx.fillStyle = Math.floor(segment / 3) % 2 === 0 ? "#1E293B" : "#0F172A"; ctx.fillRect(0, y, W, 1); ctx.fillStyle = Math.floor(segment / 3) % 2 === 0 ? "#F59E0B" : "#FFFFFF"; ctx.fillRect(center - roadWidth * 1.25, y, roadWidth * 2.5, 1); ctx.fillStyle = "#334155"; ctx.fillRect(center - roadWidth, y, roadWidth * 2, 1); if (Math.floor(segment / 5) % 2 === 0) { ctx.fillStyle = "#F59E0B"; ctx.fillRect(center - 2, y, 4, 1); } } ctx.fillStyle = "#FFFFFF"; ctx.fillRect(W / 2 - 18, H - 28, 36, 18); ctx.fillStyle = "#F59E0B"; ctx.fillRect(W / 2 - 20, H - 14, 40, 4); ctx.fillStyle = "#F59E0B"; ctx.font = "bold 11px monospace"; ctx.fillText(`MPH ${Math.floor(speed * 1.2)}`, 10, 18); frame = requestAnimationFrame(loop); }; frame = requestAnimationFrame(loop); return () => { cancelAnimationFrame(frame); window.removeEventListener("keydown", down); window.removeEventListener("keyup", up); }; }, [controls]);
+  return <div className="flex flex-1 flex-col gap-2"><div className="overflow-hidden rounded-xl border border-orange-400/20 bg-black"><canvas ref={canvasRef} width={310} height={440} className="h-auto w-full bg-slate-950" /></div><div className="grid grid-cols-3 gap-2"><PortalButton {...hold("left")} onClick={() => undefined} className="bg-white/10">◀</PortalButton><PortalButton onClick={() => undefined} className="bg-orange-400 text-slate-950">ACCELERATE</PortalButton><PortalButton {...hold("right")} onClick={() => undefined} className="bg-white/10">▶</PortalButton></div></div>;
+}
+
+export default function PacinPortal() {
+  const [, navigate] = useLocation(); const [view, setView] = useState<ViewState>("dashboard"); const [pin, setPin] = useState(""); const [savedPin, setSavedPin] = useState<string | null>(() => localStorage.getItem("pacinportal_pin")); const [notice, setNotice] = useState("");
+  useEffect(() => { if (savedPin) setView("locked"); }, [savedPin]);
+  const unlock = () => { if (pin === savedPin) { setView("dashboard"); setPin(""); setNotice(""); } else setNotice("ERR: INVALID PIN"); };
+  const savePin = () => { if (pin) { localStorage.setItem("pacinportal_pin", pin); setSavedPin(pin); } else { localStorage.removeItem("pacinportal_pin"); setSavedPin(null); } setPin(""); setNotice("Portal PIN updated locally."); };
+  if (view === "locked") return <main className="min-h-screen bg-slate-950 px-3 py-6 text-white"><section className="mx-auto flex min-h-[650px] w-full max-w-md flex-col items-center justify-center rounded-[26px] border-2 border-orange-400 bg-slate-950 p-6 text-center"><img src={PACINPORTAL_LOGO} alt="PacinPortal" className="mb-5 h-28 w-28 rounded-2xl object-cover" /><Lock className="mb-3 text-orange-400" /><h1 className="text-2xl font-black tracking-widest text-orange-400">PORTAL SECURED</h1><p className="mb-7 mt-2 text-xs text-slate-400">Operator ghost protocol active.</p><input autoFocus type="password" value={pin} onChange={(event) => setPin(event.target.value)} onKeyDown={(event) => event.key === "Enter" && unlock()} placeholder="PIN" className="mb-4 w-full max-w-xs rounded-xl border border-white/20 bg-black/50 px-6 py-4 text-center text-2xl tracking-[.5em] text-orange-300 outline-none" /><PortalButton onClick={unlock} className="w-full max-w-xs bg-orange-400 text-slate-950">Access</PortalButton>{notice && <p className="mt-4 text-xs text-orange-200">{notice}</p>}</section></main>;
+  return <main className="min-h-screen bg-slate-950 px-3 py-6 text-white sm:px-5"><div className="mx-auto w-full max-w-3xl"><button type="button" onClick={() => navigate("/")} className="mb-4 inline-flex items-center gap-2 rounded-full border border-orange-400/60 px-4 py-2 text-sm text-orange-200"><ArrowLeft size={15} /> Hub</button><section className="mx-auto flex min-h-[700px] w-full max-w-md flex-col overflow-hidden rounded-[26px] border-2 border-orange-400 bg-slate-950 p-5 shadow-2xl"><header className="mb-5 flex items-center gap-3"><img src={PACINPORTAL_LOGO} alt="PacinPortal" className="h-11 w-11 rounded-xl object-cover" /><div><h1 className="font-black tracking-widest text-orange-400">PACINPORTAL</h1><p className="text-[9px] uppercase tracking-[.2em] text-white/50">Ghost Edition · v2.0</p></div><Crown className="ml-auto text-orange-400" size={18} />{view !== "dashboard" && <PortalButton onClick={() => setView("dashboard")} className="bg-orange-400 px-3 py-2 text-xs text-slate-950">EXIT</PortalButton>}</header>{view === "dashboard" && <div className="flex flex-1 flex-col"><div className="mb-4 rounded-xl border border-orange-400/20 bg-black/30 p-4"><div className="flex items-center gap-3"><Gamepad2 className="text-orange-400" /><div><b className="text-sm text-orange-400">OPERATOR SIMULATION PROTOCOLS</b><p className="text-[10px] text-white/40">Three lightweight canvas modules with keyboard and touch controls.</p></div></div></div><div className="flex-1 space-y-3 overflow-y-auto">{[["invaders", "PacinInvaders", "Ghost Blaster · Tracking", "👻"], ["prince", "PacinPrince", "Ghost Parkour · Navigation", "🏃"], ["paccar", "PacinPacCar", "Ghost Racer · Trajectory", "🏎️"]].map(([target, name, note, icon]) => <button key={target} type="button" onClick={() => setView(target as ViewState)} className="group flex w-full items-center gap-4 rounded-xl border border-orange-400/10 bg-black/30 p-4 text-left transition hover:border-orange-400/60"><span className="flex h-12 w-12 items-center justify-center rounded-xl border-2 border-orange-400 bg-white text-xl">{icon}</span><span><b className="block text-white group-hover:text-orange-400">{name}</b><small className="text-[10px] uppercase text-white/40">{note}</small></span><span className="ml-auto text-white/30">›</span></button>)}</div><div className="mt-4 rounded-xl border border-white/10 bg-black/40 p-3"><label className="mb-2 block text-[9px] font-bold uppercase tracking-widest text-orange-400"><ShieldCheck size={11} className="mr-1 inline" /> Set Master PIN</label><div className="flex gap-2"><input type="password" value={pin} onChange={(event) => setPin(event.target.value)} placeholder="Blank removes PIN" className="min-w-0 flex-1 rounded-lg border border-white/10 bg-black/50 p-2.5 text-xs text-white outline-none focus:border-orange-400" /><PortalButton onClick={savePin} className="bg-white/10 px-3 py-2 text-xs"><Save size={13} className="mr-1 inline" /> Save</PortalButton></div>{notice && <p className="mt-2 text-[10px] text-orange-200">{notice}</p>}</div></div>}{view === "invaders" && <PacinInvaders />}{view === "prince" && <PacinPrince />}{view === "paccar" && <PacinPacCar />}</section></div></main>;
+}
+
+export { PacinInvaders, PacinPrince, PacinPacCar };

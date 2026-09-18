@@ -1,0 +1,33 @@
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+
+const appSource = readFileSync(new URL("../client/src/App.tsx", import.meta.url), "utf8");
+const hubSource = readFileSync(new URL("../client/src/pages/PacinGameHub.tsx", import.meta.url), "utf8");
+const pageSource = readFileSync(new URL("../client/src/pages/PacinPortal.tsx", import.meta.url), "utf8");
+const constSource = readFileSync(new URL("../client/src/const.ts", import.meta.url), "utf8");
+
+describe("PacinPortal arcade module", () => {
+  it("registers the route, managed artwork, and numbered hub entry", () => {
+    expect(appSource).toContain('path={"/portal"}');
+    expect(appSource).toContain("PacinPortal");
+    expect(hubSource).toContain('name: "PacinPortal"');
+    expect(hubSource).toContain('route: "/portal"');
+    expect(hubSource).toContain("PACINPORTAL_LOGO");
+    expect(constSource).toContain("PacinPortal_858d8f2b.jpg");
+  });
+
+  it("provides all three supplied simulation views and local PIN protection", () => {
+    expect(pageSource).toContain("PacinInvaders");
+    expect(pageSource).toContain("PacinPrince");
+    expect(pageSource).toContain("PacinPacCar");
+    expect(pageSource).toContain("pacinportal_pin");
+    expect(pageSource).toContain("pacinportal_last_score");
+    expect(pageSource).toContain("onPointerDown");
+  });
+
+  it("cancels canvas animation frames and keyboard listeners on teardown", () => {
+    expect((pageSource.match(/cancelAnimationFrame\(frame\)/g) ?? []).length).toBeGreaterThanOrEqual(3);
+    expect((pageSource.match(/removeEventListener\("keydown"/g) ?? []).length).toBeGreaterThanOrEqual(3);
+    expect(pageSource).toContain("delta / 16");
+  });
+});
