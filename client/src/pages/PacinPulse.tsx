@@ -1,142 +1,80 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, Lock, Volume2, VolumeX } from "lucide-react";
+import { ArrowLeft, Lock, Pause, Play, RotateCcw, Volume2, VolumeX } from "lucide-react";
 import { useLocation } from "wouter";
 import { PACINPULSE_LOGO } from "@/const";
 import { useSound } from "@/contexts/SoundContext";
 
 type FreqMode = "theta" | "alpha" | "beta";
 type Tier = "free" | "silver" | "gold";
-
-type FrequencyConfig = {
-  id: FreqMode;
-  name: string;
-  hz: number;
-  label: string;
-  color: string;
-  description: string;
-  animation: string;
-};
+export type PulseSignature = { id: string; name: string; tagline: string; icon: string; duration: number; breath: string; impact: string; tier: Tier; theme: string };
+type FrequencyConfig = { id: FreqMode; name: string; hz: number; label: string; color: string; description: string; animation: string };
 
 export const PACIN_PULSE_FREQUENCIES: Record<FreqMode, FrequencyConfig> = {
   theta: { id: "theta", name: "THETA", hz: 6, label: "Deep calm range", color: "text-indigo-300", description: "A slower resonance setting for quiet, low-stimulation sessions.", animation: "4s" },
   alpha: { id: "alpha", name: "ALPHA", hz: 10, label: "Mindful range", color: "text-emerald-300", description: "A balanced resonance setting for a calm, attentive pause.", animation: "2s" },
   beta: { id: "beta", name: "BETA", hz: 15, label: "Alert range", color: "text-rose-300", description: "A quicker resonance setting for an alert, deliberate reset.", animation: "1s" },
 };
+export const SIGNATURE_PULSES: PulseSignature[] = [
+  { id: "pulse_ground", name: "GROUND", tagline: "Return to Base // Operator reset", icon: "🟤", duration: 420, breath: "Box: 4-4-4-4", impact: "Cuts mental carry-over from last client. Brings operator back to neutral.", tier: "gold", theme: "text-amber-700" },
+  { id: "pulse_arrow", name: "ARROW", tagline: "Operator Focus // Pre-shoot lock-in", icon: "↗️", duration: 180, breath: "2-1-4 sharp inhale", impact: "Locked-in without jitter. Sharp framing, client direction, gear check.", tier: "gold", theme: "text-amber-400" },
+  { id: "pulse_unwind", name: "UNWIND", tagline: "Post-Shift Drop // End of day off-switch", icon: "🌙", duration: 900, breath: "4-7-8 long exhale", impact: "Disconnect after long mileage/hours day. Prevents taking work home.", tier: "gold", theme: "text-indigo-300" },
+  { id: "pulse_clear", name: "CLEAR", tagline: "Field Clarity // Decision clean-up", icon: "💎", duration: 300, breath: "Free — no guide, just listen", impact: "For noisy venues. Clears decision fatigue without sedating.", tier: "silver", theme: "text-slate-200" },
+];
+export const PacinPulseSignatures = SIGNATURE_PULSES;
+export const PACIN_PULSE_CONFIG = { id: "pacinPulse", name: "PacinPulse", sector: "Life & Wellness", description: "A visual and audio resonance pause with selectable carrier modulation.", icon: PACINPULSE_LOGO, tier: { free: ["alpha", "beta", "theta", "pulse_clear"], silver: ["pulse_clear"], gold: ["pulse_ground", "pulse_arrow", "pulse_unwind"] }, pairsWith: ["pacinFlow"] } as const;
+export function pacinPulseCanAccess(_mode: FreqMode, _tier: Tier) { return true; }
+export function formatPulseTime(seconds: number) { return `${Math.floor(seconds / 60)}:${String(Math.max(0, seconds % 60)).padStart(2, "0")}`; }
 
-export const PACIN_PULSE_CONFIG = {
-  id: "pacinPulse",
-  name: "PacinPulse",
-  sector: "Life & Wellness",
-  description: "A visual and audio resonance pause with selectable carrier modulation.",
-  icon: PACINPULSE_LOGO,
-  tier: { free: ["alpha", "beta", "theta"], silver: ["custom-carrier"], gold: ["custom-carrier"] },
-  pairsWith: ["pacinFlow"],
-} as const;
+function createAudioContext() { const AudioContextCtor = window.AudioContext ?? (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext; return AudioContextCtor ? new AudioContextCtor() : null; }
+function createNoiseBuffer(ctx: AudioContext) { const buffer = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate); const output = buffer.getChannelData(0); for (let i = 0; i < output.length; i += 1) output[i] = Math.random() * 2 - 1; return buffer; }
 
-export function pacinPulseCanAccess(_mode: FreqMode, _tier: Tier) {
-  return true;
-}
+type TrackLog = { id: string; date: string; bookingsClient: string; clientName: string; sessionType: string; status: string; mileage: number; travelTime: number; workHours: number; breakHours: number; notes: string; drawingDataUri?: string | null };
+function logPulseSession(pulse: PulseSignature, seconds: number) { try { const stored = localStorage.getItem("pacintrack_data"); const logs: TrackLog[] = stored ? JSON.parse(stored) : []; const durationMinutes = Math.round(seconds / 60); const log: TrackLog = { id: `log_pulse_${Date.now()}`, date: new Date().toISOString().slice(0, 10), bookingsClient: "WELLNESS PROTOCOL", clientName: "Operator (Self)", sessionType: `PacinPulse — ${pulse.name}`, status: "Completed", mileage: 0, travelTime: 0, workHours: 0, breakHours: durationMinutes / 60, notes: `Wellness Minutes: ${durationMinutes}m.\nImpact: ${pulse.impact}` }; localStorage.setItem("pacintrack_data", JSON.stringify([...logs, log])); } catch { /* Local storage may be unavailable; the session still completes. */ } }
 
-function supportsAudio() {
-  return typeof window !== "undefined" && ("AudioContext" in window || "webkitAudioContext" in (window as Window & { webkitAudioContext?: unknown }));
-}
-
-function createAudioContext() {
-  const AudioContextCtor = window.AudioContext ?? (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-  return AudioContextCtor ? new AudioContextCtor() : null;
-}
-
-export default function PacinPulse(_props: unknown) {
-  const userTier: Tier = "free";
+export default function PacinPulse() {
   const [, navigate] = useLocation();
   const { soundEnabled } = useSound();
   const [activeMode, setActiveMode] = useState<FreqMode>("alpha");
+  const [activePulse, setActivePulse] = useState<PulseSignature | null>(null);
+  const [view, setView] = useState<"dashboard" | "active">("dashboard");
   const [isPlaying, setIsPlaying] = useState(false);
+  const [timeLeft, setTimeLeft] = useState(0);
   const [audioNotice, setAudioNotice] = useState("");
+  const [savedPin, setSavedPin] = useState<string | null>(() => localStorage.getItem("pacintrack_pin"));
+  const [pin, setPin] = useState("");
+  const [locked, setLocked] = useState(() => Boolean(localStorage.getItem("pacintrack_pin")));
   const ctxRef = useRef<AudioContext | null>(null);
-  const carrierRef = useRef<OscillatorNode | null>(null);
-  const lfoRef = useRef<OscillatorNode | null>(null);
-  const masterGainRef = useRef<GainNode | null>(null);
-  const ampGainRef = useRef<GainNode | null>(null);
-  const fadeTimerRef = useRef<number | null>(null);
-
+  const nodesRef = useRef<AudioNode[]>([]);
+  const timersRef = useRef<number[]>([]);
+  const sessionTokenRef = useRef(0);
+  const startedAtRef = useRef(0);
   const config = PACIN_PULSE_FREQUENCIES[activeMode];
-  const canAccess = (mode: FreqMode) => pacinPulseCanAccess(mode, userTier);
-  const audioState = useMemo(() => supportsAudio(), []);
+  const audioSupported = useMemo(() => typeof window !== "undefined" && Boolean(window.AudioContext || (window as Window & { webkitAudioContext?: unknown }).webkitAudioContext), []);
 
-  useEffect(() => {
-    if (!isPlaying || !soundEnabled) {
-      const ctx = ctxRef.current;
-      const master = masterGainRef.current;
-      if (ctx && master && ctx.state !== "closed") {
-        master.gain.cancelScheduledValues(ctx.currentTime);
-        master.gain.setTargetAtTime(0, ctx.currentTime, 0.35);
-        if (fadeTimerRef.current) window.clearTimeout(fadeTimerRef.current);
-        fadeTimerRef.current = window.setTimeout(() => { if (ctx.state === "running") void ctx.suspend(); }, 500);
-      }
-      if (isPlaying && !soundEnabled) setAudioNotice("Sound is off globally; the visual resonance remains active.");
-      return;
-    }
-
-    if (!audioState) {
-      setAudioNotice("This browser does not expose Web Audio; visual resonance remains available.");
-      return;
-    }
-
-    if (!ctxRef.current || ctxRef.current.state === "closed") {
-      const ctx = createAudioContext();
-      if (!ctx) return;
-      const master = ctx.createGain();
-      const amp = ctx.createGain();
-      const carrier = ctx.createOscillator();
-      const lfo = ctx.createOscillator();
-      const lfoDepth = ctx.createGain();
-      master.gain.value = 0;
-      amp.gain.value = 0.55;
-      carrier.type = "sine";
-      carrier.frequency.value = 432;
-      lfo.type = "sine";
-      lfoDepth.gain.value = 0.42;
-      carrier.connect(amp).connect(master).connect(ctx.destination);
-      lfo.connect(lfoDepth).connect(amp.gain);
-      carrier.start();
-      lfo.start();
-      ctxRef.current = ctx;
-      carrierRef.current = carrier;
-      lfoRef.current = lfo;
-      masterGainRef.current = master;
-      ampGainRef.current = amp;
-    }
-
-    const ctx = ctxRef.current;
-    const lfo = lfoRef.current;
-    const master = masterGainRef.current;
-    if (ctx && lfo && master) {
-      void ctx.resume();
-      lfo.frequency.setTargetAtTime(config.hz, ctx.currentTime, 0.08);
-      master.gain.setTargetAtTime(0.22, ctx.currentTime, 0.35);
-      setAudioNotice("");
-    }
-  }, [activeMode, audioState, isPlaying, soundEnabled, config.hz]);
-
-  useEffect(() => () => {
-    if (fadeTimerRef.current) window.clearTimeout(fadeTimerRef.current);
-    const ctx = ctxRef.current;
-    if (ctx && ctx.state !== "closed") void ctx.close();
-    carrierRef.current = null;
-    lfoRef.current = null;
-    masterGainRef.current = null;
-    ampGainRef.current = null;
-  }, []);
-
-  const chooseMode = (mode: FreqMode) => {
-    if (canAccess(mode)) {
-      setActiveMode(mode);
-      setAudioNotice("");
-    } else {
-      setAudioNotice("Theta is unlocked for this PacinPulse release.");
-    }
+  const stopAudio = () => { sessionTokenRef.current += 1; timersRef.current.forEach((timer) => window.clearTimeout(timer)); timersRef.current = []; nodesRef.current.forEach((node) => { try { if ("stop" in node && typeof node.stop === "function") node.stop(); } catch { /* already stopped */ } try { node.disconnect(); } catch { /* already disconnected */ } }); nodesRef.current = []; };
+  const startAudio = (pulse: PulseSignature) => {
+    if (!soundEnabled) { setAudioNotice("Sound is off globally; the visual protocol remains active."); return; }
+    if (!audioSupported) { setAudioNotice("This browser does not expose Web Audio; visual protocol remains available."); return; }
+    stopAudio(); const ctx = ctxRef.current ?? createAudioContext(); if (!ctx) return; ctxRef.current = ctx; void ctx.resume();
+    const master = ctx.createGain(); master.gain.value = 0.22; master.connect(ctx.destination); nodesRef.current.push(master); const now = ctx.currentTime;
+    if (pulse.id === "pulse_ground") { const osc = ctx.createOscillator(); const lfo = ctx.createOscillator(); const depth = ctx.createGain(); const filter = ctx.createBiquadFilter(); osc.type = "sine"; osc.frequency.value = 40; lfo.frequency.value = 7.83; depth.gain.value = 20; filter.type = "lowpass"; filter.frequency.value = 120; lfo.connect(depth).connect(osc.frequency); osc.connect(filter).connect(master); osc.start(); lfo.start(); nodesRef.current.push(osc, lfo, depth, filter); scheduleBurst(ctx, filter, master, sessionTokenRef.current); }
+    else if (pulse.id === "pulse_arrow") { const left = ctx.createOscillator(); const right = ctx.createOscillator(); const lp = ctx.createStereoPanner(); const rp = ctx.createStereoPanner(); left.frequency.value = 40; right.frequency.value = 45; lp.pan.value = -1; rp.pan.value = 1; left.connect(lp).connect(master); right.connect(rp).connect(master); left.start(); right.start(); nodesRef.current.push(left, right, lp, rp); }
+    else if (pulse.id === "pulse_unwind") { const drone = ctx.createOscillator(); const lfo = ctx.createOscillator(); const amp = ctx.createGain(); const noise = ctx.createBufferSource(); const filter = ctx.createBiquadFilter(); const noiseGain = ctx.createGain(); drone.frequency.value = 174; lfo.frequency.value = 0.5; amp.gain.value = 0.3; noise.buffer = createNoiseBuffer(ctx); noise.loop = true; filter.type = "bandpass"; filter.frequency.value = 225; filter.Q.value = 1; noiseGain.gain.value = 0.08; lfo.connect(amp.gain); drone.connect(amp).connect(master); noise.connect(filter).connect(noiseGain).connect(master); drone.start(); lfo.start(); noise.start(); nodesRef.current.push(drone, lfo, amp, noise, filter, noiseGain); }
+    else { const carrier = ctx.createOscillator(); const bridge = ctx.createOscillator(); carrier.frequency.value = 285; bridge.frequency.value = 290; carrier.type = "sine"; bridge.type = "sine"; const gain = ctx.createGain(); gain.gain.value = 0.08; carrier.connect(gain).connect(master); bridge.connect(gain); carrier.start(); bridge.start(); nodesRef.current.push(carrier, bridge, gain); scheduleBell(ctx, master, sessionTokenRef.current); }
+    if (pulse.id !== "pulse_clear") { const mod = ctx.createOscillator(); const modDepth = ctx.createGain(); mod.frequency.value = config.hz; modDepth.gain.value = 0.03; mod.connect(modDepth).connect(master.gain); mod.start(now); nodesRef.current.push(mod, modDepth); } setAudioNotice("");
   };
+  const scheduleBurst = (ctx: AudioContext, filter: BiquadFilterNode, master: GainNode, token: number) => { const timer = window.setTimeout(() => { if (sessionTokenRef.current !== token) return; const burst = ctx.createOscillator(); const gain = ctx.createGain(); burst.type = "triangle"; burst.frequency.value = 40; gain.gain.setValueAtTime(0.001, ctx.currentTime); gain.gain.linearRampToValueAtTime(0.18, ctx.currentTime + 0.1); gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.8); burst.connect(gain).connect(filter).connect(master); burst.start(); burst.stop(ctx.currentTime + 1); scheduleBurst(ctx, filter, master, token); }, 4000); timersRef.current.push(timer); };
+  const scheduleBell = (ctx: AudioContext, master: GainNode, token: number) => { const bell = ctx.createOscillator(); const harmonic = ctx.createOscillator(); const gain = ctx.createGain(); bell.frequency.value = 285; harmonic.frequency.value = 598.5; gain.gain.setValueAtTime(0.001, ctx.currentTime); gain.gain.linearRampToValueAtTime(0.14, ctx.currentTime + 0.05); gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 4); bell.connect(gain); harmonic.connect(gain); gain.connect(master); bell.start(); harmonic.start(); bell.stop(ctx.currentTime + 4.5); harmonic.stop(ctx.currentTime + 4.5); const timer = window.setTimeout(() => { if (sessionTokenRef.current === token) scheduleBell(ctx, master, token); }, 6000 + Math.random() * 4000); timersRef.current.push(timer); };
 
-  return <main className="min-h-screen bg-slate-950 px-3 py-6 text-white sm:px-5"><div className="mx-auto w-full max-w-3xl"><button type="button" onClick={() => navigate("/")} className="mb-4 inline-flex items-center gap-2 rounded-full border border-orange-400/60 px-4 py-2 text-sm text-orange-200"><ArrowLeft size={15} /> Hub</button><section className="overflow-hidden rounded-[26px] border-2 border-orange-400 bg-slate-950 p-4 shadow-[0_20px_80px_rgba(245,158,11,0.14)] sm:p-7"><header className="mb-6 flex items-center gap-3"><img src={PACINPULSE_LOGO} alt="PacinPulse" className="h-14 w-14 rounded-2xl object-cover" /><div><h1 className="text-xl font-black text-orange-400">PacinPulse</h1><p className="text-[10px] uppercase tracking-[0.22em] text-slate-400">Cognitive resonance · wellness pause</p></div><div className="ml-auto flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-2 text-[10px] uppercase text-slate-300">{soundEnabled ? <Volume2 size={13} /> : <VolumeX size={13} />} {soundEnabled ? "Sound on" : "Sound off"}</div></header><div className="relative mb-6 flex h-64 items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-black/40"><div className="absolute h-44 w-44 rounded-full border-2 border-orange-400/20" style={{ animation: isPlaying ? `pulse ${config.animation} ease-in-out infinite` : "none" }} /><div className="absolute h-32 w-32 rounded-full border-4 border-orange-400/50" style={{ animation: isPlaying ? `pulse ${config.animation} ease-in-out infinite` : "none", animationDelay: "0.2s" }} /><div className={`relative z-10 flex h-20 w-20 items-center justify-center rounded-full bg-orange-400 text-3xl shadow-[0_0_35px_rgba(245,158,11,0.55)] transition-transform duration-700 ${isPlaying ? "scale-110" : "scale-100"}`}>👻</div><div className="absolute left-3 top-3 font-mono text-[10px] text-slate-400">CARRIER: 432 Hz<br />MODULATION: {config.hz}.0 Hz</div><div className="absolute bottom-3 text-xs font-bold tracking-[0.2em]"><span className={config.color}>{config.name} STATE</span></div></div><div className="mb-5 grid grid-cols-3 gap-2">{(Object.keys(PACIN_PULSE_FREQUENCIES) as FreqMode[]).map((mode) => { const item = PACIN_PULSE_FREQUENCIES[mode]; const locked = !canAccess(mode); return <button key={mode} type="button" onClick={() => chooseMode(mode)} className={`relative rounded-xl border py-3 transition ${activeMode === mode ? "border-orange-400 bg-white/10" : "border-white/10 bg-white/[0.02]"} ${locked ? "opacity-40" : ""}`}><span className="block text-sm font-black text-orange-300">{item.name}</span><span className="text-[10px] text-slate-400">{item.hz} Hz</span>{locked && <Lock size={12} className="absolute right-2 top-2" />}</button>; })}</div><div className="mb-5 min-h-12 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-center text-xs text-slate-300">{config.label}: {config.description}</div><button type="button" onClick={() => setIsPlaying((playing) => !playing)} className={`w-full rounded-full py-4 font-black uppercase tracking-[0.18em] transition active:scale-[0.98] ${isPlaying ? "border-2 border-orange-400 bg-transparent text-orange-300" : "bg-orange-400 text-slate-950 shadow-[0_0_20px_rgba(245,158,11,0.3)]"}`}>{isPlaying ? "Halt Resonance" : "Initiate Resonance"}</button><p className="mt-4 text-center text-[10px] text-slate-500">Audio is optional. Use a comfortable listening level and stop if the experience feels unpleasant.</p>{audioNotice && <p role="status" className="mt-3 rounded-lg border border-orange-400/30 bg-orange-950/20 px-3 py-2 text-center text-xs text-orange-200">{audioNotice}</p>}</section></div></main>;
+  useEffect(() => () => { stopAudio(); const ctx = ctxRef.current; if (ctx && ctx.state !== "closed") void ctx.close(); }, []);
+  useEffect(() => { if (!isPlaying || !activePulse) return; const timer = window.setInterval(() => { const remaining = Math.max(0, Math.ceil((startedAtRef.current + activePulse.duration * 1000 - Date.now()) / 1000)); setTimeLeft(remaining); if (remaining === 0) { setIsPlaying(false); stopAudio(); logPulseSession(activePulse, activePulse.duration); setAudioNotice(`${activePulse.name} completed and logged to PacinTrack.`); setView("dashboard"); setActivePulse(null); } }, 250); return () => window.clearInterval(timer); }, [isPlaying, activePulse]);
+  useEffect(() => { if (isPlaying && activePulse && soundEnabled) startAudio(activePulse); else if (!soundEnabled) stopAudio(); }, [soundEnabled]);
+
+  const chooseMode = (mode: FreqMode) => setActiveMode(mode);
+  const startPulse = (pulse: PulseSignature) => { setActivePulse(pulse); setTimeLeft(pulse.duration); startedAtRef.current = Date.now(); setView("active"); setIsPlaying(true); startAudio(pulse); };
+  const togglePlay = () => { if (!activePulse) return; if (isPlaying) { setIsPlaying(false); stopAudio(); } else { startedAtRef.current = Date.now() - (activePulse.duration - timeLeft) * 1000; setIsPlaying(true); startAudio(activePulse); } };
+  const abort = () => { stopAudio(); setIsPlaying(false); setActivePulse(null); setTimeLeft(0); setView("dashboard"); };
+  const unlock = () => { if (pin === savedPin) { setLocked(false); setPin(""); } else setAudioNotice("ERR: INVALID PIN"); };
+  if (locked) return <main className="min-h-screen bg-slate-950 px-3 py-6 text-white"><section className="mx-auto flex min-h-[650px] w-full max-w-md flex-col items-center justify-center rounded-[26px] border-2 border-orange-400 bg-slate-950 p-6 text-center"><img src={PACINPULSE_LOGO} alt="PacinPulse" className="mb-5 h-24 w-24 rounded-2xl object-cover" /><Lock className="mb-3 text-orange-400" /><h1 className="text-2xl font-black text-orange-400">PACINPULSE SECURED</h1><p className="mb-7 mt-2 max-w-xs text-xs text-slate-400">Enter the shared PacinTrack database PIN to access wellness protocols.</p><input autoFocus type="password" value={pin} onChange={(event) => setPin(event.target.value)} onKeyDown={(event) => event.key === "Enter" && unlock()} placeholder="PIN" className="mb-4 w-full max-w-xs rounded-xl border border-white/20 bg-black/50 px-6 py-4 text-center text-2xl tracking-[.5em] text-orange-300 outline-none" /><button type="button" onClick={unlock} className="w-full max-w-xs rounded-xl bg-orange-400 py-4 font-black uppercase text-slate-950">Access</button>{audioNotice && <p className="mt-4 text-xs text-orange-200">{audioNotice}</p>}</section></main>;
+  return <main className="min-h-screen bg-slate-950 px-3 py-6 text-white sm:px-5"><div className="mx-auto w-full max-w-3xl"><button type="button" onClick={() => navigate("/")} className="mb-4 inline-flex items-center gap-2 rounded-full border border-orange-400/60 px-4 py-2 text-sm text-orange-200"><ArrowLeft size={15} /> Hub</button><section className="overflow-hidden rounded-[26px] border-2 border-orange-400 bg-slate-950 p-4 shadow-[0_20px_80px_rgba(245,158,11,.14)] sm:p-7"><header className="mb-6 flex items-center gap-3"><img src={PACINPULSE_LOGO} alt="PacinPulse" className="h-14 w-14 rounded-2xl object-cover" /><div><h1 className="text-xl font-black text-orange-400">PacinPulse</h1><p className="text-[10px] uppercase tracking-[.22em] text-slate-400">Signature frequencies · operator wellness</p></div><div className="ml-auto flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-2 text-[10px] uppercase text-slate-300">{soundEnabled ? <Volume2 size={13} /> : <VolumeX size={13} />} {soundEnabled ? "Sound on" : "Sound off"}</div></header>{view === "dashboard" ? <><div className="mb-5 rounded-xl border border-white/10 bg-black/40 p-4"><h2 className="text-xs font-bold uppercase tracking-widest text-white/70">Signature Protocols</h2><p className="mt-1 text-[10px] leading-relaxed text-white/40">Four offline WebAudio generators mapped to field reset, focus, recovery, and clarity. Completed sessions write to PacinTrack locally.</p></div><div className="mb-5 grid grid-cols-3 gap-2">{(Object.keys(PACIN_PULSE_FREQUENCIES) as FreqMode[]).map((mode) => <button type="button" key={mode} onClick={() => chooseMode(mode)} className={`rounded-xl border py-3 ${activeMode === mode ? "border-orange-400 bg-white/10" : "border-white/10 bg-white/[.02]"}`}><span className="block text-sm font-black text-orange-300">{PACIN_PULSE_FREQUENCIES[mode].name}</span><span className="text-[10px] text-slate-400">{PACIN_PULSE_FREQUENCIES[mode].hz} Hz</span></button>)}</div><div className="grid gap-3">{SIGNATURE_PULSES.map((pulse) => <button type="button" key={pulse.id} onClick={() => startPulse(pulse)} className="group relative w-full rounded-xl border border-white/10 bg-black/30 p-4 text-left transition hover:border-orange-400/60"><span className="absolute right-2 top-2 rounded bg-white/5 px-2 py-1 text-[9px] font-bold uppercase tracking-widest text-white/40">{pulse.tier} tier</span><div className="mb-2 flex items-center gap-4"><span className="text-2xl">{pulse.icon}</span><span><b className={`block text-lg ${pulse.theme}`}>{pulse.name}</b><small className="text-[10px] uppercase tracking-widest text-white/60">{pulse.tagline}</small></span></div><p className="border-t border-white/5 pt-2 text-xs leading-relaxed text-white/50">{pulse.impact}</p><div className="mt-3 flex justify-between text-[10px] font-mono text-white/40"><span>{Math.floor(pulse.duration / 60)} MIN DURATION</span><span className="text-orange-400">INITIATE →</span></div></button>)}</div></> : activePulse && <div className="flex flex-col items-center p-3 text-center"><div className="relative mb-5 flex h-28 w-28 items-center justify-center rounded-full border border-white/10 text-5xl"><div className={`absolute inset-0 rounded-full border-2 border-t-transparent border-b-orange-400 ${isPlaying ? "animate-spin" : ""}`} style={{ animationDuration: "3s" }} />{activePulse.icon}</div><h2 className={`text-3xl font-black ${activePulse.theme}`}>{activePulse.name}</h2><p className="mb-7 text-xs uppercase tracking-widest text-white/50">{activePulse.tagline}</p><div className="mb-7 font-mono text-6xl font-black tracking-tighter">{formatPulseTime(timeLeft)}</div><div className="mb-7 w-full rounded-xl border border-white/10 bg-black/50 p-4"><div className="mb-1 text-[10px] font-bold uppercase tracking-widest text-orange-400">Breath Protocol</div><div className="text-sm text-white/80">{activePulse.breath}</div></div><div className="flex w-full gap-3"><button type="button" onClick={abort} className="flex-1 rounded-xl border border-white/20 bg-white/10 py-4 text-xs font-bold uppercase"><RotateCcw size={14} className="mx-auto mb-1" /> Abort</button><button type="button" onClick={togglePlay} className={`flex-[2] rounded-xl py-4 text-sm font-black uppercase tracking-widest ${isPlaying ? "bg-red-500" : "bg-orange-400 text-slate-950"}`}>{isPlaying ? <><Pause size={15} className="mr-1 inline" /> Pause Engine</> : <><Play size={15} className="mr-1 inline" /> Engage Protocol</>}</button></div></div>}{audioNotice && <p role="status" className="mt-4 rounded-lg border border-orange-400/30 bg-orange-950/20 px-3 py-2 text-center text-xs text-orange-200">{audioNotice}</p>}<p className="mt-4 text-center text-[10px] text-slate-500">Audio is optional. Use a comfortable listening level and stop if the experience feels unpleasant.</p></section></div></main>;
 }

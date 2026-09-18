@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PACIN_PULSE_CONFIG, PACIN_PULSE_FREQUENCIES, pacinPulseCanAccess } from "../client/src/pages/PacinPulse";
+import { PACIN_PULSE_CONFIG, PACIN_PULSE_FREQUENCIES, SIGNATURE_PULSES, formatPulseTime, pacinPulseCanAccess } from "../client/src/pages/PacinPulse";
 import { readFileSync } from "node:fs";
 
 const hubSource = readFileSync(new URL("../client/src/pages/PacinGameHub.tsx", import.meta.url), "utf8");
@@ -21,6 +21,12 @@ describe("PacinPulse frequency contract", () => {
     expect(pacinPulseCanAccess("theta", "silver")).toBe(true);
     expect(pacinPulseCanAccess("theta", "gold")).toBe(true);
   });
+
+  it("defines the four supplied signature protocols and stable timer formatting", () => {
+    expect(SIGNATURE_PULSES.map((pulse) => pulse.name)).toEqual(["GROUND", "ARROW", "UNWIND", "CLEAR"]);
+    expect(SIGNATURE_PULSES.map((pulse) => pulse.duration)).toEqual([420, 180, 900, 300]);
+    expect(formatPulseTime(185)).toBe("3:05");
+  });
 });
 
 describe("PacinPulse split integration", () => {
@@ -30,5 +36,14 @@ describe("PacinPulse split integration", () => {
     expect(hubSource).toContain('route: "/patch"');
     expect(hubSource).toContain('route: "/pulse"');
     expect(hubSource).toContain("PACINPULSE_LOGO");
+  });
+
+  it("integrates the shared PIN and PacinTrack wellness log contract", () => {
+    const pageSource = readFileSync(new URL("../client/src/pages/PacinPulse.tsx", import.meta.url), "utf8");
+    expect(pageSource).toContain("pacintrack_pin");
+    expect(pageSource).toContain("pacintrack_data");
+    expect(pageSource).toContain("PacinPulse — ${pulse.name}");
+    expect(pageSource).toContain("WebAudio generators");
+    expect(pageSource).toContain("Sound is off globally");
   });
 });
