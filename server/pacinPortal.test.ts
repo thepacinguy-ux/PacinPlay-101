@@ -17,9 +17,9 @@ describe("PacinPortal arcade module", () => {
   });
 
   it("provides all three supplied simulation views and local PIN protection", () => {
-    expect(pageSource).toContain("PacinInvaders");
+    expect(pageSource).toContain("PacinVaders");
     expect(pageSource).toContain("PacinPrince");
-    expect(pageSource).toContain("PacinPacCar");
+    expect(pageSource).toContain("PacinCar");
     expect(pageSource).toContain("pacinportal_pin");
     expect(pageSource).toContain("pacinportal_last_score");
     expect(pageSource).toContain("onPointerDown");
@@ -36,5 +36,7 @@ describe("PacinPortal arcade module", () => {
     expect(pageSource).toContain("VirtualJoystick");
     expect(pageSource).toContain("visibilitychange");
     expect(pageSource).toContain("contextRef");
+    expect(pageSource).toContain("canWin");
+    expect(pageSource).toContain("biomes");
   });
 });
