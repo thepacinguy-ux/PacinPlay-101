@@ -13,6 +13,33 @@ const AI_PROFILES = [
   { id: "minimymy", name: "Mini MyMy", detail: "Lethal, relentless", speed: 0.94 },
 ] as const;
 type AiId = (typeof AI_PROFILES)[number]["id"];
+const VirtualInput: Record<string, boolean> = {};
+
+function ArcadeController({ mode, onAction }: { mode: PacinDropMode; onAction: (action: "left" | "right" | "rotate" | "drop" | "shoot") => void }) {
+  const [open, setOpen] = useState(false);
+  const holdRef = useRef<number | null>(null);
+  const stop = useCallback((code?: string) => {
+    if (code) VirtualInput[code] = false;
+    if (holdRef.current !== null) window.clearInterval(holdRef.current);
+    holdRef.current = null;
+  }, []);
+  useEffect(() => () => stop(), [stop]);
+  const hold = (code: "ArrowLeft" | "ArrowRight" | "ArrowDown") => {
+    VirtualInput[code] = true;
+    onAction(code === "ArrowLeft" ? "left" : code === "ArrowRight" ? "right" : "drop");
+    stop(code);
+    VirtualInput[code] = true;
+    holdRef.current = window.setInterval(() => onAction(code === "ArrowLeft" ? "left" : code === "ArrowRight" ? "right" : "drop"), 72);
+  };
+  const action = (code: "ArrowUp" | "Space") => {
+    window.dispatchEvent(new CustomEvent("pacin-drop-virtual-keydown", { detail: { code } }));
+  };
+  const button = "rounded-lg border border-white/20 bg-white/10 px-3 py-3 text-sm font-black text-white active:bg-orange-400 active:text-slate-950 touch-manipulation";
+  return <div className="drop-arcade-controller">
+    {open && <div className="drop-arcade-panel"><div className="drop-arcade-dpad"><span /><button className={button} onPointerDown={() => action("ArrowUp")}>▲</button><span /><button className={button} onPointerDown={() => hold("ArrowLeft")}>◀</button><span className="text-[9px] text-white/40">DIR</span><button className={button} onPointerDown={() => hold("ArrowRight")}>▶</button><span /><button className={button} onPointerDown={() => hold("ArrowDown")}>▼</button><span /></div><button className="drop-arcade-act" onPointerDown={() => action(mode === "pacipop" ? "Space" : "ArrowUp")}>{mode === "pacipop" ? "POP" : "ACT"}</button></div>}
+    <button type="button" aria-label={open ? "Collapse arcade controller" : "Expand arcade controller"} className="drop-arcade-toggle" onClick={() => { stop(); setOpen((value) => !value); }}>{open ? "×" : "+"}</button>
+  </div>;
+}
 
 function playTone(enabled: boolean, frequency: number, duration: number, audioContextRef: { current: AudioContext | null }) {
   if (!enabled || typeof window === "undefined") return;
@@ -158,8 +185,14 @@ export default function PacinDrop() {
       if (event.key === "ArrowUp") handleAction("rotate");
       if (event.key === "ArrowDown" || event.key === " ") handleAction(mode === "pacipop" ? "shoot" : "drop");
     };
+    const onVirtualKeyDown = (event: Event) => {
+      const code = (event as CustomEvent<{ code?: string }>).detail?.code;
+      if (code === "ArrowUp") handleAction("rotate");
+      if (code === "Space") handleAction(mode === "pacipop" ? "shoot" : "drop");
+    };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    window.addEventListener("pacin-drop-virtual-keydown", onVirtualKeyDown);
+    return () => { window.removeEventListener("keydown", onKeyDown); window.removeEventListener("pacin-drop-virtual-keydown", onVirtualKeyDown); };
   }, [handleAction, mode]);
 
   useEffect(() => {
@@ -284,7 +317,7 @@ export default function PacinDrop() {
       <section className="drop-intro"><div className="drop-eyebrow"><Sparkles size={14} /> DROP · STACK · POP</div><h1>Own the <strong>fall.</strong></h1><p>Two arcade protocols. One operator. Choose PacinStack for tactical blocks or PacinPop for precision bubble clears.</p></section>
       <section className="drop-scoreboard"><div><span>{operatorName || "Operator 1"}</span><b>{operatorWins}</b></div><div className="drop-vs">VS</div><div><b>{aiWins}</b><span>{selectedAI.name}</span></div></section>
       <section className="drop-mode-panel"><div className="drop-mode-tabs" role="tablist" aria-label="PacinDrop mode"><button type="button" className={mode === "pacistack" ? "is-selected" : ""} onClick={() => selectMode("pacistack")}>PacinStack</button><button type="button" className={mode === "pacipop" ? "is-selected" : ""} onClick={() => selectMode("pacipop")}>PacinPop</button></div><p>{mode === "pacistack" ? "Tetris-style drop protocol: move, rotate, and hard-drop blocks to clear lines." : "Bubble shooter protocol: aim by column and clear clusters of three or more matching bubbles."}</p></section>
-      <section className="drop-game-layout"><div className="drop-ai-panel"><img src={mode === "pacistack" ? PACINSTACK_LOGO : PACINPOP_LOGO} alt={mode === "pacistack" ? "PacinStack" : "PacinPop"} /><strong>{selectedAI.name}</strong><small>{selectedAI.detail}</small><div className="drop-ai-meter"><span style={{ width: `${Math.round(selectedAI.speed * 100)}%` }} /></div><span className="drop-ai-score">AI SIGNAL {score.ai}</span></div><div className="drop-canvas-wrap"><div className="drop-canvas-label"><span>{mode === "pacistack" ? "TACTICAL STACK FIELD" : "PRECISION POP FIELD"}</span><small>{running ? "LIVE" : "READY"}</small></div><canvas ref={canvasRef} className={`drop-canvas ${mode === "pacistack" ? "is-stack" : "is-pop"}`} onPointerDown={pointerAction} aria-label={mode === "pacistack" ? "PacinStack playfield" : "PacinPop playfield"} /></div></section>
+      <section className="drop-game-layout"><div className="drop-ai-panel"><img src={mode === "pacistack" ? PACINSTACK_LOGO : PACINPOP_LOGO} alt={mode === "pacistack" ? "PacinStack" : "PacinPop"} /><strong>{selectedAI.name}</strong><small>{selectedAI.detail}</small><div className="drop-ai-meter"><span style={{ width: `${Math.round(selectedAI.speed * 100)}%` }} /></div><span className="drop-ai-score">AI SIGNAL {score.ai}</span></div><div className="drop-canvas-wrap"><div className="drop-canvas-label"><span>{mode === "pacistack" ? "TACTICAL STACK FIELD" : "PRECISION POP FIELD"}</span><small>{running ? "LIVE" : "READY"}</small></div><canvas ref={canvasRef} className={`drop-canvas ${mode === "pacistack" ? "is-stack" : "is-pop"}`} onPointerDown={pointerAction} aria-label={mode === "pacistack" ? "PacinStack playfield" : "PacinPop playfield"} /><ArcadeController mode={mode} onAction={handleAction} /></div></section>
       <div className="drop-controls">{mode === "pacistack" ? <><button type="button" onPointerDown={(event) => { event.preventDefault(); startHold("left"); }} onPointerUp={stopHold} onPointerCancel={stopHold} onPointerLeave={stopHold}><ChevronLeft /> LEFT</button><button type="button" onClick={() => handleAction("rotate")}><RotateCcw /> ROTATE</button><button type="button" onPointerDown={(event) => { event.preventDefault(); startHold("right"); }} onPointerUp={stopHold} onPointerCancel={stopHold} onPointerLeave={stopHold}><ChevronRight /> RIGHT</button><button type="button" onClick={() => handleAction("drop")}><ChevronDown /> DROP</button></> : <><button type="button" onPointerDown={(event) => { event.preventDefault(); startHold("left"); }} onPointerUp={stopHold} onPointerCancel={stopHold} onPointerLeave={stopHold}><ChevronLeft /> AIM</button><button type="button" onClick={() => handleAction("shoot")}><CircleDot /> POP</button><button type="button" onPointerDown={(event) => { event.preventDefault(); startHold("right"); }} onPointerUp={stopHold} onPointerCancel={stopHold} onPointerLeave={stopHold}><ChevronRight /> AIM</button></>}</div>
       <div className={running ? "drop-status" : "drop-status is-alert"}><Zap size={16} /> {status}</div>
       <div className="drop-footer-actions"><button type="button" onClick={() => { setSetupOpen(true); setRunning(false); }}><RotateCcw size={16} /> Setup</button><span>Keyboard: ← → move · ↑ rotate · ↓ / space action</span></div>

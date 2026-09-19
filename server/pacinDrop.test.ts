@@ -65,5 +65,9 @@ describe("PacinDrop engine", () => {
     expect(page).toContain("visibilitychange");
     expect(page).toContain("publishScore");
     expect(page).toContain("canvasMetricsRef");
+    expect(page).toContain("VirtualInput");
+    expect(page).toContain("drop-arcade-controller");
+    expect(page).toContain("pacin-drop-virtual-keydown");
+    expect(page).toContain("ResizeObserver");
   });
 });
