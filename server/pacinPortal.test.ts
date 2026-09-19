@@ -55,5 +55,9 @@ describe("PacinPortal arcade module", () => {
     expect(pageSource).toContain("musicTempo");
     expect(pageSource).toContain("setVolume");
     expect(pageSource).toContain("setTempo");
+    expect(pageSource).toContain("ButtonHTMLAttributes");
+    expect(pageSource).toContain("...props");
+    expect(pageSource).toContain("const scenery");
+    expect(pageSource).toContain("travel = (position");
   });
 });
