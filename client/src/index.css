@@ -2399,3 +2399,7 @@ body.theme-dark .pacinconquest-enterprise{background:#111827;color:#f8fafc}.them
 .drop-arcade-toggle:active,.drop-arcade-act:active,.drop-arcade-panel button:active{transform:scale(.96);}
 @media(max-width:520px){.drop-arcade-panel{gap:8px;padding:8px}.drop-arcade-dpad{grid-template-columns:repeat(3,32px);grid-template-rows:repeat(3,32px)}.drop-arcade-act{width:54px;height:54px}.drop-arcade-controller{right:10px;bottom:10px}}
 @media(prefers-reduced-motion:reduce){.drop-arcade-toggle,.drop-arcade-act,.drop-arcade-panel button{transition:none!important}}
+
+.pacin-pulse-marquee{display:inline-block;min-width:100%;animation:pacinPulseMarquee 20s linear infinite;}
+@keyframes pacinPulseMarquee{from{transform:translateX(100%)}to{transform:translateX(-100%)}}
+@media(prefers-reduced-motion:reduce){.pacin-pulse-marquee{animation:none;transform:none;text-align:center;}}

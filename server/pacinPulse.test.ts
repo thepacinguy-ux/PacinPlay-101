@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PACIN_PULSE_CONFIG, PACIN_PULSE_FREQUENCIES, SIGNATURE_PULSES, formatPulseTime, pacinPulseCanAccess } from "../client/src/pages/PacinPulse";
+import { PACIN_PULSE_CONFIG, PACIN_PULSE_FREQUENCIES, PACIN_PULSE_RESONANCE, SIGNATURE_PULSES, formatPulseTime, pacinPulseCanAccess } from "../client/src/pages/PacinPulse";
 import { readFileSync } from "node:fs";
 
 const hubSource = readFileSync(new URL("../client/src/pages/PacinGameHub.tsx", import.meta.url), "utf8");
@@ -12,6 +12,13 @@ describe("PacinPulse frequency contract", () => {
     expect(PACIN_PULSE_FREQUENCIES.beta.hz).toBe(18);
     expect(PACIN_PULSE_CONFIG.name).toBe("PacinPulse");
     expect(PACIN_PULSE_CONFIG.sector).toBe("Life & Wellness");
+    expect(PACIN_PULSE_RESONANCE.theta.carrier).toBe(216);
+    expect(PACIN_PULSE_RESONANCE.theta.wave).toBe("sine");
+    expect(PACIN_PULSE_RESONANCE.theta.filter).toBe("lowpass");
+    expect(PACIN_PULSE_RESONANCE.alpha.carrier).toBe(432);
+    expect(PACIN_PULSE_RESONANCE.alpha.wave).toBe("triangle");
+    expect(PACIN_PULSE_RESONANCE.beta.carrier).toBe(528);
+    expect(PACIN_PULSE_RESONANCE.beta.wave).toBe("sawtooth");
   });
 
   it("unlocks Theta for every supported tier while preserving Alpha and Beta", () => {
@@ -47,5 +54,8 @@ describe("PacinPulse split integration", () => {
     expect(pageSource).toContain("Sound is off globally");
     expect(pageSource).toContain("startFrequency");
     expect(pageSource).toContain("frequency_${mode}");
+    expect(pageSource).toContain("pacin-pulse-marquee");
+    expect(pageSource).toContain("breathPhase");
+    expect(pageSource).toContain("intensity");
   });
 });
