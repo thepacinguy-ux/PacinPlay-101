@@ -245,10 +245,11 @@ export default function PacinDrop() {
         }
       } else {
         const current = popRef.current;
-        // The Pop board owns the full canvas width: never cap bubbles at 32px,
-        // otherwise the live field occupies only half of the bordered play area.
-        const size = Math.min(width / 10, Math.max(18, (height - 112) / 14));
-        const boardLeft = Math.max(0, (width - size * 10) / 2);
+        // The bordered Pop field is ten columns wide. Width is authoritative;
+        // do not shrink bubbles based on the tall canvas or the grid appears
+        // stranded in the upper-left instead of spanning the play area.
+        const size = width / 10;
+        const boardLeft = 0;
         const boardTop = 24;
         if (current) {
           const state = runningRef.current ? tickPopProjectile(tickPopAim(tickPopParticles(current))) : current;
@@ -271,9 +272,10 @@ export default function PacinDrop() {
           const compassY = height - 58;
           const compassRadius = Math.min(34, width * 0.08);
           // Map column 0..9 to a true left-to-right 180° launcher arc.
-          // Centre is straight up; the arrow tip and projectile share this column.
+          // The drawn arrow points up before rotation, so the rotation itself
+          // runs from left (-90°) through up (0°) to right (+90°).
           const aimRatio = state.aimProgress / 9;
-          const compassAngle = -Math.PI + aimRatio * Math.PI;
+          const compassAngle = -Math.PI / 2 + aimRatio * Math.PI;
           const pulse = 1 + Math.sin(now / 180) * 0.08;
           context.save();
           context.translate(compassX, compassY);

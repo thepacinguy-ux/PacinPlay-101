@@ -78,16 +78,16 @@ describe("PacinDrop engine", () => {
     expect(page).toContain("setPointerCapture(event.pointerId)");
     expect(page).toContain("onPointerLeave={() => undefined}");
     expect(page).toContain("tickPopProjectile");
-    expect(page).toContain("const compassAngle = -Math.PI + aimRatio * Math.PI");
+    expect(page).toContain("const compassAngle = -Math.PI / 2 + aimRatio * Math.PI");
     expect(styles).toContain(".drop-canvas.is-pop { touch-action: none; }");
   });
 
   it("calibrates Pop across the complete field and maps the compass through 180 degrees", () => {
     const page = readFileSync(resolve(process.cwd(), "client/src/pages/PacinDrop.tsx"), "utf8");
     const styles = readFileSync(resolve(process.cwd(), "client/src/index.css"), "utf8");
-    expect(page).toContain("const compassAngle = -Math.PI + aimRatio * Math.PI");
-    expect(page).toContain("const size = Math.min(width / 10");
-    expect(page).toContain("const boardLeft = Math.max(0");
+    expect(page).toContain("const compassAngle = -Math.PI / 2 + aimRatio * Math.PI");
+    expect(page).toContain("const size = width / 10");
+    expect(page).toContain("const boardLeft = 0");
     expect(page).toContain("boardLeft + (state.projectile.x + 0.5) * size");
     expect(styles).toContain(".drop-canvas.is-pop {");
     expect(styles).toContain("aspect-ratio: 10 / 14;");
