@@ -65,10 +65,19 @@ describe("PacinPortal arcade module", () => {
   });
 
   it("uses a reachable staggered PacinPrince route instead of an impossible cross-map jump", () => {
-    expect(pageSource).toContain("{ x: 120, y: 270, w: 90, h: 10 }");
-    expect(pageSource).toContain("{ x: 30, y: 190, w: 105, h: 10 }");
-    expect(pageSource).toContain("{ x: 0, y: 110, w: 90, h: 10 }");
+    expect(pageSource).toContain('const side = level % 2 === 0 ? "right" : "left"');
+    expect(pageSource).toContain("{ x: 120, y: 270, w: 90 }");
+    expect(pageSource).toContain("{ x: 30, y: 190, w: 105 }");
+    expect(pageSource).toContain("{ x: 0, y: 110, w: 90 }");
     expect(pageSource).toContain("Fixed route: each ledge is within one jump");
     expect(pageSource).not.toContain("{ x: 230, y: 120, w: 70, h: 10 }");
+  });
+
+  it("provides a persistent 25-level PacinPrince progression", () => {
+    expect(pageSource).toContain('useState(1); const [status, setStatus]');
+    expect(pageSource).toContain('LEVEL ${level} / 25');
+    expect(pageSource).toContain('level >= 25 ? "complete" : "won"');
+    expect(pageSource).toContain("NEXT LEVEL");
+    expect(pageSource).toContain("REPLAY LEVEL 1");
   });
 });

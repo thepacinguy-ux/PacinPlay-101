@@ -5,6 +5,7 @@ import { PACINGPOLY_LOGO } from "@/const";
 import { sounds } from "@/lib/sounds";
 import ProductionCredit from "@/components/ProductionCredit";
 import UserProfileEditor from "@/components/UserProfileEditor";
+import { useHaptics } from "@/contexts/HapticsContext";
 import { readUserProfile, type UserProfile } from "@shared/userProfile";
 import { getPacinPolyDifficulty, PACINPOLY_DIFFICULTIES, type PacinPolyDifficultyId } from "@shared/pacinPoly";
 import {
@@ -81,6 +82,7 @@ function readSavedOpponentIds(): string[] | undefined {
 }
 
 export default function TorontoGame() {
+  const { vibrate } = useHaptics();
   const [playerProfile, setPlayerProfile] = useState<UserProfile>(() => readUserProfile());
   const [difficultyId, setDifficultyId] = useState<PacinPolyDifficultyId>(() => readSavedDifficultyId());
   const difficulty = getPacinPolyDifficulty(difficultyId);
@@ -332,6 +334,7 @@ export default function TorontoGame() {
 
     rollingRef.current = true;
     setIsRollingDice(true);
+    vibrate("progress");
     playSound("dice");
 
     const r1 = Math.floor(Math.random() * 6) + 1;
@@ -374,6 +377,7 @@ export default function TorontoGame() {
           let newCapital = op.kineticCapital;
           if (passedGo) {
             newCapital += 200;
+            vibrate("complete");
             addLedger(`${op.name} passed Point Protocol Initiation (Node 0) and collected +$200 KC.`);
           }
 
@@ -424,6 +428,7 @@ export default function TorontoGame() {
                 updatedBoard = updatedBoard.map(b => b.id === landedTile.id ? { ...b, ownerId: op.operatorID } : b);
                 newCapital -= landedTile.price;
                 playSound("buy");
+                vibrate("complete");
                 updatedOps = updatedOps.map((item, idx) => idx === opIndex ? { ...item, kineticCapital: newCapital, ownedAssets: [...item.ownedAssets, landedTile.id] } : item);
                 addLedger(`${op.name} acquired ${landedTile.name} for $${landedTile.price} KC.`);
               }
@@ -432,6 +437,7 @@ export default function TorontoGame() {
               const rentAmount = calculateRent(landedTile, updatedBoard, rollTotal);
               newCapital = Math.max(0, newCapital - rentAmount);
               playSound("rent");
+              vibrate("error");
               
               updatedOps = updatedOps.map((item, idx) => {
                 if (idx === opIndex) return { ...item, kineticCapital: newCapital };
@@ -489,6 +495,7 @@ export default function TorontoGame() {
     setBoard(updatedBoard);
     setOperators(updatedOps);
     setTurnState("decided");
+    vibrate("complete");
     addLedger(`${activeOp.name} purchased ${tile.name} for $${tile.price} KC.`);
     saveGame(updatedBoard, updatedOps, activeOperatorIndex, turnCount, ledger);
   };

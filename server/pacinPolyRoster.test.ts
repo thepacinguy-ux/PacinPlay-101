@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
 import {
   PACINPOLY_AI_ROSTER,
   PACINPOLY_AVATARS,
@@ -7,6 +8,17 @@ import {
 } from "@shared/torontoBoard";
 
 describe("PacinPoly operator roster and avatars", () => {
+  it("keeps the upgraded 40-node board interaction contracts", () => {
+    const page = readFileSync(new URL("../client/src/pages/TorontoGame.tsx", import.meta.url), "utf8");
+    expect(page).toContain("PACINPOLY_BOARD");
+    expect(page).toContain("isRollingDice");
+    expect(page).toContain("calculateRent");
+    expect(page).toContain("getPacinPolyBoardCoordinate");
+    expect(page).toContain('vibrate("progress")');
+    expect(page).toContain('vibrate("complete")');
+    expect(page).toContain('vibrate("error")');
+  });
+
   it("matches the ten-opponent PacingChess roster", () => {
     expect(PACINPOLY_AI_ROSTER.map((operator) => operator.name)).toEqual([
       "Demmy",
