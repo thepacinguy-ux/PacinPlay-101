@@ -2433,3 +2433,22 @@ body.theme-dark .pacinconquest-enterprise{background:#111827;color:#f8fafc}.them
 
 /* Pacin3 mobile board: direct tap-to-select and adjacent tap-to-swap. */
 .pacin3-canvas { touch-action: none; cursor: pointer; }
+/* PacinPop full-field calibration: use the entire bordered canvas on mobile and desktop. */
+.drop-canvas.is-pop {
+  width: 100%;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  aspect-ratio: 10 / 14;
+  display: block;
+}
+.drop-canvas-wrap:has(.drop-canvas.is-pop) {
+  width: 100%;
+  min-width: 0;
+}
+@media (max-width: 700px) {
+  .drop-canvas.is-pop { aspect-ratio: 10 / 14; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drop-canvas.is-pop { scroll-behavior: auto; }
+}

@@ -245,12 +245,16 @@ export default function PacinDrop() {
         }
       } else {
         const current = popRef.current;
-        const size = Math.min(width / 10, 32);
+        // The Pop board owns the full canvas width: never cap bubbles at 32px,
+        // otherwise the live field occupies only half of the bordered play area.
+        const size = Math.min(width / 10, Math.max(18, (height - 112) / 14));
+        const boardLeft = Math.max(0, (width - size * 10) / 2);
+        const boardTop = 24;
         if (current) {
           const state = runningRef.current ? tickPopProjectile(tickPopAim(tickPopParticles(current))) : current;
           popRef.current = state;
-          state.bubbles.forEach((bubble) => { context.fillStyle = COLORS[bubble.color % COLORS.length]; context.shadowColor = context.fillStyle; context.shadowBlur = 10; context.beginPath(); context.arc((bubble.x + 0.5) * size, 28 + bubble.y * size, size * 0.42, 0, Math.PI * 2); context.fill(); context.shadowBlur = 0; });
-          state.particles.forEach((particle) => { context.globalAlpha = Math.max(0, particle.life); context.fillStyle = COLORS[particle.color % COLORS.length]; context.beginPath(); context.arc((particle.x + 0.5) * size, 28 + particle.y * size, Math.max(2, size * particle.life * 0.18), 0, Math.PI * 2); context.fill(); });
+          state.bubbles.forEach((bubble) => { context.fillStyle = COLORS[bubble.color % COLORS.length]; context.shadowColor = context.fillStyle; context.shadowBlur = 10; context.beginPath(); context.arc(boardLeft + (bubble.x + 0.5) * size, boardTop + bubble.y * size, size * 0.42, 0, Math.PI * 2); context.fill(); context.shadowBlur = 0; });
+          state.particles.forEach((particle) => { context.globalAlpha = Math.max(0, particle.life); context.fillStyle = COLORS[particle.color % COLORS.length]; context.beginPath(); context.arc(boardLeft + (particle.x + 0.5) * size, boardTop + particle.y * size, Math.max(2, size * particle.life * 0.18), 0, Math.PI * 2); context.fill(); });
           if (state.projectile) {
             const shotY = state.projectile.startY + (state.projectile.targetY - state.projectile.startY) * state.projectile.progress;
             context.globalAlpha = 1;
@@ -258,7 +262,7 @@ export default function PacinDrop() {
             context.shadowColor = context.fillStyle;
             context.shadowBlur = 16;
             context.beginPath();
-            context.arc((state.projectile.x + 0.5) * size, 28 + shotY * size, size * 0.34, 0, Math.PI * 2);
+            context.arc(boardLeft + (state.projectile.x + 0.5) * size, boardTop + shotY * size, size * 0.34, 0, Math.PI * 2);
             context.fill();
             context.shadowBlur = 0;
           }
@@ -266,8 +270,10 @@ export default function PacinDrop() {
           const compassX = width / 2;
           const compassY = height - 58;
           const compassRadius = Math.min(34, width * 0.08);
-          const aimOffset = (state.aimProgress - 4.5) / 4.5;
-          const compassAngle = -Math.PI / 2 + aimOffset * 0.82;
+          // Map column 0..9 to a true left-to-right 180° launcher arc.
+          // Centre is straight up; the arrow tip and projectile share this column.
+          const aimRatio = state.aimProgress / 9;
+          const compassAngle = -Math.PI + aimRatio * Math.PI;
           const pulse = 1 + Math.sin(now / 180) * 0.08;
           context.save();
           context.translate(compassX, compassY);
@@ -282,7 +288,7 @@ export default function PacinDrop() {
           context.strokeStyle = "#fb923c"; context.lineWidth = 2; context.beginPath(); context.moveTo(0, 8); context.lineTo(0, compassRadius - 4); context.stroke();
           context.restore();
           context.fillStyle = "#fef3c7"; context.font = "700 10px ui-monospace,monospace"; context.textAlign = "center"; context.fillText("AIM", compassX, compassY + compassRadius + 16);
-          context.fillStyle = COLORS[state.currentColor % COLORS.length]; context.beginPath(); context.arc((state.aimProgress + 0.5) * size, height - 34, size * 0.42, 0, Math.PI * 2); context.fill();
+          context.fillStyle = COLORS[state.currentColor % COLORS.length]; context.beginPath(); context.arc(boardLeft + (state.aimProgress + 0.5) * size, height - 34, size * 0.42, 0, Math.PI * 2); context.fill();
         }
       }
       frameRef.current = window.requestAnimationFrame(render);
