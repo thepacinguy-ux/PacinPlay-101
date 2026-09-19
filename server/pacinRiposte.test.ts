@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { classifySwipe, moveFor, nextPrompt, scoreResponse } from "@shared/pacinRiposte";
+import { readFileSync } from "node:fs";
 
 describe("PacinRiposte", () => {
+  it("uses shared haptics for impacts, misses, and completed sessions", () => {
+    const page = readFileSync(new URL("../client/src/pages/PacinRiposte.tsx", import.meta.url), "utf8");
+    expect(page).toContain("useHaptics");
+    expect(page).toContain('vibrate(result.success ? "progress" : "error")');
+    expect(page).toContain('vibrate("complete")');
+  });
+
   it("classifies the three defense swipes", () => {
     expect(classifySwipe(10, 100, 90, 10)).toBe("up-right");
     expect(classifySwipe(100, 100, 10, 10)).toBe("up-left");

@@ -4,6 +4,7 @@ import { ArrowLeft, Clock3, Crosshair, RotateCcw, Shield, Swords, Volume2, Volum
 import { PACIN_RIPOSTE_AVATARS, PACIN_RIPOSTE_LOGO } from "@/const";
 import { sounds } from "@/lib/sounds";
 import DynamicJoystick, { type JoystickVector } from "@/components/DynamicJoystick";
+import { useHaptics } from "@/contexts/HapticsContext";
 import { classifySwipe, moveFor, nextPrompt, RIPOSTE_AVATAR_EMOJIS, RIPOSTE_MOVES, scoreResponse, type RiposteDirection, type RiposteMove } from "@shared/pacinRiposte";
 
 const ROUND_SECONDS = 30;
@@ -56,6 +57,7 @@ export default function PacinRiposte() {
   const [lastResponse, setLastResponse] = useState<RiposteDirection | null>(null);
   const [swipeTrail, setSwipeTrail] = useState<string>("");
   const [joystickEnabled, setJoystickEnabled] = useState(false);
+  const { vibrate } = useHaptics();
   const sessionWon = score >= 12 || successfulBlocks + successfulStrikes >= 8;
   const pointerStart = useRef<{ x: number; y: number } | null>(null);
   const player = PACIN_RIPOSTE_AVATARS.find((avatar) => avatar.id === playerAvatarId) ?? PACIN_RIPOSTE_AVATARS[0];
@@ -65,12 +67,13 @@ export default function PacinRiposte() {
   useEffect(() => {
     if (phase === "complete" && celebratedPhaseRef.current !== "complete") {
       celebratedPhaseRef.current = "complete";
+      vibrate("complete");
       if (sessionWon) sounds.playWin();
       else sounds.playLoss();
     } else if (phase === "setup") {
       celebratedPhaseRef.current = "setup";
     }
-  }, [phase, sessionWon]);
+  }, [phase, sessionWon, vibrate]);
 
   useEffect(() => {
     if (phase !== "live") return;
@@ -114,6 +117,7 @@ export default function PacinRiposte() {
   const respond = (direction: RiposteDirection) => {
     if (phase !== "live") return;
     const result = scoreResponse(prompt, direction);
+    vibrate(result.success ? "progress" : "error");
     if (soundEnabled) playMartialCue(result.success ? (prompt.role === "defense" ? "block" : "strike") : "hit");
     setLastResponse(direction);
     setSwipeTrail(direction);
