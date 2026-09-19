@@ -73,5 +73,7 @@ describe("PacinDrop engine", () => {
     expect(styles).toContain(".drop-canvas.is-stack");
     expect(styles).toContain("aspect-ratio: 10 / 20");
     expect(styles).toContain("height: auto !important");
+    expect(page).toContain("setPointerCapture(event.pointerId)");
+    expect(page).toContain("onPointerLeave={() => undefined}");
   });
 });

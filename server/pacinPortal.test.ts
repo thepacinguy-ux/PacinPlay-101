@@ -59,5 +59,8 @@ describe("PacinPortal arcade module", () => {
     expect(pageSource).toContain("...props");
     expect(pageSource).toContain("const scenery");
     expect(pageSource).toContain("travel = (position");
+    expect(pageSource).toContain("const tap =");
+    expect(pageSource).toContain("player.x += player.vx * step");
+    expect(pageSource).toContain('onClick={tap("jump")');
   });
 });
