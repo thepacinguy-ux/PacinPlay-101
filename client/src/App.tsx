@@ -46,6 +46,7 @@ import ThemeDock from "./components/ThemeDock";
 import SoundDock from "./components/SoundDock";
 import QuitToMenuDock from "./components/QuitToMenuDock";
 import { SoundProvider } from "./contexts/SoundContext";
+import { HapticsProvider } from "./contexts/HapticsContext";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -115,12 +116,14 @@ function App() {
         switchable
       >
         <SoundProvider>
-          <TooltipProvider>
-            <Toaster />
-            <ThemeDock />
-            <SoundDock />
-            <Router />
-          </TooltipProvider>
+          <HapticsProvider>
+            <TooltipProvider>
+              <Toaster />
+              <ThemeDock />
+              <SoundDock />
+              <Router />
+            </TooltipProvider>
+          </HapticsProvider>
         </SoundProvider>
       </ThemeProvider>
     </ErrorBoundary>

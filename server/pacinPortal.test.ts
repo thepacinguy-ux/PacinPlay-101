@@ -63,4 +63,12 @@ describe("PacinPortal arcade module", () => {
     expect(pageSource).toContain("player.x += player.vx * step");
     expect(pageSource).toContain('onClick={tap("jump")');
   });
+
+  it("uses a reachable staggered PacinPrince route instead of an impossible cross-map jump", () => {
+    expect(pageSource).toContain("{ x: 120, y: 270, w: 90, h: 10 }");
+    expect(pageSource).toContain("{ x: 30, y: 190, w: 105, h: 10 }");
+    expect(pageSource).toContain("{ x: 0, y: 110, w: 90, h: 10 }");
+    expect(pageSource).toContain("Fixed route: each ledge is within one jump");
+    expect(pageSource).not.toContain("{ x: 230, y: 120, w: 70, h: 10 }");
+  });
 });

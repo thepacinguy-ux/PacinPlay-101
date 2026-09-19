@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { Grip, Volume2, VolumeX } from "lucide-react";
+import { Grip, Vibrate, Volume2, VolumeX } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLocation } from "wouter";
 import { useSound } from "@/contexts/SoundContext";
+import { useHaptics } from "@/contexts/HapticsContext";
 
 type DockPosition = { left: number; top: number };
 const POSITION_KEY = "pacin_sound_dock_position";
@@ -30,6 +31,7 @@ function clampPosition(position: DockPosition): DockPosition {
 export default function SoundDock() {
   const [location] = useLocation();
   const { soundEnabled, toggleSound } = useSound();
+  const { hapticsEnabled, toggleHaptics } = useHaptics();
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem(COLLAPSED_KEY) === "true");
   const [position, setPosition] = useState<DockPosition | null>(() => readPosition());
   const dragRef = useRef<{ pointerId: number; startX: number; startY: number; origin: DockPosition; moved: boolean } | null>(null);
@@ -91,6 +93,10 @@ export default function SoundDock() {
       {!collapsed && <Button type="button" variant="outline" size="sm" className="sound-toggle" onClick={toggleSound} aria-pressed={soundEnabled} title={soundEnabled ? "Turn sound off" : "Turn sound on"}>
         {soundEnabled ? <Volume2 size={15} aria-hidden="true" /> : <VolumeX size={15} aria-hidden="true" />}
         <span>{soundEnabled ? "Sound On" : "Sound Off"}</span>
+      </Button>}
+      {!collapsed && <Button type="button" variant="outline" size="sm" className="sound-toggle haptics-toggle" onClick={toggleHaptics} aria-pressed={hapticsEnabled} title={hapticsEnabled ? "Turn vibrations off" : "Turn vibrations on"} data-no-haptics="true">
+        <Vibrate size={15} aria-hidden="true" />
+        <span>{hapticsEnabled ? "Vibration On" : "Vibration Off"}</span>
       </Button>}
     </div>
   );

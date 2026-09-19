@@ -2452,3 +2452,12 @@ body.theme-dark .pacinconquest-enterprise{background:#111827;color:#f8fafc}.them
 @media (prefers-reduced-motion: reduce) {
   .drop-canvas.is-pop { scroll-behavior: auto; }
 }
+/* Shared haptics control stays usable beside Sound On in narrow mobile docks. */
+.sound-dock .haptics-toggle { border-color: #0ea5e9; }
+.sound-dock .haptics-toggle[aria-pressed="false"] { color: #64748b; border-color: #94a3b8; }
+@media (max-width: 520px) {
+  .sound-dock { max-width: calc(100vw - 1rem); }
+  .sound-dock .sound-toggle { padding-inline: .48rem; }
+  .sound-dock .sound-toggle span { max-width: 5.3rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sound-dock .haptics-toggle span { max-width: 2.9rem; }
+}
