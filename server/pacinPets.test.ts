@@ -34,6 +34,8 @@ describe("PacinPets companion engine", () => {
     expect(state.ageHours).toBeGreaterThan(0);
     expect(state.bond).toBeGreaterThan(0);
     expect(state.chat).toContain("Dream Sync");
+    expect(state.ageHours).toBe(0.05);
+    expect(state.xp).toBe(4);
   });
 
   it("supports four tricks and bounded renaming", () => {
@@ -66,7 +68,7 @@ describe("PacinPets companion engine", () => {
     expect(page).toContain("EVOLUTION CHAIN");
     expect(page).toContain("NEXT:");
     expect(page).toContain("ADULT FORM ACHIEVED");
-    expect(page).toContain('name: "MEGA", hours: 72, bond: 180');
+    expect(page).toContain('name: "MEGA", hours: 420, bond: 540');
     expect(page).toContain("stageIndex >= 6");
     expect(page).toContain("Dream Sync");
     expect(page).toContain('id="spriteWrap"');

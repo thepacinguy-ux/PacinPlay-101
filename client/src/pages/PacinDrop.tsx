@@ -4,7 +4,7 @@ import { Link } from "wouter";
 import { PACINDROP_LOGO, PACINPOP_LOGO, PACINSTACK_LOGO } from "@/const";
 import { useSound } from "@/contexts/SoundContext";
 import { sounds } from "@/lib/sounds";
-import { addStackGarbage, createPopState, createStackState, hardDropStack, movePopAim, moveStack, rotateStack, shootPop, softDropStack, tickPopAim, tickPopParticles, type PacinDropMode, type PopState, type StackState } from "@shared/pacinDrop";
+import { addStackGarbage, createPopState, createStackState, hardDropStack, movePopAim, moveStack, rotateStack, shootPop, softDropStack, tickPopAim, tickPopParticles, tickPopProjectile, type PacinDropMode, type PopState, type StackState } from "@shared/pacinDrop";
 
 const COLORS = ["#fb923c", "#38bdf8", "#4ade80", "#facc15", "#f472b6", "#a78bfa"];
 const AI_PROFILES = [
@@ -247,16 +247,27 @@ export default function PacinDrop() {
         const current = popRef.current;
         const size = Math.min(width / 10, 32);
         if (current) {
-          const state = runningRef.current ? tickPopAim(tickPopParticles(current)) : current;
+          const state = runningRef.current ? tickPopProjectile(tickPopAim(tickPopParticles(current))) : current;
           popRef.current = state;
           state.bubbles.forEach((bubble) => { context.fillStyle = COLORS[bubble.color % COLORS.length]; context.shadowColor = context.fillStyle; context.shadowBlur = 10; context.beginPath(); context.arc((bubble.x + 0.5) * size, 28 + bubble.y * size, size * 0.42, 0, Math.PI * 2); context.fill(); context.shadowBlur = 0; });
           state.particles.forEach((particle) => { context.globalAlpha = Math.max(0, particle.life); context.fillStyle = COLORS[particle.color % COLORS.length]; context.beginPath(); context.arc((particle.x + 0.5) * size, 28 + particle.y * size, Math.max(2, size * particle.life * 0.18), 0, Math.PI * 2); context.fill(); });
+          if (state.projectile) {
+            const shotY = state.projectile.startY + (state.projectile.targetY - state.projectile.startY) * state.projectile.progress;
+            context.globalAlpha = 1;
+            context.fillStyle = COLORS[state.projectile.color % COLORS.length];
+            context.shadowColor = context.fillStyle;
+            context.shadowBlur = 16;
+            context.beginPath();
+            context.arc((state.projectile.x + 0.5) * size, 28 + shotY * size, size * 0.34, 0, Math.PI * 2);
+            context.fill();
+            context.shadowBlur = 0;
+          }
           context.globalAlpha = 1;
           const compassX = width / 2;
           const compassY = height - 58;
           const compassRadius = Math.min(34, width * 0.08);
           const aimOffset = (state.aimProgress - 4.5) / 4.5;
-          const compassAngle = -Math.PI / 2 + aimOffset * 0.92;
+          const compassAngle = -Math.PI / 2 + aimOffset * 0.82;
           const pulse = 1 + Math.sin(now / 180) * 0.08;
           context.save();
           context.translate(compassX, compassY);

@@ -2427,3 +2427,6 @@ body.theme-dark .pacinconquest-enterprise{background:#111827;color:#f8fafc}.them
 @media (prefers-reduced-motion: reduce) {
   .drop-canvas.is-stack { scroll-behavior: auto; }
 }
+
+/* PacinPop v8: the compass is an upward launcher; keep the full field touch-addressable. */
+.drop-canvas.is-pop { touch-action: none; }

@@ -25,15 +25,15 @@ const PET_PROFILES = [
 ] as const;
 const STAGES = [
   { name: "EGG", hours: 0, bond: 0, desc: "Simple egg with a visible sparkle." },
-  { name: "BABY BLOB", hours: 1, bond: 5, desc: "Hatched: minimal blob stability online." },
-  { name: "INFANT", hours: 3, bond: 15, desc: "Colour tint and larger eyes unlocked." },
-  { name: "JUVENILE", hours: 6, bond: 30, desc: "Nubs, tail, and daily change routines begin." },
-  { name: "TEEN", hours: 12, bond: 50, desc: "Brightening signal. Almost adult." },
-  { name: "ADULT", hours: 24, bond: 75, desc: "Destination stage: companion fully online." },
-  { name: "SUPER", hours: 48, bond: 120, desc: "SUPER extra tier with a stronger companion aura." },
-  { name: "MEGA", hours: 72, bond: 180, desc: "MEGA extra tier: crystal shell, mecha, dragon, or alicorn output." },
-  { name: "ULTRA", hours: 120, bond: 260, desc: "ULTRA tier: slow bright glow and high bond threshold." },
-  { name: "MYTHIC", hours: 168, bond: 350, desc: "MYTHIC final signal: the last earned destination." },
+  { name: "BABY BLOB", hours: 4, bond: 10, desc: "Hatched: minimal blob stability online." },
+  { name: "INFANT", hours: 12, bond: 30, desc: "Colour tint and larger eyes unlocked." },
+  { name: "JUVENILE", hours: 30, bond: 70, desc: "Nubs, tail, and daily change routines begin." },
+  { name: "TEEN", hours: 60, bond: 130, desc: "Brightening signal. Almost adult." },
+  { name: "ADULT", hours: 120, bond: 220, desc: "Destination stage: companion fully online." },
+  { name: "SUPER", hours: 240, bond: 360, desc: "SUPER extra tier with a stronger companion aura." },
+  { name: "MEGA", hours: 420, bond: 540, desc: "MEGA extra tier: crystal shell, mecha, dragon, or alicorn output." },
+  { name: "ULTRA", hours: 720, bond: 780, desc: "ULTRA tier: slow bright glow and high bond threshold." },
+  { name: "MYTHIC", hours: 1080, bond: 1100, desc: "MYTHIC final signal: the last earned destination." },
 ] as const;
 const getStageIndex = (state: PacinPetState, hasMega: boolean) => { let index = 0; for (let i = STAGES.length - 1; i >= 0; i -= 1) if ((state.ageHours ?? 0) >= STAGES[i].hours && (state.bond ?? 0) >= STAGES[i].bond) { index = i; break; } return hasMega ? index : Math.min(index, 5); };
 const getPetCondition = (stats: PacinPetState["stats"]) => stats.health < 40 ? { key: "injured", label: "MED-PATCH REQUIRED" } : stats.energy < 25 ? { key: "tired", label: "LOW ENERGY" } : stats.hygiene < 35 ? { key: "messy", label: "SLUDGE BUILDUP" } : stats.mood < 35 ? { key: "low-mood", label: "MOOD RECOVERY" } : { key: "healthy", label: "OPTIMAL CONDITION" };

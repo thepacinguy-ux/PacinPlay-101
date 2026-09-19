@@ -8,6 +8,7 @@ describe("PacinPerimeter tactical strike engine", () => {
     expect(state.operatorGrid.every((row) => row.length === 10)).toBe(true);
     expect(state.operatorAssets).toHaveLength(5);
     expect(state.operatorAssets.every((asset) => !asset.placed)).toBe(true);
+    expect(state.operatorGrid.flat()).toHaveLength(100);
   });
 
   it("rejects deployments that run out of bounds or overlap", () => {

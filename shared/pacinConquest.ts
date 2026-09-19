@@ -72,12 +72,12 @@ export const PACIN_CONQUEST_TERRITORY_DEFS: TerritoryDef[] = [
   make("quebec", "Quebec", "NA", ["greenland", "ontario", "eastern-us"]),
   make("western-us", "Western US", "NA", ["alberta", "ontario", "eastern-us", "central-america"]),
   make("eastern-us", "Eastern US", "NA", ["ontario", "quebec", "western-us", "central-america"]),
-  make("central-america", "Central America", "NA", ["western-us", "eastern-us", "venezuela"]),
+  make("central-america", "Central America", "NA", ["western-us", "eastern-us", "venezuela", "peru"]),
   // South America
-  make("venezuela", "Venezuela", "SA", ["central-america", "peru", "brazil"]),
-  make("peru", "Peru", "SA", ["venezuela", "brazil", "argentina"]),
-  make("brazil", "Brazil", "SA", ["venezuela", "peru", "argentina", "north-africa"]),
-  make("argentina", "Argentina", "SA", ["peru", "brazil"]),
+  make("venezuela", "Venezuela", "SA", ["central-america", "peru", "brazil", "argentina"]),
+  make("peru", "Peru", "SA", ["central-america", "venezuela", "brazil", "argentina"]),
+  make("brazil", "Brazil", "SA", ["venezuela", "peru", "argentina", "north-africa", "south-africa"]),
+  make("argentina", "Argentina", "SA", ["peru", "brazil", "venezuela", "south-africa"]),
   // Europe
   make("iceland", "Iceland", "EU", ["greenland", "scandinavia", "great-britain"]),
   make("scandinavia", "Scandinavia", "EU", ["iceland", "great-britain", "northern-europe", "ukraine"]),
@@ -88,10 +88,10 @@ export const PACIN_CONQUEST_TERRITORY_DEFS: TerritoryDef[] = [
   make("ukraine", "Ukraine", "EU", ["scandinavia", "northern-europe", "southern-europe", "ural", "afghanistan", "middle-east"]),
   // Africa
   make("north-africa", "North Africa", "AF", ["brazil", "western-europe", "southern-europe", "egypt", "east-africa", "congo"]),
-  make("egypt", "Egypt", "AF", ["north-africa", "southern-europe", "east-africa", "middle-east"]),
+  make("egypt", "Egypt", "AF", ["north-africa", "southern-europe", "east-africa", "congo", "middle-east"]),
   make("east-africa", "East Africa", "AF", ["egypt", "north-africa", "congo", "south-africa", "madagascar", "middle-east"]),
-  make("congo", "Congo", "AF", ["north-africa", "east-africa", "south-africa"]),
-  make("south-africa", "South Africa", "AF", ["congo", "east-africa", "madagascar"]),
+  make("congo", "Congo", "AF", ["north-africa", "egypt", "east-africa", "south-africa"]),
+  make("south-africa", "South Africa", "AF", ["brazil", "argentina", "congo", "east-africa", "madagascar"]),
   make("madagascar", "Madagascar", "AF", ["east-africa", "south-africa"]),
   // Asia
   make("ural", "Ural", "AS", ["ukraine", "afghanistan", "china", "siberia"]),

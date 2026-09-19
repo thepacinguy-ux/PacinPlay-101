@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { createPopState, createStackState, getDropWinner, getStackDropMs, movePopAim, moveStack, rotateStack, shootPop, softDropStack, tickPopAim } from "@shared/pacinDrop";
+import { createPopState, createStackState, getDropWinner, getStackDropMs, movePopAim, moveStack, rotateStack, shootPop, softDropStack, tickPopAim, tickPopProjectile } from "@shared/pacinDrop";
 
 describe("PacinDrop engine", () => {
   it("creates a playable stack field and keeps lateral movement bounded", () => {
@@ -31,6 +31,8 @@ describe("PacinDrop engine", () => {
     expect(swept.aimProgress).toBeGreaterThan(0);
     expect(shot.shots).toBe(1);
     expect(shot.score).toBeGreaterThan(0);
+    expect(shot.projectile?.startY).toBeGreaterThan(shot.projectile?.targetY ?? 99);
+    expect(tickPopProjectile(shot, 0.5).projectile).not.toBeNull();
   });
 
   it("keeps Pop shots bounded instead of placing bubbles outside the playfield", () => {
@@ -75,5 +77,8 @@ describe("PacinDrop engine", () => {
     expect(styles).toContain("height: auto !important");
     expect(page).toContain("setPointerCapture(event.pointerId)");
     expect(page).toContain("onPointerLeave={() => undefined}");
+    expect(page).toContain("tickPopProjectile");
+    expect(page).toContain("const compassAngle = -Math.PI / 2");
+    expect(styles).toContain(".drop-canvas.is-pop { touch-action: none; }");
   });
 });

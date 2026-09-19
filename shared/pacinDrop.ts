@@ -132,6 +132,7 @@ export function hardDropStack(state: StackState): StackState {
 
 export type PopBubble = { x: number; y: number; color: number };
 export type PopParticle = { x: number; y: number; vx: number; vy: number; life: number; color: number };
+export type PopProjectile = { x: number; startY: number; targetY: number; progress: number; color: number };
 export type PopState = {
   bubbles: PopBubble[];
   cursorX: number;
@@ -143,6 +144,7 @@ export type PopState = {
   cleared: number;
   shots: number;
   particles: PopParticle[];
+  projectile: PopProjectile | null;
   gameOver: boolean;
   won: boolean;
 };
@@ -164,6 +166,7 @@ export function createPopState(seed = 1): PopState {
     cleared: 0,
     shots: 0,
     particles: [],
+    projectile: null,
     gameOver: false,
     won: false,
   };
@@ -217,6 +220,7 @@ export function shootPop(state: PopState): PopState {
     ...state,
     bubbles: nextBubbles,
     particles,
+    projectile: { x: column, startY: POP_ROWS - 1.25, targetY: y, progress: 0, color: state.currentColor },
     currentColor: (state.currentColor % 5) + 1,
     score: state.score + (shouldClear ? cluster.length * 25 : 5),
     cleared: state.cleared + (shouldClear ? cluster.length : 0),
@@ -224,6 +228,13 @@ export function shootPop(state: PopState): PopState {
     gameOver: !won && (nextBubbles.some((bubble) => bubble.y >= POP_ROWS - 1) || nextShots >= POP_MAX_SHOTS),
     won,
   };
+}
+
+/** Advance the visible shot from the compass arrow tip toward the bubble mass. */
+export function tickPopProjectile(state: PopState, amount = 0.12): PopState {
+  if (!state.projectile) return state;
+  const progress = Math.min(1, state.projectile.progress + Math.max(0, amount));
+  return { ...state, projectile: progress >= 1 ? null : { ...state.projectile, progress } };
 }
 
 export function tickPopParticles(state: PopState): PopState {
