@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createPacin3State, findPacin3Matches, movePacin3Cursor, resolvePacin3Cascade, selectPacin3 } from "@shared/pacin3";
+import { readFileSync } from "node:fs";
 
 describe("Pacin3 match-3 engine", () => {
   it("initializes an 8x8 board without immediate matches", () => {
@@ -42,5 +43,15 @@ describe("Pacin3 match-3 engine", () => {
     expect(resolved.score).toBeGreaterThan(0);
     expect(resolved.grid.every((row) => row.every((gem) => gem >= 1 && gem <= 5))).toBe(true);
     expect(resolved.cascades).toBeGreaterThan(0);
+  });
+
+  it("exposes direct touch play, reset, BGM, and sound-safe controls", () => {
+    const page = readFileSync(new URL("../client/src/pages/Pacin3.tsx", import.meta.url), "utf8");
+    const css = readFileSync(new URL("../client/src/index.css", import.meta.url), "utf8");
+    expect(page).toContain("handleCanvasPointer");
+    expect(page).toContain("onPointerDown={handleCanvasPointer}");
+    expect(page).toContain("BGM:");
+    expect(page).toContain("Enable global sound before starting Pacin3 BGM.");
+    expect(css).toContain(".pacin3-canvas { touch-action: none; cursor: pointer; }");
   });
 });
