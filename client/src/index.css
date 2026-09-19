@@ -2403,3 +2403,27 @@ body.theme-dark .pacinconquest-enterprise{background:#111827;color:#f8fafc}.them
 .pacin-pulse-marquee{display:inline-block;min-width:100%;animation:pacinPulseMarquee 20s linear infinite;}
 @keyframes pacinPulseMarquee{from{transform:translateX(100%)}to{transform:translateX(-100%)}}
 @media(prefers-reduced-motion:reduce){.pacin-pulse-marquee{animation:none;transform:none;text-align:center;}}
+/* PacinStack v7 calibration: keep the 10x20 field at a true 1:2 aspect ratio. */
+.drop-canvas.is-stack {
+  aspect-ratio: 10 / 20;
+}
+@media (max-width: 700px) {
+  .drop-canvas.is-stack {
+    width: 100%;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    aspect-ratio: 10 / 20;
+  }
+}
+@media (max-width: 520px) {
+  .drop-canvas-wrap:has(.drop-canvas.is-stack) {
+    min-height: 0;
+  }
+  .drop-canvas.is-stack {
+    min-width: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drop-canvas.is-stack { scroll-behavior: auto; }
+}

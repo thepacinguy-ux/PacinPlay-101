@@ -61,6 +61,7 @@ describe("PacinDrop engine", () => {
 
   it("hardens the live renderer for mobile performance", () => {
     const page = readFileSync(resolve(process.cwd(), "client/src/pages/PacinDrop.tsx"), "utf8");
+    const styles = readFileSync(resolve(process.cwd(), "client/src/index.css"), "utf8");
     expect(page).toContain("audioContextRef");
     expect(page).toContain("visibilitychange");
     expect(page).toContain("publishScore");
@@ -69,5 +70,8 @@ describe("PacinDrop engine", () => {
     expect(page).toContain("drop-arcade-controller");
     expect(page).toContain("pacin-drop-virtual-keydown");
     expect(page).toContain("ResizeObserver");
+    expect(styles).toContain(".drop-canvas.is-stack");
+    expect(styles).toContain("aspect-ratio: 10 / 20");
+    expect(styles).toContain("height: auto !important");
   });
 });
