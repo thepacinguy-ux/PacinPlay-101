@@ -1,7 +1,7 @@
 {
-  "name": "PacinGame",
-  "short_name": "PacinGame",
-  "description": "PacinGame by PacinGuy Productions: a mobile-first offline game ecosystem.",
+  "name": "PacinPortal - GHOST EDITION",
+  "short_name": "PacinPortal",
+  "description": "PacinPortal - GHOST EDITION: a mobile-first offline game ecosystem.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0f172a",
@@ -9,15 +9,15 @@
   "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "/manus-storage/icon-192_bd6612b0.png",
+      "src": "/pacin-portal-icon.svg",
       "sizes": "192x192",
-      "type": "image/png",
+      "type": "image/svg+xml",
       "purpose": "any maskable"
     },
     {
-      "src": "/manus-storage/icon-512_e1cec293.png",
+      "src": "/pacin-portal-icon.svg",
       "sizes": "512x512",
-      "type": "image/png",
+      "type": "image/svg+xml",
       "purpose": "any maskable"
     }
   ]

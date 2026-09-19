@@ -2461,3 +2461,19 @@ body.theme-dark .pacinconquest-enterprise{background:#111827;color:#f8fafc}.them
   .sound-dock .sound-toggle span { max-width: 5.3rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .sound-dock .haptics-toggle span { max-width: 2.9rem; }
 }
+
+/* Critical gameplay calibration: black 8x8 field with scattered jumbled clue pills. */
+.pacinpuzzle-wordbox { position: relative; width: min(100%, 520px); aspect-ratio: 1; padding: 14px; box-sizing: border-box; background: #000; border: 2px solid #334155; overflow: hidden; }
+.pacinpuzzle-wordbox .pacinpuzzle-word-grid { width: 100%; height: 100%; margin: 0; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 2px; }
+.pacinpuzzle-wordbox .pacinpuzzle-word-grid button { width: auto; height: auto; min-width: 0; border-color: #1f2937; background: #050505; }
+.pacinpuzzle-wordbox .pacinpuzzle-wordbank { position: absolute; inset: 0; z-index: 3; display: block; pointer-events: none; }
+.pacinpuzzle-wordbox .pacinpuzzle-wordbank span { position: absolute; z-index: 4; display: inline-flex; align-items: center; justify-content: center; min-width: 58px; padding: 5px 9px; border: 1px solid; border-radius: 999px; background: rgba(2, 6, 23, .94); box-shadow: 0 3px 12px rgba(0,0,0,.55); font-size: 11px; font-weight: 900; letter-spacing: .08em; }
+.pacinpuzzle-wordbox .pacinpuzzle-wordbank span.found { opacity: .72; text-decoration: none; filter: saturate(.7); }
+@media (max-width: 560px) { .pacinpuzzle-wordbox { width: min(100%, 380px); } .pacinpuzzle-wordbox .pacinpuzzle-wordbank span { font-size: 9px; min-width: 46px; padding: 4px 6px; } }
+/* PacinStack measured field: the canvas is exactly 10 blocks by 20 blocks and fills its host. */
+.drop-canvas-wrap:has(.drop-canvas.is-stack) { min-height: min(78svh, 860px); width: 100%; display: flex; flex-direction: column; }
+.drop-canvas.is-stack { width: 100%; height: auto !important; max-height: none !important; min-height: 0 !important; align-self: stretch; }
+/* Reusable crystal pointer layer contract. */
+.crystal-layer { position: absolute; inset: 0; pointer-events: none; }
+.crystal-layer [data-crystal] { pointer-events: auto; touch-action: none; user-select: none; cursor: grab; }
+.crystal-layer [data-crystal]:active { cursor: grabbing; }

@@ -1,0 +1,12 @@
+{
+  "applicationId": "com.pacin.portal",
+  "packageName": "com.pacin.portal",
+  "versionName": "1.0.0",
+  "versionCode": 1,
+  "release": {
+    "minifyEnabled": false,
+    "offlineCoreGames": true,
+    "internetPermissionRequiredForCoreGames": false,
+    "signing": "requires a release keystore"
+  }
+}

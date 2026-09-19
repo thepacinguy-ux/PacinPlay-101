@@ -48,7 +48,7 @@ export function createScatteredWordSearch(theme: WordSearchTheme = "canada", see
   const placements: ScatteredWordPlacement[] = [];
   for (const word of [...words].sort(() => random() - 0.5)) {
     let placed = false;
-    for (let attempt = 0; attempt < 250 && !placed; attempt += 1) {
+    for (let attempt = 0; attempt < 150 && !placed; attempt += 1) {
       const [dr, dc] = directions[Math.floor(random() * directions.length)]; const row = Math.floor(random() * size); const col = Math.floor(random() * size);
       const endRow = row + dr * (word.length - 1); const endCol = col + dc * (word.length - 1);
       if (endRow < 0 || endRow >= size || endCol < 0 || endCol >= size) continue;

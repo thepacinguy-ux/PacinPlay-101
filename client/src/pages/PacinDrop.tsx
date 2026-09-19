@@ -201,10 +201,13 @@ export default function PacinDrop() {
     const context = canvas.getContext("2d");
     if (!context) return;
     const resize = () => {
-      const rect = canvas.getBoundingClientRect();
+      const rect = canvas.parentElement?.getBoundingClientRect() ?? canvas.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const width = Math.max(300, Math.floor(rect.width));
-      const height = Math.max(440, Math.floor(rect.height));
+      const containerWidth = Math.max(300, Math.floor(rect.width));
+      const containerHeight = Math.max(440, Math.floor(rect.height));
+      const block = modeRef.current === "pacistack" ? Math.min(containerWidth / 10, containerHeight / 20) : containerWidth / 10;
+      const width = modeRef.current === "pacistack" ? Math.floor(block * 10) : containerWidth;
+      const height = modeRef.current === "pacistack" ? Math.floor(block * 20) : containerHeight;
       canvasMetricsRef.current = { width, height, dpr };
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
