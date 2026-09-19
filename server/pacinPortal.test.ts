@@ -38,5 +38,9 @@ describe("PacinPortal arcade module", () => {
     expect(pageSource).toContain("contextRef");
     expect(pageSource).toContain("canWin");
     expect(pageSource).toContain("biomes");
+    expect(pageSource).toContain('"ambient"');
+    expect(pageSource).toContain('"drift"');
+    expect(pageSource).toContain("loopRef");
+    expect(pageSource).toContain("setPortalMusic");
   });
 });
