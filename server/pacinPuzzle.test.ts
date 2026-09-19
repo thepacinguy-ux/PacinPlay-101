@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { AI_HELP_QUOTES, ASSEMBLY_PUZZLES, CAPITAL_SCAVENGE_WORDS, CROSSWORD_CLUES, CROSSWORD_NUMBERING, MASTER_FLASHCARDS, createAssemblyOrder, createAssemblyTileOrder, createCapitalScavenge, createFlashcardReport, createFlashcardTracker, createThemedWordSearch, createWordSearch, flashcardCategories, flashcardDeck, generateFlashcard, getAssemblyDimensions, getAssemblyReward, getPuzzleModeLabel, getStraightPath, isAssemblySolved, isCrosswordSolved, recordFlashcardAnswer, swapAssemblyPieces, toggleWordSearchCell } from "@shared/pacinPuzzle";
+import { AI_HELP_QUOTES, ASSEMBLY_PUZZLES, CAPITAL_SCAVENGE_WORDS, CROSSWORD_CLUES, CROSSWORD_NUMBERING, MASTER_FLASHCARDS, createAssemblyOrder, createAssemblyTileOrder, createCapitalScavenge, createFlashcardReport, createFlashcardTracker, createScatteredWordSearch, createThemedWordSearch, createWordSearch, flashcardCategories, flashcardDeck, generateFlashcard, getAssemblyDimensions, getAssemblyReward, getPuzzleModeLabel, getStraightPath, getWordSearchLine, getWordSearchValue, isAssemblySolved, isCrosswordSolved, recordFlashcardAnswer, swapAssemblyPieces, toggleWordSearchCell } from "@shared/pacinPuzzle";
 
 describe("PacinPuzzle Cognitive Crypt engine", () => {
   it("creates deterministic crossword and word-search data", () => {
@@ -62,6 +62,20 @@ describe("PacinPuzzle Cognitive Crypt engine", () => {
     expect(toggleWordSearchCell([9], 4)).toEqual([4, 9]);
   });
 
+  it("creates deterministic scattered eight-direction placements with jumbled clues", () => {
+    const first = createScatteredWordSearch("tech", 11, 8);
+    const second = createScatteredWordSearch("tech", 11, 8);
+    expect(first).toEqual(second);
+    expect(first.letters).toHaveLength(64);
+    expect(first.placements).toHaveLength(4);
+    expect(first.placements.every((placement) => placement.cells.length === placement.word.length)).toBe(true);
+    const placement = first.placements[0];
+    expect(getWordSearchValue(first.letters, placement.cells)).toBe(placement.word);
+    expect(getWordSearchValue(first.letters, [...placement.cells].reverse())).toBe(placement.word.split("").reverse().join(""));
+    expect(getWordSearchLine(0, 18, 8)).toEqual([0, 9, 18]);
+    expect(first.placements.some((item) => item.jumbled !== item.word)).toBe(true);
+  });
+
   it("swaps assembly fragments safely", () => {
     const order = createAssemblyOrder();
     expect(order).toHaveLength(9);
@@ -84,6 +98,9 @@ describe("PacinPuzzle Cognitive Crypt engine", () => {
     expect(page).toContain("CROSSWORD_CLUES");
     expect(page).toContain("CLUES");
     expect(page).toContain("pacinpuzzle-word-grid");
+    expect(page).toContain("createScatteredWordSearch");
+    expect(page).toContain("8-DIRECTION PROTOCOL");
+    expect(page).toContain("beginWordSelection");
     expect(page).not.toContain("CAPITAL SCAVENGE");
     expect(page).not.toContain("Straight lines only");
     expect(page).toContain("DynamicJoystick");

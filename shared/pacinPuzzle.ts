@@ -37,6 +37,38 @@ export const WORD_SEARCH_THEMES: Record<WordSearchTheme, readonly string[]> = {
 export function createWordSearch(seed = 0): string[] { const letters = "RIPOSTEXMACROXYZZSLUDGEA"; return Array.from({ length: 64 }, (_, index) => letters[(index * 7 + Math.abs(seed)) % letters.length]); }
 export function createThemedWordSearch(theme: WordSearchTheme = "canada", seed = 0): { letters: string[]; words: readonly string[] } { const words = WORD_SEARCH_THEMES[theme]; const letters = createWordSearch(seed); words.forEach((word, wordIndex) => word.split("").forEach((letter, offset) => { const index = wordIndex * 8 + offset; if (index < letters.length) letters[index] = letter; })); return { letters, words }; }
 export function toggleWordSearchCell(selected: number[], index: number): number[] { return selected.includes(index) ? selected.filter((cell) => cell !== index) : [...selected, index].sort((a, b) => a - b); }
+export type ScatteredWordPlacement = { word: string; jumbled: string; cells: number[]; color: string };
+export type ScatteredWordSearch = { letters: string[]; words: readonly string[]; placements: ScatteredWordPlacement[] };
+const SCATTERED_WORD_COLORS = ["#4ade80", "#38bdf8", "#facc15", "#a78bfa", "#fb923c", "#f472b6"] as const;
+function seededRandom(seed: number): () => number { let state = (Math.abs(Math.floor(seed)) + 1) >>> 0; return () => { state = (state * 1664525 + 1013904223) >>> 0; return state / 4294967296; }; }
+function jumbleWord(word: string, random: () => number): string { const letters = word.split(""); for (let index = letters.length - 1; index > 0; index -= 1) { const swap = Math.floor(random() * (index + 1)); [letters[index], letters[swap]] = [letters[swap], letters[index]]; } if (letters.join("") === word && letters.length > 2) [letters[0], letters[1]] = [letters[1], letters[0]]; return letters.join(""); }
+export function createScatteredWordSearch(theme: WordSearchTheme = "canada", seed = 0, size = 8): ScatteredWordSearch {
+  const random = seededRandom(seed + theme.length * 97); const words = [...WORD_SEARCH_THEMES[theme]].slice(0, 5); const grid = Array.from({ length: size * size }, () => "");
+  const directions = [[0, 1], [1, 0], [1, 1], [0, -1], [-1, 0], [-1, -1], [1, -1], [-1, 1]] as const;
+  const placements: ScatteredWordPlacement[] = [];
+  for (const word of [...words].sort(() => random() - 0.5)) {
+    let placed = false;
+    for (let attempt = 0; attempt < 250 && !placed; attempt += 1) {
+      const [dr, dc] = directions[Math.floor(random() * directions.length)]; const row = Math.floor(random() * size); const col = Math.floor(random() * size);
+      const endRow = row + dr * (word.length - 1); const endCol = col + dc * (word.length - 1);
+      if (endRow < 0 || endRow >= size || endCol < 0 || endCol >= size) continue;
+      const cells = Array.from({ length: word.length }, (_, offset) => (row + dr * offset) * size + col + dc * offset);
+      if (cells.some((cell, index) => grid[cell] && grid[cell] !== word[index])) continue;
+      cells.forEach((cell, index) => { grid[cell] = word[index]; });
+      placements.push({ word, jumbled: jumbleWord(word, random), cells, color: SCATTERED_WORD_COLORS[placements.length % SCATTERED_WORD_COLORS.length] }); placed = true;
+    }
+  }
+  const filler = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  grid.forEach((letter, index) => { if (!letter) grid[index] = filler[Math.floor(random() * filler.length)]; });
+  return { letters: grid, words, placements };
+}
+export function getWordSearchLine(first: number, last: number, width = 8): number[] {
+  const r1 = Math.floor(first / width); const c1 = first % width; const r2 = Math.floor(last / width); const c2 = last % width;
+  const dRow = r2 - r1; const dCol = c2 - c1; if (dRow !== 0 && dCol !== 0 && Math.abs(dRow) !== Math.abs(dCol)) return [first];
+  const length = Math.max(Math.abs(dRow), Math.abs(dCol)); const stepRow = Math.sign(dRow); const stepCol = Math.sign(dCol);
+  return Array.from({ length: length + 1 }, (_, offset) => (r1 + stepRow * offset) * width + c1 + stepCol * offset);
+}
+export function getWordSearchValue(letters: string[], cells: number[]): string { return cells.map((cell) => letters[cell] ?? "").join("").toUpperCase(); }
 export function createAssemblyOrder(): number[] { return [2, 0, 7, 5, 1, 8, 3, 6, 4]; }
 export function swapAssemblyPieces(order: number[], first: number, second: number): number[] { if (first === second || first < 0 || second < 0 || first >= order.length || second >= order.length) return order; const next = [...order]; [next[first], next[second]] = [next[second], next[first]]; return next; }
 export function getPuzzleModeLabel(mode: PuzzleMode): string { return mode === "crossword" ? "Crossword Matrix" : mode === "wordsearch" ? "Word Search Protocol" : mode === "capital" ? "Capital Scavenge" : mode === "assembly" ? "Assembly Action" : "Flashcard Matrix"; }
