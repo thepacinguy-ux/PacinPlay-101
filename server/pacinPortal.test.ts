@@ -42,5 +42,11 @@ describe("PacinPortal arcade module", () => {
     expect(pageSource).toContain('"drift"');
     expect(pageSource).toContain("loopRef");
     expect(pageSource).toContain("setPortalMusic");
+    expect(pageSource).toContain('"entertainer"');
+    expect(pageSource).toContain('"maple"');
+    expect(pageSource).toContain('"chopin"');
+    expect(pageSource).toContain('"lullaby"');
+    expect(pageSource).toContain("PORTAL_SCORES");
+    expect(pageSource).toContain('hold("accel")');
   });
 });
