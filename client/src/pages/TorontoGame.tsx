@@ -592,21 +592,22 @@ export default function TorontoGame() {
 
   useEffect(() => {
     const op = operators[activeOperatorIndex];
-    if (op && op.isAI && turnState === "rolled") {
+    if (op?.isAI && turnState === "rolled") {
       setTurnState("waiting");
-      if (aiTimerRef.current !== null) window.clearTimeout(aiTimerRef.current);
-      aiTimerRef.current = window.setTimeout(() => {
-        aiTimerRef.current = null;
-        executeTurnMovement(safeActiveOperatorIndex, board, operators);
-      }, difficulty.aiTurnDelayMs);
+      return;
     }
+    if (!op?.isAI || turnState !== "waiting" || aiTimerRef.current !== null || simulationOver) return;
+    aiTimerRef.current = window.setTimeout(() => {
+      aiTimerRef.current = null;
+      executeTurnMovement(safeActiveOperatorIndex, board, operators);
+    }, difficulty.aiTurnDelayMs);
     return () => {
       if (aiTimerRef.current !== null) {
         window.clearTimeout(aiTimerRef.current);
         aiTimerRef.current = null;
       }
     };
-  }, [activeOperatorIndex, turnState, difficulty.aiTurnDelayMs]);
+  }, [activeOperatorIndex, turnState, difficulty.aiTurnDelayMs, simulationOver]);
 
   useEffect(() => {
     const op = operators[safeActiveOperatorIndex];

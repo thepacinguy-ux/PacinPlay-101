@@ -52,4 +52,11 @@ describe("PacinPoly operator roster and avatars", () => {
     expect(migrated[1]).toMatchObject({ operatorID: "demmy", kineticCapital: 980, currentPosition: 12, inMentalSludge: true });
     expect(migrated[10].operatorID).toBe("tee");
   });
+
+  it("schedules AI movement after waiting state is committed", () => {
+    const page = readFileSync(new URL("../client/src/pages/TorontoGame.tsx", import.meta.url), "utf8");
+    expect(page).toContain('if (op?.isAI && turnState === "rolled") {');
+    expect(page).toContain('if (!op?.isAI || turnState !== "waiting" || aiTimerRef.current !== null || simulationOver) return;');
+    expect(page).toContain('aiTimerRef.current = window.setTimeout(() => {');
+  });
 });
