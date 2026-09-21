@@ -56,6 +56,7 @@ describe("PacinPulse split integration", () => {
     expect(pageSource).toContain("WebAudio generators");
     expect(pageSource).toContain("Sound is off globally");
     expect(pageSource).toContain("startFrequency");
+    expect(pageSource).toContain("setActiveMode(mode); startPulse");
     expect(pageSource).toContain("frequency_${mode}");
     expect(pageSource).toContain("pacin-pulse-marquee");
     expect(pageSource).toContain("breathPhase");

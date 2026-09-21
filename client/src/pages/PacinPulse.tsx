@@ -111,7 +111,7 @@ export default function PacinPulse() {
 
   const chooseMode = (mode: FreqMode) => setActiveMode(mode);
   const startPulse = (pulse: PulseSignature) => { setActivePulse(pulse); setTimeLeft(pulse.duration); startedAtRef.current = Date.now(); setView("active"); setIsPlaying(true); startAudio(pulse); };
-  const startFrequency = (mode: FreqMode) => { const frequency = PACIN_PULSE_FREQUENCIES[mode]; startPulse({ id: `frequency_${mode}`, name: frequency.name, tagline: frequency.label, icon: "〰️", duration: mode === "theta" ? 420 : mode === "alpha" ? 300 : 180, breath: `${frequency.hz} Hz carrier modulation`, impact: frequency.description, tier: "free", theme: frequency.color }); };
+  const startFrequency = (mode: FreqMode) => { const frequency = PACIN_PULSE_FREQUENCIES[mode]; setActiveMode(mode); startPulse({ id: `frequency_${mode}`, name: frequency.name, tagline: frequency.label, icon: "〰️", duration: mode === "theta" ? 420 : mode === "alpha" ? 300 : 180, breath: `${frequency.hz} Hz carrier modulation`, impact: frequency.description, tier: "free", theme: frequency.color }); };
   const togglePlay = () => { if (!activePulse) return; if (isPlaying) { setIsPlaying(false); stopAudio(); } else { startedAtRef.current = Date.now() - (activePulse.duration - timeLeft) * 1000; setIsPlaying(true); startAudio(activePulse); } };
   const abort = () => { stopAudio(); setIsPlaying(false); setActivePulse(null); setTimeLeft(0); setView("dashboard"); };
   const unlock = () => { if (pin === savedPin) { setLocked(false); setPin(""); } else setAudioNotice("ERR: INVALID PIN"); };
