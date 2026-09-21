@@ -2477,3 +2477,41 @@ body.theme-dark .pacinconquest-enterprise{background:#111827;color:#f8fafc}.them
 .crystal-layer { position: absolute; inset: 0; pointer-events: none; }
 .crystal-layer [data-crystal] { pointer-events: auto; touch-action: none; user-select: none; cursor: grab; }
 .crystal-layer [data-crystal]:active { cursor: grabbing; }
+
+/* Operator Hub sector accordions */
+.operator-sector-heading {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.operator-sector-heading-copy { flex: 1; min-width: 0; }
+.operator-sector-heading-copy h2 { margin: 0; }
+.operator-sector-heading-copy p { margin: .2rem 0 0; }
+.operator-sector-toggle {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  opacity: .72;
+  transition: transform .18s ease, opacity .18s ease, background-color .18s ease;
+}
+.operator-sector-heading:hover .operator-sector-toggle,
+.operator-sector-heading:focus-visible .operator-sector-toggle { opacity: 1; background: color-mix(in srgb, var(--sector-accent) 16%, transparent); }
+.operator-sector-heading:focus-visible { outline: 3px solid var(--sector-accent); outline-offset: 5px; border-radius: .5rem; }
+.operator-sector.is-collapsed { padding-bottom: 1rem; }
+.operator-sector.is-collapsed .operator-sector-toggle { transform: rotate(0deg); }
+@media (prefers-reduced-motion: reduce) { .operator-sector-toggle { transition: none; } }
+@media (max-width: 620px) {
+  .operator-sector-heading { gap: .5rem; }
+  .operator-sector-toggle { width: 1.8rem; height: 1.8rem; }
+}

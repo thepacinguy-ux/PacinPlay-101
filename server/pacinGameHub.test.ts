@@ -68,4 +68,14 @@ describe("PacinGame Operator Hub canonical catalogue", () => {
     expect(hubSource).toContain('src={module.image}');
     expect(hubSource).toContain('className="operator-module-icon-fallback"');
   });
+
+  it("renders every sector as an independently collapsible list", () => {
+    expect(hubSource).toContain("collapsedSectors");
+    expect(hubSource).toContain("toggleSector");
+    expect(hubSource).toContain("aria-expanded={!isCollapsed}");
+    expect(hubSource).toContain('aria-controls={`sector-list-${sector.id}`}');
+    expect(hubSource).toContain('localStorage.setItem("pacingame:collapsed-sectors"');
+    expect(hubSource).toContain("ChevronDown");
+    expect(hubSource).toContain("ChevronRight");
+  });
 });
