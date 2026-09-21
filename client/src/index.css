@@ -2515,3 +2515,17 @@ body.theme-dark .pacinconquest-enterprise{background:#111827;color:#f8fafc}.them
   .operator-sector-heading { gap: .5rem; }
   .operator-sector-toggle { width: 1.8rem; height: 1.8rem; }
 }
+
+/* PacinPulse primary timbre buttons */
+.pacin-pulse-frequency { position: relative; overflow: hidden; transition: transform .16s ease, border-color .16s ease, background-color .16s ease; }
+.pacin-pulse-frequency::after { content: ""; position: absolute; inset: auto -20% -55% -20%; height: 80%; opacity: .18; pointer-events: none; }
+.pacin-pulse-frequency:hover { transform: translateY(-2px); }
+.pacin-pulse-frequency-theta::after { background: radial-gradient(ellipse, #818cf8, transparent 65%); }
+.pacin-pulse-frequency-alpha::after { background: linear-gradient(120deg, transparent, #34d399, transparent); animation: pulseWaterDrift 3.2s ease-in-out infinite; }
+.pacin-pulse-frequency-beta::after { background: radial-gradient(circle at 35% 40%, #fb7185, transparent 20%), radial-gradient(circle at 70% 65%, #fda4af, transparent 18%); animation: pulseSplash 2.2s ease-in-out infinite; }
+.pacin-pulse-frequency-theta.is-active { border-color: #818cf8; background: rgba(129,140,248,.16); }
+.pacin-pulse-frequency-alpha.is-active { border-color: #34d399; background: rgba(52,211,153,.14); }
+.pacin-pulse-frequency-beta.is-active { border-color: #fb7185; background: rgba(251,113,133,.14); }
+@keyframes pulseWaterDrift { 0%,100% { transform: translateX(-12%); } 50% { transform: translateX(12%); } }
+@keyframes pulseSplash { 0%,100% { transform: scale(.9); opacity: .12; } 50% { transform: scale(1.08); opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .pacin-pulse-frequency-alpha::after, .pacin-pulse-frequency-beta::after { animation: none; } }

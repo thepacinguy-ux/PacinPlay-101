@@ -14,11 +14,14 @@ describe("PacinPulse frequency contract", () => {
     expect(PACIN_PULSE_CONFIG.sector).toBe("Life & Wellness");
     expect(PACIN_PULSE_RESONANCE.theta.carrier).toBe(216);
     expect(PACIN_PULSE_RESONANCE.theta.wave).toBe("sine");
+    expect(PACIN_PULSE_RESONANCE.theta.timbre).toBe("bowl");
     expect(PACIN_PULSE_RESONANCE.theta.filter).toBe("lowpass");
     expect(PACIN_PULSE_RESONANCE.alpha.carrier).toBe(432);
     expect(PACIN_PULSE_RESONANCE.alpha.wave).toBe("triangle");
+    expect(PACIN_PULSE_RESONANCE.alpha.timbre).toBe("water");
     expect(PACIN_PULSE_RESONANCE.beta.carrier).toBe(528);
     expect(PACIN_PULSE_RESONANCE.beta.wave).toBe("sawtooth");
+    expect(PACIN_PULSE_RESONANCE.beta.timbre).toBe("splash");
   });
 
   it("unlocks Theta for every supported tier while preserving Alpha and Beta", () => {
@@ -57,5 +60,8 @@ describe("PacinPulse split integration", () => {
     expect(pageSource).toContain("pacin-pulse-marquee");
     expect(pageSource).toContain("breathPhase");
     expect(pageSource).toContain("intensity");
+    expect(pageSource).toContain("scheduleSplash");
+    expect(pageSource).toContain("pacin-pulse-frequency-${mode}");
+    expect(pageSource).toContain('frequency.timbre');
   });
 });
