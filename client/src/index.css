@@ -2547,3 +2547,31 @@ body.theme-dark .pacinconquest-enterprise{background:#111827;color:#f8fafc}.them
     text-shadow: none;
   }
 }
+
+/* PacinHockey mobile scroll calibration: keep setup content reachable without changing canvas input. */
+.hockey-page {
+  overflow-x: hidden;
+  overflow-y: auto;
+  touch-action: pan-y;
+  overscroll-behavior-y: contain;
+}
+
+.hockey-modal-overlay {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.hockey-modal-box {
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 640px) {
+  .hockey-modal-box {
+    max-height: calc(100dvh - 20px);
+    margin-block: 10px;
+  }
+}
