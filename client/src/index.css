@@ -2529,3 +2529,21 @@ body.theme-dark .pacinconquest-enterprise{background:#111827;color:#f8fafc}.them
 @keyframes pulseWaterDrift { 0%,100% { transform: translateX(-12%); } 50% { transform: translateX(12%); } }
 @keyframes pulseSplash { 0%,100% { transform: scale(.9); opacity: .12; } 50% { transform: scale(1.08); opacity: .25; } }
 @media (prefers-reduced-motion: reduce) { .pacin-pulse-frequency-alpha::after, .pacin-pulse-frequency-beta::after { animation: none; } }
+
+/* Thin black title edge for clear module and sector labels across themes. */
+.operator-module-copy b,
+.operator-sector-heading h2 {
+  -webkit-text-stroke: 0.45px #000;
+  text-shadow:
+    0.45px 0 #000,
+    -0.45px 0 #000,
+    0 0.45px #000,
+    0 -0.45px #000;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .operator-module-copy b,
+  .operator-sector-heading h2 {
+    text-shadow: none;
+  }
+}
