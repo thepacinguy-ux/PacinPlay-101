@@ -131,3 +131,4 @@ export const PACINVAULT_LOGO = "/manus-storage/PacinVault_72a89131.jpg";
 export const PACINTRACK_LOGO = "/manus-storage/PacinTrack_772e5f55.jpg";
 export const PACINPORTAL_LOGO = "/manus-storage/PacinPortal_858d8f2b.jpg";
 export const PACINCANTINA_LOGO = "/manus-storage/PacinCantina_9b72051a.jpg";
+export const PACINLOG_LOGO = "/manus-storage/PacinLog_92c5730c.jpg";
