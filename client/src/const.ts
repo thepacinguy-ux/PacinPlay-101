@@ -134,3 +134,6 @@ export const PACINCANTINA_LOGO = "/manus-storage/PacinCantina_9b72051a.jpg";
 export const PACINLOG_LOGO = "/manus-storage/PacinLog_92c5730c.jpg";
 export const PACINDOODLE_LOGO = "/manus-storage/PacinDoodle_eec22ea1.jpg";
 export const PACINSORT_LOGO = "/manus-storage/PacinSort_a72b8b8f.jpg";
+export const PACINBOUNCE_LOGO = "/manus-storage/PacinBounce_d3f4ab4e.jpg";
+export const PACINBREATHE_LOGO = "/manus-storage/PacinBreathe_5d2eb931.jpg";
+export const PACINDRUM_LOGO = "/manus-storage/PacinDrum_eb5f3121.jpg";

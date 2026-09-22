@@ -2,7 +2,7 @@ import { Link, useLocation } from "wouter";
 import { useState } from "react";
 import { useTheme } from "@/contexts/ThemeContext";
 import { Activity, ArrowUpRight, BookOpen, Brain, CalendarDays, Check, ChevronDown, ChevronRight, CircleDot, Coins, Compass, Crown, Download, Gamepad2, Grid3X3, HeartPulse, MapPin, Moon, Puzzle, Radar, RefreshCw, ShieldCheck, Share2, Sparkles, Spade, Sun, Swords, Table2, Trophy, TreePalm, Users, Volume2, VolumeX, type LucideIcon } from "lucide-react";
-import { PACICHESS_LOGO, PACIN3_LOGO, PACINCARD_LOGO, PACINCONQUEST_LOGO, PACINDROP_LOGO, PACINGLEICH_LOGO, PACINGAME_HUB_ART, PACINGRID_LOGO, PACINGRAPH_LOGO, PACINGPOLY_LOGO, PACIN_GROUNDS_ARBITRAGE_LOGO, PACINPATH_LOGO, PACINPATCH_LOGO, PACINPETS_LOGO, PACINPERIMETER_LOGO, PACINPOKER_LOGO, PACINPONG_LOGO, PACINPUZZLE_LOGO, PACIN_RIPOSTE_LOGO, PACINHOCKEY_LOGO, PACINLEAP_LOGO, PACINYARD_LOGO, PACINFLOW_LOGO, PACINSOLITAIRE_LOGO, PACINGIN_LOGO, PACINPULSE_LOGO, PACINSPADES_LOGO, PACINMEMO_LOGO, PACINVAULT_LOGO, PACINTRACK_LOGO, PACINPORTAL_LOGO, PACINCANTINA_LOGO, PACINLOG_LOGO, PACINPOP_LOGO, PACINDOODLE_LOGO, PACINSORT_LOGO, MYMY123_HUB_ART, PACEPOINT_LOGO } from "@/const";
+import { PACICHESS_LOGO, PACIN3_LOGO, PACINCARD_LOGO, PACINCONQUEST_LOGO, PACINDROP_LOGO, PACINGLEICH_LOGO, PACINGAME_HUB_ART, PACINGRID_LOGO, PACINGRAPH_LOGO, PACINGPOLY_LOGO, PACIN_GROUNDS_ARBITRAGE_LOGO, PACINPATH_LOGO, PACINPATCH_LOGO, PACINPETS_LOGO, PACINPERIMETER_LOGO, PACINPOKER_LOGO, PACINPONG_LOGO, PACINPUZZLE_LOGO, PACIN_RIPOSTE_LOGO, PACINHOCKEY_LOGO, PACINLEAP_LOGO, PACINYARD_LOGO, PACINFLOW_LOGO, PACINSOLITAIRE_LOGO, PACINGIN_LOGO, PACINPULSE_LOGO, PACINSPADES_LOGO, PACINMEMO_LOGO, PACINVAULT_LOGO, PACINTRACK_LOGO, PACINPORTAL_LOGO, PACINCANTINA_LOGO, PACINLOG_LOGO, PACINPOP_LOGO, PACINDOODLE_LOGO, PACINSORT_LOGO, PACINBOUNCE_LOGO, PACINBREATHE_LOGO, PACINDRUM_LOGO, MYMY123_HUB_ART, PACEPOINT_LOGO } from "@/const";
 import ProductionCredit from "@/components/ProductionCredit";
 import UserProfileEditor from "@/components/UserProfileEditor";
 import LeaderboardModal from "@/components/LeaderboardModal";
@@ -25,6 +25,7 @@ const sectors: Sector[] = [
     { number: 5, name: "PacinRiposte", route: "/riposte", note: "Swipe fencing", icon: Swords, image: PACIN_RIPOSTE_LOGO },
     { number: 32, name: "PacinPortal", route: "/portal", note: "Ghost arcade simulations", icon: Gamepad2, image: PACINPORTAL_LOGO },
     { number: 35, name: "PacinPop", route: "/pop", note: "Tactile bubble decompression", icon: CircleDot, image: PACINPOP_LOGO },
+    { number: 38, name: "PacinBounce", route: "/bounce", note: "Angle-and-parabola bumper field", icon: Activity, image: PACINBOUNCE_LOGO },
   ] },
   { id: "boardroom", title: "Boardroom", icon: Table2, accent: "#3b82f6", description: "Competitive control rooms, markets, boards, and tactical grids.", modules: [
     { number: 6, name: "PacinChess", route: "/chess", note: "WhatsApp turn play", icon: Swords, image: PACICHESS_LOGO },
@@ -44,6 +45,7 @@ const sectors: Sector[] = [
     { number: 18, name: "PacinVault", route: "/vault", note: "Encrypted local vault", icon: ShieldCheck, image: PACINVAULT_LOGO },
     { number: 36, name: "PacinDoodle", route: "/doodle", note: "Freehand ghost canvas", icon: Sparkles, image: PACINDOODLE_LOGO },
     { number: 37, name: "PacinSort", route: "/sort", note: "Keep-or-trash swipe protocol", icon: Puzzle, image: PACINSORT_LOGO },
+    { number: 40, name: "PacinDrum", route: "/drum", note: "Rich texture rhythm memory", icon: Sparkles, image: PACINDRUM_LOGO },
   ] },
   { id: "cards", title: "Card Table", icon: Spade, accent: "#eab308", description: "Capital, hierarchy, and traditional card-table decisions.", modules: [
     { number: 19, name: "PacinPoker", route: "/poker", note: "Play-money training table", icon: Coins, image: PACINPOKER_LOGO },
@@ -63,6 +65,7 @@ const sectors: Sector[] = [
     { number: 30, name: "PacinMemo", route: "/memo", note: "Private notebook vault on device", icon: Brain, image: PACINMEMO_LOGO },
     { number: 31, name: "PacinTrack", route: "/track", note: "Local time, mileage, and operator reports", icon: CalendarDays, image: PACINTRACK_LOGO },
     { number: 34, name: "PacinLog", route: "/log", note: "Offline operator journal and sticky board", icon: BookOpen, image: PACINLOG_LOGO },
+    { number: 39, name: "PacinBreathe", route: "/breathe", note: "Guided breath synchronization", icon: HeartPulse, image: PACINBREATHE_LOGO },
   ] },
 ];
 
