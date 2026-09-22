@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import {
+  PACINPOLY_BOARD,
+  PACINPOLY_CLASSIC_RULES,
   PACINPOLY_AI_ROSTER,
   PACINPOLY_AVATARS,
   createPacinPolyOperators,
@@ -17,6 +19,18 @@ describe("PacinPoly operator roster and avatars", () => {
     expect(page).toContain('vibrate("progress")');
     expect(page).toContain('vibrate("complete")');
     expect(page).toContain('vibrate("error")');
+    expect(page).toContain('landedTile.id === 4 || landedTile.id === 38');
+  });
+
+  it("uses the supplied classic GTA 40-space topology", () => {
+    expect(PACINPOLY_BOARD).toHaveLength(40);
+    expect(PACINPOLY_CLASSIC_RULES).toMatchObject({ boardSpaces: 40, passGoAward: 200, goToJailSpace: 30, jailSpace: 10 });
+    expect(PACINPOLY_BOARD[0]).toMatchObject({ name: "GO (COLLECT $200)", price: 0 });
+    expect(PACINPOLY_BOARD[1]).toMatchObject({ name: "Jane St", price: 60, baseRent: 2 });
+    expect(PACINPOLY_BOARD[5]).toMatchObject({ name: "Union Station", category: "transit", price: 200, baseRent: 25 });
+    expect(PACINPOLY_BOARD[12]).toMatchObject({ name: "Toronto Hydro", category: "utility", price: 150 });
+    expect(PACINPOLY_BOARD[30]).toMatchObject({ name: "GO TO JAIL", price: 0 });
+    expect(PACINPOLY_BOARD[39]).toMatchObject({ name: "CN Tower", price: 400, baseRent: 50 });
   });
 
   it("matches the ten-opponent PacingChess roster", () => {

@@ -393,7 +393,13 @@ export default function TorontoGame() {
 
           let updatedBoard = [...currentBoard];
 
-          if (landedTile.category === "tactical") {
+          if (landedTile.id === 4 || landedTile.id === 38) {
+            const taxAmount = landedTile.id === 4 ? 200 : 100;
+            newCapital = Math.max(0, newCapital - taxAmount);
+            playSound("rent");
+            vibrate("error");
+            addLedger(`${op.name} paid $${taxAmount} KC ${landedTile.name}.`);
+          } else if (landedTile.category === "tactical") {
             const card = TACTICAL_CARDS[Math.floor(Math.random() * TACTICAL_CARDS.length)];
             if (!op.isAI) {
               setActiveModalCard(card);
