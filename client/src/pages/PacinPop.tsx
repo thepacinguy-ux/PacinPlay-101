@@ -49,11 +49,11 @@ export default function PacinPop() {
     const nextCombo = combo + 1;
     setGrid(next); setPopped(nextPopped); setCombo(nextCombo); setBurstIndex(index);
     playPopSound(audioContextRef, nextCombo, soundEnabled);
-    vibrate(nextCombo >= 5 ? "complete" : nextCombo >= 2 ? "progress" : "tap");
+    vibrate(nextCombo >= 5 ? "pop" : nextCombo >= 2 ? "progress" : "lightTap");
     window.setTimeout(() => setBurstIndex(value => value === index ? null : value), 420);
     if (nextPopped > best) { setBest(nextPopped); window.localStorage.setItem(PACIN_POP_BEST_KEY, String(nextPopped)); }
     if (next.every(Boolean)) {
-      vibrate("complete");
+      vibrate("goal");
       window.setTimeout(() => { setGrid(createPopGrid()); setRound(value => value + 1); setCombo(0); }, 460);
     }
   };

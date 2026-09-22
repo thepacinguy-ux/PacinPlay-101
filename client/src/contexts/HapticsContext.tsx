@@ -2,7 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useState } fr
 import { Capacitor } from "@capacitor/core";
 import { Haptics, ImpactStyle, NotificationType } from "@capacitor/haptics";
 
-export type HapticPattern = "tap" | "progress" | "complete" | "error";
+export type HapticPattern = "tap" | "progress" | "complete" | "error" | "pop" | "lightTap" | "heavyTap" | "bounce" | "drum" | "wallHit" | "goal" | "fencingHit" | "errorBuzz" | "calmPulse";
 
 type HapticsContextValue = {
   hapticsEnabled: boolean;
@@ -17,6 +17,16 @@ const PATTERNS: Record<HapticPattern, number | number[]> = {
   progress: [10, 24, 10],
   complete: [18, 34, 32, 46, 56],
   error: [28, 24, 28],
+  pop: [35, 15, 20],
+  lightTap: 20,
+  heavyTap: 50,
+  bounce: [0, 40],
+  drum: [0, 60],
+  wallHit: [15, 10, 15],
+  goal: [50, 30, 50, 30, 100],
+  fencingHit: [40, 20, 60],
+  errorBuzz: [30, 20, 30, 20, 60],
+  calmPulse: [100, 200, 100],
 };
 
 function readEnabled() {
@@ -32,10 +42,11 @@ function readEnabled() {
 async function safeVibrate(pattern: HapticPattern) {
   if (Capacitor.isNativePlatform()) {
     try {
-      if (pattern === "tap") await Haptics.impact({ style: ImpactStyle.Light });
-      else if (pattern === "progress") await Haptics.impact({ style: ImpactStyle.Medium });
-      else if (pattern === "complete") await Haptics.notification({ type: NotificationType.Success });
-      else await Haptics.notification({ type: NotificationType.Error });
+      if (pattern === "complete" || pattern === "goal") await Haptics.notification({ type: NotificationType.Success });
+      else if (pattern === "error" || pattern === "errorBuzz") await Haptics.notification({ type: NotificationType.Error });
+      else if (pattern === "heavyTap" || pattern === "fencingHit" || pattern === "drum") await Haptics.impact({ style: ImpactStyle.Heavy });
+      else if (pattern === "progress" || pattern === "bounce" || pattern === "wallHit" || pattern === "calmPulse") await Haptics.impact({ style: ImpactStyle.Medium });
+      else await Haptics.impact({ style: ImpactStyle.Light });
       return;
     } catch {
       // Fall through to the browser API if the native plugin is unavailable.
@@ -43,8 +54,7 @@ async function safeVibrate(pattern: HapticPattern) {
   }
   if (typeof navigator === "undefined" || typeof navigator.vibrate !== "function") return;
   try {
-    const duration = pattern === "tap" ? 8 : pattern === "progress" ? [10, 24, 10] : pattern === "complete" ? [18, 34, 32, 46, 56] : [28, 24, 28];
-    navigator.vibrate(duration);
+    navigator.vibrate(PATTERNS[pattern]);
   } catch {
     // Vibration is optional and can be blocked by browser/device policy.
   }

@@ -18,6 +18,11 @@ describe("shared Pacin haptics", () => {
     expect(provider).toContain('from "@capacitor/haptics"');
     expect(provider).toContain("Capacitor.isNativePlatform()");
     expect(provider).toContain("NotificationType.Success");
+    expect(provider).toContain('"pop"');
+    expect(provider).toContain('"bounce"');
+    expect(provider).toContain('"drum"');
+    expect(provider).toContain('"wallHit"');
+    expect(provider).toContain('"calmPulse"');
   });
 
   it("classifies gameplay actions by task intensity and observes completion states", () => {
