@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 const appSource = readFileSync(new URL("../client/src/App.tsx", import.meta.url), "utf8");
 const hubSource = readFileSync(new URL("../client/src/pages/PacinGameHub.tsx", import.meta.url), "utf8");
 const constSource = readFileSync(new URL("../client/src/const.ts", import.meta.url), "utf8");
+const popSource = readFileSync(new URL("../client/src/pages/PacinPop.tsx", import.meta.url), "utf8");
 
 describe("PacinPop, PacinDoodle, and PacinSort contracts", () => {
   it("creates a 40-bubble pop grid and keeps every bubble initially active", () => {
@@ -21,6 +22,16 @@ describe("PacinPop, PacinDoodle, and PacinSort contracts", () => {
     expect(scoreSortDecision(PACIN_SORT_ITEMS[0], true)).toBe(10);
     expect(scoreSortDecision(PACIN_SORT_ITEMS[0], false)).toBe(-5);
     expect(PACIN_DOODLE_COLORS).toHaveLength(6);
+  });
+
+  it("integrates the animated combo pop interaction without a network audio dependency", () => {
+    expect(popSource).toContain("pacin-pop-wobble");
+    expect(popSource).toContain("pacin-pop-squash");
+    expect(popSource).toContain("pacin-pop-burst");
+    expect(popSource).toContain("combo");
+    expect(popSource).toContain("playPopSound");
+    expect(popSource).not.toContain("cdn.pixabay.com");
+    expect(popSource).toContain("useSound");
   });
 
   it("registers routes, logos, and catalogue entries for all three modules", () => {
