@@ -50,6 +50,7 @@ import PacinSort from "./pages/PacinSort";
 import PacinBounce from "./pages/PacinBounce";
 import PacinBreathe from "./pages/PacinBreathe";
 import PacinDrum from "./pages/PacinDrum";
+import PacinARK from "./pages/PacinARK";
 import ThemeDock from "./components/ThemeDock";
 import SoundDock from "./components/SoundDock";
 import QuitToMenuDock from "./components/QuitToMenuDock";
@@ -111,6 +112,7 @@ function Router() {
       <Route path={"/bounce"} component={PacinBounce} />
       <Route path={"/breathe"} component={PacinBreathe} />
       <Route path={"/drum"} component={PacinDrum} />
+      <Route path={"/ark"} component={PacinARK} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />
