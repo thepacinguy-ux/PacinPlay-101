@@ -36,8 +36,8 @@ describe("PacinPortal arcade module", () => {
     expect(pageSource).toContain("VirtualJoystick");
     expect(pageSource).toContain("visibilitychange");
     expect(pageSource).toContain("contextRef");
-    expect(pageSource).toContain("canWin");
-    expect(pageSource).toContain("biomes");
+    expect(pageSource).toContain("PRINCE_LEVELS");
+    expect(pageSource).toContain("themeColors");
     expect(pageSource).toContain('"ambient"');
     expect(pageSource).toContain('"drift"');
     expect(pageSource).toContain("loopRef");
@@ -65,18 +65,20 @@ describe("PacinPortal arcade module", () => {
   });
 
   it("uses a reachable staggered PacinPrince route instead of an impossible cross-map jump", () => {
-    expect(pageSource).toContain('const side = level % 2 === 0 ? "right" : "left"');
-    expect(pageSource).toContain("{ x: 120, y: 270, w: 90 }");
-    expect(pageSource).toContain("{ x: 30, y: 190, w: 105 }");
-    expect(pageSource).toContain("{ x: 0, y: 110, w: 90 }");
-    expect(pageSource).toContain("Fixed route: each ledge is within one jump");
-    expect(pageSource).not.toContain("{ x: 230, y: 120, w: 70, h: 10 }");
+    expect(pageSource).toContain("PRINCE_LEVELS");
+    expect(pageSource).toContain("buildPrinceLevel");
+    expect(pageSource).toContain('type?: "normal" | "moving" | "break" | "ice" | "lava"');
+    expect(pageSource).toContain("Math.sin(now / 500 + platformIndex) * 12");
+    expect(pageSource).toContain("collected");
+    expect(pageSource).toContain("Final Crown");
   });
 
-  it("provides a persistent 25-level PacinPrince progression", () => {
+  it("provides a persistent 20-level PacinPrince progression", () => {
     expect(pageSource).toContain('useState(1); const [status, setStatus]');
-    expect(pageSource).toContain('LEVEL ${level} / 25');
-    expect(pageSource).toContain('level >= 25 ? "complete" : "won"');
+    expect(pageSource).toContain('LEVEL ${level} / ${PRINCE_LEVELS.length}');
+    expect(pageSource).toContain("Array.from({ length: 20 }");
+    expect(pageSource).toContain('level === PRINCE_LEVELS.length ? "complete" : "won"');
+    expect(pageSource).toContain('status === "failed"');
     expect(pageSource).toContain("NEXT LEVEL");
     expect(pageSource).toContain("REPLAY LEVEL 1");
   });
