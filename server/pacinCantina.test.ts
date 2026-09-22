@@ -1,0 +1,40 @@
+import { describe, expect, it } from "vitest";
+import { BRISCOLA_VALUES, DECK_MATRICES, generateDeck } from "../client/src/pages/PacinCantina";
+import { readFileSync } from "node:fs";
+
+const appSource = readFileSync(new URL("../client/src/App.tsx", import.meta.url), "utf8");
+const hubSource = readFileSync(new URL("../client/src/pages/PacinGameHub.tsx", import.meta.url), "utf8");
+const constSource = readFileSync(new URL("../client/src/const.ts", import.meta.url), "utf8");
+const pageSource = readFileSync(new URL("../client/src/pages/PacinCantina.tsx", import.meta.url), "utf8");
+
+describe("PacinCantina contracts", () => {
+  it("generates a complete regional 40-card deck with unique cards", () => {
+    for (const region of Object.keys(DECK_MATRICES) as Array<keyof typeof DECK_MATRICES>) {
+      const deck = generateDeck(region, () => 0.5);
+      expect(deck).toHaveLength(40);
+      expect(new Set(deck.map(card => card.id)).size).toBe(40);
+      expect(new Set(deck.map(card => card.suit)).size).toBe(4);
+    }
+  });
+
+  it("preserves the Briscola point hierarchy", () => {
+    expect(BRISCOLA_VALUES[1]).toBe(11);
+    expect(BRISCOLA_VALUES[3]).toBe(10);
+    expect(BRISCOLA_VALUES[10]).toBe(4);
+    expect(BRISCOLA_VALUES[9]).toBe(3);
+    expect(BRISCOLA_VALUES[8]).toBe(2);
+    expect(BRISCOLA_VALUES[7]).toBe(0);
+  });
+
+  it("registers the route, logo, Card Table entry, and regional gameplay contracts", () => {
+    expect(appSource).toContain('path={"/cantina"}');
+    expect(hubSource).toContain('name: "PacinCantina"');
+    expect(hubSource).toContain('route: "/cantina"');
+    expect(hubSource).toContain("PACINCANTINA_LOGO");
+    expect(constSource).toContain('PACINCANTINA_LOGO = "/manus-storage/PacinCantina_9b72051a.jpg"');
+    expect(pageSource).toContain("Deck Matrix Selection");
+    expect(pageSource).toContain("BRISCOLA");
+    expect(pageSource).toContain("SCOPONE");
+    expect(pageSource).toContain("pacincantina_pin");
+  });
+});
