@@ -1,4 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { Capacitor } from "@capacitor/core";
+import { Haptics, ImpactStyle, NotificationType } from "@capacitor/haptics";
 
 export type HapticPattern = "tap" | "progress" | "complete" | "error";
 
@@ -27,10 +29,22 @@ function readEnabled() {
   }
 }
 
-function safeVibrate(pattern: number | number[]) {
+async function safeVibrate(pattern: HapticPattern) {
+  if (Capacitor.isNativePlatform()) {
+    try {
+      if (pattern === "tap") await Haptics.impact({ style: ImpactStyle.Light });
+      else if (pattern === "progress") await Haptics.impact({ style: ImpactStyle.Medium });
+      else if (pattern === "complete") await Haptics.notification({ type: NotificationType.Success });
+      else await Haptics.notification({ type: NotificationType.Error });
+      return;
+    } catch {
+      // Fall through to the browser API if the native plugin is unavailable.
+    }
+  }
   if (typeof navigator === "undefined" || typeof navigator.vibrate !== "function") return;
   try {
-    navigator.vibrate(pattern);
+    const duration = pattern === "tap" ? 8 : pattern === "progress" ? [10, 24, 10] : pattern === "complete" ? [18, 34, 32, 46, 56] : [28, 24, 28];
+    navigator.vibrate(duration);
   } catch {
     // Vibration is optional and can be blocked by browser/device policy.
   }
@@ -50,7 +64,7 @@ export function HapticsProvider({ children }: { children: React.ReactNode }) {
   const [hapticsEnabled, setHapticsEnabled] = useState(readEnabled);
 
   const vibrate = useCallback((pattern: HapticPattern = "tap") => {
-    if (hapticsEnabled) safeVibrate(PATTERNS[pattern]);
+    if (hapticsEnabled) void safeVibrate(pattern);
   }, [hapticsEnabled]);
 
   useEffect(() => {

@@ -6,6 +6,7 @@ const root = process.cwd();
 const provider = readFileSync(resolve(root, "client/src/contexts/HapticsContext.tsx"), "utf8");
 const dock = readFileSync(resolve(root, "client/src/components/SoundDock.tsx"), "utf8");
 const app = readFileSync(resolve(root, "client/src/App.tsx"), "utf8");
+const manifest = readFileSync(resolve(root, "android/app/src/main/AndroidManifest.xml"), "utf8");
 
 describe("shared Pacin haptics", () => {
   it("provides local preference persistence and safe vibration patterns", () => {
@@ -14,6 +15,9 @@ describe("shared Pacin haptics", () => {
     expect(provider).toContain('complete: [18, 34, 32, 46, 56]');
     expect(provider).toContain('progress: [10, 24, 10]');
     expect(provider).toContain('if (typeof navigator === "undefined"');
+    expect(provider).toContain('from "@capacitor/haptics"');
+    expect(provider).toContain("Capacitor.isNativePlatform()");
+    expect(provider).toContain("NotificationType.Success");
   });
 
   it("classifies gameplay actions by task intensity and observes completion states", () => {
@@ -34,5 +38,6 @@ describe("shared Pacin haptics", () => {
     expect(app).toContain('import { HapticsProvider }');
     expect(app).toContain('<HapticsProvider>');
     expect(app).toContain('</HapticsProvider>');
+    expect(manifest).toContain('android.permission.VIBRATE');
   });
 });
