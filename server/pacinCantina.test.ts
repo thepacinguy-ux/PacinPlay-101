@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BRISCOLA_VALUES, DECK_MATRICES, generateDeck } from "../client/src/pages/PacinCantina";
+import { BRISCOLA_VALUES, CANTINA_TRACKS, DECK_MATRICES, generateDeck } from "../client/src/pages/PacinCantina";
 import { readFileSync } from "node:fs";
 
 const appSource = readFileSync(new URL("../client/src/App.tsx", import.meta.url), "utf8");
@@ -24,6 +24,15 @@ describe("PacinCantina contracts", () => {
     expect(BRISCOLA_VALUES[9]).toBe(3);
     expect(BRISCOLA_VALUES[8]).toBe(2);
     expect(BRISCOLA_VALUES[7]).toBe(0);
+  });
+
+  it("provides three generated music tracks with playable note sequences", () => {
+    expect(CANTINA_TRACKS).toHaveLength(3);
+    expect(CANTINA_TRACKS.every(track => track.tempo > 0 && track.notes.length >= 4)).toBe(true);
+    expect(pageSource).toContain("AudioContext");
+    expect(pageSource).toContain("startMusic");
+    expect(pageSource).toContain("stopMusic");
+    expect(pageSource).toContain("Toggle cantina audio");
   });
 
   it("registers the route, logo, Card Table entry, and regional gameplay contracts", () => {

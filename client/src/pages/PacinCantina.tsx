@@ -1,5 +1,6 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useHaptics } from "@/contexts/HapticsContext";
+import { useSound } from "@/contexts/SoundContext";
 
 export type ViewState = "locked" | "dashboard" | "briscola" | "scopone";
 export type DeckRegion = "neapolitan" | "sicilian" | "milanese";
@@ -128,6 +129,25 @@ function ScoponeEngine({ onBack }: { onBack: () => void }) {
   return <section className="grid flex-1 place-items-center rounded-2xl border border-white/10 bg-black/50 p-6 text-center"><div className="max-w-md rounded-2xl border border-blue-400/40 bg-black/70 p-7"><div className="mb-3 text-5xl">🧹</div><h2 className="mb-3 text-2xl font-black text-blue-400">SCOPONE PROTOTYPE</h2><p className="mb-5 text-sm leading-relaxed text-white/70">The 2v2 capture matrix, Primiera scoring, and memory persistence are queued for the next archive patch. Use Briscola for the live tactical table.</p><div className="mb-5 h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full w-[45%] bg-blue-500" /></div><button type="button" onClick={onBack} className="rounded-lg bg-white/10 px-4 py-2 text-xs font-bold">RETURN TO CANTINA</button></div></section>;
 }
 
+export const CANTINA_TRACKS = [
+  { name: "TARANTELLA KINETIC", tempo: 280, notes: [261.63, 329.63, 392, 523.25, 392, 329.63, 293.66, 349.23] },
+  { name: "VENETIAN AMBIENCE", tempo: 520, notes: [220, 261.63, 329.63, 392, 329.63, 261.63, 246.94, 196] },
+  { name: "TACTICAL ACOUSTIC", tempo: 360, notes: [196, 246.94, 293.66, 369.99, 293.66, 246.94, 220, 164.81] },
+] as const;
+
+function playCantinaNote(context: AudioContext, frequency: number, duration: number, index: number) {
+  const oscillator = context.createOscillator();
+  const gain = context.createGain();
+  oscillator.type = index % 4 === 0 ? "triangle" : "sine";
+  oscillator.frequency.setValueAtTime(frequency, context.currentTime);
+  gain.gain.setValueAtTime(0.0001, context.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.045, context.currentTime + 0.025);
+  gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + duration);
+  oscillator.connect(gain).connect(context.destination);
+  oscillator.start();
+  oscillator.stop(context.currentTime + duration + 0.03);
+}
+
 export default function PacinCantina() {
   const [view, setView] = useState<ViewState>("dashboard");
   const [deckRegion, setDeckRegion] = useState<DeckRegion>("neapolitan");
@@ -135,11 +155,38 @@ export default function PacinCantina() {
   const [savedPin, setSavedPin] = useState<string | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [activeTrack, setActiveTrack] = useState(0);
-  const tracks = ["TARANTELLA KINETIC", "VENETIAN AMBIENCE", "TACTICAL ACOUSTIC"];
+  const { soundEnabled } = useSound();
+  const audioContextRef = useRef<AudioContext | null>(null);
+  const musicTimerRef = useRef<number | null>(null);
+  const noteIndexRef = useRef(0);
 
   useEffect(() => { const stored = window.localStorage.getItem("pacincantina_pin"); if (stored) { setSavedPin(stored); setView("locked"); } }, []);
   const unlock = () => { if (pin === savedPin) setView("dashboard"); else if (!savedPin && pin) { window.localStorage.setItem("pacincantina_pin", pin); setSavedPin(pin); setView("dashboard"); } else window.alert("ERR: INVALID PIN"); };
-  const header = <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-black/40 p-3"><div className="flex items-center gap-3"><img src="/manus-storage/PacinCantina_9b72051a.jpg" alt="PacinCantina" className="h-11 w-11 rounded-xl border border-amber-500/50 object-cover" /><div><h1 className="text-lg font-black leading-none text-amber-500 [text-shadow:1px_1px_0_#000]">PacinCantina</h1><p className="mt-1 text-[10px] uppercase tracking-widest text-white/50">Italian archive · local table</p></div></div><div className="flex items-center gap-2 rounded-lg border border-white/10 bg-black/50 p-2"><button type="button" aria-label="Toggle cantina audio" onClick={() => setIsPlaying(value => !value)} className={`rounded-md px-2 py-1 text-xs ${isPlaying ? "bg-amber-500 text-black" : "bg-white/10"}`}>{isPlaying ? "⏸" : "▶"}</button><select aria-label="Cantina audio track" value={activeTrack} onChange={event => setActiveTrack(Number(event.target.value))} className="max-w-[150px] bg-transparent text-[10px] text-white outline-none"><option className="bg-slate-900" value={0}>{tracks[0]}</option><option className="bg-slate-900" value={1}>{tracks[1]}</option><option className="bg-slate-900" value={2}>{tracks[2]}</option></select></div></header>;
+  const stopMusic = useCallback(() => {
+    if (musicTimerRef.current !== null) window.clearInterval(musicTimerRef.current);
+    musicTimerRef.current = null;
+    const context = audioContextRef.current;
+    audioContextRef.current = null;
+    if (context && context.state !== "closed") void context.close();
+  }, []);
+  const startMusic = useCallback(() => {
+    if (!soundEnabled || musicTimerRef.current !== null) return;
+    const AudioContextConstructor = window.AudioContext ?? (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioContextConstructor) return;
+    const context = audioContextRef.current ?? new AudioContextConstructor();
+    audioContextRef.current = context;
+    void context.resume();
+    const track = CANTINA_TRACKS[activeTrack];
+    noteIndexRef.current = 0;
+    const tick = () => { const index = noteIndexRef.current; playCantinaNote(context, track.notes[index % track.notes.length], Math.max(0.12, track.tempo / 1000 * 0.8), index); noteIndexRef.current = index + 1; };
+    tick();
+    musicTimerRef.current = window.setInterval(tick, track.tempo);
+  }, [activeTrack, soundEnabled]);
+  useEffect(() => { if (!soundEnabled && isPlaying) { stopMusic(); setIsPlaying(false); } }, [isPlaying, soundEnabled, stopMusic]);
+  useEffect(() => { if (isPlaying) { stopMusic(); startMusic(); } }, [activeTrack, isPlaying, startMusic, stopMusic]);
+  useEffect(() => () => stopMusic(), [stopMusic]);
+  const toggleMusic = () => { if (isPlaying) { stopMusic(); setIsPlaying(false); } else if (soundEnabled) { startMusic(); setIsPlaying(true); } };
+  const header = <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-black/40 p-3"><div className="flex items-center gap-3"><img src="/manus-storage/PacinCantina_9b72051a.jpg" alt="PacinCantina" className="h-11 w-11 rounded-xl border border-amber-500/50 object-cover" /><div><h1 className="text-lg font-black leading-none text-amber-500 [text-shadow:1px_1px_0_#000]">PacinCantina</h1><p className="mt-1 text-[10px] uppercase tracking-widest text-white/50">Italian archive · local table</p></div></div><div className="flex items-center gap-2 rounded-lg border border-white/10 bg-black/50 p-2"><button type="button" aria-label="Toggle cantina audio" onClick={toggleMusic} disabled={!soundEnabled} className={`rounded-md px-2 py-1 text-xs ${isPlaying ? "bg-amber-500 text-black" : "bg-white/10"}`}>{isPlaying ? "⏸ MUSIC" : "▶ MUSIC"}</button><select aria-label="Cantina audio track" value={activeTrack} onChange={event => setActiveTrack(Number(event.target.value))} className="max-w-[150px] bg-transparent text-[10px] text-white outline-none">{CANTINA_TRACKS.map((track, index) => <option className="bg-slate-900" key={track.name} value={index}>{track.name}</option>)}</select>{!soundEnabled && <span className="text-[9px] text-red-300">GLOBAL SOUND OFF</span>}</div></header>;
 
   if (view === "locked") return <main className="mx-auto flex min-h-[70vh] w-full max-w-5xl flex-col rounded-3xl border-2 border-amber-600 bg-slate-900 p-4 text-white sm:p-6"><div className="grid flex-1 place-items-center text-center"><div><div className="mx-auto mb-5 grid h-20 w-20 place-items-center rounded-full border-2 border-amber-500 bg-amber-500/10 text-4xl">🍷</div><h2 className="mb-2 text-2xl font-black text-amber-500">CANTINA SECURED</h2><p className="mb-6 text-xs text-white/50">Enter an Operator PIN to access recreational archives.</p><input autoFocus type="password" inputMode="numeric" placeholder="PIN" value={pin} onChange={event => setPin(event.target.value)} onKeyDown={event => { if (event.key === "Enter") unlock(); }} className="mb-3 block w-full max-w-xs rounded-xl border border-white/20 bg-black/50 px-5 py-3 text-center text-2xl tracking-[.5em] text-amber-500 outline-none focus:border-amber-500" /><button type="button" onClick={unlock} className="w-full max-w-xs rounded-xl bg-amber-500 py-3 font-black text-black">ACCESS</button></div></div></main>;
 
