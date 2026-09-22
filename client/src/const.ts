@@ -111,7 +111,7 @@ export const PACINHOCKEY_MASCOT = "/manus-storage/pacin-hockey-mascot_abc973dd.j
 
 export const PACINDROP_LOGO = "/manus-storage/pacindrop_ab70c19a.jpg";
 export const PACINSTACK_LOGO = "/manus-storage/pacinstack_1e790e9a.jpg";
-export const PACINPOP_LOGO = "/manus-storage/pacinpop_20373900.jpg";
+export const PACINPOP_LOGO = "/manus-storage/PacinPop_69e9834d.jpg";
 export const PACIN3_LOGO = "/manus-storage/pacin3-match3-logo_bd438a4f.jpg";
 
 export const PACINGRAPH_LOGO = PACIN_GRAPH_ICON;
@@ -132,3 +132,5 @@ export const PACINTRACK_LOGO = "/manus-storage/PacinTrack_772e5f55.jpg";
 export const PACINPORTAL_LOGO = "/manus-storage/PacinPortal_858d8f2b.jpg";
 export const PACINCANTINA_LOGO = "/manus-storage/PacinCantina_9b72051a.jpg";
 export const PACINLOG_LOGO = "/manus-storage/PacinLog_92c5730c.jpg";
+export const PACINDOODLE_LOGO = "/manus-storage/PacinDoodle_eec22ea1.jpg";
+export const PACINSORT_LOGO = "/manus-storage/PacinSort_a72b8b8f.jpg";

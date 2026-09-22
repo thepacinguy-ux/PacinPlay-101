@@ -44,6 +44,9 @@ import PacinTrack from "./pages/PacinTrack";
 import PacinPortal from "./pages/PacinPortal";
 import PacinCantina from "./pages/PacinCantina";
 import PacinLog from "./pages/PacinLog";
+import PacinPop from "./pages/PacinPop";
+import PacinDoodle from "./pages/PacinDoodle";
+import PacinSort from "./pages/PacinSort";
 import ThemeDock from "./components/ThemeDock";
 import SoundDock from "./components/SoundDock";
 import QuitToMenuDock from "./components/QuitToMenuDock";
@@ -99,6 +102,9 @@ function Router() {
       <Route path={"/portal"} component={PacinPortal} />
       <Route path={"/cantina"} component={PacinCantina} />
       <Route path={"/log"} component={PacinLog} />
+      <Route path={"/pop"} component={PacinPop} />
+      <Route path={"/doodle"} component={PacinDoodle} />
+      <Route path={"/sort"} component={PacinSort} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />
