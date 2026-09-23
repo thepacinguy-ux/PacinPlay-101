@@ -14,21 +14,23 @@ describe("PacinCar pursuit simulator", () => {
     expect(hub).toContain('number: 42');
   });
 
-  it("starts directly in the supplied active-drive view", () => {
-    expect(car).toContain('useState({ speed: 0, dist: 2.35 })');
-    expect(car).toContain('PacinCar</h1>');
-    expect(car).toContain('PURSUIT SIMULATOR');
-    expect(car).toContain('window.history.back()');
+  it("provides the supplied Sky Brawl launch screen and persistent hero color", () => {
+    expect(car).toContain('localStorage.getItem("pacin_car_color")');
+    expect(car).toContain("PACINCAR SKY BRAWL");
+    expect(car).toContain("SKY BRAWL");
+    expect(car).toContain("HERO COLOR");
   });
 
   it("supports keyboard/touch drive controls with bounded 60fps pursuit movement", () => {
     expect(car).toContain("requestAnimationFrame(loop)");
-    expect(car).toContain("cancelAnimationFrame(anim)");
+    expect(car).toContain("cancelAnimationFrame(raf)");
     expect(car).toContain("ArrowUp");
     expect(car).toContain("ArrowLeft");
     expect(car).toContain("onPointerDown");
-    expect(car).toContain('vibrate("wallHit")');
-    expect(car).toContain("Math.min(r.speed + 1.8, 200)");
-    expect(car).toContain('clipPath: "polygon(35% 0%, 65% 0%, 100% 100%, 0% 100%)"');
+    expect(car).toContain('vibrate(pattern === "goal" ? "goal" : pattern === "combat" ? "fencingHit"');
+    expect(car).toContain("requestAnimationFrame(loop)");
+    expect(car).toContain('aria-label="PacinCar Sky Brawl game canvas"');
+    expect(car).toContain('aria-label="Move left"');
+    expect(car).toContain("QUIT");
   });
 });
