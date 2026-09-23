@@ -140,6 +140,6 @@ export const PACINDRUM_LOGO = "/manus-storage/PacinDrum_eb5f3121.jpg";
 export const PACINKIDS_LOGO = "/manus-storage/PacinKids_9855faff.jpg";
 export const PACINVANGUARD_LOGO = "/manus-storage/PacinVanguard_61b66933.jpg";
 export const PACINPRIME_LOGO = "/manus-storage/PacinPrime_6a6d5cc1.jpg";
-export const PACINARK_LOGO = "/manus-storage/PacinARK_c2f3a045.jpg";
+export const PACINARK_LOGO = "/manus-storage/PacinARK-pixel_eacdc98c.jpg";
 export const PACINCAR_LOGO = PACINGAME_HUB_ART;
 export const PACINSCRIBE_LOGO = "/manus-storage/PacinScribe_846af495.jpg";

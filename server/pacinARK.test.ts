@@ -19,7 +19,7 @@ describe("PacinARK master vault", () => {
   it("registers the master route, logo, and hub entry", () => {
     expect(appSource).toContain('path={"/ark"}');
     expect(hubSource).toContain('name: "PacinARK"');
-    expect(constSource).toContain('PACINARK_LOGO = "/manus-storage/PacinARK_c2f3a045.jpg"');
+    expect(constSource).toContain('PACINARK_LOGO = "/manus-storage/PacinARK-pixel_eacdc98c.jpg"');
     expect(PACIN_ARK.sectors.kids.modules).toHaveLength(8);
     expect(PACIN_ARK.sectors.vanguard.modules).toHaveLength(7);
     expect(PACIN_ARK.sectors.prime.modules).toHaveLength(7);
