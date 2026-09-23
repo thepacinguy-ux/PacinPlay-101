@@ -11,8 +11,8 @@ const WIDTH = 360;
 const HEIGHT = 600;
 export const PACIN_CAR_DRIVERS: Driver[] = [
   { name: "Kim-Daylynn", color: "#FF6B9D", skill: "+20% Flower Profit", turbo: 90, max: 7, profitMult: 1.2 },
-  { name: "Tiz-Woe is T", color: "#96CEB4", skill: "Haggle -15% Buy", turbo: 110, max: 8, profitMult: 1.1 },
-  { name: "Lauren-OhElle", color: "#4ECDC4", skill: "Perfect Ledger +$100", turbo: 100, max: 7.5, profitMult: 1.15 },
+  { name: "Tiz-Woe", color: "#96CEB4", skill: "Haggle -15%", turbo: 110, max: 8, profitMult: 1.1 },
+  { name: "Lauren", color: "#4ECDC4", skill: "+$100 Ledger", turbo: 100, max: 7.5, profitMult: 1.15 },
   { name: "Amaya-MyMy", color: "#FFD166", skill: "Viral 2x Tees", turbo: 130, max: 9, profitMult: 1.3 },
   { name: "Ry-RTPG", color: "#FF8C42", skill: "150 Slots + Speed", turbo: 100, max: 8.5, profitMult: 1 },
 ];
@@ -52,6 +52,7 @@ export default function PacinCar() {
 
   useEffect(() => {
     const keyDown = (event: KeyboardEvent) => {
+      if (event.code === "KeyP") { event.preventDefault(); pulse("tap"); navigate("/ark"); return; }
       if (event.code === "ArrowLeft" || event.code === "KeyA") inputRef.current.left = true;
       if (event.code === "ArrowRight" || event.code === "KeyD") inputRef.current.right = true;
       if (event.code === "ArrowUp" || event.code === "KeyW") inputRef.current.gas = true;
@@ -67,7 +68,7 @@ export default function PacinCar() {
     };
     window.addEventListener("keydown", keyDown); window.addEventListener("keyup", keyUp);
     return () => { window.removeEventListener("keydown", keyDown); window.removeEventListener("keyup", keyUp); };
-  }, []);
+  }, [navigate, pulse]);
 
   useEffect(() => {
     if (!running) return;
@@ -136,6 +137,8 @@ export default function PacinCar() {
   const quit = () => { gameRef.current.running = false; inputRef.current = { left: false, right: false, gas: false, brake: false, turbo: false }; setRunning(false); };
 
   return <main className="mx-auto flex min-h-[78vh] w-full max-w-2xl select-none flex-col items-center justify-center gap-2 bg-[#0A1931] p-2 font-mono text-[#2DD4CF] touch-none sm:p-4">
+    <div className="w-full max-w-[380px] rounded-lg border-[4px] border-[#FF8C42] bg-[#2DD4CF] py-2 text-center text-[10px] font-black tracking-[.16em] text-[#0A1931] shadow-[0_0_12px_rgba(45,212,207,.45)]">▼ PACINGUY PRODUCTIONS ▼</div>
+    <div className="w-full max-w-[380px] rounded-xl border-[4px] border-[#FF8C42] bg-[#0F2440] p-3 text-center shadow-[0_0_20px_rgba(255,140,66,.3)]"><div className="text-2xl tracking-[.25em]">👻👻👻</div><div className="mt-1 text-2xl font-black text-[#FF8C42] [text-shadow:3px_3px_0_#000] [-webkit-text-stroke:1px_#000]">PacinGame</div><div className="mt-1 text-[8px] tracking-[.12em] text-[#2DD4CF]">ORANGE GHOSTS EDITION · TORONTO 6IX</div></div>
     <header className="flex w-full max-w-[380px] items-center justify-between rounded-[12px] border-[3px] border-[#FF8C42] bg-[#071426] p-2 shadow-[0_0_20px_rgba(45,212,207,.2)]"><div><h1 className="text-lg font-black text-[#FF8C42]">PacinCar</h1><p className="text-[9px] tracking-[.18em] text-[#2DD4CF]">6IX HUSTLE DRIVING</p></div><button type="button" onClick={quit} className="rounded-lg bg-[#FF8C42] px-3 py-2 text-[10px] font-black text-[#0A1931]">QUIT</button></header>
     <section className="relative overflow-hidden rounded-[12px] border-[4px] border-[#FF8C42] shadow-[0_0_20px_rgba(45,212,207,.35)]"><canvas ref={canvasRef} width={WIDTH} height={HEIGHT} className="block h-[600px] w-[360px] max-h-[70vh] max-w-[94vw]" aria-label="PacinCar 6ix Hustle driving game" />{!running && <div className="absolute inset-0 flex items-center justify-center overflow-y-auto bg-[#071426]/95 p-3"><div className="w-full max-w-[320px] rounded-xl border-[3px] border-[#FF8C42] bg-[#0F2440] p-4 text-center"><div className="text-3xl">🚕💨</div><h2 className="mt-1 text-xl font-black text-[#FF8C42]">{gameOver ? "RUN ENDED" : "PICK YOUR DRIVER"}</h2><p className="mt-1 text-[9px] text-white/70">Choose a 6ix Hustle specialist before launch.</p><div className="mt-3 grid grid-cols-2 gap-2">{PACIN_CAR_DRIVERS.map((driver) => <button key={driver.name} type="button" onClick={() => setSelectedDriver(driver)} className={`rounded-lg border-2 p-2 text-left text-[9px] ${selectedDriver.name === driver.name ? "border-[#FF8C42] bg-[#19385f]" : "border-transparent bg-[#132a4a]"}`}><span className="block font-black text-white">{driver.name}</span><span className="block text-[8px] text-white/70">{driver.skill}</span><span className="mt-1 block h-2 rounded" style={{ backgroundColor: driver.color }} /></button>)}</div><div className="mt-3 rounded-lg border border-[#2DD4CF]/40 p-2 text-left text-[9px] text-[#2DD4CF]"><b>{selectedDriver.name}</b> · max {selectedDriver.max} · turbo {selectedDriver.turbo}% · profit x{selectedDriver.profitMult}</div><button type="button" onClick={reset} className="mt-3 w-full rounded-lg bg-[#FF8C42] py-3 font-black text-[#0A1931]">▶ {gameOver ? "RUN AGAIN" : "START RUN"}</button></div></div>}</section>
     <div className="flex w-full max-w-[380px] flex-wrap items-center justify-center gap-2 rounded-lg bg-[#071426] p-2 text-[12px] font-black"><span className="text-[#FF8C42]">DRIVER: {selectedDriver.name}</span><span className="text-[#FF8C42]">PROFIT: ${hud.profit}</span><span>SPEED: {hud.speed} km/h</span><span className="text-[#FF8C42]">TURBO: {hud.turbo}%</span></div>
