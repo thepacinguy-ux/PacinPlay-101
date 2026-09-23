@@ -86,6 +86,7 @@ describe("PacinGame Operator Hub canonical catalogue", () => {
     expect(hubSource).toContain('className="operator-hub-top-hero"');
     expect(hubSource).toContain('className="operator-productions-marquee"');
     expect(hubSource).toContain('className="operator-ark-hero"');
+    expect(hubSource).toContain('id="pacinArk-hero"');
     expect(hubSource).toContain('route: "/ark"');
   });
 
