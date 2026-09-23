@@ -2,7 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useState } fr
 import { Capacitor } from "@capacitor/core";
 import { Haptics, ImpactStyle, NotificationType } from "@capacitor/haptics";
 
-export type HapticPattern = "tap" | "progress" | "complete" | "error" | "pop" | "lightTap" | "heavyTap" | "bounce" | "drum" | "wallHit" | "goal" | "fencingHit" | "errorBuzz" | "calmPulse" | "truckGas" | "truckBrake" | "truckTurbo" | "truckDock" | "droneLift" | "droneBoost" | "droneGrab" | "droneMiss";
+export type HapticPattern = "tap" | "progress" | "complete" | "error" | "pop" | "lightTap" | "heavyTap" | "bounce" | "drum" | "wallHit" | "goal" | "fencingHit" | "errorBuzz" | "calmPulse" | "truckGas" | "truckBrake" | "truckTurbo" | "truckDock" | "droneLift" | "droneBoost" | "droneGrab" | "droneMiss" | "carGas" | "carBrake" | "carTurbo" | "carDrift";
 
 type HapticsContextValue = {
   hapticsEnabled: boolean;
@@ -35,6 +35,10 @@ const PATTERNS: Record<HapticPattern, number | number[]> = {
   droneBoost: [40, 20, 50],
   droneGrab: [20, 10, 20],
   droneMiss: [60, 30],
+  carGas: 8,
+  carBrake: [12, 25, 12],
+  carTurbo: [30, 20, 50],
+  carDrift: 15,
 };
 
 function readEnabled() {
@@ -52,7 +56,7 @@ async function safeVibrate(pattern: HapticPattern) {
     try {
       if (pattern === "complete" || pattern === "goal") await Haptics.notification({ type: NotificationType.Success });
       else if (pattern === "error" || pattern === "errorBuzz") await Haptics.notification({ type: NotificationType.Error });
-      else if (pattern === "heavyTap" || pattern === "fencingHit" || pattern === "drum" || pattern === "truckTurbo" || pattern === "droneBoost") await Haptics.impact({ style: ImpactStyle.Heavy });
+      else if (pattern === "heavyTap" || pattern === "fencingHit" || pattern === "drum" || pattern === "truckTurbo" || pattern === "droneBoost" || pattern === "carTurbo") await Haptics.impact({ style: ImpactStyle.Heavy });
       else if (pattern === "truckBrake" || pattern === "truckDock" || pattern === "droneMiss") await Haptics.notification({ type: NotificationType.Warning });
       else if (pattern === "progress" || pattern === "bounce" || pattern === "wallHit" || pattern === "calmPulse") await Haptics.impact({ style: ImpactStyle.Medium });
       else await Haptics.impact({ style: ImpactStyle.Light });

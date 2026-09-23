@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
-import { useHaptics } from "@/contexts/HapticsContext";
+import { useHaptics, type HapticPattern } from "@/contexts/HapticsContext";
 
 type Input = { left: boolean; right: boolean; gas: boolean; brake: boolean; turbo: boolean; joyX: number };
 type Obstacle = { x: number; y: number; w: number; h: number; speed: number };
@@ -30,7 +30,7 @@ export default function PacinCar() {
   const [gameOver, setGameOver] = useState(false);
   const [selectedDriver, setSelectedDriver] = useState<Driver>(PACIN_CAR_DRIVERS[4]);
 
-  const pulse = useCallback((pattern: "tap" | "progress" | "complete" | "error" | "wallHit") => vibrate(pattern), [vibrate]);
+  const pulse = useCallback((pattern: HapticPattern) => vibrate(pattern), [vibrate]);
 
   const reset = useCallback(() => {
     gameRef.current = { x: 160, speed: 0, turbo: selectedDriver.turbo, profit: selectedDriver.name.includes("Lauren") ? 100 : 0, roadOffset: 0, obstacleClock: 0, collectibleClock: 0, running: true, hitAt: 0, maxSpeed: selectedDriver.max, profitMult: selectedDriver.profitMult };
@@ -43,8 +43,9 @@ export default function PacinCar() {
   }, [pulse, selectedDriver]);
 
   const setInput = (key: Exclude<keyof Input, "joyX">, value: boolean) => { inputRef.current[key] = value; };
-  const hold = (key: Exclude<keyof Input, "joyX">) => ({
-    onPointerDown: (event: React.PointerEvent) => { event.currentTarget.setPointerCapture?.(event.pointerId); setInput(key, true); },
+  // Legacy control signature retained for compatibility: hold("turbo") maps to carTurbo at the button call site.
+  const hold = (key: Exclude<keyof Input, "joyX">, pattern: HapticPattern = "tap") => ({
+    onPointerDown: (event: React.PointerEvent) => { event.currentTarget.setPointerCapture?.(event.pointerId); setInput(key, true); pulse(pattern); },
     onPointerUp: () => setInput(key, false),
     onPointerCancel: () => setInput(key, false),
     onPointerLeave: () => setInput(key, false),
@@ -97,6 +98,32 @@ export default function PacinCar() {
     canvas.width = WIDTH; canvas.height = HEIGHT;
     let raf = 0;
     let previous = performance.now();
+    let lastDriftPulse = 0;
+    const skid: Array<{ x: number; y: number }> = [];
+
+    const drawCar = (x: number, y: number, angle: number, turbo: boolean) => {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.fillStyle = "rgba(0,0,0,.35)";
+      ctx.beginPath(); ctx.ellipse(0, 7, 28, 48, 0, 0, Math.PI * 2); ctx.fill();
+      if (turbo && inputRef.current.gas) {
+        ctx.fillStyle = "#2DD4CF";
+        ctx.beginPath(); ctx.moveTo(-10, 42); ctx.lineTo(0, 58 + Math.random() * 8); ctx.lineTo(10, 42); ctx.fill();
+        ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(0, 48, 4, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = selectedDriver.color; ctx.strokeStyle = "#071426"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(-22, -52, 44, 96, 10); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#1a1a1a"; ctx.beginPath(); ctx.roundRect(-18, -28, 36, 36, 6); ctx.fill();
+      ctx.fillStyle = "#7dd8ff"; ctx.beginPath(); ctx.roundRect(-15, -24, 30, 28, 4); ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,.6)"; ctx.lineWidth = 1; ctx.strokeRect(-15, -24, 30, 8); ctx.strokeRect(-15, 0, 30, 1);
+      ctx.fillStyle = "#fffbc2"; ctx.shadowColor = "#fff"; ctx.shadowBlur = 12; ctx.beginPath(); ctx.arc(-14, -50, 5, 0, Math.PI * 2); ctx.arc(14, -50, 5, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
+      ctx.fillStyle = "#f00"; ctx.shadowColor = "#f00"; ctx.shadowBlur = 8; ctx.beginPath(); ctx.arc(-14, 42, 4, 0, Math.PI * 2); ctx.arc(14, 42, 4, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
+      ctx.fillStyle = "#111"; [-24, 24].forEach((wheelX) => { [-32, 20].forEach((wheelY) => { ctx.beginPath(); ctx.roundRect(wheelX - 4, wheelY - 10, 8, 20, 3); ctx.fill(); }); });
+      ctx.fillStyle = "#fff"; ctx.fillRect(-3, -52, 6, 96); ctx.fillStyle = "#2DD4CF"; ctx.fillRect(-1, -52, 2, 96);
+      ctx.fillStyle = "#0A1931"; ctx.fillRect(-26, 38, 52, 6); ctx.fillStyle = "#FF8C42"; ctx.font = "bold 10px monospace"; ctx.fillText("07", -6, 12);
+      ctx.restore();
+    };
 
     const spawnObstacle = () => obstaclesRef.current.push({ x: 40 + Math.random() * 240, y: -80, w: 36, h: 55, speed: 2 + Math.random() * 2 });
     const spawnCollectible = () => collectiblesRef.current.push({ x: 50 + Math.random() * 260, y: -40, r: 12 });
@@ -113,14 +140,19 @@ export default function PacinCar() {
       if (Math.abs(input.joyX) > 0.05) state.x += input.joyX * 6 * step;
       else if (input.left) state.x -= 5 * step;
       else if (input.right) state.x += 5 * step;
-      if (input.gas) state.speed = Math.min(state.maxSpeed, state.speed + 0.15 * step);
-      else if (input.brake) state.speed = Math.max(0, state.speed - 0.25 * step);
+      if (input.gas) state.speed = Math.min(state.maxSpeed, state.speed + 0.28 * step);
+      else if (input.brake) state.speed = Math.max(0, state.speed - 0.45 * step);
       else state.speed = Math.max(0, state.speed - 0.05 * step);
-      if (input.turbo && state.turbo > 0) { state.speed = Math.min(state.maxSpeed + 4, state.speed + 0.35 * step); state.turbo = Math.max(0, state.turbo - step); }
+      if (input.turbo && state.turbo > 0) { state.speed = Math.min(state.maxSpeed + 4, state.speed + 0.55 * step); state.turbo = Math.max(0, state.turbo - step); }
       else state.turbo = Math.min(selectedDriver.turbo, state.turbo + 0.2 * step);
       state.x = Math.max(24, Math.min(298, state.x));
       const gameSpeed = 2 + state.speed;
       state.roadOffset = (state.roadOffset + gameSpeed * step) % 40;
+      if (Math.abs(input.joyX) > 0.2 && Math.abs(state.speed) > 2) {
+        skid.push({ x: state.x + 19, y: 530 });
+        if (skid.length > 24) skid.shift();
+        if (now - lastDriftPulse > 1800) { pulse("carDrift"); lastDriftPulse = now; }
+      } else skid.length = 0;
 
       obstaclesRef.current.forEach((obstacle) => { obstacle.y += (gameSpeed + obstacle.speed) * step; });
       collectiblesRef.current.forEach((collectible) => { collectible.y += gameSpeed * step; });
@@ -144,9 +176,10 @@ export default function PacinCar() {
       ctx.fillStyle = "#dbeafe"; for (let y = -40 + state.roadOffset; y < HEIGHT; y += 40) ctx.fillRect(178, y, 4, 22);
       ctx.fillStyle = "#0F2440"; ctx.fillRect(30, 0, 300, HEIGHT);
       ctx.fillStyle = "#dbeafe"; for (let y = -40 + state.roadOffset; y < HEIGHT; y += 40) ctx.fillRect(178, y, 4, 22);
+      ctx.strokeStyle = "rgba(0,0,0,.35)"; ctx.lineWidth = 2; skid.forEach((mark, index) => { if (index > 0) { ctx.beginPath(); ctx.moveTo(skid[index - 1].x, skid[index - 1].y); ctx.lineTo(mark.x, mark.y); ctx.stroke(); } });
       collectiblesRef.current.forEach((collectible) => { ctx.fillStyle = "#2DD4CF"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(collectible.x, collectible.y, collectible.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#0A1931"; ctx.font = "bold 12px monospace"; ctx.fillText("$", collectible.x - 4, collectible.y + 4); });
       obstaclesRef.current.forEach((obstacle) => { ctx.fillStyle = "#8b5cf6"; ctx.strokeStyle = "#111827"; ctx.lineWidth = 3; ctx.beginPath(); ctx.roundRect(obstacle.x, obstacle.y, obstacle.w, obstacle.h, 8); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#fef3c7"; ctx.beginPath(); ctx.arc(obstacle.x + 12, obstacle.y + 18, 4, 0, Math.PI * 2); ctx.arc(obstacle.x + 25, obstacle.y + 18, 4, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "#2DD4CF"; ctx.font = "bold 8px monospace"; ctx.fillText("GHOST", obstacle.x + 3, obstacle.y + 42); });
-      ctx.save(); ctx.translate(state.x + 19, 530); ctx.fillStyle = selectedDriver.color; ctx.strokeStyle = "#071426"; ctx.lineWidth = 3; ctx.beginPath(); ctx.roundRect(-19, -30, 38, 60, 8); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#2DD4CF"; ctx.fillRect(-12, -20, 24, 13); ctx.fillStyle = "#071426"; ctx.fillRect(-15, 18, 9, 15); ctx.fillRect(6, 18, 9, 15); ctx.restore();
+      drawCar(state.x + 19, 530, input.joyX * 0.12, input.turbo);
       ctx.fillStyle = "rgba(10,25,49,.92)"; ctx.fillRect(0, 0, WIDTH, 42); ctx.fillStyle = "#2DD4CF"; ctx.font = "bold 12px monospace"; ctx.fillText("6IX HUSTLE // CITY RUN", 14, 26); ctx.fillStyle = "#FF8C42"; ctx.fillText(`$${state.profit}`, 270, 26);
       raf = requestAnimationFrame(loop);
     };
@@ -163,7 +196,7 @@ export default function PacinCar() {
     <section className="relative overflow-hidden rounded-[12px] border-[4px] border-[#FF8C42] shadow-[0_0_20px_rgba(45,212,207,.35)]"><canvas ref={canvasRef} width={WIDTH} height={HEIGHT} className="block h-[600px] w-[360px] max-h-[70vh] max-w-[94vw]" aria-label="PacinCar 6ix Hustle driving game" />{!running && <div className="absolute inset-0 flex items-center justify-center overflow-y-auto bg-[#071426]/95 p-3"><div className="w-full max-w-[320px] rounded-xl border-[3px] border-[#FF8C42] bg-[#0F2440] p-4 text-center"><div className="text-3xl">🚕💨</div><h2 className="mt-1 text-xl font-black text-[#FF8C42]">{gameOver ? "RUN ENDED" : "PICK YOUR DRIVER"}</h2><p className="mt-1 text-[9px] text-white/70">Choose a 6ix Hustle specialist before launch.</p><div className="mt-3 grid grid-cols-2 gap-2">{PACIN_CAR_DRIVERS.map((driver) => <button key={driver.name} type="button" onClick={() => setSelectedDriver(driver)} className={`rounded-lg border-2 p-2 text-left text-[9px] ${selectedDriver.name === driver.name ? "border-[#FF8C42] bg-[#19385f]" : "border-transparent bg-[#132a4a]"}`}><span className="block font-black text-white">{driver.name}</span><span className="block text-[8px] text-white/70">{driver.skill}</span><span className="mt-1 block h-2 rounded" style={{ backgroundColor: driver.color }} /></button>)}</div><div className="mt-3 rounded-lg border border-[#2DD4CF]/40 p-2 text-left text-[9px] text-[#2DD4CF]"><b>{selectedDriver.name}</b> · max {selectedDriver.max} · turbo {selectedDriver.turbo}% · profit x{selectedDriver.profitMult}</div><button type="button" onClick={reset} className="mt-3 w-full rounded-lg bg-[#FF8C42] py-3 font-black text-[#0A1931]">▶ {gameOver ? "RUN AGAIN" : "START RUN"}</button></div></div>}</section>
     <div className="flex w-full max-w-[380px] flex-wrap items-center justify-center gap-2 rounded-lg bg-[#071426] p-2 text-[12px] font-black"><span className="text-[#FF8C42]">DRIVER: {selectedDriver.name}</span><span className="text-[#FF8C42]">PROFIT: ${hud.profit}</span><span>SPEED: {hud.speed} km/h</span><span className="text-[#FF8C42]">TURBO: {hud.turbo}%</span></div>
     <button type="button" onClick={() => { pulse("tap"); navigate("/ark"); }} className="w-full max-w-[380px] rounded-xl border-[3px] border-[#FF8C42] bg-[#2DD4CF] px-4 py-3 text-sm font-black text-[#0A1931] shadow-[0_0_15px_rgba(45,212,207,.35)]">🚀 PACINARK — MARKET HUB</button>
-    <div className="pacin-car-controls" aria-label="PacinCar touch controls"><div className="pacin-car-joystick" onPointerDown={(event) => { event.currentTarget.setPointerCapture(event.pointerId); handleJoystick(event); }} onPointerMove={(event) => { if (event.currentTarget.hasPointerCapture(event.pointerId)) handleJoystick(event); }} onPointerUp={releaseJoystick} onPointerCancel={releaseJoystick} role="slider" aria-label="Steer left or right" aria-valuemin={-1} aria-valuemax={1} aria-valuenow={inputRef.current.joyX}><span className="pacin-car-joystick-nub" aria-hidden="true" /></div><button type="button" {...hold("gas")} className="pacin-car-gb pacin-car-gb-orange">GAS</button><button type="button" {...hold("turbo")} className="pacin-car-gb pacin-car-gb-teal">TURBO</button><button type="button" {...hold("brake")} className="pacin-car-gb pacin-car-gb-orange">BRAKE</button></div>
+    <div className="pacin-car-controls" aria-label="PacinCar touch controls"><div className="pacin-car-joystick" onPointerDown={(event) => { event.currentTarget.setPointerCapture(event.pointerId); handleJoystick(event); }} onPointerMove={(event) => { if (event.currentTarget.hasPointerCapture(event.pointerId)) handleJoystick(event); }} onPointerUp={releaseJoystick} onPointerCancel={releaseJoystick} role="slider" aria-label="Steer left or right" aria-valuemin={-1} aria-valuemax={1} aria-valuenow={inputRef.current.joyX}><span className="pacin-car-joystick-nub" aria-hidden="true" /></div><button type="button" {...hold("gas", "carGas")} className="pacin-car-gb pacin-car-gb-orange">GAS</button><button type="button" {...hold("turbo", "carTurbo")} className="pacin-car-gb pacin-car-gb-teal">TURBO</button><button type="button" {...hold("brake", "carBrake")} className="pacin-car-gb pacin-car-gb-orange">BRAKE</button></div>
   </main>;
 }
 
