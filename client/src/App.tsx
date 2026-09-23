@@ -115,6 +115,7 @@ function Router() {
       <Route path={"/breathe"} component={PacinBreathe} />
       <Route path={"/drum"} component={PacinDrum} />
       <Route path={"/ark"} component={PacinARK} />
+      <Route path={"/pacinArk"} component={PacinARK} />
       <Route path={"/car"} component={PacinCar} />
       <Route path={"/scribe"} component={PacinScribe} />
       <Route path={"/404"} component={NotFound} />

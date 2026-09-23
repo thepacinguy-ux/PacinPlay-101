@@ -37,7 +37,6 @@ const sectors: Sector[] = [
     { number: 11, name: "PacinPerimeter", route: "/pacinperimeter", note: "10×10 fog of war", icon: Radar, image: PACINPERIMETER_LOGO },
     { number: 12, name: "PacinPoint", route: "/pacepoint", note: "4-point hard-lock", icon: CircleDot, image: PACEPOINT_LOGO },
     { number: 13, name: "PacinPoly", route: "/toronto", note: "GTA Edition · 40-node property trading", icon: MapPin, image: PACINGPOLY_LOGO },
-    { number: 41, name: "PacinARK", route: "/ark", note: "Master vault · age-routed bundle selector", icon: ShieldCheck, image: PACINARK_LOGO },
   ] },
   { id: "brain", title: "Brain & Puzzle", icon: Brain, accent: "#ec4899", description: "Recall, assembly, matching, and flexible pattern recognition.", modules: [
     { number: 14, name: "Pacin3", route: "/pacin3", note: "8×8 match-3 puzzle", icon: Puzzle, image: PACIN3_LOGO },
@@ -72,7 +71,8 @@ const sectors: Sector[] = [
   ] },
 ];
 
-const allModules = sectors.flatMap((sector) => sector.modules);
+const pacinArkTop: ModuleItem = { number: 41, name: "PacinARK", route: "/ark", note: "Market Hustle · Driving Car · 7 Boroughs", icon: ShieldCheck, image: PACINARK_LOGO };
+const allModules = [pacinArkTop, ...sectors.flatMap((sector) => sector.modules)];
 
 export default function PacinGameHub() {
   const [, navigate] = useLocation();
@@ -178,6 +178,16 @@ export default function PacinGameHub() {
       {rulesOpen && <RulesManualModal onClose={() => setRulesOpen(false)} />}
       {installModalOpen && <OfflineInstallModal onClose={() => setInstallModalOpen(false)} />}
 
+      <section className="operator-hub-top-hero" aria-label="PacinARK top sector">
+        <div className="operator-productions-marquee">▼ PACINGUY PRODUCTIONS ▼</div>
+        <button type="button" className="operator-ark-hero" onClick={() => launchModule(pacinArkTop)} aria-label="Open PacinARK Market Hustle">
+          <span className="operator-ark-hero-icon" aria-hidden="true">👻</span>
+          <span className="operator-ark-hero-copy"><b>PACINARK</b><small>Market Hustle · Driving Car · 7 Boroughs</small><em>Buy low in Scarborough → Sell high in Mississauga</em></span>
+          <span className="operator-ark-hero-arrow" aria-hidden="true">›</span>
+          <span className="operator-ark-live">LIVE</span>
+          <span className="operator-ark-road" aria-hidden="true" />
+        </button>
+      </section>
       <section className="operator-hub-intro"><div className="operator-kicker"><Sparkles size={14} /> Main page map · ecosystem overview</div><h1>PacinGuy <span>UNIVERSE</span></h1><p>Select a sector to explore the PacinGame module system.</p>{shareMessage && <div className="operator-share-feedback" role="status">{shareMessage}</div>}</section>
 
       <section className="operator-sector-grid" aria-label="PacinGame module sectors">

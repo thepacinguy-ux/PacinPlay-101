@@ -78,4 +78,14 @@ describe("PacinGame Operator Hub canonical catalogue", () => {
     expect(hubSource).toContain("ChevronDown");
     expect(hubSource).toContain("ChevronRight");
   });
+
+  it("places PacinARK in the top hero instead of the Boardroom list", () => {
+    const boardroomBlock = hubSource.match(/id: "boardroom"[\s\S]*?id: "brain"/)?.[0] ?? "";
+    expect(boardroomBlock).not.toContain('name: "PacinARK"');
+    expect(hubSource).toContain('const pacinArkTop: ModuleItem');
+    expect(hubSource).toContain('className="operator-hub-top-hero"');
+    expect(hubSource).toContain('className="operator-productions-marquee"');
+    expect(hubSource).toContain('className="operator-ark-hero"');
+    expect(hubSource).toContain('route: "/ark"');
+  });
 });
