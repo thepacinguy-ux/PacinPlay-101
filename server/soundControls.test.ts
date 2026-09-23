@@ -6,16 +6,19 @@ const root = resolve(process.cwd());
 const read = (file: string) => readFileSync(resolve(root, file), "utf8");
 
 describe("unified sound controls", () => {
-  it("provides a persisted React-owned sound context and dock", () => {
+  it("provides a persisted React-owned sound context and app-root master dock", () => {
     const context = read("client/src/contexts/SoundContext.tsx");
     const dock = read("client/src/components/SoundDock.tsx");
+    const globalDock = read("client/src/components/GlobalControlDock.tsx");
     const app = read("client/src/App.tsx");
     expect(context).toContain('pacin_sound_enabled');
     expect(context).toContain("pacin-sound-change");
     expect(dock).toContain("Sound On");
     expect(dock).toContain("Sound Off");
+    expect(globalDock).toContain("useSound");
+    expect(globalDock).toContain("pGlobalMenu");
     expect(app).toContain("<SoundProvider>");
-    expect(app).toContain("<SoundDock />");
+    expect(app).toContain("<GlobalControlDock />");
   });
 
   it("gates chess audio and styles the control across themes", () => {

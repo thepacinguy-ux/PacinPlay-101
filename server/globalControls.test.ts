@@ -1,0 +1,39 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+
+const app = readFileSync(new URL("../client/src/App.tsx", import.meta.url), "utf8");
+const dock = readFileSync(new URL("../client/src/components/GlobalControlDock.tsx", import.meta.url), "utf8");
+const css = readFileSync(new URL("../client/src/index.css", import.meta.url), "utf8");
+
+describe("global consolidated controls", () => {
+  it("mounts one master dock at the app root instead of duplicate floating docks", () => {
+    expect(app).toContain('import GlobalControlDock from "./components/GlobalControlDock"');
+    expect(app).toContain("<GlobalControlDock />");
+    expect(app).not.toContain("<ThemeDock />");
+    expect(app).not.toContain("<SoundDock />");
+    expect(app).not.toContain("<QuitToMenuDock />");
+  });
+
+  it("provides draggable, persisted, accessible sound, haptics, theme, and quit controls", () => {
+    expect(dock).toContain('id="pGlobalFab"');
+    expect(dock).toContain('id="pGlobalMenu"');
+    expect(dock).toContain("pacin_global_control_position");
+    expect(dock).toContain("setPointerCapture");
+    expect(dock).toContain("releasePointerCapture");
+    expect(dock).toContain("useSound");
+    expect(dock).toContain("useHaptics");
+    expect(dock).toContain("useTheme");
+    expect(dock).toContain('navigate("/")');
+    expect(dock).toContain('data-no-haptics="true"');
+  });
+
+  it("contains the supplied PacinGuy global visual language and reduced-motion fallback", () => {
+    expect(css).toContain(".p-global-fab");
+    expect(css).toContain(".p-global-menu");
+    expect(css).toContain("#2dd4cf");
+    expect(css).toContain("#ff8c42");
+    expect(css).toContain("prefers-reduced-motion:reduce");
+  });
+});
+
+export { clampPosition } from "../client/src/components/GlobalControlDock";

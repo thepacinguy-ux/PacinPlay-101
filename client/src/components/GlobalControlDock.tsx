@@ -1,0 +1,104 @@
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { Grip, House, Menu, Moon, Sparkles, Sun, Vibrate, Volume2, VolumeX, X } from "lucide-react";
+import { useLocation } from "wouter";
+import { useSound } from "@/contexts/SoundContext";
+import { useHaptics } from "@/contexts/HapticsContext";
+import { useTheme, type Theme } from "@/contexts/ThemeContext";
+
+type DockPosition = { left: number; top: number };
+const POSITION_KEY = "pacin_global_control_position";
+const FAB_SIZE = 52;
+const EDGE = 12;
+const THEMES: ReadonlyArray<{ id: Theme; label: string; icon: typeof Sun }> = [
+  { id: "light", label: "Bright", icon: Sun },
+  { id: "dark", label: "Dark", icon: Moon },
+  { id: "optimal", label: "Optimal", icon: Sparkles },
+];
+
+function readPosition(): DockPosition | null {
+  try {
+    const stored = window.localStorage.getItem(POSITION_KEY);
+    if (!stored) return null;
+    const parsed = JSON.parse(stored) as Partial<DockPosition>;
+    return typeof parsed.left === "number" && typeof parsed.top === "number" ? parsed as DockPosition : null;
+  } catch {
+    return null;
+  }
+}
+
+function clampPosition(position: DockPosition): DockPosition {
+  const maxLeft = Math.max(EDGE, window.innerWidth - FAB_SIZE - EDGE);
+  const maxTop = Math.max(EDGE, window.innerHeight - FAB_SIZE - EDGE);
+  return { left: Math.min(maxLeft, Math.max(EDGE, position.left)), top: Math.min(maxTop, Math.max(EDGE, position.top)) };
+}
+
+export default function GlobalControlDock() {
+  const [location, navigate] = useLocation();
+  const { soundEnabled, toggleSound } = useSound();
+  const { hapticsEnabled, toggleHaptics } = useHaptics();
+  const { theme, setTheme } = useTheme();
+  const [open, setOpen] = useState(false);
+  const [position, setPosition] = useState<DockPosition | null>(() => readPosition());
+  const dragRef = useRef<{ pointerId: number; startX: number; startY: number; origin: DockPosition; moved: boolean } | null>(null);
+
+  useEffect(() => {
+    if (position) window.localStorage.setItem(POSITION_KEY, JSON.stringify(position));
+  }, [position]);
+
+  useEffect(() => {
+    const onResize = () => setPosition((current) => current ? clampPosition(current) : current);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  const handlePointerDown = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    if (event.button !== 0 && event.pointerType !== "touch") return;
+    const origin = position ?? { left: Math.max(EDGE, window.innerWidth - FAB_SIZE - 20), top: Math.max(EDGE, window.innerHeight - FAB_SIZE - 24) };
+    dragRef.current = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, origin, moved: false };
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+  };
+
+  const handlePointerMove = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    const dx = event.clientX - drag.startX;
+    const dy = event.clientY - drag.startY;
+    if (Math.hypot(dx, dy) > 5) drag.moved = true;
+    if (drag.moved) setPosition(clampPosition({ left: drag.origin.left + dx, top: drag.origin.top + dy }));
+  };
+
+  const handlePointerUp = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    dragRef.current = null;
+    event.currentTarget.releasePointerCapture?.(event.pointerId);
+    if (!drag.moved) setOpen((value) => !value);
+  };
+
+  const style = position ? { left: `${position.left}px`, top: `${position.top}px`, right: "auto", bottom: "auto" } : undefined;
+  const atHub = location === "/" || location === "";
+
+  return (
+    <aside className={`p-global-dock${open ? " is-open" : ""}`} style={style} aria-label="Global PacinGame controls">
+      {open && <div id="pGlobalMenu" className="p-global-menu" role="menu">
+        <div className="p-global-menu-title"><Grip size={12} aria-hidden="true" /> MASTER SYSTEM</div>
+        <button type="button" className="p-global-item" role="menuitem" data-no-haptics="true" onClick={toggleSound} aria-pressed={soundEnabled}>
+          {soundEnabled ? <Volume2 size={15} aria-hidden="true" /> : <VolumeX size={15} aria-hidden="true" />}<span>Sound</span><b>{soundEnabled ? "ON" : "OFF"}</b>
+        </button>
+        <button type="button" className="p-global-item" role="menuitem" data-no-haptics="true" onClick={toggleHaptics} aria-pressed={hapticsEnabled}>
+          <Vibrate size={15} aria-hidden="true" /><span>Vibration</span><b>{hapticsEnabled ? "ON" : "OFF"}</b>
+        </button>
+        <div className="p-global-theme-label">DISPLAY</div>
+        <div className="p-global-theme-row" role="group" aria-label="Display theme">
+          {THEMES.map(({ id, label, icon: Icon }) => <button key={id} type="button" className={`p-global-theme ${theme === id ? "active" : ""}`} onClick={() => setTheme?.(id)} aria-pressed={theme === id} data-no-haptics="true"><Icon size={13} aria-hidden="true" /><span>{label}</span></button>)}
+        </div>
+        {!atHub && <button type="button" className="p-global-item p-global-quit" role="menuitem" data-no-haptics="true" onClick={() => { setOpen(false); navigate("/"); }}><House size={15} aria-hidden="true" /><span>Quit to menu</span><b>⌂</b></button>}
+      </div>}
+      <button id="pGlobalFab" type="button" className="p-global-fab" onPointerDown={handlePointerDown} onPointerMove={handlePointerMove} onPointerUp={handlePointerUp} onPointerCancel={handlePointerUp} aria-label={open ? "Close global controls" : "Open global controls"} aria-expanded={open} data-no-haptics="true">
+        {open ? <X size={21} aria-hidden="true" /> : <Menu size={21} aria-hidden="true" />}
+      </button>
+    </aside>
+  );
+}
+
+export { clampPosition, GlobalControlDock };

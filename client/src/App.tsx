@@ -53,9 +53,7 @@ import PacinDrum from "./pages/PacinDrum";
 import PacinARK from "./pages/PacinARK";
 import PacinCar from "./pages/PacinCar";
 import PacinScribe from "./pages/PacinScribe";
-import ThemeDock from "./components/ThemeDock";
-import SoundDock from "./components/SoundDock";
-import QuitToMenuDock from "./components/QuitToMenuDock";
+import GlobalControlDock from "./components/GlobalControlDock";
 import { SoundProvider } from "./contexts/SoundContext";
 import { HapticsProvider } from "./contexts/HapticsContext";
 
@@ -63,7 +61,7 @@ function Router() {
   // make sure to consider if you need authentication for certain routes
   return (
     <>
-      <QuitToMenuDock />
+      <GlobalControlDock />
       <Switch>
       <Route path={"/"} component={PacinGameHub} />
       <Route path={"/chess"} component={PacinChess} />
@@ -142,8 +140,6 @@ function App() {
           <HapticsProvider>
             <TooltipProvider>
               <Toaster />
-              <ThemeDock />
-              <SoundDock />
               <Router />
             </TooltipProvider>
           </HapticsProvider>
