@@ -19,8 +19,8 @@ describe("PacinPop, PacinDoodle, and PacinSort contracts", () => {
 
   it("preserves sort scoring and doodle palette contracts", () => {
     expect(PACIN_SORT_ITEMS).toHaveLength(175);
-    expect(PACIN_SORT_ITEMS.some((item) => item.text === "Love Letter")).toBe(false);
-    expect(new Set(PACIN_SORT_ITEMS.map((item) => item.bin))).toEqual(new Set(["PAPER", "PLASTIC", "ORGANIC", "METAL", "GLASS"]));
+    expect(PACIN_SORT_ITEMS.some((item) => item.text.startsWith("Love Letter"))).toBe(true);
+    expect(new Set(PACIN_SORT_ITEMS.map((item) => item.bin))).toEqual(new Set(["PAPER", "PLASTIC", "ORGANIC", "METAL", "GLASS", "LOVE"]));
     expect(scoreSortDecision(PACIN_SORT_ITEMS[0], "PAPER")).toBe(10);
     expect(scoreSortDecision(PACIN_SORT_ITEMS[0], "PLASTIC")).toBe(-5);
     expect(PACIN_DOODLE_COLORS).toHaveLength(6);
