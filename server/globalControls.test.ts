@@ -25,6 +25,7 @@ describe("global consolidated controls", () => {
     expect(dock).toContain("useTheme");
     expect(dock).toContain('navigate("/")');
     expect(dock).toContain('data-no-haptics="true"');
+    expect(dock).toContain("const EDGE = 0");
   });
 
   it("contains the supplied PacinGuy global visual language and reduced-motion fallback", () => {
@@ -33,6 +34,12 @@ describe("global consolidated controls", () => {
     expect(css).toContain("#2dd4cf");
     expect(css).toContain("#ff8c42");
     expect(css).toContain("prefers-reduced-motion:reduce");
+  });
+
+  it("keeps the PacinARK presentation hub-only instead of scanning and mutating module DOM", () => {
+    expect(app).toContain("<BottomMarquee />");
+    expect(app).not.toContain("nukePacinArkBanner");
+    expect(app).not.toContain("setInterval(()=>{nukePacinArkBanner");
   });
 });
 

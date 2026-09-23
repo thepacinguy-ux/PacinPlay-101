@@ -8,7 +8,9 @@ import { useTheme, type Theme } from "@/contexts/ThemeContext";
 type DockPosition = { left: number; top: number };
 const POSITION_KEY = "pacin_global_control_position";
 const FAB_SIZE = 52;
-const EDGE = 12;
+// The operator requested full-device movement. Keep the entire FAB visible,
+// but permit its bounds to reach all four viewport edges.
+const EDGE = 0;
 const THEMES: ReadonlyArray<{ id: Theme; label: string; icon: typeof Sun }> = [
   { id: "light", label: "Bright", icon: Sun },
   { id: "dark", label: "Dark", icon: Moon },
