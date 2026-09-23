@@ -29,6 +29,7 @@ import {
 } from "@shared/pacinConquest";
 
 const phaseLabel: Record<ConquestPhase, string> = { setup: "SYSTEM STANDBY", claim: "CLAIM PHASE", recruit: "REINFORCEMENT", attack: "ATTACK", fortify: "FORTIFICATION", complete: "PROTOCOL COMPLETE" };
+const conquestVibe = (pattern: number | number[]) => { if (typeof navigator === "undefined" || !("vibrate" in navigator)) return; try { navigator.vibrate(pattern); } catch {} };
 
 export default function PacinConquest() {
   const [, navigate] = useLocation();
@@ -46,6 +47,9 @@ export default function PacinConquest() {
     else if (kind === "loss" || kind === "invalid") vibrate("error");
     else if (kind === "combat") vibrate("heavyTap");
     else vibrate("tap");
+    if (kind === "select") conquestVibe(12);
+    else if (kind === "combat") conquestVibe([30, 20, 30]);
+    else if (kind === "conquest") conquestVibe([20, 40, 20, 60]);
     if (muted) return;
     if (kind === "select") sounds.playPieceSelect(); else if (kind === "win") sounds.playWin(); else if (kind === "invalid") sounds.playInvalid(); else if (kind === "combat") sounds.playCombat(); else if (kind === "conquest") sounds.playConquest(); else sounds.playLoss();
   };
