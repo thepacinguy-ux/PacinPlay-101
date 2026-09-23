@@ -56,6 +56,7 @@ import PacinScribe from "./pages/PacinScribe";
 import PacinAuction from "./pages/PacinAuction";
 import PacinDrone from "./pages/PacinDrone";
 import PacinTruck from "./pages/PacinTruck";
+import PacinRC from "./pages/PacinRC";
 import GlobalControlDock from "./components/GlobalControlDock";
 import BottomMarquee from "./components/BottomMarquee";
 import { SoundProvider } from "./contexts/SoundContext";
@@ -124,6 +125,7 @@ function Router() {
       <Route path={"/auction"} component={PacinAuction} />
       <Route path={"/drone"} component={PacinDrone} />
       <Route path={"/truck"} component={PacinTruck} />
+      <Route path={"/rc"} component={PacinRC} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />

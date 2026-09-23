@@ -146,3 +146,4 @@ export const PACINSCRIBE_LOGO = "/manus-storage/PacinScribe_846af495.jpg";
 export const PACINAUCTION_LOGO = "/manus-storage/PacinAUCTION_022121d1.jpg";
 export const PACINDRONE_LOGO = "/manus-storage/PacinDRONE_3e8332a6.jpg";
 export const PACINTRUCK_LOGO = "/manus-storage/PacinTRUCK_d91e5bf5.jpg";
+export const PACINRC_LOGO = "/manus-storage/98796_9f54e937.jpg";
