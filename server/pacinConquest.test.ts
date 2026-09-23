@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
 import {
   beginPacinConquestAttack,
   beginPacinConquestFortify,
@@ -18,6 +19,8 @@ import {
   startPacinConquest,
 } from "@shared/pacinConquest";
 
+const conquestPageSource = readFileSync(new URL("../client/src/pages/PacinConquest.tsx", import.meta.url), "utf8");
+
 const completeClaims = (initial: ReturnType<typeof createPacinConquestState>) => {
   let state = startPacinConquest(initial);
   for (const territory of Object.values(state.territories)) state = claimPacinConquestTerritory(state, territory.id);
@@ -25,6 +28,12 @@ const completeClaims = (initial: ReturnType<typeof createPacinConquestState>) =>
 };
 
 describe("PacinConquest engine", () => {
+  it("surfaces the incorporated classic-Risk map rules in the operator UI", () => {
+    expect(conquestPageSource).toContain("CLASSIC RISK PROTOCOL");
+    expect(conquestPageSource).toContain("42 territories");
+    expect(conquestPageSource).toContain("South America ↔ Africa links active");
+  });
+
   it("creates a neutral 42-territory board across six continents", () => {
     const state = createPacinConquestState(() => 0.2);
     expect(Object.keys(state.territories)).toHaveLength(42);
