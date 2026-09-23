@@ -1,48 +1,47 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useHaptics } from "@/contexts/HapticsContext";
 
-type InputState = { left: boolean; right: boolean; up: boolean; down: boolean; punch: boolean };
-type Enemy = { x: number; y: number; hp: number };
-type Particle = { x: number; y: number; vx: number; vy: number; life: number };
-type Building = { x: number; w: number; h: number; damaged: boolean };
+type Input = { left: boolean; right: boolean; gas: boolean; brake: boolean; turbo: boolean };
+type Obstacle = { x: number; y: number; w: number; h: number; speed: number };
+type Collectible = { x: number; y: number; r: number };
+type Driver = { name: string; color: string; skill: string; turbo: number; max: number; profitMult: number };
 
 const WIDTH = 360;
-const HEIGHT = 640;
+const HEIGHT = 600;
+export const PACIN_CAR_DRIVERS: Driver[] = [
+  { name: "Kim-Daylynn", color: "#FF6B9D", skill: "+20% Flower Profit", turbo: 90, max: 7, profitMult: 1.2 },
+  { name: "Tiz-Woe is T", color: "#96CEB4", skill: "Haggle -15% Buy", turbo: 110, max: 8, profitMult: 1.1 },
+  { name: "Lauren-OhElle", color: "#4ECDC4", skill: "Perfect Ledger +$100", turbo: 100, max: 7.5, profitMult: 1.15 },
+  { name: "Amaya-MyMy", color: "#FFD166", skill: "Viral 2x Tees", turbo: 130, max: 9, profitMult: 1.3 },
+  { name: "Ry-RTPG", color: "#FF8C42", skill: "150 Slots + Speed", turbo: 100, max: 8.5, profitMult: 1 },
+];
 
 export default function PacinCar() {
   const { vibrate } = useHaptics();
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const inputRef = useRef<InputState>({ left: false, right: false, up: false, down: false, punch: false });
-  const playerRef = useRef({ x: 120, y: 300, vx: 0, vy: 0, punchFrames: 0 });
-  const enemiesRef = useRef<Enemy[]>([]);
-  const particlesRef = useRef<Particle[]>([]);
-  const buildingsRef = useRef<Building[]>([]);
-  const scoreRef = useRef(0);
-  const lastHitRef = useRef(0);
-  const [heroColor, setHeroColor] = useState(() => localStorage.getItem("pacin_car_color") || "#FFEB3B");
-  const [score, setScore] = useState(0);
-  const [playing, setPlaying] = useState(false);
+  const inputRef = useRef<Input>({ left: false, right: false, gas: false, brake: false, turbo: false });
+  const gameRef = useRef({ x: 160, speed: 0, turbo: 100, profit: 0, roadOffset: 0, obstacleClock: 0, collectibleClock: 0, running: false, hitAt: 0, maxSpeed: 8.5, profitMult: 1 });
+  const obstaclesRef = useRef<Obstacle[]>([]);
+  const collectiblesRef = useRef<Collectible[]>([]);
+  const [hud, setHud] = useState({ profit: 0, speed: 0, turbo: 100 });
+  const [running, setRunning] = useState(false);
   const [gameOver, setGameOver] = useState(false);
+  const [selectedDriver, setSelectedDriver] = useState<Driver>(PACIN_CAR_DRIVERS[4]);
 
-  useEffect(() => { localStorage.setItem("pacin_car_color", heroColor); }, [heroColor]);
+  const pulse = useCallback((pattern: "tap" | "progress" | "complete" | "error" | "wallHit") => vibrate(pattern), [vibrate]);
 
-  const pulse = useCallback((pattern: "lightTap" | "combat" | "goal" | "error") => {
-    vibrate(pattern === "goal" ? "goal" : pattern === "combat" ? "fencingHit" : pattern === "error" ? "error" : "lightTap");
-  }, [vibrate]);
-
-  const startGame = useCallback(() => {
-    playerRef.current = { x: 120, y: 300, vx: 0, vy: 0, punchFrames: 0 };
-    enemiesRef.current = [];
-    particlesRef.current = [];
-    scoreRef.current = 0;
-    setScore(0);
+  const reset = useCallback(() => {
+    gameRef.current = { x: 160, speed: 0, turbo: selectedDriver.turbo, profit: 0, roadOffset: 0, obstacleClock: 0, collectibleClock: 0, running: true, hitAt: 0, maxSpeed: selectedDriver.max, profitMult: selectedDriver.profitMult };
+    obstaclesRef.current = [];
+    collectiblesRef.current = [];
+    setHud({ profit: 0, speed: 0, turbo: selectedDriver.turbo });
     setGameOver(false);
-    setPlaying(true);
-    pulse("lightTap");
-  }, [pulse]);
+    setRunning(true);
+    pulse("progress");
+  }, [pulse, selectedDriver]);
 
-  const setInput = (key: keyof InputState, value: boolean) => { inputRef.current[key] = value; };
-  const hold = (key: keyof InputState) => ({
+  const setInput = (key: keyof Input, value: boolean) => { inputRef.current[key] = value; };
+  const hold = (key: keyof Input) => ({
     onPointerDown: (event: React.PointerEvent) => { event.currentTarget.setPointerCapture?.(event.pointerId); setInput(key, true); },
     onPointerUp: () => setInput(key, false),
     onPointerCancel: () => setInput(key, false),
@@ -50,86 +49,95 @@ export default function PacinCar() {
   });
 
   useEffect(() => {
-    buildingsRef.current = Array.from({ length: 12 }, (_, index) => ({ x: index * 45 - 20, w: 35 + Math.random() * 20, h: 300 + Math.random() * 300, damaged: Math.random() > 0.6 }));
-  }, []);
-
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
+    const keyDown = (event: KeyboardEvent) => {
       if (event.code === "ArrowLeft" || event.code === "KeyA") inputRef.current.left = true;
       if (event.code === "ArrowRight" || event.code === "KeyD") inputRef.current.right = true;
-      if (event.code === "ArrowUp" || event.code === "KeyW") inputRef.current.up = true;
-      if (event.code === "ArrowDown" || event.code === "KeyS") inputRef.current.down = true;
-      if (event.code === "Space") { event.preventDefault(); inputRef.current.punch = true; }
+      if (event.code === "ArrowUp" || event.code === "KeyW") inputRef.current.gas = true;
+      if (event.code === "ArrowDown" || event.code === "KeyS") inputRef.current.brake = true;
+      if (event.code === "Space") { event.preventDefault(); inputRef.current.turbo = true; }
     };
-    const onKeyUp = (event: KeyboardEvent) => {
+    const keyUp = (event: KeyboardEvent) => {
       if (event.code === "ArrowLeft" || event.code === "KeyA") inputRef.current.left = false;
       if (event.code === "ArrowRight" || event.code === "KeyD") inputRef.current.right = false;
-      if (event.code === "ArrowUp" || event.code === "KeyW") inputRef.current.up = false;
-      if (event.code === "ArrowDown" || event.code === "KeyS") inputRef.current.down = false;
-      if (event.code === "Space") inputRef.current.punch = false;
+      if (event.code === "ArrowUp" || event.code === "KeyW") inputRef.current.gas = false;
+      if (event.code === "ArrowDown" || event.code === "KeyS") inputRef.current.brake = false;
+      if (event.code === "Space") inputRef.current.turbo = false;
     };
-    window.addEventListener("keydown", onKeyDown); window.addEventListener("keyup", onKeyUp);
-    return () => { window.removeEventListener("keydown", onKeyDown); window.removeEventListener("keyup", onKeyUp); };
+    window.addEventListener("keydown", keyDown); window.addEventListener("keyup", keyUp);
+    return () => { window.removeEventListener("keydown", keyDown); window.removeEventListener("keyup", keyUp); };
   }, []);
 
   useEffect(() => {
-    if (!playing) return;
+    if (!running) return;
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d", { alpha: false });
     if (!canvas || !ctx) return;
     canvas.width = WIDTH; canvas.height = HEIGHT;
     let raf = 0;
-    let last = performance.now();
-    let spawnClock = 0;
+    let previous = performance.now();
+
+    const spawnObstacle = () => obstaclesRef.current.push({ x: 40 + Math.random() * 240, y: -80, w: 36, h: 55, speed: 2 + Math.random() * 2 });
+    const spawnCollectible = () => collectiblesRef.current.push({ x: 50 + Math.random() * 260, y: -40, r: 12 });
 
     const loop = (now: number) => {
-      const dt = Math.min(32, now - last); last = now; spawnClock += dt;
-      const input = inputRef.current;
-      const player = playerRef.current;
+      const dt = Math.min(32, now - previous); previous = now;
       const step = dt / 16.67;
-      if (input.left) player.vx -= 0.6 * step;
-      if (input.right) player.vx += 0.6 * step;
-      if (input.up) player.vy -= 0.6 * step;
-      if (input.down) player.vy += 0.6 * step;
-      if (input.punch && player.punchFrames <= 0) { player.punchFrames = 16; pulse("combat"); }
-      player.vx *= 0.92; player.vy *= 0.92; player.x += player.vx * step; player.y += player.vy * step;
-      player.x = Math.max(24, Math.min(312, player.x)); player.y = Math.max(90, Math.min(520, player.y));
-      if (player.punchFrames > 0) player.punchFrames -= 1;
+      const state = gameRef.current;
+      const input = inputRef.current;
+      state.obstacleClock += dt; state.collectibleClock += dt;
+      if (state.obstacleClock > 700 && Math.random() < 0.8) { spawnObstacle(); state.obstacleClock = 0; }
+      if (state.collectibleClock > 950 && Math.random() < 0.9) { spawnCollectible(); state.collectibleClock = 0; }
 
-      if (spawnClock > 700) { enemiesRef.current.push({ x: 380, y: 110 + Math.random() * 380, hp: 2 }); spawnClock = 0; }
-      enemiesRef.current.forEach((enemy) => {
-        enemy.x -= (3 + scoreRef.current * 0.002) * step;
-        if (player.punchFrames > 9 && Math.hypot(enemy.x - player.x, enemy.y - player.y) < 62) {
-          enemy.hp -= 1;
-          particlesRef.current.push(...Array.from({ length: 10 }, () => ({ x: enemy.x, y: enemy.y, vx: (Math.random() - 0.5) * 10, vy: (Math.random() - 0.5) * 10, life: 26 })));
-          pulse("combat");
-          if (enemy.hp <= 0) { scoreRef.current += 100; setScore(scoreRef.current); pulse("goal"); }
-        }
-        if (Math.hypot(enemy.x - player.x, enemy.y - player.y) < 40 && player.punchFrames < 5) {
-          setGameOver(true); setPlaying(false); pulse("error");
+      if (input.left) state.x -= 5 * step;
+      if (input.right) state.x += 5 * step;
+      if (input.gas) state.speed = Math.min(state.maxSpeed, state.speed + 0.15 * step);
+      else if (input.brake) state.speed = Math.max(0, state.speed - 0.25 * step);
+      else state.speed = Math.max(0, state.speed - 0.05 * step);
+      if (input.turbo && state.turbo > 0) { state.speed = Math.min(state.maxSpeed + 4, state.speed + 0.35 * step); state.turbo = Math.max(0, state.turbo - step); }
+      else state.turbo = Math.min(selectedDriver.turbo, state.turbo + 0.2 * step);
+      state.x = Math.max(24, Math.min(298, state.x));
+      const gameSpeed = 2 + state.speed;
+      state.roadOffset = (state.roadOffset + gameSpeed * step) % 40;
+
+      obstaclesRef.current.forEach((obstacle) => { obstacle.y += (gameSpeed + obstacle.speed) * step; });
+      collectiblesRef.current.forEach((collectible) => { collectible.y += gameSpeed * step; });
+      const car = { x: state.x, y: 500, w: 38, h: 60 };
+      obstaclesRef.current.forEach((obstacle) => {
+        if (car.x < obstacle.x + obstacle.w && car.x + car.w > obstacle.x && car.y < obstacle.y + obstacle.h && car.y + car.h > obstacle.y && now - state.hitAt > 500) {
+          state.profit = Math.max(0, state.profit - 25); state.hitAt = now; pulse("error");
         }
       });
-      enemiesRef.current = enemiesRef.current.filter((enemy) => enemy.hp > 0 && enemy.x > -50);
-      particlesRef.current.forEach((particle) => { particle.x += particle.vx * step; particle.y += particle.vy * step; particle.vy += 0.3 * step; particle.life -= step; });
-      particlesRef.current = particlesRef.current.filter((particle) => particle.life > 0);
+      collectiblesRef.current = collectiblesRef.current.filter((collectible) => {
+        const dx = car.x + car.w / 2 - collectible.x; const dy = car.y + car.h / 2 - collectible.y;
+        if (Math.hypot(dx, dy) < 30) { state.profit += Math.round(15 * state.profitMult); pulse("complete"); return false; }
+        return collectible.y < HEIGHT + 40;
+      });
+      obstaclesRef.current = obstaclesRef.current.filter((obstacle) => obstacle.y < HEIGHT + 60);
+      setHud({ profit: state.profit, speed: Math.floor(state.speed * 18), turbo: Math.floor(state.turbo) });
 
-      const sky = ctx.createLinearGradient(0, 0, 0, HEIGHT); sky.addColorStop(0, "#87CEEB"); sky.addColorStop(0.4, "#FDEEA4"); sky.addColorStop(1, "#FFD93D"); ctx.fillStyle = sky; ctx.fillRect(0, 0, WIDTH, HEIGHT);
-      ctx.fillStyle = "rgba(255,255,255,.22)"; for (let i = 0; i < 6; i += 1) { ctx.beginPath(); ctx.moveTo(280, 20); ctx.lineTo(280 + Math.cos(i) * 500, 20 + Math.sin(i) * 500); ctx.lineTo(285 + Math.cos(i) * 500, 20 + Math.sin(i) * 500); ctx.fill(); }
-      buildingsRef.current.forEach((building) => { ctx.fillStyle = building.damaged ? "#2C2C2C" : "#4A5568"; ctx.strokeStyle = "#000"; ctx.lineWidth = 2; ctx.fillRect(building.x, HEIGHT - building.h, building.w, building.h); ctx.strokeRect(building.x, HEIGHT - building.h, building.w, building.h); for (let y = HEIGHT - building.h + 20; y < 620; y += 22) for (let x = building.x + 5; x < building.x + building.w - 5; x += 12) { ctx.fillStyle = building.damaged && Math.random() > .7 ? "#000" : (building.damaged ? "#FF3B30" : "#A0D8EF"); ctx.fillRect(x, y, 6, 8); } });
-      particlesRef.current.forEach((particle) => { ctx.globalAlpha = particle.life / 26; ctx.fillStyle = "#1A1A1A"; ctx.fillRect(particle.x, particle.y, 4, 4); }); ctx.globalAlpha = 1;
-      ctx.save(); ctx.translate(player.x, player.y); ctx.fillStyle = "#000"; ctx.beginPath(); ctx.moveTo(-15, -10); ctx.quadraticCurveTo(-45, 0, -35, 30); ctx.lineTo(-10, 15); ctx.fill(); ctx.fillStyle = heroColor; ctx.strokeStyle = "#000"; ctx.lineWidth = 3; ctx.beginPath(); ctx.roundRect(-18, -22, 36, 44, 6); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#FF3B30"; ctx.beginPath(); ctx.moveTo(-10, -12); ctx.lineTo(10, -12); ctx.lineTo(0, 8); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#000"; ctx.font = "bold 10px sans-serif"; ctx.fillText("A", -4, 0); const punchX = player.punchFrames > 0 ? 25 + player.punchFrames : 18; ctx.fillStyle = "#D0D0D0"; ctx.beginPath(); ctx.arc(punchX, -2, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#0A84FF"; ctx.fillRect(-14, 22, 12, 28); ctx.fillRect(2, 22, 12, 28); ctx.restore();
-      enemiesRef.current.forEach((enemy) => { ctx.save(); ctx.translate(enemy.x, enemy.y); ctx.fillStyle = "#111"; ctx.beginPath(); ctx.roundRect(-16, -20, 32, 36, 5); ctx.fill(); ctx.strokeStyle = "#000"; ctx.stroke(); ctx.fillStyle = "#FF3B30"; ctx.beginPath(); ctx.arc(0, -8, 8, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "#2A5DB0"; ctx.fillRect(-13, 16, 11, 26); ctx.fillRect(2, 16, 11, 26); ctx.restore(); });
-      ctx.fillStyle = "rgba(0,0,0,.85)"; ctx.fillRect(0, 560, WIDTH, 80); ctx.fillStyle = "#FF3B30"; ctx.font = "bold 10px monospace"; ctx.fillText("VELOCITY", 20, 580); ctx.fillStyle = "#FFF"; ctx.font = "bold 28px monospace"; ctx.fillText(`${Math.abs(Math.round(player.vx * 15))} KM/H`, 20, 610); ctx.fillStyle = "#0A84FF"; ctx.font = "bold 10px monospace"; ctx.fillText("SCORE", 220, 580); ctx.fillStyle = "#FFF"; ctx.font = "bold 24px monospace"; ctx.fillText(`${scoreRef.current}`, 220, 610);
+      ctx.fillStyle = "#1a2f4a"; ctx.fillRect(0, 0, WIDTH, HEIGHT);
+      ctx.fillStyle = "#0A1931"; ctx.fillRect(0, 0, 20, HEIGHT); ctx.fillRect(340, 0, 20, HEIGHT);
+      ctx.fillStyle = "#FF8C42"; ctx.fillRect(20, 0, 4, HEIGHT); ctx.fillRect(336, 0, 4, HEIGHT);
+      ctx.fillStyle = "#dbeafe"; for (let y = -40 + state.roadOffset; y < HEIGHT; y += 40) ctx.fillRect(178, y, 4, 22);
+      ctx.fillStyle = "#0F2440"; ctx.fillRect(30, 0, 300, HEIGHT);
+      ctx.fillStyle = "#dbeafe"; for (let y = -40 + state.roadOffset; y < HEIGHT; y += 40) ctx.fillRect(178, y, 4, 22);
+      collectiblesRef.current.forEach((collectible) => { ctx.fillStyle = "#2DD4CF"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(collectible.x, collectible.y, collectible.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#0A1931"; ctx.font = "bold 12px monospace"; ctx.fillText("$", collectible.x - 4, collectible.y + 4); });
+      obstaclesRef.current.forEach((obstacle) => { ctx.fillStyle = "#8b5cf6"; ctx.strokeStyle = "#111827"; ctx.lineWidth = 3; ctx.beginPath(); ctx.roundRect(obstacle.x, obstacle.y, obstacle.w, obstacle.h, 8); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#fef3c7"; ctx.beginPath(); ctx.arc(obstacle.x + 12, obstacle.y + 18, 4, 0, Math.PI * 2); ctx.arc(obstacle.x + 25, obstacle.y + 18, 4, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "#2DD4CF"; ctx.font = "bold 8px monospace"; ctx.fillText("GHOST", obstacle.x + 3, obstacle.y + 42); });
+      ctx.save(); ctx.translate(state.x + 19, 530); ctx.fillStyle = selectedDriver.color; ctx.strokeStyle = "#071426"; ctx.lineWidth = 3; ctx.beginPath(); ctx.roundRect(-19, -30, 38, 60, 8); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#2DD4CF"; ctx.fillRect(-12, -20, 24, 13); ctx.fillStyle = "#071426"; ctx.fillRect(-15, 18, 9, 15); ctx.fillRect(6, 18, 9, 15); ctx.restore();
+      ctx.fillStyle = "rgba(10,25,49,.92)"; ctx.fillRect(0, 0, WIDTH, 42); ctx.fillStyle = "#2DD4CF"; ctx.font = "bold 12px monospace"; ctx.fillText("6IX HUSTLE // CITY RUN", 14, 26); ctx.fillStyle = "#FF8C42"; ctx.fillText(`$${state.profit}`, 270, 26);
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [heroColor, playing, pulse]);
+  }, [pulse, running, selectedDriver]);
 
-  return <main className="mx-auto flex min-h-[78vh] w-full max-w-5xl select-none flex-col items-center gap-2 bg-[#FFF8DC] p-2 touch-none sm:p-4">
-    <header className="flex w-full max-w-[380px] items-center justify-between rounded-[12px] border-[3px] border-black bg-black p-2 shadow-[4px_4px_0_black]"><span className="text-[11px] font-black tracking-widest text-white">PACINCAR SKY BRAWL · {score}</span><label className="flex items-center gap-2 text-[8px] font-bold text-white">HERO COLOR <input aria-label="Hero color" type="color" value={heroColor} onChange={(event) => setHeroColor(event.target.value)} className="h-7 w-7 rounded-full border-2 border-white" /></label></header>
-    <section className="relative overflow-hidden rounded-[20px] border-[4px] border-black shadow-[8px_8px_0_black]"><canvas ref={canvasRef} className="block h-[640px] w-[360px] max-h-[70vh] max-w-[90vw] bg-sky-200" aria-label="PacinCar Sky Brawl game canvas" />{!playing && <div className="absolute inset-0 flex items-center justify-center bg-black/60 p-4"><div className="max-w-[280px] rounded-[20px] border-[4px] border-black bg-white p-5 text-center shadow-[6px_6px_0_black]"><div className="text-[42px]">🦸‍♂️💥🦸‍♀️</div><h1 className="mt-2 text-[22px] font-black leading-5">{gameOver ? "DOWNED!" : "SKY BRAWL"}</h1><p className="mt-2 text-[10px] font-bold opacity-60">Move with arrows or the controls below. Punch with Space or PUNCH. Survive the skyline assault.</p>{gameOver && <div className="mt-2 text-[14px] font-black">SCORE: {score}</div>}<button type="button" onClick={startGame} className="mt-3 w-full rounded-full border-2 border-black bg-black py-3 font-black text-white active:translate-y-[2px]">▶ {gameOver ? "FIGHT AGAIN" : "LAUNCH"}</button></div></div>}</section>
-    <div className="grid w-full max-w-[380px] grid-cols-4 gap-2"><button type="button" {...hold("left")} className="h-12 rounded-[14px] border-[3px] border-black bg-white text-xl shadow-[3px_3px_0_black]" aria-label="Move left">◀</button><button type="button" {...hold("right")} className="h-12 rounded-[14px] border-[3px] border-black bg-white text-xl shadow-[3px_3px_0_black]" aria-label="Move right">▶</button><button type="button" onPointerDown={() => setInput("punch", true)} onPointerUp={() => setInput("punch", false)} className="h-12 rounded-[14px] border-[3px] border-black bg-[#FFEB3B] text-[12px] font-black shadow-[3px_3px_0_black]">PUNCH 👊</button><button type="button" onClick={() => setPlaying(false)} className="h-12 rounded-[14px] border-[3px] border-black bg-black text-[10px] font-black text-white shadow-[3px_3px_0_black]">QUIT</button></div>
+  const quit = () => { gameRef.current.running = false; inputRef.current = { left: false, right: false, gas: false, brake: false, turbo: false }; setRunning(false); };
+
+  return <main className="mx-auto flex min-h-[78vh] w-full max-w-2xl select-none flex-col items-center justify-center gap-2 bg-[#0A1931] p-2 font-mono text-[#2DD4CF] touch-none sm:p-4">
+    <header className="flex w-full max-w-[380px] items-center justify-between rounded-[12px] border-[3px] border-[#FF8C42] bg-[#071426] p-2 shadow-[0_0_20px_rgba(45,212,207,.2)]"><div><h1 className="text-lg font-black text-[#FF8C42]">PacinCar</h1><p className="text-[9px] tracking-[.18em] text-[#2DD4CF]">6IX HUSTLE DRIVING</p></div><button type="button" onClick={quit} className="rounded-lg bg-[#FF8C42] px-3 py-2 text-[10px] font-black text-[#0A1931]">QUIT</button></header>
+    <section className="relative overflow-hidden rounded-[12px] border-[4px] border-[#FF8C42] shadow-[0_0_20px_rgba(45,212,207,.35)]"><canvas ref={canvasRef} width={WIDTH} height={HEIGHT} className="block h-[600px] w-[360px] max-h-[70vh] max-w-[94vw]" aria-label="PacinCar 6ix Hustle driving game" />{!running && <div className="absolute inset-0 flex items-center justify-center overflow-y-auto bg-[#071426]/95 p-3"><div className="w-full max-w-[320px] rounded-xl border-[3px] border-[#FF8C42] bg-[#0F2440] p-4 text-center"><div className="text-3xl">🚕💨</div><h2 className="mt-1 text-xl font-black text-[#FF8C42]">{gameOver ? "RUN ENDED" : "PICK YOUR DRIVER"}</h2><p className="mt-1 text-[9px] text-white/70">Choose a 6ix Hustle specialist before launch.</p><div className="mt-3 grid grid-cols-2 gap-2">{PACIN_CAR_DRIVERS.map((driver) => <button key={driver.name} type="button" onClick={() => setSelectedDriver(driver)} className={`rounded-lg border-2 p-2 text-left text-[9px] ${selectedDriver.name === driver.name ? "border-[#FF8C42] bg-[#19385f]" : "border-transparent bg-[#132a4a]"}`}><span className="block font-black text-white">{driver.name}</span><span className="block text-[8px] text-white/70">{driver.skill}</span><span className="mt-1 block h-2 rounded" style={{ backgroundColor: driver.color }} /></button>)}</div><div className="mt-3 rounded-lg border border-[#2DD4CF]/40 p-2 text-left text-[9px] text-[#2DD4CF]"><b>{selectedDriver.name}</b> · max {selectedDriver.max} · turbo {selectedDriver.turbo}% · profit x{selectedDriver.profitMult}</div><button type="button" onClick={reset} className="mt-3 w-full rounded-lg bg-[#FF8C42] py-3 font-black text-[#0A1931]">▶ {gameOver ? "RUN AGAIN" : "START RUN"}</button></div></div>}</section>
+    <div className="flex w-full max-w-[380px] flex-wrap items-center justify-center gap-2 rounded-lg bg-[#071426] p-2 text-[12px] font-black"><span className="text-[#FF8C42]">PROFIT: ${hud.profit}</span><span>SPEED: {hud.speed} km/h</span><span className="text-[#FF8C42]">TURBO: {hud.turbo}%</span></div>
+    <div className="grid w-full max-w-[380px] grid-cols-5 gap-2"><button type="button" {...hold("left")} className="h-12 rounded-lg bg-[#FF8C42] text-xl font-black text-[#0A1931]" aria-label="Steer left">◀</button><button type="button" {...hold("gas")} className="h-12 rounded-lg bg-[#FF8C42] text-xs font-black text-[#0A1931]">GAS</button><button type="button" {...hold("turbo")} className="h-12 rounded-lg bg-[#2DD4CF] text-xs font-black text-[#0A1931]">TURBO</button><button type="button" {...hold("brake")} className="h-12 rounded-lg bg-[#FF8C42] text-xs font-black text-[#0A1931]">BRAKE</button><button type="button" {...hold("right")} className="h-12 rounded-lg bg-[#FF8C42] text-xl font-black text-[#0A1931]" aria-label="Steer right">▶</button></div>
   </main>;
 }
 

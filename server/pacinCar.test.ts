@@ -5,7 +5,7 @@ const app = readFileSync(new URL("../client/src/App.tsx", import.meta.url), "utf
 const car = readFileSync(new URL("../client/src/pages/PacinCar.tsx", import.meta.url), "utf8");
 const hub = readFileSync(new URL("../client/src/pages/PacinGameHub.tsx", import.meta.url), "utf8");
 
-describe("PacinCar pursuit simulator", () => {
+describe("PacinCar 6ix Hustle Driving", () => {
   it("registers the PacinCar page and Arcade route", () => {
     expect(app).toContain('import PacinCar from "./pages/PacinCar"');
     expect(app).toContain('<Route path={"/car"} component={PacinCar} />');
@@ -14,23 +14,34 @@ describe("PacinCar pursuit simulator", () => {
     expect(hub).toContain('number: 42');
   });
 
-  it("provides the supplied Sky Brawl launch screen and persistent hero color", () => {
-    expect(car).toContain('localStorage.getItem("pacin_car_color")');
-    expect(car).toContain("PACINCAR SKY BRAWL");
-    expect(car).toContain("SKY BRAWL");
-    expect(car).toContain("HERO COLOR");
+  it("provides the supplied 6ix Hustle launch screen, driver picker, and driving HUD", () => {
+    expect(car).toContain("PACIN_CAR_DRIVERS");
+    expect(car).toContain("Kim-Daylynn");
+    expect(car).toContain("Tiz-Woe is T");
+    expect(car).toContain("Lauren-OhElle");
+    expect(car).toContain("Amaya-MyMy");
+    expect(car).toContain("Ry-RTPG");
+    expect(car).toContain("PICK YOUR DRIVER");
+    expect(car).toContain("6IX HUSTLE DRIVING");
+    expect(car).toContain("6IX HUSTLE // CITY RUN");
+    expect(car).toContain("PROFIT");
+    expect(car).toContain("TURBO");
+    expect(car).toContain("GHOST");
+    expect(car).toContain("profitMult");
+    expect(car).toContain("selectedDriver.max");
   });
 
-  it("supports keyboard/touch drive controls with bounded 60fps pursuit movement", () => {
+  it("supports keyboard/touch driving controls with turbo, collectibles, and collision feedback", () => {
     expect(car).toContain("requestAnimationFrame(loop)");
     expect(car).toContain("cancelAnimationFrame(raf)");
     expect(car).toContain("ArrowUp");
     expect(car).toContain("ArrowLeft");
     expect(car).toContain("onPointerDown");
-    expect(car).toContain('vibrate(pattern === "goal" ? "goal" : pattern === "combat" ? "fencingHit"');
-    expect(car).toContain("requestAnimationFrame(loop)");
-    expect(car).toContain('aria-label="PacinCar Sky Brawl game canvas"');
-    expect(car).toContain('aria-label="Move left"');
+    expect(car).toContain('pulse("complete")');
+    expect(car).toContain('pulse("error")');
+    expect(car).toContain('aria-label="PacinCar 6ix Hustle driving game"');
+    expect(car).toContain('aria-label="Steer left"');
+    expect(car).toContain('hold("turbo")');
     expect(car).toContain("QUIT");
   });
 });
