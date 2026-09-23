@@ -53,6 +53,9 @@ import PacinDrum from "./pages/PacinDrum";
 import PacinARK from "./pages/PacinARK";
 import PacinCar from "./pages/PacinCar";
 import PacinScribe from "./pages/PacinScribe";
+import PacinAuction from "./pages/PacinAuction";
+import PacinDrone from "./pages/PacinDrone";
+import PacinTruck from "./pages/PacinTruck";
 import GlobalControlDock from "./components/GlobalControlDock";
 import BottomMarquee from "./components/BottomMarquee";
 import { SoundProvider } from "./contexts/SoundContext";
@@ -118,6 +121,9 @@ function Router() {
       <Route path={"/pacinArk"} component={PacinARK} />
       <Route path={"/car"} component={PacinCar} />
       <Route path={"/scribe"} component={PacinScribe} />
+      <Route path={"/auction"} component={PacinAuction} />
+      <Route path={"/drone"} component={PacinDrone} />
+      <Route path={"/truck"} component={PacinTruck} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />
