@@ -38,6 +38,7 @@ export default function PacinConquest() {
   const [muted, setMuted] = useState(() => localStorage.getItem("pacingame:sound") === "false");
   const [showBattle, setShowBattle] = useState(false);
   const [fortifySource, setFortifySource] = useState<string | null>(null);
+  const [rolling, setRolling] = useState(false);
   const { vibrate } = useHaptics();
 
   const cue = (kind: "select" | "win" | "loss" | "invalid" | "combat" | "conquest") => {
@@ -52,7 +53,11 @@ export default function PacinConquest() {
     setState(next);
     if (next.error) cue("invalid"); else if (next.battle) cue(next.battle.conquered ? "conquest" : "combat"); else cue("select");
     if (next.winner) cue(next.winner === "OP" ? "win" : "loss");
-    if (next.battle) setShowBattle(true);
+    if (next.battle) {
+      setShowBattle(true);
+      setRolling(true);
+      window.setTimeout(() => setRolling(false), 520);
+    }
   };
 
   const nextPhase = () => {
@@ -92,7 +97,7 @@ export default function PacinConquest() {
       } else if (state.phase === "recruit") {
         const next = simulatePacinConquestAiTurn(state);
         setState(next);
-        if (next.battle) setShowBattle(true);
+        update(next);
       } else if (state.phase === "fortify") {
         update(endPacinConquestTurn(state));
       }
@@ -146,7 +151,7 @@ export default function PacinConquest() {
         })}
       </div>
 
-      {showBattle && state.battle && <section className="pacinconquest-combat-panel" aria-live="polite"><div className="pacinconquest-combat-heading"><div><span>COMBAT RESOLUTION</span><h2>{state.battle.conquered ? "Territory secured" : "Defense held"}</h2></div><button type="button" onClick={() => setShowBattle(false)} aria-label="Close combat resolution">×</button></div><div className="pacinconquest-dice-columns"><div><small>ATTACKER ROLLS</small><div className="pacinconquest-dice-row">{state.battle.attacker.map((die, index) => <b className="pacinconquest-die die-attacker" key={`${die}-${index}`}>{die}</b>)}</div></div><div><small>DEFENDER ROLLS</small><div className="pacinconquest-dice-row">{state.battle.defender.map((die, index) => <b className="pacinconquest-die die-defender" key={`${die}-${index}`}>{die}</b>)}</div></div></div><p>Attacker lost <strong>{state.battle.attackerLosses}</strong>. Defender lost <strong>{state.battle.defenderLosses}</strong>. {state.battle.conquered ? `Advance ${state.battle.movedArmies} troop${state.battle.movedArmies === 1 ? "" : "s"} into the secured territory.` : "Ties were awarded to the defender."}</p></section>}
+      {showBattle && state.battle && <section className="pacinconquest-combat-panel" aria-live="polite"><div className="pacinconquest-combat-heading"><div><span>COMBAT RESOLUTION</span><h2>{state.battle.conquered ? "Territory secured" : "Defense held"}</h2></div><button type="button" onClick={() => setShowBattle(false)} aria-label="Close combat resolution">×</button></div><div className="pacinconquest-dice-columns"><div><small>ATTACKER ROLLS</small><div className="pacinconquest-dice-row">{state.battle.attacker.map((die, index) => <b className={`pacinconquest-die die-attacker${rolling ? " pacinconquest-die-rolling" : ""}`} key={`${die}-${index}`}>{die}</b>)}</div></div><div><small>DEFENDER ROLLS</small><div className="pacinconquest-dice-row">{state.battle.defender.map((die, index) => <b className={`pacinconquest-die die-defender${rolling ? " pacinconquest-die-rolling" : ""}`} key={`${die}-${index}`}>{die}</b>)}</div></div></div><p>Attacker lost <strong>{state.battle.attackerLosses}</strong>. Defender lost <strong>{state.battle.defenderLosses}</strong>. {state.battle.conquered ? `Advance ${state.battle.movedArmies} troop${state.battle.movedArmies === 1 ? "" : "s"} into the secured territory.` : "Ties were awarded to the defender."}</p></section>}
     </section>
   </main>;
 }
