@@ -6,8 +6,8 @@ const hubSource = readFileSync(new URL("../client/src/pages/PacinGameHub.tsx", i
 describe("PacinGame Operator Hub canonical catalogue", () => {
   it("keeps one numbered catalogue entry for every canonical module", () => {
     const numbers = [...hubSource.matchAll(/number: (\d+)/g)].map((match) => Number(match[1]));
-    expect(numbers).toHaveLength(47);
-    expect([...new Set(numbers)].sort((a, b) => a - b)).toEqual(Array.from({ length: 47 }, (_, index) => index + 1));
+    expect(numbers).toHaveLength(49);
+    expect([...new Set(numbers)].sort((a, b) => a - b)).toEqual(Array.from({ length: 49 }, (_, index) => index + 1));
   });
 
   it("uses the five requested sectors and preserves top-level utility routes", () => {
