@@ -29,6 +29,9 @@ describe("PacinCar 6ix Hustle Driving", () => {
     expect(car).toContain("GHOST");
     expect(car).toContain("profitMult");
     expect(car).toContain("selectedDriver.max");
+    expect(car).toContain("PACINARK — MARKET HUB");
+    expect(car).toContain('navigate("/ark")');
+    expect(car).toContain('selectedDriver.name.includes("Lauren") ? 100 : 0');
   });
 
   it("supports keyboard/touch driving controls with turbo, collectibles, and collision feedback", () => {

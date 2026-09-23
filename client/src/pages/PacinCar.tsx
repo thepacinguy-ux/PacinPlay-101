@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useLocation } from "wouter";
 import { useHaptics } from "@/contexts/HapticsContext";
 
 type Input = { left: boolean; right: boolean; gas: boolean; brake: boolean; turbo: boolean };
@@ -17,6 +18,7 @@ export const PACIN_CAR_DRIVERS: Driver[] = [
 ];
 
 export default function PacinCar() {
+  const [, navigate] = useLocation();
   const { vibrate } = useHaptics();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const inputRef = useRef<Input>({ left: false, right: false, gas: false, brake: false, turbo: false });
@@ -31,10 +33,10 @@ export default function PacinCar() {
   const pulse = useCallback((pattern: "tap" | "progress" | "complete" | "error" | "wallHit") => vibrate(pattern), [vibrate]);
 
   const reset = useCallback(() => {
-    gameRef.current = { x: 160, speed: 0, turbo: selectedDriver.turbo, profit: 0, roadOffset: 0, obstacleClock: 0, collectibleClock: 0, running: true, hitAt: 0, maxSpeed: selectedDriver.max, profitMult: selectedDriver.profitMult };
+    gameRef.current = { x: 160, speed: 0, turbo: selectedDriver.turbo, profit: selectedDriver.name.includes("Lauren") ? 100 : 0, roadOffset: 0, obstacleClock: 0, collectibleClock: 0, running: true, hitAt: 0, maxSpeed: selectedDriver.max, profitMult: selectedDriver.profitMult };
     obstaclesRef.current = [];
     collectiblesRef.current = [];
-    setHud({ profit: 0, speed: 0, turbo: selectedDriver.turbo });
+    setHud({ profit: selectedDriver.name.includes("Lauren") ? 100 : 0, speed: 0, turbo: selectedDriver.turbo });
     setGameOver(false);
     setRunning(true);
     pulse("progress");
@@ -136,7 +138,8 @@ export default function PacinCar() {
   return <main className="mx-auto flex min-h-[78vh] w-full max-w-2xl select-none flex-col items-center justify-center gap-2 bg-[#0A1931] p-2 font-mono text-[#2DD4CF] touch-none sm:p-4">
     <header className="flex w-full max-w-[380px] items-center justify-between rounded-[12px] border-[3px] border-[#FF8C42] bg-[#071426] p-2 shadow-[0_0_20px_rgba(45,212,207,.2)]"><div><h1 className="text-lg font-black text-[#FF8C42]">PacinCar</h1><p className="text-[9px] tracking-[.18em] text-[#2DD4CF]">6IX HUSTLE DRIVING</p></div><button type="button" onClick={quit} className="rounded-lg bg-[#FF8C42] px-3 py-2 text-[10px] font-black text-[#0A1931]">QUIT</button></header>
     <section className="relative overflow-hidden rounded-[12px] border-[4px] border-[#FF8C42] shadow-[0_0_20px_rgba(45,212,207,.35)]"><canvas ref={canvasRef} width={WIDTH} height={HEIGHT} className="block h-[600px] w-[360px] max-h-[70vh] max-w-[94vw]" aria-label="PacinCar 6ix Hustle driving game" />{!running && <div className="absolute inset-0 flex items-center justify-center overflow-y-auto bg-[#071426]/95 p-3"><div className="w-full max-w-[320px] rounded-xl border-[3px] border-[#FF8C42] bg-[#0F2440] p-4 text-center"><div className="text-3xl">🚕💨</div><h2 className="mt-1 text-xl font-black text-[#FF8C42]">{gameOver ? "RUN ENDED" : "PICK YOUR DRIVER"}</h2><p className="mt-1 text-[9px] text-white/70">Choose a 6ix Hustle specialist before launch.</p><div className="mt-3 grid grid-cols-2 gap-2">{PACIN_CAR_DRIVERS.map((driver) => <button key={driver.name} type="button" onClick={() => setSelectedDriver(driver)} className={`rounded-lg border-2 p-2 text-left text-[9px] ${selectedDriver.name === driver.name ? "border-[#FF8C42] bg-[#19385f]" : "border-transparent bg-[#132a4a]"}`}><span className="block font-black text-white">{driver.name}</span><span className="block text-[8px] text-white/70">{driver.skill}</span><span className="mt-1 block h-2 rounded" style={{ backgroundColor: driver.color }} /></button>)}</div><div className="mt-3 rounded-lg border border-[#2DD4CF]/40 p-2 text-left text-[9px] text-[#2DD4CF]"><b>{selectedDriver.name}</b> · max {selectedDriver.max} · turbo {selectedDriver.turbo}% · profit x{selectedDriver.profitMult}</div><button type="button" onClick={reset} className="mt-3 w-full rounded-lg bg-[#FF8C42] py-3 font-black text-[#0A1931]">▶ {gameOver ? "RUN AGAIN" : "START RUN"}</button></div></div>}</section>
-    <div className="flex w-full max-w-[380px] flex-wrap items-center justify-center gap-2 rounded-lg bg-[#071426] p-2 text-[12px] font-black"><span className="text-[#FF8C42]">PROFIT: ${hud.profit}</span><span>SPEED: {hud.speed} km/h</span><span className="text-[#FF8C42]">TURBO: {hud.turbo}%</span></div>
+    <div className="flex w-full max-w-[380px] flex-wrap items-center justify-center gap-2 rounded-lg bg-[#071426] p-2 text-[12px] font-black"><span className="text-[#FF8C42]">DRIVER: {selectedDriver.name}</span><span className="text-[#FF8C42]">PROFIT: ${hud.profit}</span><span>SPEED: {hud.speed} km/h</span><span className="text-[#FF8C42]">TURBO: {hud.turbo}%</span></div>
+    <button type="button" onClick={() => { pulse("tap"); navigate("/ark"); }} className="w-full max-w-[380px] rounded-xl border-[3px] border-[#FF8C42] bg-[#2DD4CF] px-4 py-3 text-sm font-black text-[#0A1931] shadow-[0_0_15px_rgba(45,212,207,.35)]">🚀 PACINARK — MARKET HUB</button>
     <div className="grid w-full max-w-[380px] grid-cols-5 gap-2"><button type="button" {...hold("left")} className="h-12 rounded-lg bg-[#FF8C42] text-xl font-black text-[#0A1931]" aria-label="Steer left">◀</button><button type="button" {...hold("gas")} className="h-12 rounded-lg bg-[#FF8C42] text-xs font-black text-[#0A1931]">GAS</button><button type="button" {...hold("turbo")} className="h-12 rounded-lg bg-[#2DD4CF] text-xs font-black text-[#0A1931]">TURBO</button><button type="button" {...hold("brake")} className="h-12 rounded-lg bg-[#FF8C42] text-xs font-black text-[#0A1931]">BRAKE</button><button type="button" {...hold("right")} className="h-12 rounded-lg bg-[#FF8C42] text-xl font-black text-[#0A1931]" aria-label="Steer right">▶</button></div>
   </main>;
 }
