@@ -47,6 +47,9 @@ describe("PacinConquest engine", () => {
     expect(Object.values(state.territories).every((territory) => PACIN_CONQUEST_MAP_POSITIONS[territory.id])).toBe(true);
     expect(Object.keys(PACIN_CONQUEST_CONTINENT_COLORS)).toEqual(Object.keys(PACIN_CONQUEST_CONTINENTS));
     expect(Object.values(state.territories).every((territory) => territory.adjacent.every((id) => state.territories[id]?.adjacent.includes(territory.id)))).toBe(true);
+    expect(PACIN_CONQUEST_MAP_POSITIONS.alaska).toEqual({ x: 10, y: 8 });
+    expect(PACIN_CONQUEST_MAP_POSITIONS["south-africa"]).toEqual({ x: 50, y: 80 });
+    expect(PACIN_CONQUEST_MAP_POSITIONS.indonesia).toEqual({ x: 80, y: 64 });
     expect(state.territories.brazil.adjacent).toContain("south-africa");
     expect(state.territories.argentina.adjacent).toContain("south-africa");
     expect(state.territories["south-africa"].adjacent).toContain("brazil");

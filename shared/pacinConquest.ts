@@ -301,16 +301,16 @@ export function getPacinConquestTerritories(): string[] { return PACIN_CONQUEST_
 export type ConquestMapPosition = { x: number; y: number };
 
 export const PACIN_CONQUEST_MAP_POSITIONS: Record<string, ConquestMapPosition> = {
-  alaska: { x: 8, y: 12 }, "nw-territory": { x: 18, y: 18 }, greenland: { x: 32, y: 10 }, alberta: { x: 16, y: 30 }, ontario: { x: 26, y: 32 }, quebec: { x: 36, y: 30 }, "western-us": { x: 14, y: 42 }, "eastern-us": { x: 26, y: 45 }, "central-america": { x: 16, y: 58 },
-  venezuela: { x: 22, y: 68 }, peru: { x: 26, y: 80 }, brazil: { x: 20, y: 86 }, argentina: { x: 22, y: 98 },
-  iceland: { x: 44, y: 14 }, "great-britain": { x: 44, y: 22 }, "western-europe": { x: 44, y: 32 }, "southern-europe": { x: 52, y: 38 }, "northern-europe": { x: 52, y: 28 }, scandinavia: { x: 52, y: 16 }, ukraine: { x: 60, y: 24 },
-  "north-africa": { x: 50, y: 50 }, egypt: { x: 58, y: 50 }, "east-africa": { x: 60, y: 62 }, congo: { x: 50, y: 68 }, "south-africa": { x: 50, y: 84 }, madagascar: { x: 62, y: 86 },
-  "middle-east": { x: 62, y: 38 }, afghanistan: { x: 68, y: 32 }, ural: { x: 70, y: 20 }, siberia: { x: 76, y: 14 }, yakutsk: { x: 84, y: 12 }, kamchatka: { x: 92, y: 16 }, irkutsk: { x: 80, y: 24 }, mongolia: { x: 82, y: 32 }, japan: { x: 92, y: 32 }, china: { x: 82, y: 44 }, india: { x: 76, y: 48 }, siam: { x: 82, y: 58 },
-  indonesia: { x: 78, y: 70 }, "new-guinea": { x: 90, y: 70 }, "western-australia": { x: 82, y: 84 }, "eastern-australia": { x: 92, y: 84 },
+  alaska: { x: 10, y: 8 }, "nw-territory": { x: 20, y: 16 }, greenland: { x: 36, y: 6 }, alberta: { x: 14, y: 28 }, ontario: { x: 26, y: 28 }, quebec: { x: 38, y: 28 }, "western-us": { x: 14, y: 40 }, "eastern-us": { x: 28, y: 42 }, "central-america": { x: 18, y: 54 },
+  venezuela: { x: 28, y: 64 }, peru: { x: 28, y: 76 }, brazil: { x: 36, y: 72 }, argentina: { x: 30, y: 90 },
+  iceland: { x: 46, y: 10 }, "great-britain": { x: 46, y: 20 }, scandinavia: { x: 52, y: 10 }, "northern-europe": { x: 52, y: 24 }, "western-europe": { x: 46, y: 30 }, "southern-europe": { x: 52, y: 36 }, ukraine: { x: 64, y: 14 },
+  "north-africa": { x: 48, y: 46 }, egypt: { x: 56, y: 46 }, "east-africa": { x: 60, y: 58 }, congo: { x: 50, y: 62 }, "south-africa": { x: 50, y: 80 }, madagascar: { x: 62, y: 78 },
+  "middle-east": { x: 62, y: 36 }, afghanistan: { x: 68, y: 30 }, ural: { x: 70, y: 20 }, siberia: { x: 76, y: 10 }, yakutsk: { x: 84, y: 10 }, irkutsk: { x: 82, y: 18 }, kamchatka: { x: 92, y: 14 }, mongolia: { x: 82, y: 26 }, japan: { x: 92, y: 28 }, china: { x: 76, y: 38 }, india: { x: 70, y: 44 }, siam: { x: 78, y: 50 },
+  indonesia: { x: 80, y: 64 }, "new-guinea": { x: 88, y: 62 }, "western-australia": { x: 82, y: 80 }, "eastern-australia": { x: 90, y: 78 },
 };
 
 export const PACIN_CONQUEST_CONTINENT_COLORS: Record<ConquestContinent, string> = {
-  NA: "#eab308", SA: "#ef4444", EU: "#38bdf8", AF: "#927515", AS: "#4ade80", AU: "#a855f7",
+  NA: "#ffb900", SA: "#ffd54f", EU: "#4fc3f7", AF: "#8d6e63", AS: "#66bb6a", AU: "#ce93d8",
 };
 
-export const PACIN_CONQUEST_HIDDEN_MAP_CONNECTIONS = new Set(["alaska-kamchatka"]);
+export const PACIN_CONQUEST_HIDDEN_MAP_CONNECTIONS = new Set<string>();
