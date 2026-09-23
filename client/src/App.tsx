@@ -54,6 +54,7 @@ import PacinARK from "./pages/PacinARK";
 import PacinCar from "./pages/PacinCar";
 import PacinScribe from "./pages/PacinScribe";
 import GlobalControlDock from "./components/GlobalControlDock";
+import BottomMarquee from "./components/BottomMarquee";
 import { SoundProvider } from "./contexts/SoundContext";
 import { HapticsProvider } from "./contexts/HapticsContext";
 
@@ -62,6 +63,7 @@ function Router() {
   return (
     <>
       <GlobalControlDock />
+      <BottomMarquee />
       <Switch>
       <Route path={"/"} component={PacinGameHub} />
       <Route path={"/chess"} component={PacinChess} />
