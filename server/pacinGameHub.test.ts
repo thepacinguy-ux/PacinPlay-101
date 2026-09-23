@@ -88,4 +88,13 @@ describe("PacinGame Operator Hub canonical catalogue", () => {
     expect(hubSource).toContain('className="operator-ark-hero"');
     expect(hubSource).toContain('route: "/ark"');
   });
+
+  it("keeps the final PacinARK hero animation hooks and reduced-motion fallback", () => {
+    const cssSource = readFileSync(new URL("../client/src/index.css", import.meta.url), "utf8");
+    expect(cssSource).toContain("@keyframes pacinark-road");
+    expect(cssSource).toContain("@keyframes pacinark-drive");
+    expect(cssSource).toContain("animation:pacinark-drive .8s infinite alternate");
+    expect(cssSource).toContain("animation:pacinark-road .6s linear infinite");
+    expect(cssSource).toContain("@media(prefers-reduced-motion:reduce){.operator-ark-hero-icon,.operator-ark-road{animation:none}}");
+  });
 });
