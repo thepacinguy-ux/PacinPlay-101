@@ -96,7 +96,6 @@ export default function PacinConquest() {
         if (neutral) setState(claimPacinConquestTerritory(state, neutral.id));
       } else if (state.phase === "recruit") {
         const next = simulatePacinConquestAiTurn(state);
-        setState(next);
         update(next);
       } else if (state.phase === "fortify") {
         update(endPacinConquestTurn(state));

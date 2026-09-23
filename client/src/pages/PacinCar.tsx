@@ -100,6 +100,12 @@ export default function PacinCar() {
     let previous = performance.now();
     let lastDriftPulse = 0;
     const skid: Array<{ x: number; y: number }> = [];
+    const terrain = Array.from({ length: 18 }, (_, index) => ({
+      y: index * 42 - 30,
+      width: 22 + (index % 4) * 8,
+      height: 16 + (index % 3) * 10,
+      color: index % 3 === 0 ? "#132a4a" : "#1e3a5f",
+    }));
 
     const drawCar = (x: number, y: number, angle: number, turbo: boolean) => {
       ctx.save();
@@ -171,6 +177,13 @@ export default function PacinCar() {
       setHud({ profit: state.profit, speed: Math.floor(state.speed * 18), turbo: Math.floor(state.turbo) });
 
       ctx.fillStyle = "#1a2f4a"; ctx.fillRect(0, 0, WIDTH, HEIGHT);
+      terrain.forEach((shape, index) => {
+        const y = (shape.y + state.roadOffset * (index % 2 === 0 ? 1.4 : 0.85) + HEIGHT * 2) % (HEIGHT + 90) - 45;
+        const side = index % 2 === 0 ? 2 : WIDTH - shape.width - 2;
+        ctx.fillStyle = shape.color;
+        ctx.beginPath(); ctx.roundRect(side, y, shape.width, shape.height, 5); ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,.05)"; ctx.fillRect(side + 4, y + 3, Math.max(8, shape.width * .55), 2);
+      });
       ctx.fillStyle = "#0A1931"; ctx.fillRect(0, 0, 20, HEIGHT); ctx.fillRect(340, 0, 20, HEIGHT);
       ctx.fillStyle = "#FF8C42"; ctx.fillRect(20, 0, 4, HEIGHT); ctx.fillRect(336, 0, 4, HEIGHT);
       ctx.fillStyle = "#dbeafe"; for (let y = -40 + state.roadOffset; y < HEIGHT; y += 40) ctx.fillRect(178, y, 4, 22);
