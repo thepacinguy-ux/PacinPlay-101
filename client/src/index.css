@@ -2656,3 +2656,18 @@ body:has(#thinBottomMarquee) { padding-bottom: 22px; }
 .dark #thinBottomMarquee { background: #0a1931; }
 .dark #thinBottomMarquee .pacin-bottom-marquee-track { color: #e2e8f0; }
 .dark #thinBottomMarquee b { color: #ffb26b; }
+
+/* PacinARK managed artwork repair: keep the real logo visible and keep the package-router arrow in-frame. */
+.operator-ark-hero-icon{overflow:hidden;background:#0a1931!important}
+.operator-ark-hero-icon img{display:block;width:100%;height:100%;object-fit:contain}
+.operator-ark-hero-copy{min-width:0}
+.operator-ark-hero-arrow{position:relative;right:0;flex-shrink:0;margin-left:8px}
+@media(max-width:380px){.operator-ark-hero{gap:7px;padding:10px}.operator-ark-hero-icon{width:44px;height:44px;flex-basis:44px}.operator-ark-hero-arrow{width:30px;height:30px;flex-basis:30px;margin-left:4px;font-size:21px}.operator-ark-hero-copy b{font-size:13px}.operator-ark-hero-copy small{font-size:8px}.operator-ark-hero-copy em{font-size:7px}}
+@media(prefers-reduced-motion:reduce){.operator-ark-hero-icon,.operator-ark-road{animation:none}}
+
+/* PacinARK package router card: prevent horizontal clipping on compact phones. */
+.pacinark-package-router{box-sizing:border-box;max-width:100%;overflow:hidden}
+.pacinark-package-router>img{width:86px;height:86px;min-width:86px;object-fit:contain}
+.pacinark-package-router>div:last-child{position:relative;right:0;flex-shrink:0;margin-left:8px}
+@media(min-width:640px){.pacinark-package-router>img{width:110px;height:110px;min-width:110px}}
+@media(max-width:380px){.pacinark-package-router{padding:10px}.pacinark-package-router>img{width:72px;height:72px;min-width:72px}.pacinark-package-router>div:last-child{margin-left:4px}}
