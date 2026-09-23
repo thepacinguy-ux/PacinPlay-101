@@ -47,7 +47,11 @@ describe("PacinCar 6ix Hustle Driving", () => {
     expect(car).toContain('pulse("complete")');
     expect(car).toContain('pulse("error")');
     expect(car).toContain('aria-label="PacinCar 6ix Hustle driving game"');
-    expect(car).toContain('aria-label="Steer left"');
+    expect(car).toContain('className="pacin-car-joystick"');
+    expect(car).toContain('aria-label="Steer left or right"');
+    expect(car).toContain('pacin-car-gb-orange');
+    expect(car).toContain('pacin-car-gb-teal');
+    expect(car).toContain('inputRef.current.joyX');
     expect(car).toContain('hold("turbo")');
     expect(car).toContain("QUIT");
   });

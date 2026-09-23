@@ -2588,3 +2588,13 @@ body.theme-dark .pacinconquest-enterprise{background:#111827;color:#f8fafc}.them
 .operator-ark-hero-icon{width:54px;height:54px;flex-basis:54px;font-size:30px;animation:pacinark-drive .8s infinite alternate}
 .operator-ark-road{right:12px;bottom:10px;left:12px;height:6px;background-color:#0f2440;background-size:auto 100%;animation:pacinark-road .6s linear infinite}
 @media(prefers-reduced-motion:reduce){.operator-ark-hero-icon,.operator-ark-road{animation:none}}
+
+/* PacinCar 6ix Hustle: offline-safe joystick and Game Boy controls. */
+.pacin-car-controls{display:flex;width:min(100%,380px);align-items:center;justify-content:space-between;gap:10px;padding:6px 10px;touch-action:none}
+.pacin-car-gb{width:68px;height:68px;border:0;border-radius:50%;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;font-weight:900;cursor:pointer;box-shadow:0 6px 0 #000,0 0 0 3px #0a1931,inset 0 -4px 6px rgba(0,0,0,.4),inset 0 4px 4px rgba(255,255,255,.3);transition:transform .05s;touch-action:none}
+.pacin-car-gb:active{transform:translateY(4px);box-shadow:0 2px 0 #000,0 0 0 3px #0a1931}
+.pacin-car-gb-orange{background:radial-gradient(circle at 30% 30%,#ffb26b,#ff8c42);color:#0a1931}
+.pacin-car-gb-teal{border:3px solid #ff8c42;background:radial-gradient(circle at 30% 30%,#7ff0eb,#2dd4cf);color:#0a1931}
+.pacin-car-joystick{--joy-x:0px;--joy-y:0px;position:relative;width:90px;height:90px;flex:0 0 90px;border:3px solid rgba(255,140,66,.27);border-radius:50%;background:radial-gradient(circle,#1c3a5f,#0a1931);box-shadow:inset 0 0 15px #000,0 3px 0 #000;touch-action:none}
+.pacin-car-joystick-nub{position:absolute;top:23px;left:23px;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#ffb26b,#ff8c42);box-shadow:0 3px 0 #000,inset 0 2px 3px #fff;transform:translate(var(--joy-x),var(--joy-y));pointer-events:none}
+@media(max-width:420px){.pacin-car-controls{gap:7px;padding-inline:4px}.pacin-car-gb{width:60px;height:60px;font-size:9px}.pacin-car-joystick{width:78px;height:78px;flex-basis:78px}.pacin-car-joystick-nub{top:20px;left:20px;width:38px;height:38px}}

@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { useHaptics } from "@/contexts/HapticsContext";
 
-type Input = { left: boolean; right: boolean; gas: boolean; brake: boolean; turbo: boolean };
+type Input = { left: boolean; right: boolean; gas: boolean; brake: boolean; turbo: boolean; joyX: number };
 type Obstacle = { x: number; y: number; w: number; h: number; speed: number };
 type Collectible = { x: number; y: number; r: number };
 type Driver = { name: string; color: string; skill: string; turbo: number; max: number; profitMult: number };
@@ -21,7 +21,7 @@ export default function PacinCar() {
   const [, navigate] = useLocation();
   const { vibrate } = useHaptics();
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const inputRef = useRef<Input>({ left: false, right: false, gas: false, brake: false, turbo: false });
+  const inputRef = useRef<Input>({ left: false, right: false, gas: false, brake: false, turbo: false, joyX: 0 });
   const gameRef = useRef({ x: 160, speed: 0, turbo: 100, profit: 0, roadOffset: 0, obstacleClock: 0, collectibleClock: 0, running: false, hitAt: 0, maxSpeed: 8.5, profitMult: 1 });
   const obstaclesRef = useRef<Obstacle[]>([]);
   const collectiblesRef = useRef<Collectible[]>([]);
@@ -42,13 +42,32 @@ export default function PacinCar() {
     pulse("progress");
   }, [pulse, selectedDriver]);
 
-  const setInput = (key: keyof Input, value: boolean) => { inputRef.current[key] = value; };
-  const hold = (key: keyof Input) => ({
+  const setInput = (key: Exclude<keyof Input, "joyX">, value: boolean) => { inputRef.current[key] = value; };
+  const hold = (key: Exclude<keyof Input, "joyX">) => ({
     onPointerDown: (event: React.PointerEvent) => { event.currentTarget.setPointerCapture?.(event.pointerId); setInput(key, true); },
     onPointerUp: () => setInput(key, false),
     onPointerCancel: () => setInput(key, false),
     onPointerLeave: () => setInput(key, false),
   });
+
+  const handleJoystick = (event: React.PointerEvent<HTMLDivElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const dx = event.clientX - (rect.left + rect.width / 2);
+    const dy = event.clientY - (rect.top + rect.height / 2);
+    const distance = Math.min(rect.width * 0.31, Math.hypot(dx, dy));
+    const angle = Math.atan2(dy, dx);
+    const nx = Math.cos(angle) * distance;
+    const ny = Math.sin(angle) * distance;
+    inputRef.current.joyX = nx / (rect.width * 0.31);
+    event.currentTarget.style.setProperty("--joy-x", `${nx}px`);
+    event.currentTarget.style.setProperty("--joy-y", `${ny}px`);
+  };
+
+  const releaseJoystick = (event: React.PointerEvent<HTMLDivElement>) => {
+    inputRef.current.joyX = 0;
+    event.currentTarget.style.setProperty("--joy-x", "0px");
+    event.currentTarget.style.setProperty("--joy-y", "0px");
+  };
 
   useEffect(() => {
     const keyDown = (event: KeyboardEvent) => {
@@ -91,8 +110,9 @@ export default function PacinCar() {
       if (state.obstacleClock > 700 && Math.random() < 0.8) { spawnObstacle(); state.obstacleClock = 0; }
       if (state.collectibleClock > 950 && Math.random() < 0.9) { spawnCollectible(); state.collectibleClock = 0; }
 
-      if (input.left) state.x -= 5 * step;
-      if (input.right) state.x += 5 * step;
+      if (Math.abs(input.joyX) > 0.05) state.x += input.joyX * 6 * step;
+      else if (input.left) state.x -= 5 * step;
+      else if (input.right) state.x += 5 * step;
       if (input.gas) state.speed = Math.min(state.maxSpeed, state.speed + 0.15 * step);
       else if (input.brake) state.speed = Math.max(0, state.speed - 0.25 * step);
       else state.speed = Math.max(0, state.speed - 0.05 * step);
@@ -134,7 +154,7 @@ export default function PacinCar() {
     return () => cancelAnimationFrame(raf);
   }, [pulse, running, selectedDriver]);
 
-  const quit = () => { gameRef.current.running = false; inputRef.current = { left: false, right: false, gas: false, brake: false, turbo: false }; setRunning(false); };
+  const quit = () => { gameRef.current.running = false; inputRef.current = { left: false, right: false, gas: false, brake: false, turbo: false, joyX: 0 }; setRunning(false); };
 
   return <main className="mx-auto flex min-h-[78vh] w-full max-w-2xl select-none flex-col items-center justify-center gap-2 bg-[#0A1931] p-2 font-mono text-[#2DD4CF] touch-none sm:p-4">
     <div className="w-full max-w-[380px] rounded-lg border-[4px] border-[#FF8C42] bg-[#2DD4CF] py-2 text-center text-[10px] font-black tracking-[.16em] text-[#0A1931] shadow-[0_0_12px_rgba(45,212,207,.45)]">▼ PACINGUY PRODUCTIONS ▼</div>
@@ -143,7 +163,7 @@ export default function PacinCar() {
     <section className="relative overflow-hidden rounded-[12px] border-[4px] border-[#FF8C42] shadow-[0_0_20px_rgba(45,212,207,.35)]"><canvas ref={canvasRef} width={WIDTH} height={HEIGHT} className="block h-[600px] w-[360px] max-h-[70vh] max-w-[94vw]" aria-label="PacinCar 6ix Hustle driving game" />{!running && <div className="absolute inset-0 flex items-center justify-center overflow-y-auto bg-[#071426]/95 p-3"><div className="w-full max-w-[320px] rounded-xl border-[3px] border-[#FF8C42] bg-[#0F2440] p-4 text-center"><div className="text-3xl">🚕💨</div><h2 className="mt-1 text-xl font-black text-[#FF8C42]">{gameOver ? "RUN ENDED" : "PICK YOUR DRIVER"}</h2><p className="mt-1 text-[9px] text-white/70">Choose a 6ix Hustle specialist before launch.</p><div className="mt-3 grid grid-cols-2 gap-2">{PACIN_CAR_DRIVERS.map((driver) => <button key={driver.name} type="button" onClick={() => setSelectedDriver(driver)} className={`rounded-lg border-2 p-2 text-left text-[9px] ${selectedDriver.name === driver.name ? "border-[#FF8C42] bg-[#19385f]" : "border-transparent bg-[#132a4a]"}`}><span className="block font-black text-white">{driver.name}</span><span className="block text-[8px] text-white/70">{driver.skill}</span><span className="mt-1 block h-2 rounded" style={{ backgroundColor: driver.color }} /></button>)}</div><div className="mt-3 rounded-lg border border-[#2DD4CF]/40 p-2 text-left text-[9px] text-[#2DD4CF]"><b>{selectedDriver.name}</b> · max {selectedDriver.max} · turbo {selectedDriver.turbo}% · profit x{selectedDriver.profitMult}</div><button type="button" onClick={reset} className="mt-3 w-full rounded-lg bg-[#FF8C42] py-3 font-black text-[#0A1931]">▶ {gameOver ? "RUN AGAIN" : "START RUN"}</button></div></div>}</section>
     <div className="flex w-full max-w-[380px] flex-wrap items-center justify-center gap-2 rounded-lg bg-[#071426] p-2 text-[12px] font-black"><span className="text-[#FF8C42]">DRIVER: {selectedDriver.name}</span><span className="text-[#FF8C42]">PROFIT: ${hud.profit}</span><span>SPEED: {hud.speed} km/h</span><span className="text-[#FF8C42]">TURBO: {hud.turbo}%</span></div>
     <button type="button" onClick={() => { pulse("tap"); navigate("/ark"); }} className="w-full max-w-[380px] rounded-xl border-[3px] border-[#FF8C42] bg-[#2DD4CF] px-4 py-3 text-sm font-black text-[#0A1931] shadow-[0_0_15px_rgba(45,212,207,.35)]">🚀 PACINARK — MARKET HUB</button>
-    <div className="grid w-full max-w-[380px] grid-cols-5 gap-2"><button type="button" {...hold("left")} className="h-12 rounded-lg bg-[#FF8C42] text-xl font-black text-[#0A1931]" aria-label="Steer left">◀</button><button type="button" {...hold("gas")} className="h-12 rounded-lg bg-[#FF8C42] text-xs font-black text-[#0A1931]">GAS</button><button type="button" {...hold("turbo")} className="h-12 rounded-lg bg-[#2DD4CF] text-xs font-black text-[#0A1931]">TURBO</button><button type="button" {...hold("brake")} className="h-12 rounded-lg bg-[#FF8C42] text-xs font-black text-[#0A1931]">BRAKE</button><button type="button" {...hold("right")} className="h-12 rounded-lg bg-[#FF8C42] text-xl font-black text-[#0A1931]" aria-label="Steer right">▶</button></div>
+    <div className="pacin-car-controls" aria-label="PacinCar touch controls"><div className="pacin-car-joystick" onPointerDown={(event) => { event.currentTarget.setPointerCapture(event.pointerId); handleJoystick(event); }} onPointerMove={(event) => { if (event.currentTarget.hasPointerCapture(event.pointerId)) handleJoystick(event); }} onPointerUp={releaseJoystick} onPointerCancel={releaseJoystick} role="slider" aria-label="Steer left or right" aria-valuemin={-1} aria-valuemax={1} aria-valuenow={inputRef.current.joyX}><span className="pacin-car-joystick-nub" aria-hidden="true" /></div><button type="button" {...hold("gas")} className="pacin-car-gb pacin-car-gb-orange">GAS</button><button type="button" {...hold("turbo")} className="pacin-car-gb pacin-car-gb-teal">TURBO</button><button type="button" {...hold("brake")} className="pacin-car-gb pacin-car-gb-orange">BRAKE</button></div>
   </main>;
 }
 
