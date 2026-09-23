@@ -31,6 +31,19 @@ import {
 const phaseLabel: Record<ConquestPhase, string> = { setup: "SYSTEM STANDBY", claim: "CLAIM PHASE", recruit: "REINFORCEMENT", attack: "ATTACK", fortify: "FORTIFICATION", complete: "PROTOCOL COMPLETE" };
 const conquestVibe = (pattern: number | number[]) => { if (typeof navigator === "undefined" || !("vibrate" in navigator)) return; try { navigator.vibrate(pattern); } catch {} };
 
+const PACIN_CONQUEST_SHAPES = [
+  ["alaska", "NA", 45, 65, "M0,12 L8,2 L22,0 L28,10 L22,22 L8,24 Z"], ["nw-territory", "NA", 115, 90, "M5,5 L35,0 L40,25 L10,35 Z"], ["greenland", "NA", 310, 35, "M5,10 L45,0 L55,50 L20,60 L0,30 Z"], ["alberta", "NA", 115, 165, "M0,0 L40,0 L40,35 L0,35 Z"], ["ontario", "NA", 195, 190, "M0,5 L45,0 L50,30 L25,40 L0,25 Z"], ["quebec", "NA", 285, 195, "M0,0 L35,5 L30,35 L0,30 Z"], ["western-us", "NA", 110, 250, "M0,0 L50,5 L45,40 L0,35 Z"], ["eastern-us", "NA", 195, 265, "M0,5 L40,0 L45,35 L5,40 Z"], ["central-america", "NA", 135, 340, "M10,0 L30,5 L25,35 L5,30 Z"],
+  ["venezuela", "SA", 210, 405, "M0,10 L40,0 L45,30 L10,35 Z"], ["brazil", "SA", 250, 470, "M5,5 L50,0 L60,50 L30,70 L0,40 Z"], ["peru", "SA", 190, 485, "M5,0 L35,10 L30,60 L0,50 Z"], ["argentina", "SA", 210, 565, "M10,0 L35,5 L30,60 L15,65 L0,30 Z"],
+  ["iceland", "EU", 410, 95, "M0,10 L25,0 L30,15 L10,20 Z"], ["great-britain", "EU", 415, 150, "M5,0 L20,5 L15,25 L0,20 Z"], ["scandinavia", "EU", 480, 70, "M5,0 L30,5 L25,45 L0,35 Z"], ["northern-europe", "EU", 480, 160, "M0,0 L40,5 L35,30 L0,25 Z"], ["western-europe", "EU", 415, 205, "M0,5 L30,0 L35,30 L5,35 Z"], ["southern-europe", "EU", 480, 220, "M0,0 L45,10 L35,35 L0,30 Z"], ["ukraine", "EU", 580, 85, "M0,10 L70,0 L80,40 L20,50 L0,30 Z"],
+  ["north-africa", "AF", 430, 300, "M0,0 L60,10 L55,50 L0,40 Z"], ["egypt", "AF", 515, 300, "M0,0 L35,5 L30,40 L0,35 Z"], ["east-africa", "AF", 550, 365, "M5,0 L35,10 L30,60 L0,50 Z"], ["congo", "AF", 460, 380, "M0,10 L50,0 L55,40 L10,50 Z"], ["south-africa", "AF", 465, 480, "M10,0 L45,10 L40,50 L5,45 Z"], ["madagascar", "AF", 570, 470, "M5,0 L20,5 L15,40 L0,35 Z"],
+  ["middle-east", "AS", 570, 240, "M0,10 L40,0 L45,30 L10,40 Z"], ["afghanistan", "AS", 620, 205, "M0,5 L35,0 L30,30 L0,25 Z"], ["ural", "AS", 640, 135, "M0,0 L30,5 L25,40 L0,35 Z"], ["siberia", "AS", 700, 60, "M0,5 L60,0 L65,35 L10,40 Z"], ["yakutsk", "AS", 785, 55, "M0,5 L50,0 L55,35 L5,40 Z"], ["irkutsk", "AS", 760, 125, "M0,0 L40,5 L35,30 L0,25 Z"], ["kamchatka", "AS", 865, 70, "M10,0 L30,10 L25,50 L0,40 Z"], ["mongolia", "AS", 760, 175, "M0,5 L50,0 L55,30 L10,35 Z"], ["japan", "AS", 865, 175, "M5,0 L20,10 L15,35 L0,30 Z"], ["china", "AS", 700, 225, "M10,0 L70,10 L60,50 L0,40 Z"], ["india", "AS", 640, 270, "M15,0 L45,10 L35,50 L5,40 Z"], ["siam", "AS", 720, 285, "M0,5 L35,0 L40,35 L5,40 Z"],
+  ["indonesia", "AU", 730, 380, "M0,15 L50,0 L60,25 L20,35 Z"], ["new-guinea", "AU", 825, 380, "M0,10 L45,0 L50,20 L10,30 Z"], ["western-australia", "AU", 760, 480, "M0,0 L60,10 L50,50 L0,40 Z"], ["eastern-australia", "AU", 845, 475, "M0,10 L50,0 L55,50 L10,60 Z"],
+] as const;
+
+const PACIN_CONQUEST_SHAPE_LINKS = [
+  ["alaska", "nw-territory"], ["alaska", "kamchatka"], ["nw-territory", "alberta"], ["nw-territory", "ontario"], ["nw-territory", "greenland"], ["greenland", "iceland"], ["alberta", "ontario"], ["ontario", "quebec"], ["ontario", "western-us"], ["ontario", "eastern-us"], ["western-us", "eastern-us"], ["western-us", "central-america"], ["eastern-us", "central-america"], ["central-america", "venezuela"], ["venezuela", "brazil"], ["venezuela", "peru"], ["peru", "brazil"], ["peru", "argentina"], ["brazil", "argentina"], ["iceland", "great-britain"], ["great-britain", "scandinavia"], ["great-britain", "northern-europe"], ["scandinavia", "northern-europe"], ["northern-europe", "ukraine"], ["northern-europe", "western-europe"], ["western-europe", "southern-europe"], ["southern-europe", "north-africa"], ["southern-europe", "egypt"], ["southern-europe", "middle-east"], ["north-africa", "egypt"], ["north-africa", "congo"], ["egypt", "middle-east"], ["egypt", "east-africa"], ["east-africa", "congo"], ["east-africa", "south-africa"], ["middle-east", "afghanistan"], ["afghanistan", "ural"], ["afghanistan", "india"], ["ural", "siberia"], ["siberia", "yakutsk"], ["yakutsk", "irkutsk"], ["irkutsk", "mongolia"], ["kamchatka", "mongolia"], ["mongolia", "china"], ["japan", "mongolia"], ["china", "india"], ["china", "siam"], ["siam", "indonesia"], ["indonesia", "new-guinea"], ["western-australia", "eastern-australia"], ["indonesia", "western-australia"],
+] as const;
+
 export default function PacinConquest() {
   const [, navigate] = useLocation();
   const profile = useMemo(() => readUserProfile(), []);
@@ -136,23 +149,28 @@ export default function PacinConquest() {
       <div className="pacinconquest-classic-strip" role="note"><strong>FIXED BUILD v3</strong><span>42 territories</span><span>6 continent bonuses</span><span>no-zero display · no overlap labels</span><span>claim → reinforce → attack → fortify</span><span>South America ↔ Africa links active</span></div>
       {state.phase === "setup" && <section className="pacinconquest-setup-matrix" aria-label="PacinConquest setup matrix"><label><small>PLAYERS</small><select value={state.setup.playerCount} onChange={(event) => configure("playerCount", event.target.value)}>{[2, 3, 4, 5, 6].map((count) => <option value={count} key={count}>{count} Players</option>)}</select></label><label><small>OPERATOR COLOR</small><select value={state.setup.operatorColor} onChange={(event) => configure("operatorColor", event.target.value)}>{PACIN_CONQUEST_PLAYER_COLORS.map((color) => <option value={color} key={color}>{color[0].toUpperCase() + color.slice(1)}</option>)}</select></label><span className="pacinconquest-color-preview" style={{ background: PACIN_CONQUEST_PLAYER_COLOR_HEX[state.setup.operatorColor] }} aria-label={`${state.setup.operatorColor} operator color`} /><div className="pacinconquest-color-legend" aria-label="Player color legend">{PACIN_CONQUEST_PLAYER_COLORS.slice(0, state.setup.playerCount).map((color, index) => <span key={color}><i style={{ background: PACIN_CONQUEST_PLAYER_COLOR_HEX[color] }} />{index === 0 ? "OP" : `AI ${index}`}</span>)}</div></section>}
       <div className="pacinconquest-kpi-row"><div><small>BOARD COVERAGE</small><strong>42 / 42</strong><span>territories online</span></div><div><small>CONTINENTS</small><strong>6</strong><span>bonus schedules</span></div><div><small>ACTIVE PHASE</small><strong>{phaseLabel[state.phase]}</strong><span>{state.turn === "OP" ? "Operator queue" : "Hostile AI queue"}</span></div><div><small>KC PROTOCOL</small><strong>LIVE</strong><span>local simulation</span></div></div>
-      <div className="pacinconquest-geographic-map" aria-label="42-territory geographic tactical map">
-        <svg className="pacinconquest-connections" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          {mapTerritories.flatMap((territory) => territory.adjacent.map((adjacentId) => {
-            const target = state.territories[adjacentId];
-            const start = PACIN_CONQUEST_MAP_POSITIONS[territory.id];
-            const end = PACIN_CONQUEST_MAP_POSITIONS[adjacentId];
-            const pair = [territory.id, adjacentId].sort().join("-");
-            if (!target || !start || !end || PACIN_CONQUEST_HIDDEN_MAP_CONNECTIONS.has(pair) || territory.id > adjacentId) return null;
-            return <line key={pair} x1={start.x} y1={start.y} x2={end.x} y2={end.y} />;
-          }))}
+      <div className="pacinconquest-geographic-map pacinconquest-shape-map" aria-label="42-territory shaped geographic tactical map">
+        <div className="pacinconquest-map-label"><span>GLOBAL COMMAND MAP · SHAPED REGIONS</span><strong>42 NODES · 6 CONTINENTS · NO OVERLAP LABELS</strong></div>
+        <svg className="pacinconquest-shape-svg" viewBox="0 0 950 620" role="img" aria-label="PacinConquest shaped world map">
+          {PACIN_CONQUEST_SHAPE_LINKS.map(([fromId, toId], index) => {
+            const from = PACIN_CONQUEST_SHAPES.find(([id]) => id === fromId);
+            const to = PACIN_CONQUEST_SHAPES.find(([id]) => id === toId);
+            if (!from || !to) return null;
+            return <line key={`${fromId}-${toId}-${index}`} x1={from[2] + 15} y1={from[3] + 15} x2={to[2] + 15} y2={to[3] + 15} />;
+          })}
+          {PACIN_CONQUEST_SHAPES.map(([id, continent, x, y, path]) => {
+            const territory = state.territories[id];
+            if (!territory) return null;
+            const isSelected = state.selectedAttacker === id || fortifySource === id;
+            const fill = territoryFill(territory);
+            const displayedArmies = territory.armies > 0 ? territory.armies : "—";
+            return <g key={id} className={`pacinconquest-shape-region owner-${territory.owner.toLowerCase()}${isSelected ? " selected" : ""}`} transform={`translate(${x},${y})`} onClick={() => onTerritory(id)} role="button" tabIndex={0} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onTerritory(id); } }} aria-label={`${territory.name}, ${territory.owner === "OP" ? "operator" : territory.owner === "AI" ? "hostile AI" : "neutral"}, ${territory.armies} troops`}>
+              <path d={path} fill={fill} stroke={isSelected ? "#ffffff" : PACIN_CONQUEST_CONTINENT_COLORS[continent as ConquestState["territories"][string]["continent"]]} />
+              <g transform="translate(15,15)"><circle r="10" /><text textAnchor="middle" dy="3">{displayedArmies}</text></g>
+              <text className="pacinconquest-shape-name" x="15" y="42" textAnchor="middle">{territory.name}</text>
+            </g>;
+          })}
         </svg>
-        <div className="pacinconquest-map-label"><span>GLOBAL COMMAND MAP</span><strong>42 NODES · 6 CONTINENTS</strong></div>
-        {mapTerritories.map((territory) => {
-          const position = PACIN_CONQUEST_MAP_POSITIONS[territory.id];
-          const displayedArmies = territory.armies > 0 ? territory.armies : "—";
-          return <button type="button" key={territory.id} className={`pacinconquest-map-node owner-${territory.owner.toLowerCase()} ${state.selectedAttacker === territory.id || fortifySource === territory.id ? "selected-attacker" : ""} ${state.selectedDefender === territory.id ? "selected-defender" : ""}`} style={{ left: `${position.x}%`, top: `${position.y}%`, backgroundColor: territoryFill(territory), borderColor: territory.owner === "NEUTRAL" ? PACIN_CONQUEST_CONTINENT_COLORS[territory.continent] : territoryFill(territory) }} onClick={() => onTerritory(territory.id)} aria-label={`${territory.name}, ${territory.owner === "OP" ? "operator" : territory.owner === "AI" ? "hostile AI" : "neutral"}, ${territory.armies} troops`}><strong>{displayedArmies}</strong><span>{territory.name}</span><small>{territory.owner === "OP" ? state.setup.operatorColor.toUpperCase() : territory.owner === "AI" ? `${aiColorForTerritory(territory.id).toUpperCase()} AI` : "NEUTRAL"}</small></button>;
-        })}
       </div>
 
       {showBattle && state.battle && <section className="pacinconquest-combat-panel" aria-live="polite"><div className="pacinconquest-combat-heading"><div><span>COMBAT RESOLUTION</span><h2>{state.battle.conquered ? "Territory secured" : "Defense held"}</h2></div><button type="button" onClick={() => setShowBattle(false)} aria-label="Close combat resolution">×</button></div><div className="pacinconquest-dice-columns"><div><small>ATTACKER ROLLS</small><div className="pacinconquest-dice-row">{state.battle.attacker.map((die, index) => <b className={`pacinconquest-die die-attacker${rolling ? " pacinconquest-die-rolling" : ""}`} key={`${die}-${index}`}>{die}</b>)}</div></div><div><small>DEFENDER ROLLS</small><div className="pacinconquest-dice-row">{state.battle.defender.map((die, index) => <b className={`pacinconquest-die die-defender${rolling ? " pacinconquest-die-rolling" : ""}`} key={`${die}-${index}`}>{die}</b>)}</div></div></div><p>Attacker lost <strong>{state.battle.attackerLosses}</strong>. Defender lost <strong>{state.battle.defenderLosses}</strong>. {state.battle.conquered ? `Advance ${state.battle.movedArmies} troop${state.battle.movedArmies === 1 ? "" : "s"} into the secured territory.` : "Ties were awarded to the defender."}</p></section>}
