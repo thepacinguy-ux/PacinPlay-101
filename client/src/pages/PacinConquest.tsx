@@ -3,6 +3,7 @@ import { ArrowLeft, Dice6, RotateCcw, Volume2, VolumeX } from "lucide-react";
 import { useLocation } from "wouter";
 import { PACINCONQUEST_LOGO } from "@/const";
 import { sounds } from "@/lib/sounds";
+import { useHaptics } from "@/contexts/HapticsContext";
 import { getUserAvatar, readUserProfile } from "@shared/userProfile";
 import {
   beginPacinConquestAttack,
@@ -37,8 +38,16 @@ export default function PacinConquest() {
   const [muted, setMuted] = useState(() => localStorage.getItem("pacingame:sound") === "false");
   const [showBattle, setShowBattle] = useState(false);
   const [fortifySource, setFortifySource] = useState<string | null>(null);
+  const { vibrate } = useHaptics();
 
-  const cue = (kind: "select" | "win" | "loss" | "invalid" | "combat" | "conquest") => { if (muted) return; if (kind === "select") sounds.playPieceSelect(); else if (kind === "win") sounds.playWin(); else if (kind === "invalid") sounds.playInvalid(); else if (kind === "combat") sounds.playCombat(); else if (kind === "conquest") sounds.playConquest(); else sounds.playLoss(); };
+  const cue = (kind: "select" | "win" | "loss" | "invalid" | "combat" | "conquest") => {
+    if (kind === "win" || kind === "conquest") vibrate("complete");
+    else if (kind === "loss" || kind === "invalid") vibrate("error");
+    else if (kind === "combat") vibrate("heavyTap");
+    else vibrate("tap");
+    if (muted) return;
+    if (kind === "select") sounds.playPieceSelect(); else if (kind === "win") sounds.playWin(); else if (kind === "invalid") sounds.playInvalid(); else if (kind === "combat") sounds.playCombat(); else if (kind === "conquest") sounds.playConquest(); else sounds.playLoss();
+  };
   const update = (next: ConquestState) => {
     setState(next);
     if (next.error) cue("invalid"); else if (next.battle) cue(next.battle.conquered ? "conquest" : "combat"); else cue("select");
