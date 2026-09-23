@@ -5,6 +5,9 @@ export const PACIN_TRUCK_DRIVERS = ["Kim-Daylynn", "Tiz-Woe is T", "Lauren-OhEll
 
 export default function PacinTruck() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const joystickRef = useRef<HTMLDivElement>(null);
+  const nubRef = useRef<HTMLDivElement>(null);
+  const joystickPointer = useRef<number | null>(null);
   const inputRef = useRef({ steer: 0, gas: false, brake: false, turbo: false });
   const { vibrate } = useHaptics();
   const [driver, setDriver] = useState<string | null>(null);
@@ -34,9 +37,11 @@ export default function PacinTruck() {
       speed += input.gas ? (input.turbo ? 0.08 : 0.045) : -0.025;
       if (input.brake) speed -= 0.09;
       speed = Math.max(0, Math.min(input.turbo ? 8 : 5, speed));
-      x = Math.max(0.18, Math.min(0.82, x + input.steer * speed * 0.002));
+      const nextX = x + input.steer * speed * 0.002;
+      if (nextX < 0.18 || nextX > 0.82) { speed *= 0.7; vibrate("wallHit"); }
+      else x = nextX;
       distance += speed * 0.15;
-      if (Math.floor(distance / 120) > cargo) { cargo += 1; vibrate("progress"); }
+      if (Math.floor(distance / 120) > cargo) { cargo += 1; vibrate("truckDock"); }
       if (frame++ % 12 === 0) setStats({ distance: Math.floor(distance), cargo });
       ctx.fillStyle = "#0A1931"; ctx.fillRect(0, 0, w, h);
       ctx.fillStyle = "#132a4a"; ctx.fillRect(w * 0.16, 0, w * 0.68, h);
@@ -49,9 +54,38 @@ export default function PacinTruck() {
     return () => { cancelAnimationFrame(animation); window.removeEventListener("resize", resize); window.removeEventListener("keydown", onKey); window.removeEventListener("keyup", onUp); };
   }, [driver, vibrate]);
 
-  const hold = (key: keyof typeof inputRef.current, value: number | boolean) => (event: React.PointerEvent) => { event.preventDefault(); inputRef.current[key] = value as never; vibrate("lightTap"); };
+  const moveJoystick = (event: React.PointerEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    const joystick = joystickRef.current;
+    const nub = nubRef.current;
+    if (!joystick || !nub) return;
+    if (joystickPointer.current === null) {
+      joystickPointer.current = event.pointerId;
+      joystick.setPointerCapture(event.pointerId);
+    }
+    const rect = joystick.getBoundingClientRect();
+    let dx = event.clientX - (rect.left + rect.width / 2);
+    let dy = event.clientY - (rect.top + rect.height / 2);
+    const radius = Math.min(32, rect.width * 0.36);
+    const distance = Math.hypot(dx, dy);
+    if (distance > radius) { dx = (dx / distance) * radius; dy = (dy / distance) * radius; }
+    nub.style.transform = `translate(${dx}px, ${dy}px)`;
+    inputRef.current.steer = dx / radius;
+    inputRef.current.gas = dy < -10;
+    inputRef.current.brake = dy > 14;
+  };
+  const resetJoystick = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (joystickPointer.current !== event.pointerId) return;
+    if (joystickRef.current?.hasPointerCapture(event.pointerId)) joystickRef.current.releasePointerCapture(event.pointerId);
+    joystickPointer.current = null;
+    if (nubRef.current) nubRef.current.style.transform = "translate(0, 0)";
+    inputRef.current.steer = 0;
+    inputRef.current.gas = false;
+    inputRef.current.brake = false;
+  };
+  const hold = (key: keyof typeof inputRef.current, value: number | boolean, pattern: "lightTap" | "truckGas" | "truckBrake" | "truckTurbo" = "lightTap") => (event: React.PointerEvent) => { event.preventDefault(); inputRef.current[key] = value as never; vibrate(pattern); };
   if (!driver) return <main className="mx-auto min-h-[75vh] w-full max-w-2xl rounded-3xl border-2 border-orange-400 bg-[#0A1931] p-5 font-mono text-white"><h1 className="text-2xl font-black text-orange-400">PacinTRUCK // DOCK MASTER</h1><p className="mt-2 text-xs text-cyan-300">Choose an operator before starting the cargo run.</p><div className="mt-5 grid gap-3 sm:grid-cols-2">{PACIN_TRUCK_DRIVERS.map((name) => <button key={name} type="button" onClick={() => { setDriver(name); vibrate("progress"); }} className="rounded-2xl border-2 border-[#2DD4CF] bg-[#132a4a] p-4 text-left"><b className="text-orange-300">{name}</b><span className="mt-1 block text-[10px] text-cyan-200">Select driver · start route</span></button>)}</div></main>;
-  return <main className="mx-auto flex min-h-[75vh] w-full max-w-2xl flex-col rounded-3xl border-2 border-orange-400 bg-[#0A1931] p-3 font-mono text-white"><div className="flex items-center justify-between"><h1 className="text-lg font-black text-orange-400">PacinTRUCK</h1><button type="button" onClick={() => setDriver(null)} className="rounded-full border border-orange-400 px-3 py-1 text-xs text-orange-300">DRIVER</button></div><div className="mt-2 grid grid-cols-2 gap-2 text-[10px] text-cyan-200"><span>DIST {stats.distance}</span><span>CARGO {stats.cargo}</span></div><canvas ref={canvasRef} className="mt-3 h-[min(66vh,560px)] w-full rounded-2xl border-2 border-orange-400 bg-[#0A1931]" /><div className="mt-3 grid grid-cols-4 gap-2"><button type="button" onPointerDown={hold("steer", -1)} onPointerUp={hold("steer", 0)} className="rounded-xl bg-[#132a4a] p-3 text-xl">◀</button><button type="button" onPointerDown={hold("gas", true)} onPointerUp={hold("gas", false)} className="rounded-xl bg-orange-400 p-3 font-black text-[#0A1931]">GAS</button><button type="button" onPointerDown={hold("turbo", true)} onPointerUp={hold("turbo", false)} className="rounded-xl bg-cyan-300 p-3 font-black text-[#0A1931]">TURBO</button><button type="button" onPointerDown={hold("brake", true)} onPointerUp={hold("brake", false)} className="rounded-xl bg-[#132a4a] p-3 text-xs">BRAKE</button></div><div className="mt-2 grid grid-cols-2 gap-2"><button type="button" onPointerDown={hold("steer", 1)} onPointerUp={hold("steer", 0)} className="rounded-xl bg-[#132a4a] p-3 text-xl">▶</button><span className="rounded-xl border border-cyan-800 p-3 text-center text-[10px] text-cyan-300">ARROWS / A-D / SPACE / SHIFT</span></div></main>;
+  return <main className="mx-auto flex min-h-[75vh] w-full max-w-2xl flex-col rounded-3xl border-2 border-orange-400 bg-[#0A1931] p-3 font-mono text-white"><div className="flex items-center justify-between"><h1 className="text-lg font-black text-orange-400">PacinTRUCK</h1><button type="button" onClick={() => setDriver(null)} className="rounded-full border border-orange-400 px-3 py-1 text-xs text-orange-300">DRIVER</button></div><div className="mt-2 grid grid-cols-2 gap-2 text-[10px] text-cyan-200"><span>DIST {stats.distance}</span><span>CARGO {stats.cargo}</span></div><canvas ref={canvasRef} className="mt-3 h-[min(66vh,560px)] w-full touch-none rounded-2xl border-2 border-orange-400 bg-[#0A1931]" /><div className="pacin-car-controls mt-3"><div ref={joystickRef} className="pacin-car-joystick" onPointerDown={moveJoystick} onPointerMove={moveJoystick} onPointerUp={resetJoystick} onPointerCancel={resetJoystick} aria-label="Truck steering joystick"><div ref={nubRef} className="pacin-car-joystick-nub" /></div><div className="grid grid-cols-3 gap-2"><button type="button" onPointerDown={hold("gas", true, "truckGas")} onPointerUp={hold("gas", false)} className="pacin-car-gb pacin-car-gb-orange">GAS</button><button type="button" onPointerDown={hold("turbo", true, "truckTurbo")} onPointerUp={hold("turbo", false)} className="pacin-car-gb pacin-car-gb-teal">TURBO</button><button type="button" onPointerDown={hold("brake", true, "truckBrake")} onPointerUp={hold("brake", false)} className="pacin-car-gb pacin-car-gb-orange">BRAKE</button></div></div><p className="text-center text-[10px] text-cyan-300">Joystick: up gas · down brake · left/right steer</p></main>;
 }
 
 export function clampTruckSpeed(value: number, max: number) { return Math.max(0, Math.min(max, value)); }
