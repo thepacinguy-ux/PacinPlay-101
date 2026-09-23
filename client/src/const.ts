@@ -150,3 +150,4 @@ export const PACINRC_LOGO = "/manus-storage/98796_9f54e937.jpg";
 export const PACINHOPPER_LOGO = "/manus-storage/98825_5ac4c565.jpg";
 export const PACINCHEF_LOGO = "/manus-storage/98824_d6b6dea7.jpg";
 export const PACINWORDS_LOGO = "/manus-storage/98828_288baa19.jpg";
+export const PACINSHADOW_LOGO = "/manus-storage/98830_72cb7570.jpg";
