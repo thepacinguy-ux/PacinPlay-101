@@ -84,8 +84,10 @@ describe("PacinGame Operator Hub canonical catalogue", () => {
     expect(boardroomBlock).not.toContain('name: "PacinARK"');
     expect(hubSource).toContain('const pacinArkTop: ModuleItem');
     expect(hubSource).toContain('className="operator-hub-top-hero"');
-    expect(hubSource).toContain('className="operator-productions-marquee"');
+    expect(hubSource).not.toContain('className="operator-productions-marquee"');
     expect(hubSource).toContain('className="operator-ark-hero"');
+    expect(hubSource).toContain('src={PACINGAME_HUB_ART}');
+    expect(hubSource).toContain('alt="PacinGame original orange ghost"');
     expect(hubSource).toContain('id="pacinArk-hero"');
     expect(hubSource).toContain('route: "/ark"');
   });

@@ -2631,28 +2631,28 @@ body.theme-optimal .p-global-menu{background:rgba(253,248,239,.97);border-color:
 @media(max-width:620px){.p-global-dock{right:14px;bottom:14px}.p-global-menu{min-width:178px}}
 @media(prefers-reduced-motion:reduce){.p-global-fab{transition:none}.p-global-item:active{transform:none}}
 
-/* Consolidated bottom production marquee: intentionally lightweight so it never blocks gameplay. */
+/* Consolidated top production marquee: intentionally lightweight so it never blocks gameplay. */
 #thinBottomMarquee {
   position: fixed;
   left: 0;
   right: 0;
-  bottom: 0;
+  top: 0;
   z-index: 99990;
-  height: 22px;
+  height: 24px;
   display: flex;
   align-items: center;
   overflow: hidden;
   pointer-events: none;
   background: #fff;
-  border-top: 2px solid #ff8c42;
+  border-bottom: 2px solid #ff8c42;
   color: #0a1931;
   font-family: monospace;
 }
 #thinBottomMarquee b { flex-shrink: 0; margin: 0 6px; color: #ff8c42; font-size: 9px; }
-.pacin-bottom-marquee-track { min-width: max-content; white-space: nowrap; color: #0a1931; font-size: 9px; letter-spacing: 1.2px; animation: pacinGuyMarquee 20s linear infinite; }
+#thinBottomMarquee .pacin-bottom-marquee-track { min-width: max-content; white-space: nowrap; color: #0a1931; font-size: 9px; letter-spacing: 1.2px; animation: pacinGuyMarquee 20s linear infinite; }
 @keyframes pacinGuyMarquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .pacin-bottom-marquee-track { animation: none; } }
-body:has(#thinBottomMarquee) { padding-bottom: 22px; }
+body:has(#thinBottomMarquee) { padding-top: 24px; padding-bottom: 0; }
 .dark #thinBottomMarquee { background: #0a1931; }
 .dark #thinBottomMarquee .pacin-bottom-marquee-track { color: #e2e8f0; }
 .dark #thinBottomMarquee b { color: #ffb26b; }

@@ -41,6 +41,18 @@ describe("global consolidated controls", () => {
     expect(app).not.toContain("nukePacinArkBanner");
     expect(app).not.toContain("setInterval(()=>{nukePacinArkBanner");
   });
+
+  it("keeps one fixed top production banner with safe page spacing", () => {
+    const marquee = readFileSync(new URL("../client/src/components/BottomMarquee.tsx", import.meta.url), "utf8");
+    expect(marquee).toContain('id="thinBottomMarquee"');
+    expect(marquee).toContain("BROUGHT TO YOU BY THE CREATIVE MINDS AT PACINGUY PRODUCTIONS");
+    expect(marquee).not.toContain("setInterval");
+    expect(css).toContain("top: 0;");
+    expect(css).toContain("height: 24px;");
+    expect(css).toContain("border-bottom: 2px solid #ff8c42;");
+    expect(css).toContain("padding-top: 24px;");
+    expect(css).toContain("padding-bottom: 0;");
+  });
 });
 
 export { clampPosition } from "../client/src/components/GlobalControlDock";
