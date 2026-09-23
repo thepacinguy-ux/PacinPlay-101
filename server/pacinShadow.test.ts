@@ -15,7 +15,7 @@ describe("PacinShadow grayscale guessing arcade", () => {
     expect(constants).toContain("PACINSHADOW_LOGO");
   });
   it("provides a broad object set with three-choice aliases", () => {
-    expect(SHADOWS.length).toBeGreaterThanOrEqual(40);
-    expect(SHADOWS.every((shadow) => shadow.aliases.length >= 3)).toBe(true);
+    expect(SHADOWS.length).toBe(475);
+    expect(SHADOWS.every((shadow) => shadow.choices.length >= 3)).toBe(true);
   });
 });

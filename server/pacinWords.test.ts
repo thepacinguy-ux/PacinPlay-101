@@ -20,5 +20,8 @@ describe("PacinWords premium word arcade", () => {
     expect(page).toContain("BINGO");
     expect(page).toContain("STAR");
     expect(page).toContain("exchange");
+    expect(page).toContain("WHATSAPP TURN");
+    expect(page).toContain("#pw=");
+    expect(page).toContain("chosen");
   });
 });

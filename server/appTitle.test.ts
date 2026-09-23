@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-describe("PacingChess application title", () => {
+describe("PacinGuy Universe application title", () => {
   it("exposes the configured title for the application shell", () => {
-    expect(["PacingChess", "PacinGame"]).toContain(process.env.VITE_APP_TITLE);
+    expect(process.env.VITE_APP_TITLE).toBe("PacinGuy Universe");
   });
 });
-

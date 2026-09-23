@@ -25,7 +25,7 @@ describe("PacinPortal PWA and Offline Configuration", () => {
     const manifestPath = path.resolve(process.cwd(), "client/public/manifest.webmanifest");
     expect(fs.existsSync(manifestPath)).toBe(true);
     const content = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
-    expect(content.name).toBe("PacinPortal - GHOST EDITION");
+    expect(content.name).toBe("PacinGuy Universe");
     expect(content.theme_color).toBe("#0f172a");
     expect(content.icons.every((icon: { src: string; type: string }) => icon.src === "/pacin-portal-icon.svg" && icon.type === "image/svg+xml")).toBe(true);
   });
@@ -33,7 +33,7 @@ describe("PacinPortal PWA and Offline Configuration", () => {
   it("includes the requested PacinPortal head metadata", () => {
     const indexPath = path.resolve(process.cwd(), "client/index.html");
     const html = fs.readFileSync(indexPath, "utf-8");
-    expect(html).toContain("<title>PacinPortal - GHOST EDITION</title>");
+    expect(html).toContain("<title>PacinGuy Universe</title>");
     expect(html).toContain('name="theme-color" content="#0f172a"');
     expect(html).toContain('rel="icon" type="image/svg+xml"');
     expect(html).toContain('rel="apple-touch-icon"');

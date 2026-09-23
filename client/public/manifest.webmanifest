@@ -1,7 +1,7 @@
 {
-  "name": "PacinPortal - GHOST EDITION",
-  "short_name": "PacinPortal",
-  "description": "PacinPortal - GHOST EDITION: a mobile-first offline game ecosystem.",
+  "name": "PacinGuy Universe",
+  "short_name": "PacinGuy",
+  "description": "PacinGuy Universe: a mobile-first offline game ecosystem.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0f172a",
