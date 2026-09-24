@@ -16,25 +16,24 @@ type ModuleItem = { number: number; name: string; route: string; note: string; i
 type Sector = { id: SectorId; title: string; icon: LucideIcon; accent: string; description: string; modules: ModuleItem[] };
 
 const sectors: Sector[] = [
-  { id: "arcade", title: "Arcade", icon: Gamepad2, accent: "#f97316", description: "Fast reaction, timing, physics, and swipe protocols.", modules: [
+  { id: "arcade", title: "Arcade", icon: Gamepad2, accent: "#f97316", description: "Quick reflex arcade · Burst sessions 5–15 min · Timing duels, physics tables, maze chases, paddle duels, swipe fencing, and kitchen rush. Haptics on.", modules: [
     { number: 1, name: "PacinDrop", route: "/drop", note: "Stack and Pop arcade", icon: CircleDot, image: PACINDROP_LOGO },
     { number: 2, name: "PacinHockey", route: "/hockey", note: "60FPS air hockey", icon: Activity, image: PACINHOCKEY_LOGO },
     { number: 3, name: "PacinPath", route: "/path", note: "Kinetic maze", icon: Compass, image: PACINPATH_LOGO },
     { number: 4, name: "PacinPong", route: "/pong", note: "Local two-player defense", icon: CircleDot, image: PACINPONG_LOGO },
     { number: 5, name: "PacinRiposte", route: "/riposte", note: "Swipe fencing", icon: Swords, image: PACIN_RIPOSTE_LOGO },
-    { number: 32, name: "PacinPortal", route: "/portal", note: "Ghost arcade simulations", icon: Gamepad2, image: PACINPORTAL_LOGO },
     { number: 35, name: "PacinPop", route: "/pop", note: "Tactile bubble decompression", icon: CircleDot, image: PACINPOP_LOGO },
     { number: 38, name: "PacinBounce", route: "/bounce", note: "Angle-and-parabola bumper field", icon: Activity, image: PACINBOUNCE_LOGO },
-    { number: 42, name: "PacinCar", route: "/car", note: "60FPS pursuit simulator", icon: Activity, image: PACINCAR_LOGO },
-    { number: 45, name: "PacinDRONE", route: "/drone", note: "Sky parcel delivery", icon: Radar, image: PACINDRONE_LOGO },
-    { number: 46, name: "PacinTRUCK", route: "/truck", note: "Dock cargo driving", icon: Activity, image: PACINTRUCK_LOGO },
-    { number: 47, name: "PacinRC", route: "/rc", note: "Radio-control garage and racing", icon: Gauge, image: PACINRC_LOGO },
+    { number: 42, name: "PacinCar", route: "/car", note: "SIM GARAGE · Top-down city driving with grassy shoulders", icon: Activity, image: PACINCAR_LOGO },
+    { number: 45, name: "PacinDRONE", route: "/drone", note: "SIM GARAGE · Quad drone cargo flight", icon: Radar, image: PACINDRONE_LOGO },
+    { number: 46, name: "PacinTRUCK", route: "/truck", note: "SIM GARAGE · Generic Pacin Hauler dock run", icon: Activity, image: PACINTRUCK_LOGO },
+    { number: 47, name: "PacinRC", route: "/rc", note: "SIM GARAGE · Radio-control racing with latency", icon: Gauge, image: PACINRC_LOGO },
     { number: 48, name: "PacinHopper", route: "/hopper", note: "Hop, dodge, and ride the logs", icon: Gamepad2, image: PACINHOPPER_LOGO },
     { number: 49, name: "PacinChef", route: "/chef", note: "Exact-order ghost kitchen rush", icon: Utensils, image: PACINCHEF_LOGO },
     { number: 50, name: "PacinWords", route: "/words", note: "Premium-tile word arcade", icon: BookOpen, image: PACINWORDS_LOGO },
     { number: 51, name: "PacinShadow", route: "/shadow", note: "Guess the grayscale silhouette", icon: ScanSearch, image: PACINSHADOW_LOGO },
   ] },
-  { id: "boardroom", title: "Boardroom", icon: Table2, accent: "#3b82f6", description: "Competitive control rooms, markets, boards, and tactical grids.", modules: [
+  { id: "boardroom", title: "Boardroom", icon: Table2, accent: "#3b82f6", description: "Tactical grids & strategy boards · Market command, world strategy, property loops, 3-in-row grids, hidden-fleet hunts, chess, diagonal capture, dominoes, Ludi, and dice.", modules: [
     { number: 6, name: "PacinChess", route: "/chess", note: "WhatsApp turn play", icon: Swords, image: PACICHESS_LOGO },
     { number: 7, name: "PacinConquest", route: "/conquest", note: "North America world domination skirmish", icon: MapPin, image: PACINCONQUEST_LOGO },
     { number: 8, name: "PacinGrid", route: "/pacingrid", note: "3×3 tactical lock", icon: Grid3X3, image: PACINGRID_LOGO },
@@ -45,18 +44,18 @@ const sectors: Sector[] = [
     { number: 13, name: "PacinPoly", route: "/toronto", note: "GTA Edition · 40-node property trading", icon: MapPin, image: PACINGPOLY_LOGO },
     { number: 44, name: "PacinAUCTION", route: "/auction", note: "Master vault lot flipping", icon: Coins, image: PACINAUCTION_LOGO },
   ] },
-  { id: "brain", title: "Brain & Puzzle", icon: Brain, accent: "#ec4899", description: "Recall, assembly, matching, and flexible pattern recognition.", modules: [
+  { id: "brain", title: "Brain & Puzzle", icon: Brain, accent: "#ec4899", description: "Logic core · Recall, assembly, matching, word boards, color cascades, crossword search, jigsaw, flashcards, memory, number logic, shadow rotation, warp-gate momentum, free paint, rhythm echo, and Portal simulations.", modules: [
     { number: 14, name: "Pacin3", route: "/pacin3", note: "8×8 match-3 puzzle", icon: Puzzle, image: PACIN3_LOGO },
     { number: 15, name: "PacinCrypt", route: "/puzzle", note: "Three-mode cognitive puzzle matrix", icon: Puzzle, image: PACINPUZZLE_LOGO },
     { number: 16, name: "PacinGleich", route: "/matching", note: "Image and emoji recall", icon: Grid3X3, image: PACINGLEICH_LOGO },
     { number: 17, name: "PacinGraph", route: "/pacingraph", note: "World Sudoku protocol", icon: Grid3X3, image: PACINGRAPH_LOGO },
+    { number: 32, name: "PacinPortal", route: "/portal", note: "Warp-gate momentum puzzle", icon: Gamepad2, image: PACINPORTAL_LOGO },
     { number: 18, name: "PacinVault", route: "/vault", note: "Encrypted local vault", icon: ShieldCheck, image: PACINVAULT_LOGO },
     { number: 36, name: "PacinDoodle", route: "/doodle", note: "Freehand ghost canvas", icon: Sparkles, image: PACINDOODLE_LOGO },
-    { number: 37, name: "PacinSort", route: "/sort", note: "Keep-or-trash swipe protocol", icon: Puzzle, image: PACINSORT_LOGO },
     { number: 40, name: "PacinDrum", route: "/drum", note: "Rich texture rhythm memory", icon: Sparkles, image: PACINDRUM_LOGO },
     { number: 43, name: "PacinScribe", route: "/scribe", note: "Sticky notes and cursive motor lab", icon: BookOpen, image: PACINSCRIBE_LOGO },
   ] },
-  { id: "cards", title: "Card Table", icon: Spade, accent: "#eab308", description: "Capital, hierarchy, and traditional card-table decisions.", modules: [
+  { id: "cards", title: "Card Table", icon: Spade, accent: "#eab308", description: "Deck-only table · Hierarchy and capital decisions · Community-card and draw variants, shedding games, solo stack building, rummy, partnership trick bidding, and Italian trick play.", modules: [
     { number: 19, name: "PacinPoker", route: "/poker", note: "Play-money training table", icon: Coins, image: PACINPOKER_LOGO },
     { number: 20, name: "PacinTrio", route: "/trio", note: "Presidents, Hearts, and Big Two", icon: Crown, image: PACINCARD_LOGO },
     { number: 21, name: "PacinSolitaire", route: "/solitaire", note: "Frictionless Klondike focus table", icon: Spade, image: PACINSOLITAIRE_LOGO },
@@ -64,7 +63,7 @@ const sectors: Sector[] = [
     { number: 23, name: "PacinSpades", route: "/spades", note: "Solo strategic rhythm table", icon: Spade, image: PACINSPADES_LOGO },
     { number: 33, name: "PacinCantina", route: "/cantina", note: "Italian Briscola and Scopone archive", icon: Spade, image: PACINCANTINA_LOGO },
   ] },
-  { id: "life", title: "Life & Wellness", icon: HeartPulse, accent: "#fef3c7", description: "Pacing, companionship, and restorative operator routines.", modules: [
+  { id: "life", title: "Life & Wellness", icon: HeartPulse, accent: "#fef3c7", description: "Pacing & companionship · No score chasing · Digital pets, co-op counting, sensory calm, breathing, frequency tone, mood journal, seasonal growing, and value-sorting routines.", modules: [
     { number: 24, name: "PacinPatch", route: "/patch", note: "Point Protocol · instant calm", icon: HeartPulse, image: PACINPATCH_LOGO },
     { number: 25, name: "PacinPets", route: "/pets", note: "Digital companionship", icon: HeartPulse, image: PACINPETS_LOGO },
     { number: 26, name: "PacinRally", route: "/mymy", note: "Cognitive pacing drill", icon: Activity, image: MYMY123_HUB_ART },
@@ -74,12 +73,13 @@ const sectors: Sector[] = [
     { number: 30, name: "PacinMemo", route: "/memo", note: "Private notebook vault on device", icon: Brain, image: PACINMEMO_LOGO },
     { number: 31, name: "PacinTrack", route: "/track", note: "Local time, mileage, and operator reports", icon: CalendarDays, image: PACINTRACK_LOGO },
     { number: 34, name: "PacinLog", route: "/log", note: "Offline operator journal and sticky board", icon: BookOpen, image: PACINLOG_LOGO },
+    { number: 37, name: "PacinSort", route: "/sort", note: "Value-sorting decision trainer", icon: Puzzle, image: PACINSORT_LOGO },
     { number: 39, name: "PacinBreathe", route: "/breathe", note: "Guided breath synchronization", icon: HeartPulse, image: PACINBREATHE_LOGO },
     { number: 52, name: "PacinGarden", route: "/garden", note: "Front-yard design and raised-bed grow loop", icon: TreePalm, image: PACINGARDEN_LOGO },
   ] },
 ];
 
-const pacinArkTop: ModuleItem = { number: 41, name: "PacinARK", route: "/ark", note: "Market Hustle · Driving Car · 7 Boroughs", icon: ShieldCheck, image: PACINARK_LOGO };
+const pacinArkTop: ModuleItem = { number: 41, name: "PacinARK", route: "/ark", note: "Market Hustle · Borough Trading · 7-District Economy · Buy low, move cargo, sell high", icon: ShieldCheck, image: PACINARK_LOGO };
 const allModules = [pacinArkTop, ...sectors.flatMap((sector) => sector.modules)];
 
 export default function PacinGameHub() {

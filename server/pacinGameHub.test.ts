@@ -28,6 +28,21 @@ describe("PacinGame Operator Hub canonical catalogue", () => {
     expect(hubSource).toContain('title="Open Kinetic Progress Report"');
   });
 
+  it("applies the refined sector copy and taxonomy moves", () => {
+    expect(hubSource).toContain("Quick reflex arcade");
+    expect(hubSource).toContain("SIM GARAGE");
+    expect(hubSource).toContain("Tactical grids & strategy boards");
+    expect(hubSource).toContain("Deck-only table");
+    expect(hubSource).toContain("Pacing & companionship");
+    const arcadeBlock = hubSource.match(/id: "arcade"[\s\S]*?id: "boardroom"/)?.[0] ?? "";
+    const brainBlock = hubSource.match(/id: "brain"[\s\S]*?id: "cards"/)?.[0] ?? "";
+    const lifeBlock = hubSource.match(/id: "life"[\s\S]*?const pacinArkTop/)?.[0] ?? "";
+    expect(arcadeBlock).not.toContain('name: "PacinPortal"');
+    expect(brainBlock).toContain('name: "PacinPortal"');
+    expect(brainBlock).not.toContain('name: "PacinSort"');
+    expect(lifeBlock).toContain('name: "PacinSort"');
+  });
+
   it("uses the canonical card-table and puzzle names", () => {
     const cardsBlock = hubSource.match(/id: "cards"[\s\S]*?id: "life"/)?.[0] ?? "";
     expect(cardsBlock).toContain('name: "PacinPoker"');
