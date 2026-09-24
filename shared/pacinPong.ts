@@ -78,7 +78,7 @@ function reflectFromPaddle(state: PongState, side: PongSide): PongState {
   };
 }
 
-export function advancePong(state: PongState, dt = 1): PongState {
+export function advancePong(state: PongState, dt = 1, squash = false): PongState {
   let next = {
     ...state,
     top: { ...state.top },
@@ -91,7 +91,10 @@ export function advancePong(state: PongState, dt = 1): PongState {
   }
   const topY = next.paddleHeight + next.puckRadius;
   const bottomY = next.height - next.paddleHeight - next.puckRadius;
-  if (next.puck.vy < 0 && next.puck.y <= topY && next.puck.x >= next.top.x && next.puck.x <= next.top.x + next.top.width) next = reflectFromPaddle(next, "top");
+  if (squash && next.puck.y - next.puckRadius <= 0) {
+    next.puck.y = next.puckRadius;
+    next.puck.vy = Math.abs(next.puck.vy);
+  } else if (!squash && next.puck.vy < 0 && next.puck.y <= topY && next.puck.x >= next.top.x && next.puck.x <= next.top.x + next.top.width) next = reflectFromPaddle(next, "top");
   if (next.puck.vy > 0 && next.puck.y >= bottomY && next.puck.x >= next.bottom.x && next.puck.x <= next.bottom.x + next.bottom.width) next = reflectFromPaddle(next, "bottom");
   if (next.puck.y + next.puckRadius < 0) {
     next = { ...next, bottomScore: next.bottomScore + 1 };

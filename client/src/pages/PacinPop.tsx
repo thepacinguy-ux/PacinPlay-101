@@ -6,7 +6,7 @@ export const PACIN_POP_BUBBLE_COUNT = 40;
 export const PACIN_POP_BEST_KEY = "pacinpop_best";
 export function createPopGrid(size = PACIN_POP_BUBBLE_COUNT) { return Array.from({ length: size }, () => false); }
 
-function playPopSound(contextRef: React.MutableRefObject<AudioContext | null>, combo: number, soundEnabled: boolean) {
+function playPopSound(contextRef: React.MutableRefObject<AudioContext | null>, combo: number, bubbleIndex: number, soundEnabled: boolean) {
   if (!soundEnabled) return;
   const AudioContextConstructor = window.AudioContext ?? (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!AudioContextConstructor) return;
@@ -15,8 +15,8 @@ function playPopSound(contextRef: React.MutableRefObject<AudioContext | null>, c
   void context.resume();
   const oscillator = context.createOscillator();
   const gain = context.createGain();
-  oscillator.type = combo >= 5 ? "triangle" : "sine";
-  oscillator.frequency.setValueAtTime(Math.min(380 + combo * 45, 920), context.currentTime);
+  oscillator.type = bubbleIndex % 3 === 0 ? "sine" : bubbleIndex % 3 === 1 ? "triangle" : "square";
+  oscillator.frequency.setValueAtTime(Math.min(220 + bubbleIndex * 47 + combo * 8 + Math.random() * 20, 1100), context.currentTime);
   gain.gain.setValueAtTime(0.0001, context.currentTime);
   gain.gain.exponentialRampToValueAtTime(Math.min(0.035 + combo * 0.004, 0.075), context.currentTime + 0.008);
   gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 0.11);
@@ -48,7 +48,7 @@ export default function PacinPop() {
     const nextPopped = popped + 1;
     const nextCombo = combo + 1;
     setGrid(next); setPopped(nextPopped); setCombo(nextCombo); setBurstIndex(index);
-    playPopSound(audioContextRef, nextCombo, soundEnabled);
+    playPopSound(audioContextRef, nextCombo, index, soundEnabled);
     vibrate(nextCombo >= 5 ? "pop" : nextCombo >= 2 ? "progress" : "lightTap");
     window.setTimeout(() => setBurstIndex(value => value === index ? null : value), 420);
     if (nextPopped > best) { setBest(nextPopped); window.localStorage.setItem(PACIN_POP_BEST_KEY, String(nextPopped)); }

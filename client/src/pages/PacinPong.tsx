@@ -33,6 +33,7 @@ export default function PacinPong() {
   const [bottomToken, setBottomToken] = useState<(typeof TOKEN_OPTIONS)[number]>("🟢");
   const [scores, setScores] = useState({ top: 0, bottom: 0 });
   const [winner, setWinner] = useState<PongSide | null>(null);
+  const [squash, setSquash] = useState(false);
   const [soundOn, setSoundOn] = useState(true);
   const [status, setStatus] = useState("Choose a local mode, then drag the shields in the arena.");
   const selectedOpponent = PACINPONG_OPPONENTS.find((opponent) => opponent.id === opponentId) ?? PACINPONG_OPPONENTS[0];
@@ -86,7 +87,7 @@ export default function PacinPong() {
         const controlledState = config.mode === "ai"
           ? { ...state, top: movePaddle(state.top, getPongAITargetCenter(state, config.difficulty, config.opponent), state.width) }
           : state;
-        const next = advancePong(controlledState, 0.95);
+        const next = advancePong(controlledState, 0.95, squash);
         stateRef.current = next;
         setScores((currentScores) => currentScores.top === next.topScore && currentScores.bottom === next.bottomScore ? currentScores : { top: next.topScore, bottom: next.bottomScore });
         const nextWinner = hasPongWinner(next, SCORE_LIMIT);
@@ -137,7 +138,7 @@ export default function PacinPong() {
       window.cancelAnimationFrame(animationFrame);
       observer.disconnect();
     };
-  }, []);
+  }, [squash]);
 
   const moveFromPointer = (event: ReactPointerEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
@@ -175,7 +176,7 @@ export default function PacinPong() {
         <label className="pong-player-card top-card"><span>{mode === "ai" ? "UPPER AI OPERATOR" : "UPPER OPERATOR"}</span><input value={mode === "ai" ? selectedOpponent.name : topName} maxLength={18} autoComplete="nickname" disabled={mode === "ai"} onChange={(event) => setTopName(event.target.value)} onBlur={() => { if (mode !== "ai" && !topName.trim()) setTopName("Operator 2"); }} />{mode === "ai" ? <span className="pong-ai-note">{selectedOpponent.subtitle}</span> : renderTokenButtons("top")}</label>
       </section>
       <section className="pong-scoreboard"><div><span>{mode === "ai" ? selectedOpponent.name : `${topToken} ${topName || "Operator 2"}`}</span><b>{scores.top}</b></div><div className="pong-score-divider">FIRST TO {SCORE_LIMIT}</div><div><b>{scores.bottom}</b><span>{bottomName || "Operator 1"} {bottomToken}</span></div></section>
-      <section className="pong-stage-wrap"><div className="pong-stage-label"><span>PORTRAIT ARENA / {mode === "ai" ? "AI PRACTICE" : "MULTI-TOUCH"}</span><small>{winner ? "MATCH COMPLETE" : mode === "ai" ? `${selectedOpponent.name.toUpperCase()} / LEVEL ${difficulty}` : "NET: LOCAL"}</small></div><canvas ref={canvasRef} className="pong-canvas" onPointerDown={(event) => { const rect = event.currentTarget.getBoundingClientRect(); const isTop = event.clientY - rect.top < rect.height / 2; if (configRef.current.mode === "ai" && isTop) return; pointerIds.current.set(event.pointerId, isTop ? "top" : "bottom"); event.currentTarget.setPointerCapture(event.pointerId); moveFromPointer(event); }} onPointerMove={moveFromPointer} onPointerUp={(event) => pointerIds.current.delete(event.pointerId)} onPointerCancel={(event) => pointerIds.current.delete(event.pointerId)} aria-label="PacinPong local two-player touch arena" /></section>
+      <section className="pong-stage-wrap"><div className="pong-stage-label"><span>PORTRAIT ARENA / {squash ? "SQUASH TRAINING" : mode === "ai" ? "AI PRACTICE" : "MULTI-TOUCH"}</span><small>{winner ? "MATCH COMPLETE" : squash ? "TOP + SIDE WALLS / LOWER PADDLE" : mode === "ai" ? `${selectedOpponent.name.toUpperCase()} / LEVEL ${difficulty}` : "NET: LOCAL"}</small></div><button type="button" className={squash ? "pong-squash-toggle is-selected" : "pong-squash-toggle"} onClick={() => setSquash((value) => !value)}>{squash ? "SQUASH ON · WALL BOUNCE" : "ENABLE SQUASH WALLS"}</button><canvas ref={canvasRef} className="pong-canvas" onPointerDown={(event) => { const rect = event.currentTarget.getBoundingClientRect(); const isTop = event.clientY - rect.top < rect.height / 2; if (configRef.current.mode === "ai" && isTop) return; pointerIds.current.set(event.pointerId, isTop ? "top" : "bottom"); event.currentTarget.setPointerCapture(event.pointerId); moveFromPointer(event); }} onPointerMove={moveFromPointer} onPointerUp={(event) => pointerIds.current.delete(event.pointerId)} onPointerCancel={(event) => pointerIds.current.delete(event.pointerId)} aria-label="PacinPong local two-player touch arena" /></section>
       <div className={winner ? "pong-status winner" : "pong-status"}><CircleDot size={16} /> {status}</div>
       <div className="pong-actions"><button type="button" onClick={resetGame}><RotateCcw size={16} /> Reset match</button><span>{mode === "ai" ? `Drag the lower shield. ${selectedOpponent.name} controls the upper line.` : "Drag top and bottom shields independently."}</span></div>
     </main>
