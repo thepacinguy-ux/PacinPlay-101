@@ -54,4 +54,11 @@ describe("Pacin3 match-3 engine", () => {
     expect(page).toContain("Enable global sound before starting Pacin3 BGM.");
     expect(css).toContain(".pacin3-canvas { touch-action: none; cursor: pointer; }");
   });
+  it("exposes Candy Crush-style draggable bubble interactions", () => {
+    const page = readFileSync(new URL("../client/src/pages/Pacin3.tsx", import.meta.url), "utf8");
+    expect(page).toContain("dragStartRef");
+    expect(page).toContain("setPointerCapture");
+    expect(page).toContain("onPointerUp={handleCanvasPointerUp}");
+    expect(page).toContain("draggable match 3 board");
+  });
 });

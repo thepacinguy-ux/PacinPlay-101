@@ -16,11 +16,11 @@ describe("PacinCar 6ix Hustle Driving", () => {
 
   it("provides the supplied 6ix Hustle launch screen, driver picker, and driving HUD", () => {
     expect(car).toContain("PACIN_CAR_DRIVERS");
-    expect(car).toContain("Kim-Daylynn");
-    expect(car).toContain("Tiz-Woe");
-    expect(car).toContain("Lauren");
-    expect(car).toContain("Amaya-MyMy");
-    expect(car).toContain("Ry-RTPG");
+    expect(car).toContain("Alpha Unit");
+    expect(car).toContain("Bravo Unit");
+    expect(car).toContain("Charlie Unit");
+    expect(car).toContain("Delta Unit");
+    expect(car).toContain("Echo Unit");
     expect(car).toContain("PICK YOUR DRIVER");
     expect(car).toContain("PACINGUY PRODUCTIONS");
     expect(car).toContain("ORANGE GHOSTS EDITION");
@@ -38,7 +38,7 @@ describe("PacinCar 6ix Hustle Driving", () => {
     expect(car).toContain("selectedDriver.max");
     expect(car).toContain("PACINARK — MARKET HUB");
     expect(car).toContain('navigate("/ark")');
-    expect(car).toContain('selectedDriver.name.includes("Lauren") ? 100 : 0');
+    expect(car).toContain('selectedDriver.id === "charlie" ? 100 : 0');
     expect(car).toContain('event.code === "KeyP"');
     expect(car).toContain('navigate("/ark")');
   });

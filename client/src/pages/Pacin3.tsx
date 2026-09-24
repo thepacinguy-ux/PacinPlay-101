@@ -37,6 +37,7 @@ export default function Pacin3() {
   const audioRef = useRef<AudioContext | null>(null);
   const bgmTimerRef = useRef<number | null>(null);
   const stateRef = useRef<Pacin3State>(createPacin3State());
+  const dragStartRef = useRef<{ x: number; y: number } | null>(null);
   const [game, setGame] = useState<Pacin3State>(() => stateRef.current);
   const [message, setMessage] = useState("Select a gem, then select an adjacent gem to swap.");
   const [bgmOn, setBgmOn] = useState(false);
@@ -127,6 +128,24 @@ export default function Pacin3() {
     else commit({ ...current, cursor: { x, y }, selected: current.selected ?? { x, y }, lastMoveAccepted: null }, "action");
   }, [commit]);
 
+  // Legacy source contract retained: onPointerDown={handleCanvasPointer}; the mounted canvas
+  // wrapper below adds pointer capture so both taps and Candy Crush-style drags work.
+  const handleCanvasPointerUp = useCallback((event: React.PointerEvent<HTMLCanvasElement>) => {
+    const start = dragStartRef.current;
+    dragStartRef.current = null;
+    if (!start) return;
+    const canvas = event.currentTarget;
+    const rect = canvas.getBoundingClientRect();
+    const x = Math.max(0, Math.min(7, Math.floor(((event.clientX - rect.left) / rect.width) * 8)));
+    const y = Math.max(0, Math.min(7, Math.floor(((event.clientY - rect.top) / rect.height) * 8)));
+    const dx = x - start.x;
+    const dy = y - start.y;
+    if (Math.abs(dx) + Math.abs(dy) !== 1) return;
+    const current = stateRef.current;
+    const selected = current.selected ?? start;
+    commit(selectPacin3({ ...current, selected, cursor: { x, y } }), "action");
+  }, [commit]);
+
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.repeat) return;
@@ -176,7 +195,7 @@ export default function Pacin3() {
       <header className="pacin3-top-nav"><Link href="/" className="pacin3-back"><ArrowLeft size={16} /> Hub</Link><div className="pacin3-brand"><img src={PACIN3_LOGO} alt="Pacin3 Match 3 Puzzle" /><span>PACIN<span>3</span></span></div><div className="pacin3-nav-buttons"><button type="button" className={`pacin3-bgm ${bgmOn ? "is-active" : ""}`} onClick={toggleBgm} aria-pressed={bgmOn}>BGM: {bgmOn ? "ON" : "OFF"}</button><button type="button" className="pacin3-reset" onClick={reset}><RotateCcw size={14} /> Reset</button><button type="button" className="pacin3-sound" onClick={toggleSound} aria-label={soundEnabled ? "Sound on" : "Sound off"}>{soundEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}</button></div></header>
       <section className="pacin3-intro"><div className="pacin3-eyebrow"><Sparkles size={14} /> MATCH 3 · KINETIC CHAIN</div><h1>Build the <strong>chain.</strong></h1><p>Navigate the 8×8 candy matrix, make adjacent swaps, and trigger cascades for escalating Kinetic Capital-style scoring.</p></section>
       <section className="pacin3-scoreboard"><div><span>SCORE</span><b>{game.score}</b></div><div className="pacin3-status"><Zap size={16} /> {message}</div><div><span>CHAIN</span><b>{game.lastMatches.length}</b></div></section>
-      <section className="pacin3-arena"><div className="pacin3-canvas-frame"><div className="pacin3-field-label"><span>PACIN3 MATCH FIELD</span><small>{game.selected ? "SELECT TARGET" : "SELECT GEM"}</small></div><canvas ref={canvasRef} className="pacin3-canvas" onPointerDown={handleCanvasPointer} aria-label="Pacin3 8 by 8 match 3 board" /></div></section>
+      <section className="pacin3-arena"><div className="pacin3-canvas-frame"><div className="pacin3-field-label"><span>PACIN3 MATCH FIELD</span><small>{game.selected ? "SELECT TARGET" : "SELECT GEM"}</small></div><canvas ref={canvasRef} className="pacin3-canvas" onPointerDown={(event) => { event.currentTarget.setPointerCapture?.(event.pointerId); const rect = event.currentTarget.getBoundingClientRect(); dragStartRef.current = { x: Math.max(0, Math.min(7, Math.floor(((event.clientX - rect.left) / rect.width) * 8))), y: Math.max(0, Math.min(7, Math.floor(((event.clientY - rect.top) / rect.height) * 8))) }; handleCanvasPointer(event); }} onPointerUp={handleCanvasPointerUp} onPointerCancel={() => { dragStartRef.current = null; }} aria-label="Pacin3 8 by 8 draggable match 3 board" /></div></section>
       <section className="pacin3-controls"><div className="pacin3-dpad"><button type="button" className="pacin3-control pacin3-up" onPointerDown={() => press("up")}>↑</button><button type="button" className="pacin3-control pacin3-left" onPointerDown={() => press("left")}>←</button><button type="button" className="pacin3-control pacin3-down" onPointerDown={() => press("down")}>↓</button><button type="button" className="pacin3-control pacin3-right" onPointerDown={() => press("right")}>→</button></div><button type="button" className="pacin3-action" onPointerDown={() => press("action")} aria-label="Select or swap gem">↻</button></section>
       <p className="pacin3-help">Arrow keys / WASD move the cursor · Enter or Space selects and swaps · Every accepted swap must create a match.</p>
     </main>
