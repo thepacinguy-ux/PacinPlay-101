@@ -36,7 +36,6 @@ describe("PacinCar 6ix Hustle Driving", () => {
     expect(car).toContain("GHOST");
     expect(car).toContain("profitMult");
     expect(car).toContain("selectedDriver.max");
-    expect(car).toContain("PACINARK — MARKET HUB");
     expect(car).toContain('navigate("/ark")');
     expect(car).toContain('selectedDriver.id === "charlie" ? 100 : 0');
     expect(car).toContain('event.code === "KeyP"');
@@ -59,5 +58,6 @@ describe("PacinCar 6ix Hustle Driving", () => {
     expect(car).toContain('inputRef.current.joyX');
     expect(car).toContain('hold("turbo")');
     expect(car).toContain("QUIT");
+    expect(car).toContain("intentionally omitted from the gameplay surface");
   });
 });
