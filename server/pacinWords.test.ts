@@ -24,6 +24,9 @@ describe("PacinWords premium word arcade", () => {
     expect(page).toContain("WHATSAPP TURN");
     expect(page).toContain("#pw=");
     expect(page).toContain("chosen");
+    expect(page).toContain("TAKE BACK ALL");
+    expect(page).toContain("takeBack");
+    expect(page).toContain("setBoard((currentBoard)");
   });
   it("uses the local-first tournament dictionary", () => {
     expect(page).toContain("DICT.has(word)");
