@@ -73,6 +73,7 @@ class PacinWordsDict {
   }
 
   has(word: string) { return this.set.has(word.toUpperCase()); }
+  words() { return Array.from(this.set); }
   isPrefix(prefix: string) { let node: TrieNode | undefined = this.trie; for (const character of prefix.toUpperCase()) { node = node.c[character]; if (!node) return false; } return true; }
 }
 
