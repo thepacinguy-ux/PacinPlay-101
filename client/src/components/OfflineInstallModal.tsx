@@ -1,6 +1,8 @@
 import { Download, ShieldCheck, Smartphone, Globe, X } from "lucide-react";
 import { playEcosystemSound, triggerHapticFeedback } from "@shared/leaderboardAndFeedback";
 
+export const PACINGUY_UNIVERSE_PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.pacinguy.universe";
+
 type Props = {
   onClose: () => void;
 };
@@ -51,6 +53,15 @@ export default function OfflineInstallModal({ onClose }: Props) {
           </div>
 
           <div className="pt-2">
+            <a
+              href={PACINGUY_UNIVERSE_PLAY_STORE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => { playEcosystemSound("success"); triggerHapticFeedback("success"); }}
+              className="mb-2 flex w-full items-center justify-center gap-2 rounded-lg border-2 border-[#2DD4CF] bg-[#132a4a] px-3 py-2.5 text-xs font-black uppercase tracking-wider text-[#2DD4CF] shadow-md transition hover:bg-[#1d3d66]"
+            >
+              <Smartphone size={15} /> Get Android App from Google Play
+            </a>
             <button
               type="button"
               onClick={() => {
