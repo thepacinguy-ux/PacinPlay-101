@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { SHADOWS } from "../client/src/pages/PacinShadow";
+import { REAL_CATALOG, SHADOWS } from "../client/src/pages/PacinShadow";
 
 const root = new URL("../", import.meta.url);
 const app = readFileSync(new URL("client/src/App.tsx", root), "utf8");
@@ -17,5 +17,16 @@ describe("PacinShadow grayscale guessing arcade", () => {
   it("provides a broad object set with three-choice aliases", () => {
     expect(SHADOWS.length).toBe(475);
     expect(SHADOWS.every((shadow) => shadow.choices.length >= 3)).toBe(true);
+    expect(REAL_CATALOG.length).toBe(29);
+    expect(REAL_CATALOG.every((item) => item.shape.length > 0)).toBe(true);
+  });
+
+  it("uses real catalog categories and SVG silhouettes instead of fictional objects", () => {
+    const page = readFileSync(new URL("client/src/pages/PacinShadow.tsx", root), "utf8");
+    expect(page).toContain("REAL_CATALOG");
+    expect(page).toContain("pacin-shadow-svg");
+    expect(page).toContain("REAL SILHOUETTES ONLY");
+    expect(page).not.toContain("MYSTERY");
+    expect(page).not.toContain("T-SHIRT");
   });
 });
