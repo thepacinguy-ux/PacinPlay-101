@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
+import { PACIN_PORTAL_REGISTRY } from "../shared/pacinPortal";
 
 const appSource = readFileSync(new URL("../client/src/App.tsx", import.meta.url), "utf8");
 const hubSource = readFileSync(new URL("../client/src/pages/PacinGameHub.tsx", import.meta.url), "utf8");
@@ -7,6 +8,20 @@ const pageSource = readFileSync(new URL("../client/src/pages/PacinPortal.tsx", i
 const constSource = readFileSync(new URL("../client/src/const.ts", import.meta.url), "utf8");
 
 describe("PacinPortal arcade module", () => {
+  it("keeps the registry in Arcade with momentum, time-trial, and drift sub-modules", () => {
+    expect(PACIN_PORTAL_REGISTRY.sector).toBe("ARCADE");
+    expect(PACIN_PORTAL_REGISTRY.subModules).toHaveLength(3);
+    expect(PACIN_PORTAL_REGISTRY.subModules.map((module) => module.type)).toEqual(["momentum", "time trial", "drift"]);
+    expect(PACIN_PORTAL_REGISTRY.subModules.every((module) => module.sector === "ARCADE")).toBe(true);
+  });
+
+  it("places the hub entry in Arcade rather than Brain & Puzzle", () => {
+    const arcadeBlock = hubSource.match(/id: "arcade"[\s\S]*?id: "boardroom"/)?.[0] ?? "";
+    const brainBlock = hubSource.match(/id: "brain"[\s\S]*?id: "cards"/)?.[0] ?? "";
+    expect(arcadeBlock).toContain('name: "PacinPortal"');
+    expect(brainBlock).not.toContain('name: "PacinPortal"');
+  });
+
   it("registers the route, managed artwork, and numbered hub entry", () => {
     expect(appSource).toContain('path={"/portal"}');
     expect(appSource).toContain("PacinPortal");

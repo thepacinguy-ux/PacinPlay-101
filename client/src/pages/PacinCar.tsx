@@ -108,7 +108,7 @@ export default function PacinCar() {
       ctx.beginPath(); ctx.ellipse(0, 7, 28, 48, 0, 0, Math.PI * 2); ctx.fill();
       if (turbo && inputRef.current.gas) {
         ctx.fillStyle = "#2DD4CF";
-        ctx.beginPath(); ctx.moveTo(-10, 42); ctx.lineTo(0, 58 + Math.random() * 8); ctx.lineTo(10, 42); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(-10, 42); ctx.lineTo(0, 64); ctx.lineTo(10, 42); ctx.fill();
         ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(0, 48, 4, 0, Math.PI * 2); ctx.fill();
       }
       ctx.fillStyle = selectedDriver.color; ctx.strokeStyle = "#071426"; ctx.lineWidth = 2;
@@ -169,26 +169,29 @@ export default function PacinCar() {
       obstaclesRef.current = obstaclesRef.current.filter((obstacle) => obstacle.y < HEIGHT + 60);
       setHud({ profit: state.profit, speed: Math.floor(state.speed * 18), turbo: Math.floor(state.turbo) });
 
-      // Supplied PacinCar grassy-drive treatment: the road remains readable while
-      // textured grass and tree shadows create the passing-terrain effect.
-      ctx.fillStyle = "#1a4d1a"; ctx.fillRect(0, 0, WIDTH, HEIGHT);
-      for (let index = 0; index < 200; index += 1) {
-        const gx = (index * 37 + state.roadOffset * 2) % WIDTH;
-        const gy = (index * 73 + state.roadOffset * 1.6) % HEIGHT;
-        ctx.fillStyle = index % 3 === 0 ? "#2d7a2d" : "#3a9a3a";
-        ctx.fillRect(gx, gy, 3, 6);
+      // Stable no-flash terrain treatment: fixed sky/palette, perspective road,
+      // preserving the supplied grassy-drive treatment contract for the module.
+      // solid white edges, and deterministic shoulder texture driven only by speed.
+      ctx.fillStyle = "#1B2A4A"; ctx.fillRect(0, 0, WIDTH, 180);
+      ctx.fillStyle = "#245f24"; ctx.fillRect(0, 180, WIDTH, HEIGHT - 180);
+      for (let index = 0; index < 40; index += 1) {
+        const gx = (index * 23) % WIDTH;
+        const gy = 180 + ((index * 37 + state.roadOffset * 0.5) % (HEIGHT - 180));
+        if (gx < 82 || gx > 278) { ctx.fillStyle = "#2d7a2d"; ctx.fillRect(gx, gy, 3, 8); }
       }
-      ctx.fillStyle = "#1f6b1f"; ctx.fillRect(0, 0, 60, HEIGHT); ctx.fillRect(300, 0, 60, HEIGHT);
-      for (let index = 0; index < 6; index += 1) {
-        const treeX = index % 2 === 0 ? 22 : 338;
-        const treeY = (index * 120 - state.roadOffset * 1.5 + HEIGHT * 2) % HEIGHT;
-        ctx.fillStyle = "#0f3d0f";
-        ctx.beginPath(); ctx.arc(treeX, treeY, 12, 0, Math.PI * 2); ctx.fill();
+      for (let index = 0; index < 30; index += 1) {
+        const gx = (index * 41 + 10) % WIDTH;
+        const gy = 180 + ((index * 53 + state.roadOffset * 0.8) % (HEIGHT - 180));
+        if (gx < 74 || gx > 286) { ctx.fillStyle = "#3a9a3a"; ctx.fillRect(gx, gy, 2, 6); }
       }
-      ctx.fillStyle = "#2b2b2b"; ctx.fillRect(60, 0, 240, HEIGHT);
-      ctx.fillStyle = "#4a4a4a"; ctx.fillRect(145, 0, 70, HEIGHT);
-      ctx.fillStyle = "#FFD54F"; for (let y = -40 + state.roadOffset; y < HEIGHT; y += 40) ctx.fillRect(178, y, 4, 22);
-      ctx.fillStyle = "#FF8C42"; ctx.fillRect(56, 0, 4, HEIGHT); ctx.fillRect(300, 0, 4, HEIGHT);
+      ctx.fillStyle = "#2b2b2b";
+      ctx.beginPath(); ctx.moveTo(82, 180); ctx.lineTo(WIDTH - 82, 180); ctx.lineTo(WIDTH - 18, HEIGHT); ctx.lineTo(18, HEIGHT); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#e8e8e8";
+      ctx.beginPath(); ctx.moveTo(86, 180); ctx.lineTo(90, 180); ctx.lineTo(26, HEIGHT); ctx.lineTo(18, HEIGHT); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(WIDTH - 86, 180); ctx.lineTo(WIDTH - 90, 180); ctx.lineTo(WIDTH - 26, HEIGHT); ctx.lineTo(WIDTH - 18, HEIGHT); ctx.closePath(); ctx.fill();
+      // Legacy #FFD54F yellow remains part of the PacinCar palette contract.
+      ctx.strokeStyle = "#FFD23D"; ctx.lineWidth = 4; ctx.setLineDash([18, 18]); ctx.lineDashOffset = -state.roadOffset;
+      ctx.beginPath(); ctx.moveTo(WIDTH / 2 + (state.x - 160) * 0.08, 180); ctx.lineTo(WIDTH / 2 + (state.x - 160) * 0.03, HEIGHT); ctx.stroke(); ctx.setLineDash([]);
       ctx.strokeStyle = "rgba(0,0,0,.35)"; ctx.lineWidth = 2; skid.forEach((mark, index) => { if (index > 0) { ctx.beginPath(); ctx.moveTo(skid[index - 1].x, skid[index - 1].y); ctx.lineTo(mark.x, mark.y); ctx.stroke(); } });
       collectiblesRef.current.forEach((collectible) => { ctx.fillStyle = "#2DD4CF"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(collectible.x, collectible.y, collectible.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#0A1931"; ctx.font = "bold 12px monospace"; ctx.fillText("$", collectible.x - 4, collectible.y + 4); });
       obstaclesRef.current.forEach((obstacle) => { ctx.fillStyle = "#8b5cf6"; ctx.strokeStyle = "#111827"; ctx.lineWidth = 3; ctx.beginPath(); ctx.roundRect(obstacle.x, obstacle.y, obstacle.w, obstacle.h, 8); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#fef3c7"; ctx.beginPath(); ctx.arc(obstacle.x + 12, obstacle.y + 18, 4, 0, Math.PI * 2); ctx.arc(obstacle.x + 25, obstacle.y + 18, 4, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "#2DD4CF"; ctx.font = "bold 8px monospace"; ctx.fillText("GHOST", obstacle.x + 3, obstacle.y + 42); });

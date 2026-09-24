@@ -37,8 +37,8 @@ describe("PacinGame Operator Hub canonical catalogue", () => {
     const arcadeBlock = hubSource.match(/id: "arcade"[\s\S]*?id: "boardroom"/)?.[0] ?? "";
     const brainBlock = hubSource.match(/id: "brain"[\s\S]*?id: "cards"/)?.[0] ?? "";
     const lifeBlock = hubSource.match(/id: "life"[\s\S]*?const pacinArkTop/)?.[0] ?? "";
-    expect(arcadeBlock).not.toContain('name: "PacinPortal"');
-    expect(brainBlock).toContain('name: "PacinPortal"');
+    expect(arcadeBlock).toContain('name: "PacinPortal"');
+    expect(brainBlock).not.toContain('name: "PacinPortal"');
     expect(brainBlock).not.toContain('name: "PacinSort"');
     expect(lifeBlock).toContain('name: "PacinSort"');
   });

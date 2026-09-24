@@ -22,6 +22,7 @@ const sectors: Sector[] = [
     { number: 3, name: "PacinPath", route: "/path", note: "Kinetic maze", icon: Compass, image: PACINPATH_LOGO },
     { number: 4, name: "PacinPong", route: "/pong", note: "Local two-player defense", icon: CircleDot, image: PACINPONG_LOGO },
     { number: 5, name: "PacinRiposte", route: "/riposte", note: "Swipe fencing", icon: Swords, image: PACIN_RIPOSTE_LOGO },
+    { number: 32, name: "PacinPortal", route: "/portal", note: "ARCADE · Warp gate racer · 3 games in 1", icon: Gamepad2, image: PACINPORTAL_LOGO },
     { number: 35, name: "PacinPop", route: "/pop", note: "Tactile bubble decompression", icon: CircleDot, image: PACINPOP_LOGO },
     { number: 38, name: "PacinBounce", route: "/bounce", note: "Angle-and-parabola bumper field", icon: Activity, image: PACINBOUNCE_LOGO },
     { number: 42, name: "PacinCar", route: "/car", note: "SIM GARAGE · Top-down city driving with grassy shoulders", icon: Activity, image: PACINCAR_LOGO },
@@ -44,12 +45,11 @@ const sectors: Sector[] = [
     { number: 13, name: "PacinPoly", route: "/toronto", note: "GTA Edition · 40-node property trading", icon: MapPin, image: PACINGPOLY_LOGO },
     { number: 44, name: "PacinAUCTION", route: "/auction", note: "Master vault lot flipping", icon: Coins, image: PACINAUCTION_LOGO },
   ] },
-  { id: "brain", title: "Brain & Puzzle", icon: Brain, accent: "#ec4899", description: "Logic core · Recall, assembly, matching, word boards, color cascades, crossword search, jigsaw, flashcards, memory, number logic, shadow rotation, warp-gate momentum, free paint, rhythm echo, and Portal simulations.", modules: [
+  { id: "brain", title: "Brain & Puzzle", icon: Brain, accent: "#ec4899", description: "Logic core · Recall, assembly, matching, word boards, color cascades, crossword search, jigsaw, flashcards, memory, number logic, shadow rotation, free paint, and rhythm echo.", modules: [
     { number: 14, name: "Pacin3", route: "/pacin3", note: "8×8 match-3 puzzle", icon: Puzzle, image: PACIN3_LOGO },
     { number: 15, name: "PacinCrypt", route: "/puzzle", note: "Three-mode cognitive puzzle matrix", icon: Puzzle, image: PACINPUZZLE_LOGO },
     { number: 16, name: "PacinGleich", route: "/matching", note: "Image and emoji recall", icon: Grid3X3, image: PACINGLEICH_LOGO },
     { number: 17, name: "PacinGraph", route: "/pacingraph", note: "World Sudoku protocol", icon: Grid3X3, image: PACINGRAPH_LOGO },
-    { number: 32, name: "PacinPortal", route: "/portal", note: "Warp-gate momentum puzzle", icon: Gamepad2, image: PACINPORTAL_LOGO },
     { number: 18, name: "PacinVault", route: "/vault", note: "Encrypted local vault", icon: ShieldCheck, image: PACINVAULT_LOGO },
     { number: 36, name: "PacinDoodle", route: "/doodle", note: "Freehand ghost canvas", icon: Sparkles, image: PACINDOODLE_LOGO },
     { number: 40, name: "PacinDrum", route: "/drum", note: "Rich texture rhythm memory", icon: Sparkles, image: PACINDRUM_LOGO },

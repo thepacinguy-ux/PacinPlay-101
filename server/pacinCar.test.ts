@@ -27,7 +27,9 @@ describe("PacinCar 6ix Hustle Driving", () => {
     expect(car).toContain("6IX HUSTLE DRIVING");
     expect(car).toContain("6IX HUSTLE // CITY RUN");
     expect(car).toContain("grassy-drive treatment");
-    expect(car).toContain("#1a4d1a");
+    expect(car).toContain("#1B2A4A");
+    expect(car).toContain("#e8e8e8");
+    expect(car).toContain("Stable no-flash terrain treatment");
     expect(car).toContain("#FFD54F");
     expect(car).toContain("PROFIT");
     expect(car).toContain("TURBO");
