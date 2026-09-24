@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { clampDroneX } from "../client/src/pages/PacinDrone";
-import { BRAND_FILTER, clampTruckSpeed, PACIN_TRUCK_DRIVERS, PACIN_TRUCK_MODELS } from "../client/src/pages/PacinTruck";
+import { BRAND_FILTER, clampTruckSpeed, PACIN_TRUCK_DRIVERS, PACIN_TRUCK_MODELS, TRUCK_CONFIG } from "../client/src/pages/PacinTruck";
 import { AUCTION_START_BID, nextAuctionLot } from "../client/src/pages/PacinAuction";
 
 const root = new URL("../", import.meta.url);
@@ -33,6 +33,8 @@ describe("Pacin transport and vault modules", () => {
     expect(clampTruckSpeed(9, 5)).toBe(5);
     expect(PACIN_TRUCK_DRIVERS).toHaveLength(5);
     expect(PACIN_TRUCK_MODELS).toHaveLength(5);
+    expect(PACIN_TRUCK_DRIVERS).toEqual(["Alpha Unit", "Bravo Unit", "Charlie Unit", "Delta Unit", "Echo Unit"]);
+    expect(TRUCK_CONFIG.drivers[0]).toMatchObject({ handle: "Hauler-A", skill: "Dock Precision" });
     expect(BRAND_FILTER.clean("Freightliner Atlas")).toBe(BRAND_FILTER.getGeneric("Freightliner Atlas"));
     expect(BRAND_FILTER.clean("Pacin Hauler #1")).toBe("Pacin Hauler 1");
   });
