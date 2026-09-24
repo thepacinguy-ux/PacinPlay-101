@@ -4,11 +4,10 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { Activity, ArrowUpRight, BookOpen, Brain, CalendarDays, Check, ChevronDown, ChevronRight, CircleDot, Coins, Compass, Crown, Download, Gamepad2, Gauge, Grid3X3, HeartPulse, MapPin, Moon, Puzzle, Radar, RefreshCw, ScanSearch, ShieldCheck, Share2, Sparkles, Spade, Sun, Swords, Table2, Trophy, TreePalm, Utensils, Users, Volume2, VolumeX, type LucideIcon } from "lucide-react";
  import { PACICHESS_LOGO, PACIN3_LOGO, PACINCARD_LOGO, PACINCONQUEST_LOGO, PACINDROP_LOGO, PACINGLEICH_LOGO, PACINGAME_HUB_ART, PACINGRID_LOGO, PACINGRAPH_LOGO, PACINGPOLY_LOGO, PACIN_GROUNDS_ARBITRAGE_LOGO, PACINPATH_LOGO, PACINPATCH_LOGO, PACINPETS_LOGO, PACINPERIMETER_LOGO, PACINPOKER_LOGO, PACINPONG_LOGO, PACINPUZZLE_LOGO, PACIN_RIPOSTE_LOGO, PACINHOCKEY_LOGO, PACINLEAP_LOGO, PACINYARD_LOGO, PACINFLOW_LOGO, PACINSOLITAIRE_LOGO, PACINGIN_LOGO, PACINPULSE_LOGO, PACINSPADES_LOGO, PACINMEMO_LOGO, PACINVAULT_LOGO, PACINTRACK_LOGO, PACINPORTAL_LOGO, PACINCANTINA_LOGO, PACINLOG_LOGO, PACINPOP_LOGO, PACINDOODLE_LOGO, PACINSORT_LOGO, PACINBOUNCE_LOGO, PACINBREATHE_LOGO, PACINDRUM_LOGO, PACINARK_LOGO, PACINCAR_LOGO, PACINSCRIBE_LOGO, PACINAUCTION_LOGO, PACINDRONE_LOGO, PACINTRUCK_LOGO, PACINRC_LOGO, PACINHOPPER_LOGO, PACINCHEF_LOGO, PACINWORDS_LOGO, PACINSHADOW_LOGO, PACINGARDEN_LOGO, MYMY123_HUB_ART, PACEPOINT_LOGO } from "@/const";
 import ProductionCredit from "@/components/ProductionCredit";
-import UserProfileEditor from "@/components/UserProfileEditor";
 import LeaderboardModal from "@/components/LeaderboardModal";
 import RulesManualModal from "@/components/RulesManualModal";
 import OfflineInstallModal from "@/components/OfflineInstallModal";
-import { getUserAvatar, LOADOUT_MODULES, readLoadout, readUserProfile, type UserProfile } from "@shared/userProfile";
+import { getUserAvatar, readUserProfile, type UserProfile } from "@shared/userProfile";
 import { playEcosystemSound, triggerHapticFeedback } from "@shared/leaderboardAndFeedback";
 import { buildPacinGameSharePayload } from "@shared/shareLink";
 
@@ -85,13 +84,11 @@ const allModules = [pacinArkTop, ...sectors.flatMap((sector) => sector.modules)]
 
 export default function PacinGameHub() {
   const [, navigate] = useLocation();
-  const [profileOpen, setProfileOpen] = useState(false);
   const [leaderboardOpen, setLeaderboardOpen] = useState(false);
   const [rulesOpen, setRulesOpen] = useState(false);
   const [installModalOpen, setInstallModalOpen] = useState(false);
   const [soundOn, setSoundOn] = useState<boolean>(() => localStorage.getItem("pacingame:sound") !== "false");
-  const [profile, setProfile] = useState<UserProfile>(() => readUserProfile());
-  const [loadout, setLoadout] = useState<string[]>(() => readLoadout());
+  const profile = readUserProfile();
   const [shareMessage, setShareMessage] = useState("");
   const [booting, setBooting] = useState<ModuleItem | null>(null);
   const [collapsedSectors, setCollapsedSectors] = useState<Record<SectorId, boolean>>(() => {
@@ -183,7 +180,6 @@ export default function PacinGameHub() {
         </div>
       </header>
 
-      {profileOpen && <div className="hub-profile-overlay" role="dialog" aria-modal="true" aria-label="Player profile"><div className="hub-profile-card"><button type="button" className="hub-profile-close" onClick={() => setProfileOpen(false)} aria-label="Close player profile">×</button><UserProfileEditor compact onSaved={(nextProfile) => { setProfile(nextProfile); setLoadout(readLoadout()); setProfileOpen(false); tap("success"); }} /></div></div>}
       {leaderboardOpen && <LeaderboardModal onClose={() => setLeaderboardOpen(false)} />}
       {rulesOpen && <RulesManualModal onClose={() => setRulesOpen(false)} />}
       {installModalOpen && <OfflineInstallModal onClose={() => setInstallModalOpen(false)} />}
@@ -198,7 +194,7 @@ export default function PacinGameHub() {
         </button>
       </section>
       <section className="operator-hub-intro"><div className="operator-kicker"><Sparkles size={14} /> Main page map · ecosystem overview</div><h1>PacinGuy <span>UNIVERSE</span></h1><p>Select a sector to explore the PacinGame module system.</p>{shareMessage && <div className="operator-share-feedback" role="status">{shareMessage}</div>}</section>
-      {loadout.length > 0 && <section className="operator-loadout" aria-label="Favorite module shortcuts"><div className="operator-loadout-heading"><strong>⚡ LOADOUT</strong><small>Favorite shortcuts · {loadout.length}/5</small><button type="button" onClick={() => { setProfileOpen(true); tap(); }}>EDIT</button></div><div className="operator-loadout-grid">{loadout.map((id) => { const module = LOADOUT_MODULES.find((item) => item.id === id); const target = module ? allModules.find((candidate) => candidate.route === module.route) : null; if (!module || !target) return null; return <button type="button" key={module.id} onClick={() => launchModule(target)} style={{ borderColor: module.color }}><span>{module.icon}</span><span><b>{module.name}</b><small>{module.description}</small></span><ArrowUpRight size={14} /></button>; })}</div></section>}
+      <section className="operator-core operator-core-hero" aria-label={`Operator core with ${allModules.length} active modules`}><div className="operator-core-orbit"><div className="operator-core-avatar"><img src={PACINGAME_HUB_ART} alt="PacinGame operator core" /></div></div><strong>SYSTEM ACTIVE</strong><span>OPERATOR CORE · {allModules.length} MODULES ONLINE</span><small>Select a sector to explore</small></section>
 
       <section className="operator-sector-grid" aria-label="PacinGame module sectors">
         {sectors.map((sector) => {
@@ -211,10 +207,9 @@ export default function PacinGameHub() {
             {!isCollapsed && <div id={`sector-list-${sector.id}`} className="operator-module-list">{sector.modules.map((module) => { const ModuleIcon = module.icon; return <button key={module.route} type="button" className="operator-module-btn" onClick={() => launchModule(module)} aria-label={`Module ${module.number} of ${allModules.length}: ${module.name}`}><span className="operator-module-icon"><img src={module.image} alt="" aria-hidden="true" /><ModuleIcon className="operator-module-icon-fallback" size={15} aria-hidden="true" /></span><span className="operator-module-copy"><b>{module.name}</b><small>{module.note}</small></span><span className="operator-module-status" aria-hidden="true"><Check size={12} /></span></button>; })}</div>}
           </article>;
         })}
-        <article className="operator-core" aria-label={`Operator core with ${allModules.length} active modules`}><div className="operator-core-orbit"><div className="operator-core-avatar"><img src={PACINGAME_HUB_ART} alt="PacinGame operator core" /></div></div><strong>SYSTEM ACTIVE</strong><span>OPERATOR CORE · {allModules.length} MODULES ONLINE</span><small>Select a sector to explore</small></article>
       </section>
 
-      <nav className="operator-bottom-nav" aria-label="Operator navigation"><button type="button" onClick={() => { setRulesOpen(true); tap(); }}><BookOpen size={17} /> <span>MISSIONS</span></button><button type="button" className="active" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}><Crown size={17} /> <span>HOME</span></button><button type="button" onClick={() => { setProfileOpen(true); tap(); }}><Users size={17} /> <span>LOADOUT</span></button></nav>
+      <nav className="operator-bottom-nav" aria-label="Operator navigation"><button type="button" onClick={() => { setRulesOpen(true); tap(); }}><BookOpen size={17} /> <span>MISSIONS</span></button><button type="button" className="active" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}><Crown size={17} /> <span>HOME</span></button><button type="button" onClick={() => { navigate("/loadout"); tap(); }}><Users size={17} /> <span>LOADOUT</span></button></nav>
       <ProductionCredit />
 
       {booting && <div className="operator-boot-screen" role="status" aria-live="polite"><div className="operator-boot-panel"><span className="operator-boot-mark"><ArrowUpRight size={20} /></span><b>ESTABLISHING UPLINK</b><strong>[ {booting.name.toUpperCase()} ]</strong><div className="operator-boot-track"><span /></div><small>Operator protocol loading…</small></div></div>}
