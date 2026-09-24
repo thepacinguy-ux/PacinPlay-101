@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useTheme } from "@/contexts/ThemeContext";
 import { Activity, ArrowUpRight, BookOpen, Brain, CalendarDays, Check, ChevronDown, ChevronRight, CircleDot, Coins, Compass, Crown, Download, Gamepad2, Gauge, Grid3X3, HeartPulse, MapPin, Moon, Puzzle, Radar, RefreshCw, ScanSearch, ShieldCheck, Share2, Sparkles, Spade, Sun, Swords, Table2, Trophy, TreePalm, Utensils, Users, Volume2, VolumeX, type LucideIcon } from "lucide-react";
  import { PACICHESS_LOGO, PACIN3_LOGO, PACINCARD_LOGO, PACINCONQUEST_LOGO, PACINDROP_LOGO, PACINGLEICH_LOGO, PACINGAME_HUB_ART, PACINGRID_LOGO, PACINGRAPH_LOGO, PACINGPOLY_LOGO, PACIN_GROUNDS_ARBITRAGE_LOGO, PACINPATH_LOGO, PACINPATCH_LOGO, PACINPETS_LOGO, PACINPERIMETER_LOGO, PACINPOKER_LOGO, PACINPONG_LOGO, PACINPUZZLE_LOGO, PACIN_RIPOSTE_LOGO, PACINHOCKEY_LOGO, PACINLEAP_LOGO, PACINYARD_LOGO, PACINFLOW_LOGO, PACINSOLITAIRE_LOGO, PACINGIN_LOGO, PACINPULSE_LOGO, PACINSPADES_LOGO, PACINMEMO_LOGO, PACINVAULT_LOGO, PACINTRACK_LOGO, PACINPORTAL_LOGO, PACINCANTINA_LOGO, PACINLOG_LOGO, PACINPOP_LOGO, PACINDOODLE_LOGO, PACINSORT_LOGO, PACINBOUNCE_LOGO, PACINBREATHE_LOGO, PACINDRUM_LOGO, PACINARK_LOGO, PACINCAR_LOGO, PACINSCRIBE_LOGO, PACINAUCTION_LOGO, PACINDRONE_LOGO, PACINTRUCK_LOGO, PACINRC_LOGO, PACINHOPPER_LOGO, PACINCHEF_LOGO, PACINWORDS_LOGO, PACINSHADOW_LOGO, PACINGARDEN_LOGO, MYMY123_HUB_ART, PACEPOINT_LOGO } from "@/const";
@@ -14,6 +14,13 @@ import { buildPacinGameSharePayload } from "@shared/shareLink";
 type SectorId = "arcade" | "boardroom" | "brain" | "cards" | "life";
 type ModuleItem = { number: number; name: string; route: string; note: string; icon: LucideIcon; image: string };
 type Sector = { id: SectorId; title: string; icon: LucideIcon; accent: string; description: string; modules: ModuleItem[] };
+type Bundle = { id: string; name: string; tag: string; color: string; routes: string[] };
+
+const operatorBundles: Bundle[] = [
+  { id: "kids", name: "PacinKids", tag: "Little Ops · simple 5", color: "#6EEA9E", routes: ["/pop", "/sort", "/pacin3", "/bounce", "/pacingrid"] },
+  { id: "vanguard", name: "PacinVanguard", tag: "Arcade speed · 2", color: "#8AC8FF", routes: ["/car", "/portal"] },
+  { id: "prime", name: "PacinPrime", tag: "Strategy focus · 5", color: "#FFEB3B", routes: ["/ark", "/truck", "/words", "/pacingraph", "/puzzle"] },
+];
 
 const sectors: Sector[] = [
   { id: "arcade", title: "Arcade", icon: Gamepad2, accent: "#f97316", description: "Quick reflex arcade · Burst sessions 5–15 min · Timing duels, physics tables, maze chases, paddle duels, swipe fencing, and kitchen rush. Haptics on.", modules: [
@@ -88,6 +95,24 @@ export default function PacinGameHub() {
   const [rulesOpen, setRulesOpen] = useState(false);
   const [installModalOpen, setInstallModalOpen] = useState(false);
   const [soundOn, setSoundOn] = useState<boolean>(() => localStorage.getItem("pacingame:sound") !== "false");
+  const [moduleSearch, setModuleSearch] = useState("");
+  const [favorites, setFavorites] = useState<string[]>(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("pacingame:favorites") || "null");
+      return Array.isArray(saved) ? saved.filter((route): route is string => typeof route === "string").slice(0, 10) : ["/pop", "/car", "/portal"];
+    } catch {
+      return ["/pop", "/car", "/portal"];
+    }
+  });
+  const [openBundles, setOpenBundles] = useState<Record<string, boolean>>({ master: true, kids: true, vanguard: true, prime: true });
+  const [activity, setActivity] = useState<Record<string, number>>(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("pacingame:hub-activity") || "null");
+      return saved && typeof saved === "object" ? saved as Record<string, number> : {};
+    } catch {
+      return {};
+    }
+  });
   const profile = readUserProfile();
   const [shareMessage, setShareMessage] = useState("");
   const [booting, setBooting] = useState<ModuleItem | null>(null);
@@ -101,6 +126,13 @@ export default function PacinGameHub() {
   });
   const profileAvatar = getUserAvatar(profile.avatarId);
   const { theme, setTheme } = useTheme();
+  const filteredModules = useMemo(() => {
+    const query = moduleSearch.trim().toLowerCase();
+    if (!query) return allModules;
+    return allModules.filter((module) => `${module.name} ${module.note}`.toLowerCase().includes(query));
+  }, [moduleSearch]);
+  const favoriteModules = favorites.map((route) => allModules.find((module) => module.route === route)).filter((module): module is ModuleItem => Boolean(module));
+  const recentModules = [...allModules].filter((module) => activity[module.route]).sort((a, b) => (activity[b.route] ?? 0) - (activity[a.route] ?? 0)).slice(0, 3);
 
   const tap = (kind: "click" | "success" = "click") => {
     if (soundOn) playEcosystemSound(kind);
@@ -142,8 +174,27 @@ export default function PacinGameHub() {
 
   const launchModule = (module: ModuleItem) => {
     tap();
+    setActivity((current) => {
+      const next = { ...current, [module.route]: (current[module.route] ?? 0) + 1 };
+      localStorage.setItem("pacingame:hub-activity", JSON.stringify(next));
+      return next;
+    });
     setBooting(module);
     window.setTimeout(() => navigate(module.route), 360);
+  };
+
+  const toggleFavorite = (module: ModuleItem) => {
+    tap();
+    setFavorites((current) => {
+      const next = current.includes(module.route) ? current.filter((route) => route !== module.route) : current.length < 10 ? [...current, module.route] : current;
+      localStorage.setItem("pacingame:favorites", JSON.stringify(next));
+      return next;
+    });
+  };
+
+  const toggleBundle = (bundleId: string) => {
+    tap();
+    setOpenBundles((current) => ({ ...current, [bundleId]: !current[bundleId] }));
   };
 
   const toggleSector = (sectorId: SectorId) => {
@@ -194,6 +245,17 @@ export default function PacinGameHub() {
         </button>
       </section>
       <section className="operator-hub-intro"><div className="operator-kicker"><Sparkles size={14} /> Main page map · ecosystem overview</div><h1>PacinGuy <span>UNIVERSE</span></h1><p>Select a sector to explore the PacinGame module system.</p>{shareMessage && <div className="operator-share-feedback" role="status">{shareMessage}</div>}</section>
+      <section className="operator-command-strip" aria-label="Little Ops quick search and favorites">
+        <div className="operator-command-title"><span>🟢 LITTLE OPS · QUICK SEARCH PILL</span><b>{favorites.length}/10 FAVS</b></div>
+        <div className="operator-command-search"><span aria-hidden="true">⌕</span><input value={moduleSearch} onChange={(event) => setModuleSearch(event.target.value)} placeholder="Search modules: car, portal, pop, logic…" aria-label="Search modules" />{moduleSearch && <button type="button" onClick={() => setModuleSearch("")} aria-label="Clear module search">×</button>}<button type="button" onClick={() => setModuleSearch("")}>CLEAR</button></div>
+        <div className="operator-favorite-row" aria-label="Favorite module shortcuts"><strong>FAV SHORTCUT:</strong>{favoriteModules.map((module) => <button key={module.route} type="button" onClick={() => launchModule(module)}>{module.name}</button>)}{favoriteModules.length === 0 && <span>No favorites yet.</span>}</div>
+        {moduleSearch && <div className="operator-search-results" role="status">Found {filteredModules.length} module{filteredModules.length === 1 ? "" : "s"}<div className="operator-search-result-list">{filteredModules.map((module) => <div key={module.route} className="operator-search-result"><button type="button" onClick={() => launchModule(module)}><b>{module.name}</b><small>{module.note}</small></button><button type="button" className={favorites.includes(module.route) ? "is-favorite" : ""} onClick={() => toggleFavorite(module)} aria-label={`${favorites.includes(module.route) ? "Remove" : "Add"} ${module.name} favorite`}>{favorites.includes(module.route) ? "★" : "☆"}</button></div>)}</div></div>}
+      </section>
+      <section className="operator-bundle-panel" aria-label="PacinARK master vault bundles">
+        <button type="button" className="operator-bundle-master" onClick={() => toggleBundle("master")} aria-expanded={Boolean(openBundles.master)}><span><b>PacinARK · MASTER VAULT</b><small>One collapsible box of operator bundles</small></span><strong>{openBundles.master ? "▲" : "▼"}</strong></button>
+        {openBundles.master !== false && <div className="operator-bundle-list">{operatorBundles.map((bundle) => <article key={bundle.id} className="operator-bundle-card"><button type="button" onClick={() => toggleBundle(bundle.id)} aria-expanded={Boolean(openBundles[bundle.id])}><span><b>{bundle.name}</b><small style={{ color: bundle.color }}>{bundle.tag}</small></span><strong>{openBundles[bundle.id] ? "▲" : "▼"}</strong></button>{openBundles[bundle.id] && <div className="operator-bundle-modules">{bundle.routes.map((route) => { const module = allModules.find((item) => item.route === route); return module ? <button key={route} type="button" onClick={() => launchModule(module)}><span>{module.name}</span><small>{module.note}</small></button> : null; })}</div>}</article>)}</div>}
+      </section>
+      {recentModules.length > 0 && <section className="operator-activity-strip" aria-label="Recent operator activity"><div><b>RECENT OPERATOR ACTIVITY</b><small>Local usage history · never uploaded</small></div>{recentModules.map((module) => <button key={module.route} type="button" onClick={() => launchModule(module)}><b>{module.name}</b><small>{activity[module.route]} launch{activity[module.route] === 1 ? "" : "es"}</small></button>)}</section>}
       <section className="operator-core operator-core-hero" aria-label={`Operator core with ${allModules.length} active modules`}><div className="operator-core-orbit"><div className="operator-core-avatar"><img src={PACINGAME_HUB_ART} alt="PacinGame operator core" /></div></div><strong>SYSTEM ACTIVE</strong><span>OPERATOR CORE · {allModules.length} MODULES ONLINE</span><small>Select a sector to explore</small></section>
 
       <section className="operator-sector-grid" aria-label="PacinGame module sectors">

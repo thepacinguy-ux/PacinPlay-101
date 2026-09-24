@@ -94,6 +94,18 @@ describe("PacinGame Operator Hub canonical catalogue", () => {
     expect(hubSource).toContain("ChevronRight");
   });
 
+  it("adds local-first Master 8 command controls without replacing the sector catalogue", () => {
+    expect(hubSource).toContain('aria-label="Little Ops quick search and favorites"');
+    expect(hubSource).toContain('aria-label="Search modules"');
+    expect(hubSource).toContain('localStorage.setItem("pacingame:favorites"');
+    expect(hubSource).toContain('localStorage.setItem("pacingame:hub-activity"');
+    expect(hubSource).toContain('name: "PacinKids"');
+    expect(hubSource).toContain('name: "PacinVanguard"');
+    expect(hubSource).toContain('name: "PacinPrime"');
+    expect(hubSource).toContain('aria-label="PacinARK master vault bundles"');
+    expect(hubSource).toContain('aria-label="Recent operator activity"');
+  });
+
   it("places PacinARK in the top hero instead of the Boardroom list", () => {
     const boardroomBlock = hubSource.match(/id: "boardroom"[\s\S]*?id: "brain"/)?.[0] ?? "";
     expect(boardroomBlock).not.toContain('name: "PacinARK"');

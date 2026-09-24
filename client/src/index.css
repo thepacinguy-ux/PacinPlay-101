@@ -2726,3 +2726,37 @@ body:has(#thinBottomMarquee) { padding-top: 24px; padding-bottom: 0; }
 
 /* Attachment home hierarchy: standalone central operator core above sector cards */
 .operator-core-hero{grid-area:auto;width:min(100% - 32px,720px);min-height:250px;margin:22px auto 18px;border-color:rgba(43,167,226,.6);border-radius:8px;background:radial-gradient(circle at 50% 42%,rgba(43,167,226,.24),transparent 46%),linear-gradient(180deg,rgba(11,26,51,.98),rgba(2,6,23,.94));box-shadow:0 0 30px rgba(43,167,226,.18),inset 0 0 50px rgba(43,167,226,.08)}.operator-core-hero:before{height:calc(100% + 24px);top:-12px}.operator-core-hero:after{width:calc(100% + 24px);left:-12px}.operator-core-hero .operator-core-orbit{width:132px;height:132px}.operator-core-hero .operator-core-avatar{width:88px;height:88px}.operator-core-hero>strong{margin-top:12px;color:#2dd4cf}.operator-core-hero>span{color:#ff8c42;font-size:10px;font-weight:900;letter-spacing:.08em}.operator-core-hero>small{color:#8aa;font-size:9px;margin-top:5px}@media(max-width:620px){.operator-core-hero{width:min(100% - 20px,560px);min-height:220px;margin-top:18px;margin-bottom:12px;padding:14px}.operator-core-hero .operator-core-orbit{width:124px;height:124px}.operator-core-hero .operator-core-avatar{width:84px;height:84px}}
+
+/* Master 8 hub controls: local search, favorites, bundles, and activity */
+.operator-command-strip,.operator-bundle-panel,.operator-activity-strip{width:min(100% - 32px,920px);margin:14px auto 0;box-sizing:border-box;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.operator-command-strip{padding:12px;background:#6EEA9E;border:2px solid #081121;border-radius:16px;box-shadow:0 4px 0 #081121;color:#081121}
+.operator-command-title{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;font-weight:900;letter-spacing:.04em}
+.operator-command-title b{background:#081121;color:#6EEA9E;border-radius:999px;padding:4px 8px;font-size:9px;white-space:nowrap}
+.operator-command-search{display:flex;align-items:center;gap:6px;margin-top:9px;padding:6px 8px;background:#fff;border:2px solid #081121;border-radius:12px}
+.operator-command-search span{font-size:17px;line-height:1}
+.operator-command-search input{min-width:0;flex:1;border:0;outline:0;background:transparent;color:#081121;font:700 10px ui-monospace,SFMono-Regular,Menlo,monospace}
+.operator-command-search button{border:0;border-radius:7px;background:#081121;color:#fff;padding:4px 7px;font:900 8px ui-monospace,SFMono-Regular,Menlo,monospace;cursor:pointer}
+.operator-favorite-row{display:flex;align-items:center;gap:6px;overflow-x:auto;margin-top:9px;padding-bottom:2px;font-size:8px;white-space:nowrap}
+.operator-favorite-row strong{font-size:8px}
+.operator-favorite-row button{border:2px solid #081121;border-radius:999px;background:#fff;color:#081121;padding:5px 9px;font:900 8px ui-monospace,SFMono-Regular,Menlo,monospace;cursor:pointer}
+.operator-search-results{margin-top:9px;padding:9px;border:2px solid #FF8C00;border-radius:12px;background:#0B1A33;color:#fff;font-size:9px;font-weight:900}
+.operator-search-result-list{display:grid;gap:6px;margin-top:7px;max-height:280px;overflow-y:auto}
+.operator-search-result{display:flex;align-items:stretch;gap:6px;background:#fff;border:2px solid #081121;border-radius:10px;overflow:hidden}
+.operator-search-result>button:first-child{display:flex;flex:1;min-width:0;flex-direction:column;align-items:flex-start;gap:2px;padding:7px;border:0;background:transparent;color:#081121;text-align:left;cursor:pointer}
+.operator-search-result small{font-size:7px;font-weight:500;opacity:.72}
+.operator-search-result>button:last-child{width:36px;border:0;border-left:2px solid #081121;background:#dbe4ec;color:#081121;font-size:18px;cursor:pointer}
+.operator-search-result>button:last-child.is-favorite{background:#6EEA9E;color:#081121}
+.operator-bundle-panel{padding:11px;border:2px solid #081121;border-radius:16px;background:#FFEB3B;box-shadow:0 4px 0 #081121}
+.operator-bundle-master,.operator-bundle-card>button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;border:0;background:transparent;color:#081121;text-align:left;cursor:pointer}
+.operator-bundle-master b{display:block;font-size:12px}.operator-bundle-master small{display:block;margin-top:3px;font-size:8px}
+.operator-bundle-list{display:grid;gap:8px;margin-top:10px}
+.operator-bundle-card{padding:9px;border:2px solid #081121;border-radius:13px;background:#fff}
+.operator-bundle-card>button b{display:block;font-size:10px}.operator-bundle-card>button small{display:block;margin-top:3px;font-size:8px;font-weight:900}
+.operator-bundle-modules{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;margin-top:8px;padding-top:8px;border-top:1px dashed #081121}
+.operator-bundle-modules button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:7px;border:1px solid #081121;border-radius:9px;background:#0F223D;color:#fff;text-align:left;cursor:pointer}
+.operator-bundle-modules button small{font-size:7px;color:#9fc9cb}
+.operator-activity-strip{display:flex;align-items:center;gap:8px;overflow-x:auto;padding:10px;border:2px solid #081121;border-radius:14px;background:#0B1A33;color:#fff}
+.operator-activity-strip>div{min-width:150px}.operator-activity-strip>div b{display:block;color:#FF8C00;font-size:9px}.operator-activity-strip>div small{display:block;margin-top:3px;color:#9fc9cb;font-size:7px}
+.operator-activity-strip>button{min-width:110px;padding:7px;border:1px solid #2DD4CF;border-radius:9px;background:#0F223D;color:#fff;text-align:left;cursor:pointer}.operator-activity-strip>button b{display:block;font-size:8px}.operator-activity-strip>button small{display:block;margin-top:3px;color:#9fc9cb;font-size:7px}
+@media (max-width:560px){.operator-command-strip,.operator-bundle-panel,.operator-activity-strip{width:min(100% - 20px,920px)}.operator-command-title{font-size:9px}.operator-bundle-modules{grid-template-columns:1fr 1fr}}
+@media (prefers-reduced-motion:reduce){.operator-command-strip button,.operator-bundle-panel button,.operator-activity-strip button{transition:none!important}}
