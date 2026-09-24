@@ -29,9 +29,11 @@ const completeClaims = (initial: ReturnType<typeof createPacinConquestState>) =>
 
 describe("PacinConquest engine", () => {
   it("surfaces the incorporated classic-Risk map rules in the operator UI", () => {
-    expect(conquestPageSource).toContain("FIXED BUILD v3");
+    expect(conquestPageSource).toContain("FIXED BUILD v4");
     expect(conquestPageSource).toContain("42 territories");
     expect(conquestPageSource).toContain("South America ↔ Africa links active");
+    expect(conquestPageSource).toContain("Alaska ↔ Siberia active");
+    expect(conquestPageSource).toContain("pacinconquest-new-route");
   });
 
   it("creates a neutral 42-territory board across six continents", () => {
@@ -53,6 +55,10 @@ describe("PacinConquest engine", () => {
     expect(state.territories.brazil.adjacent).toContain("south-africa");
     expect(state.territories.argentina.adjacent).toContain("south-africa");
     expect(state.territories["south-africa"].adjacent).toContain("brazil");
+    expect(state.territories.brazil.adjacent).toContain("north-africa");
+    expect(state.territories.argentina.adjacent).toContain("south-africa");
+    expect(state.territories.alaska.adjacent).toContain("kamchatka");
+    expect(state.territories.greenland.adjacent).toContain("ukraine");
   });
 
   it("accepts setup choices and alternates operator and Hostile AI claims", () => {

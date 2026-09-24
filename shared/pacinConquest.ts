@@ -66,7 +66,7 @@ export const PACIN_CONQUEST_TERRITORY_DEFS: TerritoryDef[] = [
   // North America
   make("alaska", "Alaska", "NA", ["nw-territory", "alberta", "kamchatka"]),
   make("nw-territory", "NW Territory", "NA", ["alaska", "alberta", "ontario", "greenland"]),
-  make("greenland", "Greenland", "NA", ["nw-territory", "ontario", "quebec", "iceland"]),
+  make("greenland", "Greenland", "NA", ["nw-territory", "ontario", "quebec", "iceland", "ukraine"]),
   make("alberta", "Alberta", "NA", ["alaska", "nw-territory", "ontario", "western-us"]),
   make("ontario", "Ontario", "NA", ["nw-territory", "greenland", "alberta", "quebec", "western-us", "eastern-us"]),
   make("quebec", "Quebec", "NA", ["greenland", "ontario", "eastern-us"]),
@@ -85,7 +85,7 @@ export const PACIN_CONQUEST_TERRITORY_DEFS: TerritoryDef[] = [
   make("northern-europe", "Northern Europe", "EU", ["scandinavia", "great-britain", "western-europe", "southern-europe", "ukraine"]),
   make("western-europe", "Western Europe", "EU", ["great-britain", "northern-europe", "southern-europe", "north-africa"]),
   make("southern-europe", "Southern Europe", "EU", ["northern-europe", "western-europe", "ukraine", "north-africa", "egypt", "middle-east"]),
-  make("ukraine", "Ukraine", "EU", ["scandinavia", "northern-europe", "southern-europe", "ural", "afghanistan", "middle-east"]),
+  make("ukraine", "Ukraine / Russia", "EU", ["scandinavia", "northern-europe", "southern-europe", "ural", "afghanistan", "middle-east", "greenland"]),
   // Africa
   make("north-africa", "North Africa", "AF", ["brazil", "western-europe", "southern-europe", "egypt", "east-africa", "congo"]),
   make("egypt", "Egypt", "AF", ["north-africa", "southern-europe", "east-africa", "congo", "middle-east"]),
