@@ -8,7 +8,7 @@ import UserProfileEditor from "@/components/UserProfileEditor";
 import LeaderboardModal from "@/components/LeaderboardModal";
 import RulesManualModal from "@/components/RulesManualModal";
 import OfflineInstallModal from "@/components/OfflineInstallModal";
-import { getUserAvatar, readUserProfile, type UserProfile } from "@shared/userProfile";
+import { getUserAvatar, LOADOUT_MODULES, readLoadout, readUserProfile, type UserProfile } from "@shared/userProfile";
 import { playEcosystemSound, triggerHapticFeedback } from "@shared/leaderboardAndFeedback";
 import { buildPacinGameSharePayload } from "@shared/shareLink";
 
@@ -91,6 +91,7 @@ export default function PacinGameHub() {
   const [installModalOpen, setInstallModalOpen] = useState(false);
   const [soundOn, setSoundOn] = useState<boolean>(() => localStorage.getItem("pacingame:sound") !== "false");
   const [profile, setProfile] = useState<UserProfile>(() => readUserProfile());
+  const [loadout, setLoadout] = useState<string[]>(() => readLoadout());
   const [shareMessage, setShareMessage] = useState("");
   const [booting, setBooting] = useState<ModuleItem | null>(null);
   const [collapsedSectors, setCollapsedSectors] = useState<Record<SectorId, boolean>>(() => {
@@ -182,7 +183,7 @@ export default function PacinGameHub() {
         </div>
       </header>
 
-      {profileOpen && <div className="hub-profile-overlay" role="dialog" aria-modal="true" aria-label="Player profile"><div className="hub-profile-card"><button type="button" className="hub-profile-close" onClick={() => setProfileOpen(false)} aria-label="Close player profile">×</button><UserProfileEditor compact onSaved={(nextProfile) => { setProfile(nextProfile); setProfileOpen(false); tap("success"); }} /></div></div>}
+      {profileOpen && <div className="hub-profile-overlay" role="dialog" aria-modal="true" aria-label="Player profile"><div className="hub-profile-card"><button type="button" className="hub-profile-close" onClick={() => setProfileOpen(false)} aria-label="Close player profile">×</button><UserProfileEditor compact onSaved={(nextProfile) => { setProfile(nextProfile); setLoadout(readLoadout()); setProfileOpen(false); tap("success"); }} /></div></div>}
       {leaderboardOpen && <LeaderboardModal onClose={() => setLeaderboardOpen(false)} />}
       {rulesOpen && <RulesManualModal onClose={() => setRulesOpen(false)} />}
       {installModalOpen && <OfflineInstallModal onClose={() => setInstallModalOpen(false)} />}
@@ -197,6 +198,7 @@ export default function PacinGameHub() {
         </button>
       </section>
       <section className="operator-hub-intro"><div className="operator-kicker"><Sparkles size={14} /> Main page map · ecosystem overview</div><h1>PacinGuy <span>UNIVERSE</span></h1><p>Select a sector to explore the PacinGame module system.</p>{shareMessage && <div className="operator-share-feedback" role="status">{shareMessage}</div>}</section>
+      {loadout.length > 0 && <section className="operator-loadout" aria-label="Favorite module shortcuts"><div className="operator-loadout-heading"><strong>⚡ LOADOUT</strong><small>Favorite shortcuts · {loadout.length}/5</small><button type="button" onClick={() => { setProfileOpen(true); tap(); }}>EDIT</button></div><div className="operator-loadout-grid">{loadout.map((id) => { const module = LOADOUT_MODULES.find((item) => item.id === id); const target = module ? allModules.find((candidate) => candidate.route === module.route) : null; if (!module || !target) return null; return <button type="button" key={module.id} onClick={() => launchModule(target)} style={{ borderColor: module.color }}><span>{module.icon}</span><span><b>{module.name}</b><small>{module.description}</small></span><ArrowUpRight size={14} /></button>; })}</div></section>}
 
       <section className="operator-sector-grid" aria-label="PacinGame module sectors">
         {sectors.map((sector) => {

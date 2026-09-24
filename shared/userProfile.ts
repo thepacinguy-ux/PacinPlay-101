@@ -11,7 +11,17 @@ export type UserProfile = {
   badgeColor: string;
 };
 
+export type LoadoutModule = {
+  id: string;
+  name: string;
+  route: string;
+  icon: string;
+  color: string;
+  description: string;
+};
+
 export const PROFILE_STORAGE_KEY = "pacinggame:user-profile:v1";
+export const LOADOUT_STORAGE_KEY = "pacin_profile_loadout_v2";
 
 export const PROFILE_BADGE_COLORS = [
   { id: "orange", name: "Signal Orange", value: "#f97316" },
@@ -35,6 +45,18 @@ export const PROFILE_AVATARS: UserAvatar[] = [
   { id: "fire", emoji: "🔥", name: "Fire", color: "#dc2626" },
 ];
 
+export const LOADOUT_MODULES: LoadoutModule[] = [
+  { id: "conquest", name: "PacinConquest", route: "/conquest", icon: "🌍", color: "#f97316", description: "World domination" },
+  { id: "garden", name: "PacinGarden", route: "/garden", icon: "🌱", color: "#66bb6a", description: "Yard + veg sim" },
+  { id: "words", name: "PacinWords", route: "/words", icon: "📝", color: "#40c4ff", description: "Scrabble arena" },
+  { id: "shadow", name: "PacinShadow", route: "/shadow", icon: "👻", color: "#ce93d8", description: "Ghost guessing" },
+  { id: "pets", name: "PacinPets", route: "/pets", icon: "🐾", color: "#ffc93c", description: "Pet care" },
+  { id: "chef", name: "PacinChef", route: "/chef", icon: "🍳", color: "#ff7043", description: "Cooking rush" },
+  { id: "pulse", name: "PacinPulse", route: "/pulse", icon: "◌", color: "#2dd4cf", description: "Wellness pause" },
+  { id: "fit", name: "PacinTrack", route: "/track", icon: "💪", color: "#8bc34a", description: "Operator reports" },
+];
+
+export const DEFAULT_LOADOUT = ["conquest", "words", "garden"];
 export const DEFAULT_USER_PROFILE: UserProfile = { name: "Player", avatarId: "fox", badgeColor: "#f97316" };
 
 export function getUserAvatar(avatarId: string): UserAvatar {
@@ -61,11 +83,29 @@ export function saveUserProfile(profile: UserProfile): UserProfile {
     badgeColor: PROFILE_BADGE_COLORS.some((color) => color.value === profile.badgeColor) ? profile.badgeColor : getUserAvatar(profile.avatarId).color,
   };
   if (typeof window !== "undefined") {
-    try {
-      window.localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(sanitized));
-    } catch {
-      // Storage may be unavailable in private browsing; keep the in-memory value.
-    }
+    try { window.localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(sanitized)); } catch { /* Storage may be unavailable. */ }
+  }
+  return sanitized;
+}
+
+export function readLoadout(): string[] {
+  if (typeof window === "undefined") return [...DEFAULT_LOADOUT];
+  try {
+    const parsed = JSON.parse(window.localStorage.getItem(LOADOUT_STORAGE_KEY) || "null");
+    if (!Array.isArray(parsed?.loadout)) return [...DEFAULT_LOADOUT];
+    const valid = parsed.loadout.filter((id: unknown): id is string => typeof id === "string" && LOADOUT_MODULES.some((module) => module.id === id));
+    const sanitized: string[] = Array.from(new Set<string>(valid)).slice(0, 5);
+    return sanitized;
+  } catch {
+    return [...DEFAULT_LOADOUT];
+  }
+}
+
+export function saveLoadout(loadout: string[]): string[] {
+  const valid = loadout.filter((id): id is string => LOADOUT_MODULES.some((module) => module.id === id));
+  const sanitized: string[] = Array.from(new Set(valid)).slice(0, 5);
+  if (typeof window !== "undefined") {
+    try { window.localStorage.setItem(LOADOUT_STORAGE_KEY, JSON.stringify({ loadout: sanitized })); } catch { /* Storage may be unavailable. */ }
   }
   return sanitized;
 }
