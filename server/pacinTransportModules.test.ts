@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { clampDroneX } from "../client/src/pages/PacinDrone";
-import { clampTruckSpeed, PACIN_TRUCK_DRIVERS } from "../client/src/pages/PacinTruck";
+import { BRAND_FILTER, clampTruckSpeed, PACIN_TRUCK_DRIVERS, PACIN_TRUCK_MODELS } from "../client/src/pages/PacinTruck";
 import { AUCTION_START_BID, nextAuctionLot } from "../client/src/pages/PacinAuction";
 
 const root = new URL("../", import.meta.url);
@@ -32,6 +32,9 @@ describe("Pacin transport and vault modules", () => {
     expect(clampTruckSpeed(-4, 5)).toBe(0);
     expect(clampTruckSpeed(9, 5)).toBe(5);
     expect(PACIN_TRUCK_DRIVERS).toHaveLength(5);
+    expect(PACIN_TRUCK_MODELS).toHaveLength(5);
+    expect(BRAND_FILTER.clean("Freightliner Atlas")).toBe(BRAND_FILTER.getGeneric("Freightliner Atlas"));
+    expect(BRAND_FILTER.clean("Pacin Hauler #1")).toBe("Pacin Hauler 1");
   });
 
   it("generates a buyable auction lot with a stable starting bid", () => {

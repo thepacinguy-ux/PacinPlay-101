@@ -100,13 +100,6 @@ export default function PacinCar() {
     let previous = performance.now();
     let lastDriftPulse = 0;
     const skid: Array<{ x: number; y: number }> = [];
-    const terrain = Array.from({ length: 18 }, (_, index) => ({
-      y: index * 42 - 30,
-      width: 22 + (index % 4) * 8,
-      height: 16 + (index % 3) * 10,
-      color: index % 3 === 0 ? "#132a4a" : "#1e3a5f",
-    }));
-
     const drawCar = (x: number, y: number, angle: number, turbo: boolean) => {
       ctx.save();
       ctx.translate(x, y);
@@ -176,19 +169,26 @@ export default function PacinCar() {
       obstaclesRef.current = obstaclesRef.current.filter((obstacle) => obstacle.y < HEIGHT + 60);
       setHud({ profit: state.profit, speed: Math.floor(state.speed * 18), turbo: Math.floor(state.turbo) });
 
-      ctx.fillStyle = "#1a2f4a"; ctx.fillRect(0, 0, WIDTH, HEIGHT);
-      terrain.forEach((shape, index) => {
-        const y = (shape.y + state.roadOffset * (index % 2 === 0 ? 1.4 : 0.85) + HEIGHT * 2) % (HEIGHT + 90) - 45;
-        const side = index % 2 === 0 ? 2 : WIDTH - shape.width - 2;
-        ctx.fillStyle = shape.color;
-        ctx.beginPath(); ctx.roundRect(side, y, shape.width, shape.height, 5); ctx.fill();
-        ctx.fillStyle = "rgba(255,255,255,.05)"; ctx.fillRect(side + 4, y + 3, Math.max(8, shape.width * .55), 2);
-      });
-      ctx.fillStyle = "#0A1931"; ctx.fillRect(0, 0, 20, HEIGHT); ctx.fillRect(340, 0, 20, HEIGHT);
-      ctx.fillStyle = "#FF8C42"; ctx.fillRect(20, 0, 4, HEIGHT); ctx.fillRect(336, 0, 4, HEIGHT);
-      ctx.fillStyle = "#dbeafe"; for (let y = -40 + state.roadOffset; y < HEIGHT; y += 40) ctx.fillRect(178, y, 4, 22);
-      ctx.fillStyle = "#0F2440"; ctx.fillRect(30, 0, 300, HEIGHT);
-      ctx.fillStyle = "#dbeafe"; for (let y = -40 + state.roadOffset; y < HEIGHT; y += 40) ctx.fillRect(178, y, 4, 22);
+      // Supplied PacinCar grassy-drive treatment: the road remains readable while
+      // textured grass and tree shadows create the passing-terrain effect.
+      ctx.fillStyle = "#1a4d1a"; ctx.fillRect(0, 0, WIDTH, HEIGHT);
+      for (let index = 0; index < 200; index += 1) {
+        const gx = (index * 37 + state.roadOffset * 2) % WIDTH;
+        const gy = (index * 73 + state.roadOffset * 1.6) % HEIGHT;
+        ctx.fillStyle = index % 3 === 0 ? "#2d7a2d" : "#3a9a3a";
+        ctx.fillRect(gx, gy, 3, 6);
+      }
+      ctx.fillStyle = "#1f6b1f"; ctx.fillRect(0, 0, 60, HEIGHT); ctx.fillRect(300, 0, 60, HEIGHT);
+      for (let index = 0; index < 6; index += 1) {
+        const treeX = index % 2 === 0 ? 22 : 338;
+        const treeY = (index * 120 - state.roadOffset * 1.5 + HEIGHT * 2) % HEIGHT;
+        ctx.fillStyle = "#0f3d0f";
+        ctx.beginPath(); ctx.arc(treeX, treeY, 12, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = "#2b2b2b"; ctx.fillRect(60, 0, 240, HEIGHT);
+      ctx.fillStyle = "#4a4a4a"; ctx.fillRect(145, 0, 70, HEIGHT);
+      ctx.fillStyle = "#FFD54F"; for (let y = -40 + state.roadOffset; y < HEIGHT; y += 40) ctx.fillRect(178, y, 4, 22);
+      ctx.fillStyle = "#FF8C42"; ctx.fillRect(56, 0, 4, HEIGHT); ctx.fillRect(300, 0, 4, HEIGHT);
       ctx.strokeStyle = "rgba(0,0,0,.35)"; ctx.lineWidth = 2; skid.forEach((mark, index) => { if (index > 0) { ctx.beginPath(); ctx.moveTo(skid[index - 1].x, skid[index - 1].y); ctx.lineTo(mark.x, mark.y); ctx.stroke(); } });
       collectiblesRef.current.forEach((collectible) => { ctx.fillStyle = "#2DD4CF"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(collectible.x, collectible.y, collectible.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#0A1931"; ctx.font = "bold 12px monospace"; ctx.fillText("$", collectible.x - 4, collectible.y + 4); });
       obstaclesRef.current.forEach((obstacle) => { ctx.fillStyle = "#8b5cf6"; ctx.strokeStyle = "#111827"; ctx.lineWidth = 3; ctx.beginPath(); ctx.roundRect(obstacle.x, obstacle.y, obstacle.w, obstacle.h, 8); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#fef3c7"; ctx.beginPath(); ctx.arc(obstacle.x + 12, obstacle.y + 18, 4, 0, Math.PI * 2); ctx.arc(obstacle.x + 25, obstacle.y + 18, 4, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "#2DD4CF"; ctx.font = "bold 8px monospace"; ctx.fillText("GHOST", obstacle.x + 3, obstacle.y + 42); });

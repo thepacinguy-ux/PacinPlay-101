@@ -3,6 +3,29 @@ import { useHaptics } from "@/contexts/HapticsContext";
 
 export const PACIN_TRUCK_DRIVERS = ["Kim-Daylynn", "Tiz-Woe is T", "Lauren-OhElle", "Amaya-MyMy", "Ry-RTPG"] as const;
 
+export const BRAND_FILTER = {
+  patterns: [/freightliner/i, /peterbilt/i, /kenworth/i, /volvo/i, /scania/i, /mack/i, /ford/i, /chevy/i, /tesla/i, /isuzu/i, /hino/i],
+  genericNames: ["Pacin Hauler Alpha", "Pacin Hauler Bravo", "Pacin Longbox", "Pacin City Runner", "Pacin Titan Box", "Pacin Ridge Hauler", "Pacin Yard Mule", "Pacin Green Hauler"],
+  getGeneric(seed = "") {
+    let hash = 0;
+    for (let index = 0; index < seed.length; index += 1) hash = (hash * 31 + seed.charCodeAt(index)) % 8;
+    return this.genericNames[hash];
+  },
+  clean(rawName?: string) {
+    if (!rawName) return this.genericNames[0];
+    if (this.patterns.some((pattern) => pattern.test(rawName))) return this.getGeneric(rawName);
+    return rawName.replace(/[^a-zA-Z0-9 ]/g, "").trim().slice(0, 22) || this.genericNames[0];
+  },
+} as const;
+
+export const PACIN_TRUCK_MODELS = [
+  "Pacin Hauler Alpha",
+  "Pacin Hauler Bravo",
+  "Pacin Longbox",
+  "Pacin City Runner",
+  "Pacin Titan Box",
+].map((name) => BRAND_FILTER.clean(name));
+
 export default function PacinTruck() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const joystickRef = useRef<HTMLDivElement>(null);
@@ -46,7 +69,7 @@ export default function PacinTruck() {
       ctx.fillStyle = "#0A1931"; ctx.fillRect(0, 0, w, h);
       ctx.fillStyle = "#132a4a"; ctx.fillRect(w * 0.16, 0, w * 0.68, h);
       ctx.strokeStyle = "#FF8C42"; ctx.lineWidth = 3; ctx.setLineDash([16, 20]); ctx.lineDashOffset = -distance; ctx.beginPath(); ctx.moveTo(w / 2, 0); ctx.lineTo(w / 2, h); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle = "#2DD4CF"; ctx.font = "12px monospace"; ctx.fillText(`PACINTRUCK // ${driver}`, 12, 22); ctx.fillText(`DIST ${Math.floor(distance)}  CARGO ${cargo}`, 12, 42);
+      ctx.fillStyle = "#2DD4CF"; ctx.font = "12px monospace"; const model = PACIN_TRUCK_MODELS[PACIN_TRUCK_DRIVERS.indexOf(driver as typeof PACIN_TRUCK_DRIVERS[number]) % PACIN_TRUCK_MODELS.length]; ctx.fillText(`PACINTRUCK // ${BRAND_FILTER.clean(model)}`, 12, 22); ctx.fillText(`DIST ${Math.floor(distance)}  CARGO ${cargo}`, 12, 42);
       const cx = w * x, cy = h - 105; ctx.save(); ctx.translate(cx, cy); ctx.rotate(input.steer * 0.12); ctx.fillStyle = "#FF8C42"; ctx.fillRect(-24, -40, 48, 80); ctx.fillStyle = "#dfefff"; ctx.fillRect(-19, -30, 38, 20); ctx.fillStyle = "#0b1022"; ctx.fillRect(-31, -25, 8, 18); ctx.fillRect(23, -25, 8, 18); ctx.fillRect(-31, 14, 8, 18); ctx.fillRect(23, 14, 8, 18); ctx.restore();
       animation = requestAnimationFrame(loop);
     };
