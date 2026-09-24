@@ -179,7 +179,7 @@ export default function PacinGameHub() {
           <button type="button" className="operator-utility-btn operator-share-btn" onClick={() => { void shareAppLink(); tap(); }}><Share2 size={14} /> Share App</button>
           <button type="button" className="operator-utility-btn operator-install-btn" onClick={() => { setInstallModalOpen(true); tap(); }}><Download size={14} /> Install</button>
           <button type="button" className="operator-sound-btn" onClick={() => { const next = !soundOn; setSoundOn(next); localStorage.setItem("pacingame:sound", String(next)); if (next) playEcosystemSound("success"); triggerHapticFeedback("light"); }} aria-label={soundOn ? "Mute Operator Hub audio" : "Enable Operator Hub audio"}>{soundOn ? <Volume2 size={16} /> : <VolumeX size={16} />}</button>
-          <button type="button" className="operator-profile-btn" onClick={() => { setProfileOpen(true); tap(); }} aria-label="Open player profile"><span style={{ borderColor: profile.badgeColor, backgroundColor: `${profile.badgeColor}28` }}>{profileAvatar.emoji}</span><b>{profile.name}</b></button>
+          <button type="button" className="operator-profile-btn" onClick={() => { navigate("/loadout"); tap(); }} aria-label="Open player loadout"><span style={{ borderColor: profile.badgeColor, backgroundColor: `${profile.badgeColor}28` }}>{profileAvatar.emoji}</span><b>{profile.name}</b></button>
         </div>
       </header>
 
