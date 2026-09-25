@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { duplicateGearCount, gearTotalValue, loadPacinGear } from "../client/src/pages/PacinGear";
+import { duplicateGearCount, gearTotalValue, loadPacinGear, parsePacinGearList } from "../client/src/pages/PacinGear";
 
 const root = new URL("../", import.meta.url);
 const page = readFileSync(new URL("client/src/pages/PacinGear.tsx", root), "utf8");
@@ -17,9 +17,13 @@ describe("PacinGear local owner vault", () => {
   });
   it("contains local-first inventory, customizable menus, filters, photos, drawing, PIN, and reports", () => {
     expect(page).toContain("pacingear_v4");
+    expect(page).toContain("pacingear_v5");
     expect(page).toContain("Search gear");
     expect(page).toContain("Local photos");
+    expect(page).toContain("compressed for quota safety");
     expect(page).toContain("Free-draw sticky note");
+    expect(page).toContain("pacingear-sticky-wrap");
+    expect(page).toContain("setStickyTool");
     expect(page).toContain("PIN LOCKED");
     expect(page).toContain("Reports · Local Analytics");
     expect(page).toContain("Customize All Dropdowns");
@@ -44,5 +48,15 @@ describe("PacinGear local owner vault", () => {
     expect(gearTotalValue(records)).toBe(250);
     expect(duplicateGearCount(records)).toBe(1);
     expect(loadPacinGear({ getItem: () => "[]" })).toEqual([]);
+    expect(parsePacinGearList(" Garage, garage, Lab ", ["Fallback"])).toEqual(["Garage", "Lab"]);
+    expect(parsePacinGearList("", ["Fallback"])).toEqual(["Fallback"]);
+  });
+
+  it("keeps the attachment's sticky drawing tool contract visible", () => {
+    expect(page).toContain("undoSticky");
+    expect(page).toContain("redoSticky");
+    expect(page).toContain("pacingear-sticky-canvas fullscreen");
+    expect(page).toContain("PHOTO_MAX_WIDTH = 400");
+    expect(page).toContain("PHOTO_QUALITY = 0.6");
   });
 });
