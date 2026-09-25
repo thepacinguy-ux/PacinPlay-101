@@ -71,5 +71,7 @@ describe("PacinGear local owner vault", () => {
     expect(page).toContain("Edit conditions");
     expect(page).toContain("Edit locations");
     expect(page).toContain("Edit statuses");
+    expect(page).toContain("EVERY DROPDOWN CUSTOMIZABLE");
+    expect(page).toContain("EDIT ALL DROPDOWNS");
   });
 });
