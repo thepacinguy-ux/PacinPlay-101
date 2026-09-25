@@ -25,5 +25,11 @@ describe("PacinFIT module", () => {
     expect(pageSource).toContain("pacinfit_logs_v2");
     expect(pageSource).toContain("calendar");
     expect(pageSource).toContain("Every Menu Custom");
+    expect(pageSource).toContain("GYM_EXERCISES");
+    expect(pageSource).toContain("requestWakeLock");
+    expect(pageSource).toContain("pacinfit_mode");
+    expect(pageSource).toContain("pacinfit-artwork");
+    expect(pageSource).toContain("exportLogs");
+    expect(pageSource).toContain("importLogs");
   });
 });
