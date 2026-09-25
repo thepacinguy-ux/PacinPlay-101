@@ -31,5 +31,12 @@ describe("PacinFIT module", () => {
     expect(pageSource).toContain("pacinfit-artwork");
     expect(pageSource).toContain("exportLogs");
     expect(pageSource).toContain("importLogs");
+    expect(pageSource).toContain("pacinfit_voice_v4");
+    expect(pageSource).toContain("downloadScheduledCalendar");
+    expect(pageSource).toContain("workoutStreak");
+    expect(pageSource).toContain("muscleBalance");
+    expect(pageSource).toContain("stretchRecommendations");
+    expect(pageSource).toContain("neutral human anatomy");
+    expect(pageSource).toContain("ASEXUAL HUMAN · NO GENDER");
   });
 });
