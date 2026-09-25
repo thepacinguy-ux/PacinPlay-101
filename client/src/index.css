@@ -2778,3 +2778,15 @@ body:has(#thinBottomMarquee) { padding-top: 24px; padding-bottom: 0; }
 .pacin-chef-stage-label{display:block;color:#2DD4CF;font:700 .55rem monospace;letter-spacing:.08em;margin-bottom:.25rem}
 .pacin-chef-heat{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem}
 @media (prefers-reduced-motion: reduce){.pacin-chef-vivid *{animation:none!important;transition:none!important}}
+
+/* Supplied PacinGuy nine-bundle taxonomy */
+.operator-bundle-card{border-left:8px solid var(--bundle-accent,#22c55e)}
+.operator-bundle-card>button>span{display:grid;gap:3px;text-align:left}
+.operator-bundle-card>button em{color:var(--muted-foreground);font-size:.58rem;font-style:normal;font-weight:600}
+.operator-bundle-modules{display:flex;flex-wrap:wrap;gap:6px;padding:8px}
+.operator-bundle-modules>button,.operator-bundle-pill{display:inline-flex;align-items:center;min-height:28px;padding:4px 10px;border:1px solid #e2e8f0;border-radius:999px;background:#f1f5f9;color:#0f172a;font:700 .62rem monospace;text-align:left}
+.operator-bundle-modules>button{cursor:pointer}
+.operator-bundle-modules>button:hover{transform:translateY(-1px);border-color:#94a3b8}
+.dark .operator-bundle-modules>button,.dark .operator-bundle-pill{background:#172033;border-color:#334155;color:#f8fafc}
+.optimal .operator-bundle-modules>button,.optimal .operator-bundle-pill{background:#fffaf0;border-color:#5b4636;color:#2c2416}
+@media(prefers-reduced-motion:reduce){.operator-bundle-modules>button:hover{transform:none}}

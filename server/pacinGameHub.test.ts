@@ -106,6 +106,19 @@ describe("PacinGame Operator Hub canonical catalogue", () => {
     expect(hubSource).toContain('aria-label="Recent operator activity"');
   });
 
+  it("includes the supplied nine-bundle operator taxonomy", () => {
+    expect(hubSource).toContain('name: "PacinFamily"');
+    expect(hubSource).toContain('name: "PacinLearn"');
+    expect(hubSource).toContain('name: "PacinArcade"');
+    expect(hubSource).toContain('name: "PacinCalm"');
+    expect(hubSource).toContain('name: "PacinSports"');
+    expect(hubSource).toContain('name: "PacinCreate"');
+    expect(hubSource).toContain('PacinChef · Ticket Cook Serve RAW to BURNT');
+    expect(hubSource).toContain('PacinFlow/Breathe · Breathe back');
+    expect(hubSource).toContain('operator-bundle-pill');
+    expect(hubSource).toContain('description: "Private tools live in Operator Profile');
+  });
+
   it("places PacinARK in the top hero instead of the Boardroom list", () => {
     const boardroomBlock = hubSource.match(/id: "boardroom"[\s\S]*?id: "brain"/)?.[0] ?? "";
     expect(boardroomBlock).not.toContain('name: "PacinARK"');
