@@ -21,6 +21,7 @@ describe("PacinFIT module", () => {
     expect(hubSource).toContain('name: "PacinFIT"');
     expect(hubSource).toContain('route: "/fit"');
     expect(constSource).toContain('PACINFIT_LOGO = "/manus-storage/99258_3e022986.jpg"');
+    expect(constSource).toContain('PACINFIT_EXERCISE_ART = "/manus-storage/99273_9ba42389.jpg"');
     expect(pageSource).toContain("pacinfit_routines_v2");
     expect(pageSource).toContain("pacinfit_logs_v2");
     expect(pageSource).toContain("calendar");
@@ -38,5 +39,8 @@ describe("PacinFIT module", () => {
     expect(pageSource).toContain("stretchRecommendations");
     expect(pageSource).toContain("neutral human anatomy");
     expect(pageSource).toContain("ASEXUAL HUMAN · NO GENDER");
+    expect(pageSource).toContain("PACINFIT_EXERCISE_ART");
+    expect(pageSource).toContain("12-POSE REFERENCE");
+    expect(pageSource).toContain("IMPROVED KINEMATIC");
   });
 });
