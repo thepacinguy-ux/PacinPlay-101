@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { Grip, House, Menu, Moon, Sparkles, Sun, Vibrate, Volume2, VolumeX, X } from "lucide-react";
+import { Grip, House, Menu, Moon, Sparkles, Star, Sun, Vibrate, Volume2, VolumeX, X } from "lucide-react";
 import { useLocation } from "wouter";
 import { useSound } from "@/contexts/SoundContext";
 import { useHaptics } from "@/contexts/HapticsContext";
@@ -40,6 +40,7 @@ export default function GlobalControlDock() {
   const { hapticsEnabled, toggleHaptics } = useHaptics();
   const { theme, setTheme } = useTheme();
   const [open, setOpen] = useState(false);
+  const [showFavsOnly, setShowFavsOnly] = useState<boolean>(() => window.localStorage.getItem("pacingame:favorites-only") === "true");
   const [position, setPosition] = useState<DockPosition | null>(() => readPosition());
   const dragRef = useRef<{ pointerId: number; startX: number; startY: number; origin: DockPosition; moved: boolean } | null>(null);
 
@@ -80,6 +81,15 @@ export default function GlobalControlDock() {
   const style = position ? { left: `${position.left}px`, top: `${position.top}px`, right: "auto", bottom: "auto" } : undefined;
   const atHub = location === "/" || location === "";
 
+  const toggleFavoritesFilter = () => {
+    setShowFavsOnly((current) => {
+      const next = !current;
+      window.localStorage.setItem("pacingame:favorites-only", String(next));
+      window.dispatchEvent(new CustomEvent("pacingame:favorites-filter", { detail: next }));
+      return next;
+    });
+  };
+
   return (
     <aside className={`p-global-dock${open ? " is-open" : ""}`} style={style} aria-label="Global PacinGame controls">
       {open && <div id="pGlobalMenu" className="p-global-menu" role="menu">
@@ -89,6 +99,9 @@ export default function GlobalControlDock() {
         </button>
         <button type="button" className="p-global-item" role="menuitem" data-no-haptics="true" onClick={toggleHaptics} aria-pressed={hapticsEnabled}>
           <Vibrate size={15} aria-hidden="true" /><span>Vibration</span><b>{hapticsEnabled ? "ON" : "OFF"}</b>
+        </button>
+        <button type="button" className="p-global-item" role="menuitem" data-no-haptics="true" onClick={toggleFavoritesFilter} aria-pressed={showFavsOnly}>
+          <Star size={15} aria-hidden="true" /><span>Favorites</span><b>{showFavsOnly ? "ON" : "OFF"}</b>
         </button>
         <div className="p-global-theme-label">DISPLAY</div>
         <div className="p-global-theme-row" role="group" aria-label="Display theme">

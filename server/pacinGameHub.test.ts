@@ -102,7 +102,9 @@ describe("PacinGame Operator Hub canonical catalogue", () => {
     expect(hubSource).toContain('name: "PacinKids"');
     expect(hubSource).toContain('name: "PacinVanguard"');
     expect(hubSource).toContain('name: "PacinPrime"');
-    expect(hubSource).toContain('aria-label="PacinARK master vault bundles"');
+    expect(hubSource).not.toContain('aria-label="PacinARK master vault bundles"');
+    expect(hubSource).toContain('pacingame:favorites-only');
+    expect(hubSource).toContain('pacingame:favorites-filter');
     expect(hubSource).toContain('aria-label="Recent operator activity"');
   });
 
@@ -115,7 +117,7 @@ describe("PacinGame Operator Hub canonical catalogue", () => {
     expect(hubSource).toContain('name: "PacinCreate"');
     expect(hubSource).toContain('PacinChef · Ticket Cook Serve RAW to BURNT');
     expect(hubSource).toContain('PacinFlow/Breathe · Breathe back');
-    expect(hubSource).toContain('operator-bundle-pill');
+    expect(hubSource).toContain('operatorBundles');
     expect(hubSource).toContain('description: "Private tools live in Operator Profile');
   });
 
