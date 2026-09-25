@@ -25,6 +25,8 @@ ACE ACT ADD AGE AGO AIR AIM AND ANT ANY APE APP ARC ARE ARM ART ASK ATE BACK BAD
 
 const TWO_LETTER = SHORT_WORDS_PRIORITY.filter((word) => word.length === 2);
 const THREE_LETTER = SHORT_WORDS_PRIORITY.filter((word) => word.length === 3);
+const BLOCKED_WORDS = new Set(["ZU", "ZEX"]);
+const BANNED_TERMS = /MYMY|AMAYA|KIMDAYLYNN|TIZWOE|LAUREN|RTPG/i;
 
 type TrieNode = { c: Record<string, TrieNode>; end?: boolean };
 
@@ -39,6 +41,7 @@ class PacinWordsDict {
   private buildTrie() {
     this.trie = { c: {} };
     for (const word of Array.from(this.set)) {
+      if (BLOCKED_WORDS.has(word) || BANNED_TERMS.test(word)) { this.set.delete(word); continue; }
       let node = this.trie;
       for (const character of word) node = node.c[character] ??= { c: {} };
       node.end = true;
@@ -65,15 +68,15 @@ class PacinWordsDict {
 
   private addWords(text: string) {
     const words = text.toUpperCase().match(/\b[A-Z]{2,15}\b/g) ?? [];
-    for (const word of words) this.set.add(word);
-    ["GAG", "GAGS", "FAE", "FEE", "EEE", "EEW", "QI", "ZA", "GEE", "GEESE"].forEach((word) => this.set.add(word));
+    for (const word of words) if (!BLOCKED_WORDS.has(word) && !BANNED_TERMS.test(word)) this.set.add(word);
+    ["GAG", "GAGS", "FAE", "FEE", "EEE", "EEW", "QI", "ZA", "GEE", "GEESE"].forEach((word) => { if (!BLOCKED_WORDS.has(word)) this.set.add(word); });
     this.count = this.set.size;
     this.buildTrie();
     if (typeof window !== "undefined") window.localStorage.setItem("pacin_full_dict_v2", Array.from(this.set).join("\n").slice(0, 5_000_000));
   }
 
-  has(word: string) { return this.set.has(word.toUpperCase()); }
-  words() { return Array.from(this.set); }
+  has(word: string) { const normalized = word.toUpperCase(); return !BLOCKED_WORDS.has(normalized) && !BANNED_TERMS.test(normalized) && this.set.has(normalized); }
+  words() { return Array.from(this.set).filter((word) => !BLOCKED_WORDS.has(word) && !BANNED_TERMS.test(word)); }
   isPrefix(prefix: string) { let node: TrieNode | undefined = this.trie; for (const character of prefix.toUpperCase()) { node = node.c[character]; if (!node) return false; } return true; }
 }
 

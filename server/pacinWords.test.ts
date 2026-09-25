@@ -35,5 +35,9 @@ describe("PacinWords premium word arcade", () => {
     expect(dictionary).toContain("isPrefix");
     expect(dictionary).toContain("pacin_full_dict_v2");
     expect(dictionary).toContain("QI");
+    expect(dictionary).toContain('"ZU", "ZEX"');
+    expect(dictionary).toContain("BANNED_TERMS");
+    expect(page).toContain("Alpha Unit");
+    expect(page).not.toContain('name: "MyMy"');
   });
 });

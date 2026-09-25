@@ -15,7 +15,7 @@ const OPPONENTS: Opponent[] = [
   { id: "blinky", name: "Blinky", emoji: "🔴", rating: 1200, style: "#FF6B6B", desc: "Chaser · steady scoring", maxWord: 5, chance: 0.7 },
   { id: "inky", name: "Inky", emoji: "🔵", rating: 1500, style: "#4FC3F7", desc: "Tricky · flexible hooks", maxWord: 6, chance: 0.8 },
   { id: "clyde", name: "Clyde", emoji: "🟠", rating: 1800, style: "#FF8C42", desc: "Veteran · long words", maxWord: 7, chance: 0.9 },
-  { id: "mymy", name: "MyMy", emoji: "👑", rating: 2350, style: "#FFD700", desc: "Strongest · optimal scoring", maxWord: 7, chance: 1 },
+  { id: "alpha", name: "Alpha Unit", emoji: "👑", rating: 2350, style: "#FFD700", desc: "Strongest · optimal scoring", maxWord: 7, chance: 1 },
 ];
 
 const TILES: Array<[string, number, number]> = [["A",1,9],["B",3,2],["C",3,2],["D",2,4],["E",1,12],["F",4,2],["G",2,3],["H",4,2],["I",1,9],["J",8,1],["K",5,1],["L",1,4],["M",3,2],["N",1,6],["O",1,8],["P",3,2],["Q",10,1],["R",1,6],["S",1,4],["T",1,6],["U",1,4],["V",4,2],["W",4,2],["X",8,1],["Y",4,2],["Z",10,1]];
@@ -58,8 +58,8 @@ export default function PacinWords() {
     window.setTimeout(() => {
       const candidates = DICT.words().filter((word) => word.length >= 2 && word.length <= opponent.maxWord && Math.random() <= opponent.chance);
       const possible = candidates.length ? candidates : ["GAG"];
-      const best = possible.sort((a: string, b: string) => { const aScore = scoreWord(a) + (opponent.id === "mymy" ? a.length * 5 : 0); const bScore = scoreWord(b) + (opponent.id === "mymy" ? b.length * 5 : 0); return bScore - aScore; })[0];
-      const botScore = scoreWord(best) + (opponent.id === "mymy" && best.length >= 6 ? 10 : 0);
+      const best = possible.sort((a: string, b: string) => { const aScore = scoreWord(a) + (opponent.id === "alpha" ? a.length * 5 : 0); const bScore = scoreWord(b) + (opponent.id === "alpha" ? b.length * 5 : 0); return bScore - aScore; })[0];
+      const botScore = scoreWord(best) + (opponent.id === "alpha" && best.length >= 6 ? 10 : 0);
       const row = 7 + Math.floor(Math.random() * 3) - 1;
       const startCol = Math.max(0, Math.min(14 - best.length, 7 + Math.floor(Math.random() * 3) - 1));
       setBoard((currentBoard) => {
@@ -87,7 +87,7 @@ export default function PacinWords() {
     let word = ""; let points = 0; let multiplier = 1;
     for (let index = start; index <= end; index++) { const tile = letterAt(index); if (!tile) { setMessage("There is a gap in your word."); vibrate("error"); return; } word += tile.letter; const placedHere = pending.some((placed) => placed.row === (horizontal ? fixed : index) && placed.col === (horizontal ? index : fixed)); if (placedHere) { const square = premium(horizontal ? fixed : index, horizontal ? index : fixed); points += tile.value * (square === "TL" ? 3 : square === "DL" ? 2 : 1); if (square === "TW") multiplier *= 3; if (square === "DW" || square === "STAR") multiplier *= 2; } else points += tile.value; }
     if (word.length < 2) { setMessage("Words must contain at least two letters."); vibrate("error"); return; }
-    if (!DICT.has(word)) { setMessage(`“${word}” is not in the ${dictionaryCount.toLocaleString()}-word tournament dictionary.`); vibrate("error"); return; }
+    if (!DICT.has(word)) { setMessage(`“${word}” is not an allowed tournament word.`); vibrate("error"); return; }
     const nextBoard = board.map((row) => [...row]); pending.forEach((tile) => { nextBoard[tile.row][tile.col] = { letter: tile.letter, value: tile.value, id: tile.id }; }); const total = points * multiplier + (pending.length === 7 ? 50 : 0);
     setBoard(nextBoard); setScore((current) => current + total); setPlayerScores((scores) => [scores[0] + total, scores[1]]); setTurn(mode === "BOT" ? 2 : 1); setMessage(`“${word}” +${total} points · ${mode === "BOT" ? `${opponent.name} is thinking…` : "valid move"}`); setPending([]); refill(currentRack, bag); vibrate("complete");
     if (mode === "BOT") botMove();
