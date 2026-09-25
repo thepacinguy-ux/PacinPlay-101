@@ -28,6 +28,14 @@ describe("PacinGear local owner vault", () => {
     expect(page).toContain("Export CSV");
     expect(page).toContain("SAVE TO VAULT");
   });
+  it("supports v5 all-list customization with local option images", () => {
+    expect(page).toContain("Manage All Lists");
+    expect(page).toContain("LIST_IMAGES_KEY");
+    expect(page).toContain("importListImage");
+    expect(page).toContain("removeListValue");
+    expect(page).toContain("Advanced comma editor");
+    expect(page).toContain("NAMES + IMAGES");
+  });
   it("provides deterministic local vault helpers", () => {
     const records = [
       { id: "a", name: "Camera", model: "A", value: 100, qty: 2 },

@@ -2799,6 +2799,18 @@ body:has(#thinBottomMarquee) { padding-top: 24px; padding-bottom: 0; }
 .pacingear-inline-field select{min-width:0}
 .pacingear-help{color:#8AA0C0;font-size:.7rem;line-height:1.45;margin:0}
 .pacingear-category-manager{max-width:620px}
+.pacingear-menu-manager{max-width:980px}
+.pacingear-manager-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}
+.pacingear-manager-tabs button{border:1px solid #2a446e;background:#101d35;color:#b9c8df;border-radius:18px;padding:7px 10px;font:700 .65rem monospace;cursor:pointer}
+.pacingear-manager-tabs button.active{border-color:#ff6a00;color:#ff9a55;background:#182b4c}
+.pacingear-image-upload{display:inline-flex;align-items:center;gap:5px;border:1px solid #2a446e;background:#101d35;color:#b9c8df;border-radius:10px;padding:8px 10px;font:700 .62rem monospace;cursor:pointer;white-space:nowrap}
+.pacingear-image-upload input{display:none}
+.pacingear-list-image-preview{width:54px;height:54px;object-fit:cover;border:1px solid #00e5c0;border-radius:10px;background:#050a12}
+.pacingear-list-placeholder{width:36px;height:36px;display:grid;place-items:center;border-radius:8px;background:#0d1526;border:1px solid #2a446e;color:#ff8a45;font-weight:900}
+.pacingear-edit-grow{flex:1;min-width:0}.pacingear-edit-grow small{color:#8aa0c0;font-size:.58rem}
+.pacingear-advanced{margin-top:12px;border-top:1px solid #1e335a;padding-top:10px;color:#8aa0c0;font:700 .7rem monospace}
+.pacingear-advanced summary{cursor:pointer;color:#00e5c0;margin-bottom:8px}
+@media(max-width:620px){.pacingear-add-row{grid-template-columns:1fr 1fr}.pacingear-add-row input{grid-column:1/-1}.pacingear-image-upload{justify-content:center}.pacingear-manager-tabs button{flex:1 0 30%}}
 .pacingear-add-row{display:grid;grid-template-columns:1fr auto;gap:8px}
 .pacingear-add-row input{min-width:0;border:1px solid #2A446E;border-radius:9px;background:#0D1526;color:#E8EEF8;padding:10px;font:inherit}
 .pacingear-edit-list{display:grid;gap:6px;max-height:320px;overflow:auto;background:#0D1526;border:1px solid #1E335A;border-radius:12px;padding:8px}
