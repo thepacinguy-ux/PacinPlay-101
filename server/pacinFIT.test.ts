@@ -47,10 +47,13 @@ describe("PacinFIT module", () => {
     expect(pageSource).toContain("HEAD CONNECTED");
     expect(pageSource).toContain("Auto Orbit 3D");
     expect(pageSource).toContain("horizon");
-    expect(pageSource).toContain("v7 · ACCURATE SKELETAL");
+    expect(pageSource).toContain("v7.1 · FRAMED SKELETAL");
+    expect(pageSource).toContain("NO ROTATION · FULLY WITHIN SCREEN");
     expect(pageSource).toContain("pacinfit_speed_v7");
     expect(pageSource).toContain("Animation speed");
     expect(pageSource).toContain("cycleMs");
     expect(pageSource).toContain("Motion restarted.");
+    expect(pageSource).toContain("fullFrame");
+    expect(pageSource).toContain("v7.1 framing intentionally locks rotation");
   });
 });
