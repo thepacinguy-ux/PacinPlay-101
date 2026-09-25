@@ -2773,3 +2773,8 @@ body:has(#thinBottomMarquee) { padding-top: 24px; padding-bottom: 0; }
 /* PacinShadow real catalog SVG silhouette */
 .pacin-shadow-svg{position:relative;z-index:2;width:180px;height:160px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5));overflow:visible}
 .pacin-shadow-card .pacin-shadow-symbol{position:absolute;z-index:3;bottom:58px;right:18%;font-size:42px;filter:grayscale(1) brightness(0) contrast(1.2);opacity:.18;pointer-events:none}
+
+/* PacinChef fixed cooking stages */
+.pacin-chef-stage-label{display:block;color:#2DD4CF;font:700 .55rem monospace;letter-spacing:.08em;margin-bottom:.25rem}
+.pacin-chef-heat{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem}
+@media (prefers-reduced-motion: reduce){.pacin-chef-vivid *{animation:none!important;transition:none!important}}
