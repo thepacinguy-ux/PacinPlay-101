@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { analyzeScribeStroke, PACIN_SCRIBE_COLORS, PACIN_SCRIBE_LETTERS } from "../client/src/pages/PacinScribe";
+import { analyzeScribeStroke, PACIN_SCRIBE_COLORS, PACIN_SCRIBE_FEATURES, PACIN_SCRIBE_LETTERS, PACIN_SCRIBE_SIZES } from "../client/src/pages/PacinScribe";
 
 const appSource = readFileSync(new URL("../client/src/App.tsx", import.meta.url), "utf8");
 const hubSource = readFileSync(new URL("../client/src/pages/PacinGameHub.tsx", import.meta.url), "utf8");
@@ -22,6 +22,15 @@ describe("PacinScribe module", () => {
     expect(pageSource).toContain("pacinscribe_notes");
     expect(pageSource).toContain("setPointerCapture");
     expect(pageSource).toContain("Sticky · Cursive · Motor Lab");
+  });
+
+  it("supports three note sizes, type-and-draw actions, pinning, and local Vault save", () => {
+    expect(PACIN_SCRIBE_SIZES.map((size) => size.id)).toEqual(["S", "M", "L"]);
+    expect(PACIN_SCRIBE_FEATURES).toEqual(expect.arrayContaining(["Type text", "Finger draw", "Color dot", "Pin to grid", "Save to Vault"]));
+    expect(pageSource).toContain("pacinvault_scribe_notes");
+    expect(pageSource).toContain("PIN TO GRID");
+    expect(pageSource).toContain("SAVE TO VAULT");
+    expect(pageSource).toContain("size: ScribeSize");
   });
 
   it("returns light motor metrics instead of personality diagnoses", () => {
