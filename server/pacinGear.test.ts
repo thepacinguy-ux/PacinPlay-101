@@ -15,13 +15,17 @@ describe("PacinGear local owner vault", () => {
     expect(hub).toContain('route: "/gear"');
     expect(constants).toContain("PACINGEAR_LOGO");
   });
-  it("contains local-first inventory, owner/location filters, photos, drawing, PIN, and reports", () => {
-    expect(page).toContain("pacingear_v3");
+  it("contains local-first inventory, customizable menus, filters, photos, drawing, PIN, and reports", () => {
+    expect(page).toContain("pacingear_v4");
     expect(page).toContain("Search gear");
     expect(page).toContain("Local photos");
     expect(page).toContain("Free-draw sticky note");
     expect(page).toContain("PIN LOCKED");
-    expect(page).toContain("Reports · Location & Owner");
+    expect(page).toContain("Reports · Local Analytics");
+    expect(page).toContain("Customize All Dropdowns");
+    expect(page).toContain("purchaseDate");
+    expect(page).toContain("warrantyDate");
+    expect(page).toContain("Export CSV");
     expect(page).toContain("SAVE TO VAULT");
   });
   it("provides deterministic local vault helpers", () => {
