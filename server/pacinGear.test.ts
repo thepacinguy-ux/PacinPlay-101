@@ -18,6 +18,7 @@ describe("PacinGear local owner vault", () => {
   it("contains local-first inventory, customizable menus, filters, photos, drawing, PIN, and reports", () => {
     expect(page).toContain("pacingear_v4");
     expect(page).toContain("pacingear_v5");
+    expect(page).toContain("pacingear_v6");
     expect(page).toContain("Search gear");
     expect(page).toContain("Local photos");
     expect(page).toContain("compressed for quota safety");
@@ -58,5 +59,17 @@ describe("PacinGear local owner vault", () => {
     expect(page).toContain("pacingear-sticky-canvas fullscreen");
     expect(page).toContain("PHOTO_MAX_WIDTH = 400");
     expect(page).toContain("PHOTO_QUALITY = 0.6");
+  });
+
+  it("supports v6 list labels, reset defaults, direct editors, and image filters", () => {
+    expect(page).toContain("LIST_TITLES_KEY");
+    expect(page).toContain("LISTS_V6_KEY");
+    expect(page).toContain("listTitles");
+    expect(page).toContain("resetAllLists");
+    expect(page).toContain("pacingear-filter-image");
+    expect(page).toContain("Edit owners");
+    expect(page).toContain("Edit conditions");
+    expect(page).toContain("Edit locations");
+    expect(page).toContain("Edit statuses");
   });
 });

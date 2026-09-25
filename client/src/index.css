@@ -2828,3 +2828,12 @@ body:has(#thinBottomMarquee) { padding-top: 24px; padding-bottom: 0; }
 .pacingear-sticky-canvas.fullscreen{height:65vh;min-height:320px}
 .pacingear-danger{border-color:#FF3B3B;color:#FF5A5A}
 @media(max-width:640px){.pacingear-add-row{grid-template-columns:1fr}.pacingear-inline-field .pacingear-quiet{min-width:42px}}
+
+/* PacinGear v6: every dropdown can rename itself and show option images in filters. */
+.pacingear-filter-label{display:inline-flex;align-items:center;color:#8AA0C0;font:700 .62rem monospace;padding:6px 2px;min-width:112px}
+.pacingear-filter-image{width:16px;height:16px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:4px}
+.pacingear-title-editor{display:grid;gap:7px;padding:10px;border:1px solid #1E335A;border-radius:12px;background:#0D1526}
+.pacingear-title-editor>b{color:#00E5C0;font-size:.68rem;letter-spacing:.08em}
+.pacingear-title-editor label{display:grid;grid-template-columns:110px 1fr;align-items:center;gap:8px;color:#8AA0C0;font-size:.64rem}
+.pacingear-title-editor input{min-width:0;border:1px solid #2A446E;border-radius:9px;background:#111A2B;color:#E8EEF8;padding:8px;font:inherit}
+@media(max-width:640px){.pacingear-title-editor label{grid-template-columns:1fr}.pacingear-filter-label{min-width:100%;padding-bottom:0}}
