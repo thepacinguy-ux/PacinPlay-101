@@ -1,0 +1,36 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { duplicateGearCount, gearTotalValue, loadPacinGear } from "../client/src/pages/PacinGear";
+
+const root = new URL("../", import.meta.url);
+const page = readFileSync(new URL("client/src/pages/PacinGear.tsx", root), "utf8");
+const app = readFileSync(new URL("client/src/App.tsx", root), "utf8");
+const hub = readFileSync(new URL("client/src/pages/PacinGameHub.tsx", root), "utf8");
+const constants = readFileSync(new URL("client/src/const.ts", root), "utf8");
+
+describe("PacinGear local owner vault", () => {
+  it("registers the route, managed logo, and hub module", () => {
+    expect(app).toContain('path={"/gear"} component={PacinGear}');
+    expect(hub).toContain('name: "PacinGear"');
+    expect(hub).toContain('route: "/gear"');
+    expect(constants).toContain("PACINGEAR_LOGO");
+  });
+  it("contains local-first inventory, owner/location filters, photos, drawing, PIN, and reports", () => {
+    expect(page).toContain("pacingear_v3");
+    expect(page).toContain("Search gear");
+    expect(page).toContain("Local photos");
+    expect(page).toContain("Free-draw sticky note");
+    expect(page).toContain("PIN LOCKED");
+    expect(page).toContain("Reports · Location & Owner");
+    expect(page).toContain("SAVE TO VAULT");
+  });
+  it("provides deterministic local vault helpers", () => {
+    const records = [
+      { id: "a", name: "Camera", model: "A", value: 100, qty: 2 },
+      { id: "b", name: "Camera", model: "A", value: 50, qty: 1 },
+    ] as any;
+    expect(gearTotalValue(records)).toBe(250);
+    expect(duplicateGearCount(records)).toBe(1);
+    expect(loadPacinGear({ getItem: () => "[]" })).toEqual([]);
+  });
+});
