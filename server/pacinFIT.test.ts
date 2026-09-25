@@ -42,5 +42,10 @@ describe("PacinFIT module", () => {
     expect(pageSource).toContain("PACINFIT_EXERCISE_ART");
     expect(pageSource).toContain("12-POSE REFERENCE");
     expect(pageSource).toContain("IMPROVED KINEMATIC");
+    expect(pageSource).toContain("PERSPECTIVE_SKELETONS");
+    expect(pageSource).toContain("drawPerspectiveFigure");
+    expect(pageSource).toContain("HEAD CONNECTED");
+    expect(pageSource).toContain("Auto Orbit 3D");
+    expect(pageSource).toContain("horizon");
   });
 });
