@@ -2859,3 +2859,7 @@ body:has(#thinBottomMarquee) { padding-top: 24px; padding-bottom: 0; }
 .pacinfit-demo canvas.full{height:min(86vh,720px)}
 .pacinfit-orbit{display:inline-flex;align-items:center;color:#00E5C0;font-size:10px;white-space:nowrap}
 @media(max-width:640px){.pacinfit-demo canvas{height:460px}.pacinfit-demo canvas.full{height:78vh}}
+
+/* PacinFIT v7.2: mobile zoom is locked and the hidden wake fallback never affects layout. */
+.pacinfit-page{touch-action:manipulation}
+#noSleepVideo{position:fixed;left:-100px;top:-100px;width:10px;height:10px;opacity:.01;pointer-events:none}
