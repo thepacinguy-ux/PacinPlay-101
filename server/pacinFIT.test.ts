@@ -47,7 +47,7 @@ describe("PacinFIT module", () => {
     expect(pageSource).toContain("HEAD CONNECTED");
     expect(pageSource).toContain("Auto Orbit 3D");
     expect(pageSource).toContain("horizon");
-    expect(pageSource).toContain("v7.4 · OPERATOR LABELED · COLLAPSIBLE ACTIONS");
+    expect(pageSource).toContain("v7.5 · ALIGNMENT FIXED · OPERATOR LABELED · COLLAPSIBLE ACTIONS");
     expect(pageSource).toContain("ZOOMED · NO ROTATION · COLLAPSIBLE ACTIONS · OPERATOR LABELS");
     expect(pageSource).toContain("pacinfit_speed_v7");
     expect(pageSource).toContain("Animation speed");
@@ -59,7 +59,7 @@ describe("PacinFIT module", () => {
     expect(pageSource).toContain("wakeVideo");
     expect(pageSource).toContain("pacinfit_zoom_v73");
     expect(pageSource).toContain("Figure zoom");
-    expect(pageSource).toContain("v7.4 · OPERATOR LABELED · COLLAPSIBLE ACTIONS");
+    expect(pageSource).toContain("v7.5 · ALIGNMENT FIXED · OPERATOR LABELED · COLLAPSIBLE ACTIONS");
     expect(pageSource).toContain("OPERATOR ROUTINE");
     expect(pageSource).toContain("routineActions");
     expect(pageSource).toContain("deleteRoutine");
@@ -69,6 +69,14 @@ describe("PacinFIT module", () => {
     expect(pageSource).toContain("routineDescription");
     expect(pageSource).toContain("routineColor");
     expect(pageSource).toContain("pacinfit-color-field");
+    expect(pageSource).toContain("v7.5 · ALIGNMENT FIXED · OPERATOR LABELED · COLLAPSIBLE ACTIONS");
+    expect(pageSource).toContain("connected: true");
+    expect(pageSource).toContain("alignment-safe list");
+    expect(pageSource).toContain("routineMuscle");
+    expect(pageSource).toContain("routineFocus");
+    expect(pageSource).toContain("routineEnv");
+    expect(pageSource).toContain("Selected steps · reorder and set reps/time");
+    expect(pageSource).toContain("moveRoutineStep");
     expect(pageSource).toContain("visibilitychange");
     expect(readFileSync(new URL("client/index.html", root), "utf8")).toContain("user-scalable=no");
   });
