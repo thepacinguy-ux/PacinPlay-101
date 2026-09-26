@@ -47,8 +47,8 @@ describe("PacinFIT module", () => {
     expect(pageSource).toContain("HEAD CONNECTED");
     expect(pageSource).toContain("Auto Orbit 3D");
     expect(pageSource).toContain("horizon");
-    expect(pageSource).toContain("v7.2 · ZOOM FIXED · WAKE LOCK FIXED");
-    expect(pageSource).toContain("NO ROTATION · FULLY WITHIN SCREEN · ZOOM LOCKED");
+    expect(pageSource).toContain("v7.3 · IMPROVED STICK CODE · ZOOMED");
+    expect(pageSource).toContain("ACCURATE 90° JOINTS · CIRCLE = HEAD CONNECTED · ZOOMED");
     expect(pageSource).toContain("pacinfit_speed_v7");
     expect(pageSource).toContain("Animation speed");
     expect(pageSource).toContain("cycleMs");
@@ -56,6 +56,9 @@ describe("PacinFIT module", () => {
     expect(pageSource).toContain("fullFrame");
     expect(pageSource).toContain("v7.1 framing intentionally locks rotation");
     expect(pageSource).toContain("noSleepVideo");
+    expect(pageSource).toContain("wakeVideo");
+    expect(pageSource).toContain("pacinfit_zoom_v73");
+    expect(pageSource).toContain("Figure zoom");
     expect(pageSource).toContain("visibilitychange");
     expect(readFileSync(new URL("client/index.html", root), "utf8")).toContain("user-scalable=no");
   });

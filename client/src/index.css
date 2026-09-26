@@ -2862,4 +2862,8 @@ body:has(#thinBottomMarquee) { padding-top: 24px; padding-bottom: 0; }
 
 /* PacinFIT v7.2: mobile zoom is locked and the hidden wake fallback never affects layout. */
 .pacinfit-page{touch-action:manipulation}
-#noSleepVideo{position:fixed;left:-100px;top:-100px;width:10px;height:10px;opacity:.01;pointer-events:none}
+#noSleepVideo,#wakeVideo{position:fixed;left:-100px;top:-100px;width:1px;height:1px;opacity:.01;pointer-events:none}
+
+/* PacinFIT v7.3: compact zoom control for the improved stick-code canvas. */
+.pacinfit-zoom{display:inline-flex;align-items:center;gap:4px}
+.pacinfit-zoom input{accent-color:#FF6A00;width:65px}
