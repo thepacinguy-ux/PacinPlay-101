@@ -2867,3 +2867,10 @@ body:has(#thinBottomMarquee) { padding-top: 24px; padding-bottom: 0; }
 /* PacinFIT v7.3: compact zoom control for the improved stick-code canvas. */
 .pacinfit-zoom{display:inline-flex;align-items:center;gap:4px}
 .pacinfit-zoom input{accent-color:#FF6A00;width:65px}
+
+/* PacinFIT v7.4: operator-labeled routine cards with compact collapsible actions. */
+.pacinfit-operator-label{display:block;color:#00E5C0;font-size:9px;font-style:normal;letter-spacing:.08em;margin-bottom:2px}
+.pacinfit-action-toggle{flex:0 0 auto}
+.pacinfit-routine-actions{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}
+.pacinfit-routine-actions button{display:inline-flex;align-items:center;gap:3px}
+@media (max-width:640px){.pacinfit-routine{align-items:flex-start;flex-wrap:wrap}.pacinfit-routine-actions{width:100%;padding-left:4px}}
