@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { Link } from "wouter";
 import { ArrowLeft, CircleDot, RotateCcw, Volume2, VolumeX, Zap } from "lucide-react";
 import { PACINPONG_LOGO, PACINPONG_OPPONENTS } from "@/const";
 import { sounds } from "@/lib/sounds";
+import { PACINFIT_VIDEO_GALLERY } from "./PacinFIT";
 import { advancePong, createPongState, getPongAITargetCenter, hasPongWinner, movePaddle, PONG_DIFFICULTIES, type PongDifficulty, type PongOpponentId, type PongSide, type PongState } from "@shared/pacinPong";
 
 const TOKEN_OPTIONS = ["🟢", "🔴", "⭐", "🦊", "👑", "🐙"] as const;
@@ -14,6 +15,14 @@ type OperatorMode = "versus" | "squash";
 type BallSpeed = "slow" | "med" | "fast" | "ramp";
 type WallBounce = "real" | "sticky";
 type PaddleSize = "large" | "med" | "small";
+type VideoPack = "stretch" | "strength" | "warm" | "mix";
+
+const PACINPONG_VIDEO_PACKS: Record<VideoPack, string[]> = {
+  warm: ["NECK STRETCHES V1", "SHOULDER ROLLS", "ARM SALUTATION", "TORSO TWISTS", "STANDING LEG RAISES", "NECK STRETCHES V2", "BACK STRETCHES"],
+  strength: ["LUNGES", "SQUATS", "BRIDGES", "SIDE LEG RAISES", "ELBOW PLANKS", "SUPERMAN", "PUSH UPS", "CLOSE GRIP PUSH UPS", "SIT UPS", "PULL UPS", "HIP FLEXOR"],
+  stretch: ["CHEST STRETCHES", "HAMSTRING STRETCH", "CALVES STRETCH", "LEG STRETCHES", "BACK STRETCHES", "NECK STRETCHES V2", "ARM SALUTATION"],
+  mix: ["LUNGES", "ELBOW PLANKS", "SUPERMAN", "PUSH UPS", "HAMSTRING STRETCH", "CHEST STRETCHES", "SQUATS", "BRIDGES", "SHOULDER ROLLS", "BACK STRETCHES", "LEG STRETCHES", "CALVES STRETCH", "TORSO TWISTS", "STANDING LEG RAISES"],
+};
 
 function winnerLabel(side: PongSide | null, topName: string, bottomName: string) {
   if (side === "top") return `${topName || "Operator 2"} secured the upper line.`;
@@ -44,12 +53,18 @@ export default function PacinPong() {
   const [wallBounce, setWallBounce] = useState<WallBounce>("real");
   const [rallyGoal, setRallyGoal] = useState(10);
   const [paddleSize, setPaddleSize] = useState<PaddleSize>("med");
+  const [videoPack, setVideoPack] = useState<VideoPack>("stretch");
+  const [videoWall, setVideoWall] = useState(true);
   const [operatorOpen, setOperatorOpen] = useState(true);
   const [hitTargets, setHitTargets] = useState<number[]>([]);
   const hitTargetsRef = useRef<number[]>([]);
+  const videoRefs = useRef<Record<string, HTMLVideoElement | null>>({});
+  const videoTargetsRef = useRef<Array<{ name: string; x: number; y: number; w: number; h: number; hit: boolean }>>([]);
   const [soundOn, setSoundOn] = useState(true);
   const [status, setStatus] = useState("Choose a local mode, then drag the shields in the arena.");
   const selectedOpponent = PACINPONG_OPPONENTS.find((opponent) => opponent.id === opponentId) ?? PACINPONG_OPPONENTS[0];
+  const videoPackItems = useMemo(() => PACINPONG_VIDEO_PACKS[videoPack].map((name) => PACINFIT_VIDEO_GALLERY.find((item) => item.name === name)).filter((item): item is (typeof PACINFIT_VIDEO_GALLERY)[number] => Boolean(item?.src)), [videoPack]);
+  const activeVideoItems = useMemo(() => Array.from({ length: targetCount }, (_, index) => videoPackItems[index % Math.max(1, videoPackItems.length)]), [targetCount, videoPackItems]);
 
   const resetGame = () => {
     const canvas = canvasRef.current;
@@ -62,6 +77,7 @@ export default function PacinPong() {
     setWinner(null);
     hitTargetsRef.current = [];
     setHitTargets([]);
+    videoTargetsRef.current = [];
     setStatus(operatorMode === "squash" ? "Squash wall trainer ready. Hit every target zone, then repeat the rally." : mode === "ai" ? `${selectedOpponent.name} is reading the upper line. Defend your baseline.` : "Local pass-and-play served. Defend your baseline.");
   };
 
@@ -74,7 +90,7 @@ export default function PacinPong() {
     resetGame();
     // Configuration changes should create a fresh local match, not alter a live rally.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode, difficulty, opponentId, operatorMode, ballSpeed, paddleSize]);
+  }, [mode, difficulty, opponentId, operatorMode, ballSpeed, paddleSize, videoPack, targetCount]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -99,6 +115,15 @@ export default function PacinPong() {
     const render = () => {
       const rect = canvas.getBoundingClientRect();
       const state = stateRef.current;
+      if (operatorMode === "squash" && videoWall) {
+        const wallWidth = rect.width * 0.88;
+        const gap = 8;
+        const tileWidth = (wallWidth - gap * Math.max(0, targetCount - 1)) / Math.max(1, targetCount);
+        const startX = (rect.width - wallWidth) / 2;
+        videoTargetsRef.current = activeVideoItems.map((item, index) => ({ name: item.name, x: startX + index * (tileWidth + gap), y: 104, w: tileWidth, h: 86, hit: hitTargetsRef.current.includes(index) }));
+      } else {
+        videoTargetsRef.current = [];
+      }
       if (state && runningRef.current) {
         const config = configRef.current;
         const controlledState = config.mode === "ai"
@@ -111,7 +136,14 @@ export default function PacinPong() {
           next = { ...next, puck: { ...next.puck, vx: next.puck.vx * 0.7, vy: next.puck.vy * 0.7 } };
         }
         stateRef.current = next;
-        if (operatorMode === "squash" && previousY > 8 && next.puck.y <= 14) {
+        if (operatorMode === "squash" && videoWall && next.puck.vy < 0) {
+          const struck = videoTargetsRef.current.findIndex((target) => !target.hit && next.puck.x + next.puckRadius > target.x && next.puck.x - next.puckRadius < target.x + target.w && next.puck.y - next.puckRadius < target.y + target.h && next.puck.y + next.puckRadius > target.y);
+          if (struck >= 0) {
+            const zone = struck;
+            setHitTargets((current) => { const nextTargets = current.includes(zone) ? current : [...current, zone]; hitTargetsRef.current = nextTargets; return nextTargets; });
+            next = { ...next, puck: { ...next.puck, vy: Math.abs(next.puck.vy), y: videoTargetsRef.current[struck].y + videoTargetsRef.current[struck].h + next.puckRadius } };
+          }
+        } else if (operatorMode === "squash" && previousY > 8 && next.puck.y <= 14) {
           const zone = Math.max(0, Math.min(targetCount - 1, Math.floor((next.puck.x / Math.max(1, next.width)) * targetCount)));
           setHitTargets((current) => { const nextTargets = current.includes(zone) ? current : [...current, zone]; hitTargetsRef.current = nextTargets; return nextTargets; });
         }
@@ -157,19 +189,45 @@ export default function PacinPong() {
         drawPaddle(current.bottom.x, rect.height - 32, "#00e5cc");
         if (operatorMode === "squash") {
           context.fillStyle = "#111a2a";
-          context.fillRect(0, 0, rect.width, 72);
+          context.fillRect(0, 0, rect.width, 92);
           context.fillStyle = "#00e5cc";
-          context.fillRect(0, 72, rect.width, 3);
+          context.fillRect(0, 92, rect.width, 3);
           context.fillStyle = "#fff";
           context.font = "700 11px ui-monospace, monospace";
-          context.fillText("SQUASH WALL · HIT TARGET ZONES", 14, 42);
-          for (let index = 0; index < targetCount; index += 1) {
-            const zoneWidth = rect.width / targetCount;
-            context.fillStyle = hitTargetsRef.current.includes(index) ? "#263246" : "#ff6a00";
-            context.fillRect(index * zoneWidth + 4, 88, Math.max(12, zoneWidth - 8), 18);
-            context.fillStyle = "#05080f";
-            context.font = "700 10px ui-monospace, monospace";
-            context.fillText(`${index + 1}`, index * zoneWidth + zoneWidth / 2 - 3, 101);
+          context.fillText(`SQUASH VIDEO WALL · ${videoPack.toUpperCase()} PACK`, 14, 42);
+          if (videoWall) {
+            videoTargetsRef.current.forEach((target, index) => {
+              const video = videoRefs.current[target.name];
+              if (target.hit) {
+                context.fillStyle = "#111";
+                context.fillRect(target.x, target.y, target.w, target.h);
+                context.fillStyle = "#00e5cc";
+                context.font = "bold 24px ui-monospace, monospace";
+                context.fillText("✓", target.x + target.w / 2 - 8, target.y + target.h / 2 + 8);
+              } else if (video && video.readyState >= 2) {
+                try { context.drawImage(video, target.x, target.y, target.w, target.h); } catch { context.fillStyle = "#222"; context.fillRect(target.x, target.y, target.w, target.h); }
+              } else {
+                context.fillStyle = "#222";
+                context.fillRect(target.x, target.y, target.w, target.h);
+              }
+              context.strokeStyle = target.hit ? "#333" : "#00e5cc";
+              context.lineWidth = 2;
+              context.strokeRect(target.x, target.y, target.w, target.h);
+              context.fillStyle = "#000b";
+              context.fillRect(target.x, target.y + target.h - 17, target.w, 17);
+              context.fillStyle = "#fff";
+              context.font = "700 9px ui-monospace, monospace";
+              context.fillText(`${index + 1}. ${target.name}`, target.x + 4, target.y + target.h - 5);
+            });
+          } else {
+            for (let index = 0; index < targetCount; index += 1) {
+              const zoneWidth = rect.width / targetCount;
+              context.fillStyle = hitTargetsRef.current.includes(index) ? "#263246" : "#ff6a00";
+              context.fillRect(index * zoneWidth + 4, 108, Math.max(12, zoneWidth - 8), 18);
+              context.fillStyle = "#05080f";
+              context.font = "700 10px ui-monospace, monospace";
+              context.fillText(`${index + 1}`, index * zoneWidth + zoneWidth / 2 - 3, 121);
+            }
           }
         }
         context.shadowColor = "#ff9d3f";
@@ -187,7 +245,7 @@ export default function PacinPong() {
       window.cancelAnimationFrame(animationFrame);
       observer.disconnect();
     };
-  }, [squash, operatorMode, targetCount, ballSpeed, wallBounce, rallyGoal, paddleSize]);
+  }, [squash, operatorMode, targetCount, ballSpeed, wallBounce, rallyGoal, paddleSize, videoWall, videoPack, activeVideoItems]);
 
   const moveFromPointer = (event: ReactPointerEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
@@ -225,8 +283,8 @@ export default function PacinPong() {
         <label className="pong-player-card top-card"><span>{mode === "ai" ? "UPPER AI OPERATOR" : "UPPER OPERATOR"}</span><input value={mode === "ai" ? selectedOpponent.name : topName} maxLength={18} autoComplete="nickname" disabled={mode === "ai"} onChange={(event) => setTopName(event.target.value)} onBlur={() => { if (mode !== "ai" && !topName.trim()) setTopName("Operator 2"); }} />{mode === "ai" ? <span className="pong-ai-note">{selectedOpponent.subtitle}</span> : renderTokenButtons("top")}</label>
       </section>
       <section className="pong-scoreboard"><div><span>{mode === "ai" ? selectedOpponent.name : `${topToken} ${topName || "Operator 2"}`}</span><b>{scores.top}</b></div><div className="pong-score-divider">FIRST TO {SCORE_LIMIT}</div><div><b>{scores.bottom}</b><span>{bottomName || "Operator 1"} {bottomToken}</span></div></section>
-      <section className="pong-operator-panel"><button type="button" className="pong-operator-toggle" onClick={() => setOperatorOpen((open) => !open)}><span>OPERATOR · {operatorMode === "squash" ? "SQUASH OPTION" : "MATCH SETTINGS"}</span><span>{operatorOpen ? "−" : "+"}</span></button>{operatorOpen && <div className="pong-operator-grid"><label>Mode<select value={operatorMode} onChange={(event) => { const next = event.target.value as OperatorMode; setOperatorMode(next); setSquash(next === "squash"); }}><option value="versus">Versus · Duel</option><option value="squash">Squash · Wall Trainer</option></select></label><label>Target zones<select value={targetCount} onChange={(event) => setTargetCount(Number(event.target.value))}><option value={3}>3 zones</option><option value={5}>5 zones</option><option value={7}>7 zones</option></select></label><label>Ball speed<select value={ballSpeed} onChange={(event) => setBallSpeed(event.target.value as BallSpeed)}><option value="slow">Slow · Learn</option><option value="med">Med · Train</option><option value="fast">Fast · Pro</option><option value="ramp">Ramp · Accel</option></select></label><label>Wall bounce<select value={wallBounce} onChange={(event) => setWallBounce(event.target.value as WallBounce)}><option value="real">Real · Angle</option><option value="sticky">Sticky · Control</option></select></label><label>Rally goal<input type="number" min={3} max={50} value={rallyGoal} onChange={(event) => setRallyGoal(Math.max(3, Math.min(50, Number(event.target.value) || 3)))} /></label><label>Paddle size<select value={paddleSize} onChange={(event) => setPaddleSize(event.target.value as PaddleSize)}><option value="large">Large</option><option value="med">Medium</option><option value="small">Small · Pro</option></select></label></div>}</section>
-      <section className="pong-stage-wrap"><div className="pong-stage-label"><span>PORTRAIT ARENA / {squash ? "SQUASH TRAINING" : mode === "ai" ? "AI PRACTICE" : "MULTI-TOUCH"}</span><small>{winner ? "MATCH COMPLETE" : squash ? "TOP + SIDE WALLS / LOWER PADDLE" : mode === "ai" ? `${selectedOpponent.name.toUpperCase()} / LEVEL ${difficulty}` : "NET: LOCAL"}</small></div><button type="button" className={squash ? "pong-squash-toggle is-selected" : "pong-squash-toggle"} onClick={() => { const next = !squash; setSquash(next); setOperatorMode(next ? "squash" : "versus"); }}>{squash ? "SQUASH ON · WALL BOUNCE" : "ENABLE SQUASH WALLS"}</button><canvas ref={canvasRef} className="pong-canvas" onPointerDown={(event) => { const rect = event.currentTarget.getBoundingClientRect(); const isTop = event.clientY - rect.top < rect.height / 2; if (configRef.current.mode === "ai" && isTop) return; pointerIds.current.set(event.pointerId, isTop ? "top" : "bottom"); event.currentTarget.setPointerCapture(event.pointerId); moveFromPointer(event); }} onPointerMove={moveFromPointer} onPointerUp={(event) => pointerIds.current.delete(event.pointerId)} onPointerCancel={(event) => pointerIds.current.delete(event.pointerId)} aria-label="PacinPong local two-player touch arena" /></section>
+      <section className="pong-operator-panel"><button type="button" className="pong-operator-toggle" onClick={() => setOperatorOpen((open) => !open)}><span>OPERATOR · {operatorMode === "squash" ? "SQUASH VIDEO WALL" : "MATCH SETTINGS"}</span><span>{operatorOpen ? "−" : "+"}</span></button>{operatorOpen && <div className="pong-operator-grid"><label>Mode<select value={operatorMode} onChange={(event) => { const next = event.target.value as OperatorMode; setOperatorMode(next); setSquash(next === "squash"); }}><option value="versus">Versus · Duel</option><option value="squash">Squash · PacinFIT Video Wall</option></select></label><label>Video pack<select value={videoPack} onChange={(event) => setVideoPack(event.target.value as VideoPack)}><option value="stretch">Stretch · Cool Down</option><option value="strength">Strength · Workout</option><option value="warm">Warm Up</option><option value="mix">Mix · All 22</option></select></label><label>Video targets<select value={targetCount} onChange={(event) => setTargetCount(Number(event.target.value))}><option value={3}>3 videos</option><option value={5}>5 videos</option><option value={7}>7 videos</option></select></label><label>Video wall<select value={videoWall ? "on" : "off"} onChange={(event) => setVideoWall(event.target.value === "on")}><option value="on">On · looping clips</option><option value="off">Off · target zones</option></select></label><label>Ball speed<select value={ballSpeed} onChange={(event) => setBallSpeed(event.target.value as BallSpeed)}><option value="slow">Slow · Learn</option><option value="med">Med · Train</option><option value="fast">Fast · Pro</option><option value="ramp">Ramp · Accel</option></select></label><label>Wall bounce<select value={wallBounce} onChange={(event) => setWallBounce(event.target.value as WallBounce)}><option value="real">Real · Angle</option><option value="sticky">Sticky · Control</option></select></label><label>Rally goal<input type="number" min={3} max={50} value={rallyGoal} onChange={(event) => setRallyGoal(Math.max(3, Math.min(50, Number(event.target.value) || 3)))} /></label><label>Paddle size<select value={paddleSize} onChange={(event) => setPaddleSize(event.target.value as PaddleSize)}><option value="large">Large</option><option value="med">Medium</option><option value="small">Small · Pro</option></select></label></div>}</section>
+      <section className="pong-stage-wrap"><div className="pong-stage-label"><span>PORTRAIT ARENA / {squash ? (videoWall ? "SQUASH VIDEO WALL" : "SQUASH TRAINING") : mode === "ai" ? "AI PRACTICE" : "MULTI-TOUCH"}</span><small>{winner ? "MATCH COMPLETE" : squash ? `${videoPack.toUpperCase()} PACK · ${targetCount} TARGETS` : mode === "ai" ? `${selectedOpponent.name.toUpperCase()} / LEVEL ${difficulty}` : "NET: LOCAL"}</small></div><button type="button" className={squash ? "pong-squash-toggle is-selected" : "pong-squash-toggle"} onClick={() => { const next = !squash; setSquash(next); setOperatorMode(next ? "squash" : "versus"); }}>{squash ? "SQUASH ON · VIDEO WALL" : "ENABLE SQUASH WALLS"}</button><canvas ref={canvasRef} className="pong-canvas" onPointerDown={(event) => { const rect = event.currentTarget.getBoundingClientRect(); const isTop = event.clientY - rect.top < rect.height / 2; if (configRef.current.mode === "ai" && isTop) return; pointerIds.current.set(event.pointerId, isTop ? "top" : "bottom"); event.currentTarget.setPointerCapture(event.pointerId); moveFromPointer(event); }} onPointerMove={moveFromPointer} onPointerUp={(event) => pointerIds.current.delete(event.pointerId)} onPointerCancel={(event) => pointerIds.current.delete(event.pointerId)} aria-label="PacinPong local two-player touch arena" />{videoWall && <div className="pong-video-bank" aria-hidden="true">{activeVideoItems.map((item) => <video key={item.name} ref={(node) => { videoRefs.current[item.name] = node; }} src={item.src} muted loop playsInline autoPlay preload="auto" onCanPlay={(event) => { event.currentTarget.play().catch(() => undefined); }} />)}</div>}</section>
       <div className={winner ? "pong-status winner" : "pong-status"}><CircleDot size={16} /> {status}</div>
       <div className="pong-actions"><button type="button" onClick={resetGame}><RotateCcw size={16} /> Reset match</button><span>{mode === "ai" ? `Drag the lower shield. ${selectedOpponent.name} controls the upper line.` : "Drag top and bottom shields independently."}</span></div>
     </main>
