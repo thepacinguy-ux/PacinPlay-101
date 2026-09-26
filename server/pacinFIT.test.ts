@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PACINFIT_CONFIG, PACINFIT_EXERCISES, PACINFIT_VIDEO_GALLERY, PACINFIT_VIDEO_ROUTINES } from "../client/src/pages/PacinFIT";
+import { PACINFIT_AUTO_SEQUENCES, PACINFIT_CONFIG, PACINFIT_EXERCISES, PACINFIT_VIDEO_GALLERY, PACINFIT_VIDEO_ROUTINES, PACINFIT_VIDEO_SEQUENCES } from "../client/src/pages/PacinFIT";
 import { readFileSync } from "node:fs";
 
 const root = new URL("../", import.meta.url);
@@ -22,6 +22,10 @@ describe("PacinFIT module", () => {
     expect(PACINFIT_VIDEO_ROUTINES).toHaveLength(4);
     expect(PACINFIT_VIDEO_ROUTINES.map((routine) => routine.name)).toContain("STRENGTH CORE 7-MIN");
     expect(PACINFIT_VIDEO_GALLERY.find((item) => item.name === "SUPERMAN")?.src).toBeTruthy();
+    expect(PACINFIT_VIDEO_SEQUENCES.warm).toHaveLength(5);
+    expect(PACINFIT_VIDEO_SEQUENCES.work).toHaveLength(12);
+    expect(PACINFIT_VIDEO_SEQUENCES.cool).toHaveLength(5);
+    expect(PACINFIT_AUTO_SEQUENCES.full).toHaveLength(22);
     expect(PACINFIT_CONFIG.name).toBe("PacinFIT");
     expect(PACINFIT_CONFIG.sector).toBe("Life & Wellness");
   });
@@ -61,6 +65,12 @@ describe("PacinFIT module", () => {
     expect(pageSource).toContain("STRETCH & FLEX · 10 VIDEOS");
     expect(pageSource).toContain("ALL 22 · COLLAPSIBLE LIST");
     expect(pageSource).toContain("pacinfit-video-routines");
+    expect(pageSource).toContain("FULL 22 AUTO");
+    expect(pageSource).toContain("35 seconds per video");
+    expect(pageSource).toContain("pacinfit-sequence-strip");
+    expect(pageSource).toContain("pacinfit-lazy-video");
+    expect(pageSource).toContain("IntersectionObserver");
+    expect(pageSource).toContain("sequenceElapsed");
     expect(pageSource).toContain("drawPerspectiveFigure");
     expect(pageSource).toContain("HEAD CONNECTED");
     expect(pageSource).toContain("Auto Orbit 3D");
