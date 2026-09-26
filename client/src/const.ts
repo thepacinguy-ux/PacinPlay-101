@@ -156,3 +156,4 @@ export const PACINGEAR_LOGO = "/manus-storage/99230_b9e51e37.jpg";
 export const PACINFIT_LOGO = "/manus-storage/99258_3e022986.jpg";
 
 export const PACINFIT_EXERCISE_ART = "/manus-storage/99273_9ba42389.jpg";
+export const PACINPEACE_LOGO = "/manus-storage/99651_7832d2bb.jpg";

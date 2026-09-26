@@ -64,6 +64,7 @@ import PacinShadow from "./pages/PacinShadow";
 import PacinGarden from "./pages/PacinGarden";
 import PacinGear from "./pages/PacinGear";
 import PacinFIT from "./pages/PacinFIT";
+import PacinPeace from "./pages/PacinPeace";
 import LoadoutPage from "./pages/LoadoutPage";
 import GlobalControlDock from "./components/GlobalControlDock";
 import BottomMarquee from "./components/BottomMarquee";
@@ -141,6 +142,7 @@ function Router() {
       <Route path={"/garden"} component={PacinGarden} />
       <Route path={"/gear"} component={PacinGear} />
       <Route path={"/fit"} component={PacinFIT} />
+      <Route path={"/peace"} component={PacinPeace} />
       <Route path={"/loadout"} component={LoadoutPage} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
