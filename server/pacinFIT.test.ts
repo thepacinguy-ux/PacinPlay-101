@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PACINFIT_CONFIG, PACINFIT_EXERCISES, PACINFIT_VIDEO_GALLERY } from "../client/src/pages/PacinFIT";
+import { PACINFIT_CONFIG, PACINFIT_EXERCISES, PACINFIT_VIDEO_GALLERY, PACINFIT_VIDEO_ROUTINES } from "../client/src/pages/PacinFIT";
 import { readFileSync } from "node:fs";
 
 const root = new URL("../", import.meta.url);
@@ -17,6 +17,11 @@ describe("PacinFIT module", () => {
     expect(PACINFIT_EXERCISES.map((exercise) => exercise.name)).toContain("Neck Stretches V2");
     expect(PACINFIT_VIDEO_GALLERY).toHaveLength(22);
     expect(PACINFIT_VIDEO_GALLERY.every((item) => Boolean(item.src))).toBe(true);
+    expect(PACINFIT_VIDEO_GALLERY.filter((item) => item.category === "strength")).toHaveLength(12);
+    expect(PACINFIT_VIDEO_GALLERY.filter((item) => item.category === "stretch")).toHaveLength(10);
+    expect(PACINFIT_VIDEO_ROUTINES).toHaveLength(4);
+    expect(PACINFIT_VIDEO_ROUTINES.map((routine) => routine.name)).toContain("STRENGTH CORE 7-MIN");
+    expect(PACINFIT_VIDEO_GALLERY.find((item) => item.name === "SUPERMAN")?.src).toBeTruthy();
     expect(PACINFIT_CONFIG.name).toBe("PacinFIT");
     expect(PACINFIT_CONFIG.sector).toBe("Life & Wellness");
   });
@@ -51,6 +56,11 @@ describe("PacinFIT module", () => {
     expect(pageSource).toContain("pacinfit-video");
     expect(pageSource).toContain("optimal-hamstring-stretch_b51a8237.mp4");
     expect(pageSource).toContain("optimal-calves-stretch_552dcff5.mp4");
+    expect(pageSource).toContain("RECOMMENDED ROUTINES · VIDEOS APPEAR HERE");
+    expect(pageSource).toContain("STRENGTH · 12 VIDEOS");
+    expect(pageSource).toContain("STRETCH & FLEX · 10 VIDEOS");
+    expect(pageSource).toContain("ALL 22 · COLLAPSIBLE LIST");
+    expect(pageSource).toContain("pacinfit-video-routines");
     expect(pageSource).toContain("drawPerspectiveFigure");
     expect(pageSource).toContain("HEAD CONNECTED");
     expect(pageSource).toContain("Auto Orbit 3D");
