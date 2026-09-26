@@ -26,8 +26,9 @@ describe("PacinPeace Ghosty module", () => {
     expect(pageSource).toContain("pacinpeace_content_v1");
     expect(pageSource).toContain("pacinpeace_favorites_v1");
     expect(pageSource).toContain("pacinpeace_pool_v1");
-    expect(pageSource).toContain("loadJson");
-    expect(pageSource).toContain("download");
+    expect(pageSource).not.toContain("LOCAL CONTENT BOX");
+    expect(pageSource).not.toContain("loadJson");
+    expect(pageSource).not.toContain("pacinpeace-content.json");
     expect(pageSource).toContain("toggleWake");
   });
 });

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, Copy, Download, LockKeyhole, Mic, RotateCcw, Star, Volume2 } from "lucide-react";
+import { ArrowLeft, Copy, LockKeyhole, Mic, RotateCcw, Star, Volume2 } from "lucide-react";
 import { useLocation } from "wouter";
 import { PACINPEACE_LOGO } from "@/const";
 import { useHaptics } from "@/contexts/HapticsContext";
@@ -37,7 +37,6 @@ export default function PacinPeace() {
   const [favorites, setFavorites] = useState<PeaceItem[]>(() => read(FAV_KEY, []));
   const [showAnswer, setShowAnswer] = useState(false);
   const [query, setQuery] = useState("");
-  const [json, setJson] = useState("");
   const [wakeLocked, setWakeLocked] = useState(false);
   const [wakeRef, setWakeRef] = useState<WakeLockSentinel | null>(null);
   const category = categories.find((item) => item.id === categoryId) ?? categories[0];
@@ -60,19 +59,16 @@ export default function PacinPeace() {
   const favorite = () => { if (!current) return; setFavorites((items) => items.some((item) => item.q === current.q) ? items.filter((item) => item.q !== current.q) : [current, ...items].slice(0, 50)); };
   const speak = () => { if (current && "speechSynthesis" in window) { window.speechSynthesis.cancel(); window.speechSynthesis.speak(new SpeechSynthesisUtterance(current.q)); } };
   const copy = async () => { if (current) await navigator.clipboard?.writeText(current.q); };
-  const loadJson = () => { try { const parsed = JSON.parse(json) as PeaceItem[]; if (!Array.isArray(parsed) || !parsed.every((item) => item && typeof item.q === "string")) throw new Error("Invalid"); const byType = new Map<string, PeaceItem[]>(); parsed.forEach((item) => byType.set(item.t, [...(byType.get(item.t) ?? []), item])); const additions = Array.from(byType.entries()).map(([id, items]) => ({ id, label: id === "wyr" ? "Would You Rather" : id === "tongue" ? "Tongue Twisters" : id[0].toUpperCase() + id.slice(1), items })); setCategories((existing) => [...existing.filter((item) => !additions.some((addition) => addition.id === item.id)), ...additions]); setJson(""); } catch { window.alert("Use a JSON array of { t, q } entries."); } };
-  const download = () => { const blob = new Blob([JSON.stringify(categories.flatMap((item) => item.items), null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const link = document.createElement("a"); link.href = url; link.download = "pacinpeace-content.json"; link.click(); URL.revokeObjectURL(url); };
   const toggleWake = async () => { if (!("wakeLock" in navigator)) return; if (wakeRef) { await wakeRef.release().catch(() => undefined); setWakeRef(null); setWakeLocked(false); return; } try { const sentinel = await navigator.wakeLock.request("screen"); setWakeRef(sentinel); setWakeLocked(true); sentinel.addEventListener("release", () => { setWakeRef(null); setWakeLocked(false); }); } catch { setWakeLocked(false); } };
 
   return <main className="pacinpeace-page">
     <header className="pacinpeace-top"><button className="pacinpeace-brand-button" type="button" onClick={() => navigate("/")}>👻☮ PacinPeace · Ghosty Edition</button><button className="pacinpeace-button pacinpeace-teal" type="button" onClick={() => void toggleWake()}><LockKeyhole size={14} /> {wakeLocked ? "Blocker ON" : "Blocker OFF"}</button><button className="pacinpeace-button" type="button" onClick={() => navigate("/")}><ArrowLeft size={14} /> Quit to Menu</button></header>
     <div className="pacinpeace-wrap">
-      <section className="pacinpeace-brand"><img src={PACINPEACE_LOGO} alt="PacinPeace Ghosty logo" /><div><h1>PacinPeace × Ghosty</h1><p>Ghosty-led calm resets for the PacinGuy Universe. Starter deck: {PACINPEACE_STARTER_COUNT} local prompts across three categories.</p><small>All content stays on this device. Import more entries with {`{ t, q }`} JSON.</small></div></section>
+      <section className="pacinpeace-brand"><img src={PACINPEACE_LOGO} alt="PacinPeace Ghosty logo" /><div><h1>PacinPeace × Ghosty</h1><p>Ghosty-led calm resets for the PacinGuy Universe. Starter deck: {PACINPEACE_STARTER_COUNT} local prompts across three categories.</p><small>All content stays on this device.</small></div></section>
       <section className="pacinpeace-card"><div className="pacinpeace-tabs">{categories.map((item) => <button key={item.id} type="button" className={item.id === categoryId ? "active" : ""} onClick={() => { setCategoryId(item.id); setIndex(0); setShowAnswer(false); }}>{item.label}</button>)}</div></section>
       <section className="pacinpeace-card"><div className="pacinpeace-meta"><span>{category.label} · {index + 1}/{category.items.length}</span><div><button type="button" title="Speak" onClick={speak}><Volume2 size={15} /></button><button type="button" title="Copy" onClick={copy}><Copy size={15} /></button><button type="button" title="Favorite" onClick={favorite} className={favorites.some((item) => item.q === current?.q) ? "selected" : ""}><Star size={15} /></button></div></div><div className="pacinpeace-big">{current?.q}</div>{current?.a && <div className="pacinpeace-answer"><button type="button" onClick={() => setShowAnswer((value) => !value)}>{showAnswer ? "Hide answer" : "Reveal answer"}</button>{showAnswer && <span>{current.a}</span>}</div>}</section>
       <div className="pacinpeace-actions"><button type="button" className="primary" onClick={next}>👻 TAP FOR PEACE</button><button type="button" onClick={previous}><RotateCcw size={16} /></button></div>
       <section className="pacinpeace-card"><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search Ghosty peace..." aria-label="Search Ghosty peace" />{results.map((result) => <div className="pacinpeace-search-result" key={result}>{result}</div>)}</section>
-      <section className="pacinpeace-card"><b>LOCAL CONTENT BOX</b><p className="pacinpeace-small">Paste an array of JSON entries to add or replace a category. Starter content is intentionally compact; import larger offline packs whenever you are ready.</p><textarea value={json} onChange={(event) => setJson(event.target.value)} placeholder='[{"t":"joke","q":"A new all-ages joke"}]' /><div className="pacinpeace-actions"><button type="button" onClick={loadJson}>Load JSON</button><button type="button" onClick={download}><Download size={14} /> Download</button></div></section>
       <section className="pacinpeace-card"><div className="pacinpeace-meta"><b>FAVORITES · {favorites.length}</b><button type="button" onClick={() => setFavorites([])}>Clear</button></div>{favorites.slice(0, 12).map((item) => <button className="pacinpeace-favorite" key={item.q} type="button" onClick={() => { const source = categories.find((cat) => cat.items.some((candidate) => candidate.q === item.q)); if (source) { setCategoryId(source.id); setIndex(source.items.findIndex((candidate) => candidate.q === item.q)); } }}>{item.q}</button>)}</section>
       <footer className="pacinpeace-small"><Mic size={12} /> Ghosty teaches peace · no repeats until a category pool is exhausted · local-first wellness play.</footer>
     </div>
