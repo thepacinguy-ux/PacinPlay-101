@@ -81,6 +81,9 @@ describe("PacinFIT module", () => {
     expect(pageSource).toContain("headerExpanded");
     expect(pageSource).toContain("pacinfit-header-toggle");
     expect(pageSource).toContain("Expand details");
+    expect(pageSource).toContain("v8.0 · BLACK STUDIO · FIGURE CENTRED · OPERATOR LABELED · COLLAPSIBLE ACTIONS");
+    expect(pageSource).toContain('mode === "studio"');
+    expect(pageSource).toContain('BLACK STUDIO · HEAD CONNECTED · CENTRED');
     expect(pageSource).toContain("visibilitychange");
     expect(readFileSync(new URL("client/index.html", root), "utf8")).toContain("user-scalable=no");
   });
