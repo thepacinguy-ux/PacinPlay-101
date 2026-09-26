@@ -88,13 +88,14 @@ describe("PacinPortal arcade module", () => {
     expect(pageSource).toContain("Final Crown");
   });
 
-  it("provides a persistent 20-level PacinPrince progression", () => {
+  it("provides a persistent 25-level PacinPrince progression", () => {
     expect(pageSource).toContain('useState(1); const [status, setStatus]');
     expect(pageSource).toContain('LEVEL ${level} / ${PRINCE_LEVELS.length}');
-    expect(pageSource).toContain("Array.from({ length: 20 }");
+    expect(pageSource).toContain("Array.from({ length: 25 }");
     expect(pageSource).toContain('level === PRINCE_LEVELS.length ? "complete" : "won"');
     expect(pageSource).toContain('status === "failed"');
     expect(pageSource).toContain("NEXT LEVEL");
     expect(pageSource).toContain("REPLAY LEVEL 1");
+    expect(pageSource).toContain("Prince 25 Platinum Crown");
   });
 });

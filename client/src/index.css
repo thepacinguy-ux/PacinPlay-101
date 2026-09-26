@@ -2907,3 +2907,12 @@ body:has(#thinBottomMarquee) { padding-top: 24px; padding-bottom: 0; }
 
 /* PacinPong v2.1: PacinFIT looping video wall is rendered into the arena canvas. */
 .pong-video-bank{position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;overflow:hidden;pointer-events:none}.pong-video-bank video{width:1px;height:1px;object-fit:cover}.pong-stage-wrap{position:relative}.pong-operator-grid{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:520px){.pong-operator-grid{grid-template-columns:1fr}}
+
+/* PacinGuy v10-compatible global pill additions: local favorites thumbnails, wake lock, and list commands. */
+.p-global-favorites{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:6px;border:1px solid #2dd4cf44;border-radius:10px;background:#050b16;max-height:150px;overflow:auto}
+.p-global-favorites>small{grid-column:1/-1;color:#8aa0b8;font-size:8px;text-align:center;padding:6px}
+.p-global-favorite-thumb{display:grid;place-items:center;gap:2px;min-width:0;padding:5px 2px;border:1px solid #263246;border-radius:8px;background:#000;color:#fff;cursor:pointer}
+.p-global-favorite-thumb:hover,.p-global-favorite-thumb:focus-visible{border-color:#2dd4cf;outline:none}
+.p-global-favorite-thumb span{font-size:19px;line-height:1}
+.p-global-favorite-thumb small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#8aa0b8;font:8px ui-monospace,monospace}
+@media(prefers-reduced-motion:reduce){.p-global-favorite-thumb{transition:none}}

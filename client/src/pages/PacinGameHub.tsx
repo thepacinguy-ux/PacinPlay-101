@@ -138,8 +138,14 @@ export default function PacinGameHub() {
   const { theme, setTheme } = useTheme();
   useEffect(() => {
     const handleFavoritesFilter = (event: Event) => setShowFavsOnly((event as CustomEvent<boolean>).detail === true);
+    const handleToggleAll = (event: Event) => {
+      const open = (event as CustomEvent<boolean>).detail === true;
+      setCollapsedSectors({ arcade: !open, boardroom: !open, brain: !open, cards: !open, life: !open });
+      localStorage.setItem("pacingame:collapsed-sectors", JSON.stringify({ arcade: !open, boardroom: !open, brain: !open, cards: !open, life: !open }));
+    };
     window.addEventListener("pacingame:favorites-filter", handleFavoritesFilter);
-    return () => window.removeEventListener("pacingame:favorites-filter", handleFavoritesFilter);
+    window.addEventListener("pacingame:toggle-all", handleToggleAll);
+    return () => { window.removeEventListener("pacingame:favorites-filter", handleFavoritesFilter); window.removeEventListener("pacingame:toggle-all", handleToggleAll); };
   }, []);
   const filteredModules = useMemo(() => {
     const query = moduleSearch.trim().toLowerCase();

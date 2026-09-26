@@ -148,8 +148,8 @@ type PrinceCoin = { x: number; y: number; collected: boolean };
 type PrinceSpike = { x: number; y: number; w: number };
 type PrinceLevel = { name: string; theme: "castle" | "jungle" | "desert" | "lava" | "ice"; platforms: PrincePlatform[]; coins: PrinceCoin[]; spikes: PrinceSpike[]; flag: { x: number; y: number } };
 
-const PRINCE_THEMES: PrinceLevel["theme"][] = ["castle", "castle", "castle", "castle", "castle", "jungle", "jungle", "jungle", "jungle", "jungle", "desert", "desert", "lava", "lava", "lava", "ice", "ice", "ice", "castle", "lava"];
-const PRINCE_NAMES = ["Castle Gate 1", "Castle Wall Walk", "Tower Stairs", "Broken Battlements", "Moving Drawbridge", "Jungle Vines 1", "Canopy Hop", "Snake Pit", "Waterfall Ledge", "Jungle Temple Top", "Desert Dunes", "Sunken Ruins", "Lava Bridge", "Ember Staircase", "Volcanic Crown", "Frozen Ledge", "Ice Cavern", "Glacier Run", "Royal Summit", "Final Crown"];
+const PRINCE_THEMES: PrinceLevel["theme"][] = ["castle", "castle", "castle", "castle", "castle", "jungle", "jungle", "jungle", "jungle", "jungle", "desert", "desert", "lava", "lava", "lava", "ice", "ice", "ice", "castle", "lava", "jungle", "desert", "lava", "ice", "castle"];
+const PRINCE_NAMES = ["Castle Gate 1", "Castle Wall Walk", "Tower Stairs", "Broken Battlements", "Moving Drawbridge", "Jungle Vines 1", "Canopy Hop", "Snake Pit", "Waterfall Ledge", "Jungle Temple Top", "Desert Dunes", "Sunken Ruins", "Lava Bridge", "Ember Staircase", "Volcanic Crown", "Frozen Ledge", "Ice Cavern", "Glacier Run", "Royal Summit", "Final Crown", "Wind Temple Platinum", "Dune Key Run Platinum", "Volcanic Crown Platinum", "Glacier Key Run Platinum", "Prince 25 Platinum Crown"];
 
 function buildPrinceLevel(index: number): PrinceLevel {
   const theme = PRINCE_THEMES[index];
@@ -168,7 +168,7 @@ function buildPrinceLevel(index: number): PrinceLevel {
   return { name: PRINCE_NAMES[index], theme, platforms: base, coins, spikes, flag: { x: Math.min(278, top.x + top.w - 22), y: Math.max(28, top.y - 48) } };
 }
 
-export const PRINCE_LEVELS: PrinceLevel[] = Array.from({ length: 20 }, (_, index) => buildPrinceLevel(index));
+export const PRINCE_LEVELS: PrinceLevel[] = Array.from({ length: 25 }, (_, index) => buildPrinceLevel(index));
 
 function PacinPrince({ audio }: { audio: PortalAudio }) {
   const canvasRef = useRef<HTMLCanvasElement>(null); const { controls, hold, tap } = useHeldControls();

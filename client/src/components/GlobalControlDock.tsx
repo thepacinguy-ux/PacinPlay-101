@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { Grip, House, Menu, Moon, Sparkles, Star, Sun, Vibrate, Volume2, VolumeX, X } from "lucide-react";
+import { ChevronDown, ChevronUp, Grip, House, LockKeyhole, Menu, Moon, Sparkles, Star, Sun, UnlockKeyhole, Vibrate, Volume2, VolumeX, X } from "lucide-react";
 import { useLocation } from "wouter";
 import { useSound } from "@/contexts/SoundContext";
 import { useHaptics } from "@/contexts/HapticsContext";
@@ -11,6 +11,7 @@ const FAB_SIZE = 52;
 // The operator requested full-device movement. Keep the entire FAB visible,
 // but permit its bounds to reach all four viewport edges.
 const EDGE = 0;
+const FAVORITE_THUMBS: Record<string, string> = { "/pop": "🫧", "/car": "🚗", "/portal": "🌀", "/pong": "🏓", "/fit": "💪", "/words": "📝", "/gear": "⚙️", "/prince": "🤴" };
 const THEMES: ReadonlyArray<{ id: Theme; label: string; icon: typeof Sun }> = [
   { id: "light", label: "Bright", icon: Sun },
   { id: "dark", label: "Dark", icon: Moon },
@@ -41,6 +42,10 @@ export default function GlobalControlDock() {
   const { theme, setTheme } = useTheme();
   const [open, setOpen] = useState(false);
   const [showFavsOnly, setShowFavsOnly] = useState<boolean>(() => window.localStorage.getItem("pacingame:favorites-only") === "true");
+  const [favoritesOpen, setFavoritesOpen] = useState(false);
+  const [wakeLocked, setWakeLocked] = useState(false);
+  const [wakeSupported] = useState(() => "wakeLock" in navigator);
+  const wakeLockRef = useRef<WakeLockSentinel | null>(null);
   const [position, setPosition] = useState<DockPosition | null>(() => readPosition());
   const dragRef = useRef<{ pointerId: number; startX: number; startY: number; origin: DockPosition; moved: boolean } | null>(null);
 
@@ -90,6 +95,34 @@ export default function GlobalControlDock() {
     });
   };
 
+  const favoriteRoutes = (() => {
+    try {
+      const saved = JSON.parse(window.localStorage.getItem("pacingame:favorites") || "[]");
+      return Array.isArray(saved) ? saved.filter((route): route is string => typeof route === "string").slice(0, 10) : [];
+    } catch { return []; }
+  })();
+
+  const toggleWakeLock = async () => {
+    if (!wakeSupported) return;
+    if (wakeLockRef.current) {
+      await wakeLockRef.current.release().catch(() => undefined);
+      wakeLockRef.current = null;
+      setWakeLocked(false);
+      return;
+    }
+    try {
+      wakeLockRef.current = await navigator.wakeLock.request("screen");
+      setWakeLocked(true);
+      wakeLockRef.current.addEventListener("release", () => { wakeLockRef.current = null; setWakeLocked(false); });
+    } catch { setWakeLocked(false); }
+  };
+
+  useEffect(() => {
+    const restore = () => { if (document.visibilityState === "visible" && wakeLocked && !wakeLockRef.current) void toggleWakeLock(); };
+    document.addEventListener("visibilitychange", restore);
+    return () => document.removeEventListener("visibilitychange", restore);
+  }, [wakeLocked]);
+
   return (
     <aside className={`p-global-dock${open ? " is-open" : ""}`} style={style} aria-label="Global PacinGame controls">
       {open && <div id="pGlobalMenu" className="p-global-menu" role="menu">
@@ -103,6 +136,21 @@ export default function GlobalControlDock() {
         <button type="button" className="p-global-item" role="menuitem" data-no-haptics="true" onClick={toggleFavoritesFilter} aria-pressed={showFavsOnly}>
           <Star size={15} aria-hidden="true" /><span>Favorites</span><b>{showFavsOnly ? "ON" : "OFF"}</b>
         </button>
+        <button type="button" className="p-global-item" role="menuitem" data-no-haptics="true" onClick={() => window.dispatchEvent(new CustomEvent("pacingame:toggle-all", { detail: true }))}>
+          <ChevronDown size={15} aria-hidden="true" /><span>Expand all lists</span><b>ALL</b>
+        </button>
+        <button type="button" className="p-global-item" role="menuitem" data-no-haptics="true" onClick={() => window.dispatchEvent(new CustomEvent("pacingame:toggle-all", { detail: false }))}>
+          <ChevronUp size={15} aria-hidden="true" /><span>Collapse all lists</span><b>ALL</b>
+        </button>
+        <button type="button" className="p-global-item" role="menuitem" data-no-haptics="true" onClick={() => void toggleWakeLock()} aria-pressed={wakeLocked}>
+          {wakeLocked ? <LockKeyhole size={15} aria-hidden="true" /> : <UnlockKeyhole size={15} aria-hidden="true" />}<span>Screen lock blocker</span><b>{wakeSupported ? (wakeLocked ? "ON" : "OFF") : "N/A"}</b>
+        </button>
+        <button type="button" className="p-global-item" role="menuitem" data-no-haptics="true" onClick={() => setFavoritesOpen((value) => !value)} aria-expanded={favoritesOpen}>
+          <Star size={15} aria-hidden="true" /><span>Favorite thumbnails</span><b>{favoriteRoutes.length}</b>
+        </button>
+        {favoritesOpen && <div className="p-global-favorites" role="group" aria-label="Favorite module thumbnails">
+          {favoriteRoutes.length === 0 ? <small>No favorites yet.</small> : favoriteRoutes.map((route) => <button key={route} type="button" className="p-global-favorite-thumb" onClick={() => { setOpen(false); navigate(route); }}><span aria-hidden="true">{FAVORITE_THUMBS[route] ?? "★"}</span><small>{route.replace("/", "") || "hub"}</small></button>)}
+        </div>}
         <div className="p-global-theme-label">DISPLAY</div>
         <div className="p-global-theme-row" role="group" aria-label="Display theme">
           {THEMES.map(({ id, label, icon: Icon }) => <button key={id} type="button" className={`p-global-theme ${theme === id ? "active" : ""}`} onClick={() => setTheme?.(id)} aria-pressed={theme === id} data-no-haptics="true"><Icon size={13} aria-hidden="true" /><span>{label}</span></button>)}
