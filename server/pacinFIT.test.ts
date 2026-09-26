@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PACINFIT_CONFIG, PACINFIT_EXERCISES } from "../client/src/pages/PacinFIT";
+import { PACINFIT_CONFIG, PACINFIT_EXERCISES, PACINFIT_VIDEO_GALLERY } from "../client/src/pages/PacinFIT";
 import { readFileSync } from "node:fs";
 
 const root = new URL("../", import.meta.url);
@@ -15,6 +15,8 @@ describe("PacinFIT module", () => {
     expect(PACINFIT_EXERCISES.map((exercise) => exercise.name)).toContain("Shoulder Rolls");
     expect(PACINFIT_EXERCISES.every((exercise) => exercise.video?.startsWith("/manus-storage/optimal-"))).toBe(true);
     expect(PACINFIT_EXERCISES.map((exercise) => exercise.name)).toContain("Neck Stretches V2");
+    expect(PACINFIT_VIDEO_GALLERY).toHaveLength(22);
+    expect(PACINFIT_VIDEO_GALLERY.every((item) => Boolean(item.src))).toBe(true);
     expect(PACINFIT_CONFIG.name).toBe("PacinFIT");
     expect(PACINFIT_CONFIG.sector).toBe("Life & Wellness");
   });
@@ -47,6 +49,8 @@ describe("PacinFIT module", () => {
     expect(pageSource).toContain("PERSPECTIVE_SKELETONS");
     expect(pageSource).toContain("SUPPLIED VIDEO DEMO · COMPRESSED FOR MOBILE");
     expect(pageSource).toContain("pacinfit-video");
+    expect(pageSource).toContain("optimal-hamstring-stretch_b51a8237.mp4");
+    expect(pageSource).toContain("optimal-calves-stretch_552dcff5.mp4");
     expect(pageSource).toContain("drawPerspectiveFigure");
     expect(pageSource).toContain("HEAD CONNECTED");
     expect(pageSource).toContain("Auto Orbit 3D");

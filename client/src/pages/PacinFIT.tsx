@@ -55,8 +55,8 @@ export const PACINFIT_VIDEO_GALLERY: VideoGalleryItem[] = [
   { name: "ARM SALUTATION", src: "/manus-storage/optimal-arm-salutation_79fb644c.mp4" },
   { name: "CHEST STRETCHES", src: "/manus-storage/optimal-chest-stretches_6862b389.mp4" },
   { name: "HIP FLEXOR", src: "/manus-storage/optimal-hip-flexor_1ffd6f61.mp4" },
-  { name: "CALVES STRETCH" },
-  { name: "HAMSTRING STRETCH" },
+  { name: "CALVES STRETCH", src: "/manus-storage/optimal-calves-stretch_552dcff5.mp4" },
+  { name: "HAMSTRING STRETCH", src: "/manus-storage/optimal-hamstring-stretch_b51a8237.mp4" },
 ];
 export const PACINFIT_CONFIG = { id: "pacinFIT", name: "PacinFIT", sector: "Life & Wellness", description: "Local movement coach with custom exercise menus, routines, logs, and calendar export.", icon: PACINFIT_LOGO } as const;
 const DEF_LISTS = { muscles: ["abs", "quads", "glutes", "triceps", "biceps", "back", "chest", "full-body", "shoulders"], levels: ["Beginner", "Intermediate", "Advanced", "Mobility"], focuses: ["Strength", "Toning", "Flexibility", "Fat Burn"], envs: ["Shed", "Garage", "Lab", "Main Floor", "No Equipment", "Pull-up Bar"] };
