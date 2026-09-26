@@ -64,6 +64,11 @@ describe("PacinFIT module", () => {
     expect(pageSource).toContain("routineActions");
     expect(pageSource).toContain("deleteRoutine");
     expect(pageSource).toContain("Toggle actions for");
+    expect(pageSource).toContain("ACTIONS · TAP TO EXPAND · CONDENSED LIST");
+    expect(pageSource).toContain("OPERATOR ROUTINES · EDITABLE · CREATE & LABEL");
+    expect(pageSource).toContain("routineDescription");
+    expect(pageSource).toContain("routineColor");
+    expect(pageSource).toContain("pacinfit-color-field");
     expect(pageSource).toContain("visibilitychange");
     expect(readFileSync(new URL("client/index.html", root), "utf8")).toContain("user-scalable=no");
   });

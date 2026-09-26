@@ -2874,3 +2874,6 @@ body:has(#thinBottomMarquee) { padding-top: 24px; padding-bottom: 0; }
 .pacinfit-routine-actions{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}
 .pacinfit-routine-actions button{display:inline-flex;align-items:center;gap:3px}
 @media (max-width:640px){.pacinfit-routine{align-items:flex-start;flex-wrap:wrap}.pacinfit-routine-actions{width:100%;padding-left:4px}}
+
+/* PacinFIT v7.4 reference panels and operator routine metadata. */
+.pacinfit-actions-panel{margin:8px 0}.pacinfit-collapse span{display:flex;flex-direction:column;gap:2px;text-align:left}.pacinfit-collapse small{font-size:9px;color:#8AA0C0;font-weight:400}.pacinfit-actions-panel .pacinfit-filters{margin-top:8px}.pacinfit-color-field{display:flex;align-items:center;gap:8px;font-size:10px}.pacinfit-color-field input{width:52px;height:32px;padding:2px}.pacinfit-primary.wide{margin-top:8px;width:100%}
