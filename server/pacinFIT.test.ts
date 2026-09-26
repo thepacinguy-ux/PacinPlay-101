@@ -10,9 +10,11 @@ const pageSource = readFileSync(new URL("client/src/pages/PacinFIT.tsx", root), 
 
 describe("PacinFIT module", () => {
   it("exposes the supplied movement roster and wellness configuration", () => {
-    expect(PACINFIT_EXERCISES).toHaveLength(13);
+    expect(PACINFIT_EXERCISES).toHaveLength(22);
     expect(PACINFIT_EXERCISES.map((exercise) => exercise.name)).toContain("squats");
     expect(PACINFIT_EXERCISES.map((exercise) => exercise.name)).toContain("Shoulder Rolls");
+    expect(PACINFIT_EXERCISES.every((exercise) => exercise.video?.startsWith("/manus-storage/optimal-"))).toBe(true);
+    expect(PACINFIT_EXERCISES.map((exercise) => exercise.name)).toContain("Neck Stretches V2");
     expect(PACINFIT_CONFIG.name).toBe("PacinFIT");
     expect(PACINFIT_CONFIG.sector).toBe("Life & Wellness");
   });
@@ -43,6 +45,8 @@ describe("PacinFIT module", () => {
     expect(pageSource).toContain("12-POSE REFERENCE");
     expect(pageSource).toContain("IMPROVED KINEMATIC");
     expect(pageSource).toContain("PERSPECTIVE_SKELETONS");
+    expect(pageSource).toContain("SUPPLIED VIDEO DEMO · COMPRESSED FOR MOBILE");
+    expect(pageSource).toContain("pacinfit-video");
     expect(pageSource).toContain("drawPerspectiveFigure");
     expect(pageSource).toContain("HEAD CONNECTED");
     expect(pageSource).toContain("Auto Orbit 3D");
