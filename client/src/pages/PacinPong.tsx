@@ -10,6 +10,10 @@ const SCORE_LIMIT = 7;
 type PongPlayer = "top" | "bottom";
 type PongMode = "pvp" | "ai";
 type PongOpponent = (typeof PACINPONG_OPPONENTS)[number];
+type OperatorMode = "versus" | "squash";
+type BallSpeed = "slow" | "med" | "fast" | "ramp";
+type WallBounce = "real" | "sticky";
+type PaddleSize = "large" | "med" | "small";
 
 function winnerLabel(side: PongSide | null, topName: string, bottomName: string) {
   if (side === "top") return `${topName || "Operator 2"} secured the upper line.`;
@@ -34,6 +38,15 @@ export default function PacinPong() {
   const [scores, setScores] = useState({ top: 0, bottom: 0 });
   const [winner, setWinner] = useState<PongSide | null>(null);
   const [squash, setSquash] = useState(false);
+  const [operatorMode, setOperatorMode] = useState<OperatorMode>("versus");
+  const [targetCount, setTargetCount] = useState(5);
+  const [ballSpeed, setBallSpeed] = useState<BallSpeed>("med");
+  const [wallBounce, setWallBounce] = useState<WallBounce>("real");
+  const [rallyGoal, setRallyGoal] = useState(10);
+  const [paddleSize, setPaddleSize] = useState<PaddleSize>("med");
+  const [operatorOpen, setOperatorOpen] = useState(true);
+  const [hitTargets, setHitTargets] = useState<number[]>([]);
+  const hitTargetsRef = useRef<number[]>([]);
   const [soundOn, setSoundOn] = useState(true);
   const [status, setStatus] = useState("Choose a local mode, then drag the shields in the arena.");
   const selectedOpponent = PACINPONG_OPPONENTS.find((opponent) => opponent.id === opponentId) ?? PACINPONG_OPPONENTS[0];
@@ -41,11 +54,15 @@ export default function PacinPong() {
   const resetGame = () => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    stateRef.current = createPongState(canvas.clientWidth || 320, canvas.clientHeight || 620);
+    const base = createPongState(canvas.clientWidth || 320, canvas.clientHeight || 620);
+    const widthScale = paddleSize === "large" ? 1.38 : paddleSize === "small" ? 0.72 : 1;
+    stateRef.current = { ...base, paddleWidth: Math.max(64, Math.min(base.width * 0.52, base.paddleWidth * widthScale)), top: { ...base.top, width: Math.max(64, Math.min(base.width * 0.52, base.paddleWidth * widthScale)) }, bottom: { ...base.bottom, width: Math.max(64, Math.min(base.width * 0.52, base.paddleWidth * widthScale)) }, puck: { ...base.puck, vx: base.puck.vx * (ballSpeed === "slow" ? 0.62 : ballSpeed === "fast" ? 1.45 : 1), vy: base.puck.vy * (ballSpeed === "slow" ? 0.62 : ballSpeed === "fast" ? 1.45 : 1) } };
     runningRef.current = true;
     setScores({ top: 0, bottom: 0 });
     setWinner(null);
-    setStatus(mode === "ai" ? `${selectedOpponent.name} is reading the upper line. Defend your baseline.` : "Local pass-and-play served. Defend your baseline.");
+    hitTargetsRef.current = [];
+    setHitTargets([]);
+    setStatus(operatorMode === "squash" ? "Squash wall trainer ready. Hit every target zone, then repeat the rally." : mode === "ai" ? `${selectedOpponent.name} is reading the upper line. Defend your baseline.` : "Local pass-and-play served. Defend your baseline.");
   };
 
   useEffect(() => {
@@ -57,7 +74,7 @@ export default function PacinPong() {
     resetGame();
     // Configuration changes should create a fresh local match, not alter a live rally.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode, difficulty, opponentId]);
+  }, [mode, difficulty, opponentId, operatorMode, ballSpeed, paddleSize]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -87,10 +104,25 @@ export default function PacinPong() {
         const controlledState = config.mode === "ai"
           ? { ...state, top: movePaddle(state.top, getPongAITargetCenter(state, config.difficulty, config.opponent), state.width) }
           : state;
-        const next = advancePong(controlledState, 0.95, squash);
+        const previousY = controlledState.puck.y;
+        const step = ballSpeed === "slow" ? 0.72 : ballSpeed === "fast" ? 1.18 : ballSpeed === "ramp" ? 1.02 + Math.min(0.18, controlledState.puck.speed / 80) : 0.95;
+        let next = advancePong(controlledState, step, operatorMode === "squash");
+        if (operatorMode === "squash" && wallBounce === "sticky" && previousY > 8 && next.puck.y <= 14) {
+          next = { ...next, puck: { ...next.puck, vx: next.puck.vx * 0.7, vy: next.puck.vy * 0.7 } };
+        }
         stateRef.current = next;
+        if (operatorMode === "squash" && previousY > 8 && next.puck.y <= 14) {
+          const zone = Math.max(0, Math.min(targetCount - 1, Math.floor((next.puck.x / Math.max(1, next.width)) * targetCount)));
+          setHitTargets((current) => { const nextTargets = current.includes(zone) ? current : [...current, zone]; hitTargetsRef.current = nextTargets; return nextTargets; });
+        }
         setScores((currentScores) => currentScores.top === next.topScore && currentScores.bottom === next.bottomScore ? currentScores : { top: next.topScore, bottom: next.bottomScore });
         const nextWinner = hasPongWinner(next, SCORE_LIMIT);
+        if (operatorMode === "squash" && hitTargetsRef.current.length >= targetCount && next.puck.y <= 14) {
+          hitTargetsRef.current = [];
+          setHitTargets([]);
+          setScores((currentScores) => ({ ...currentScores, bottom: currentScores.bottom + 1 }));
+          setStatus("All target zones cleared. New squash wall round served.");
+        }
         if (nextWinner) {
           runningRef.current = false;
           if (config.mode === "ai" && nextWinner === "top") sounds.playLoss();
@@ -121,8 +153,25 @@ export default function PacinPong() {
           context.fillRect(x, y, current.paddleWidth, current.paddleHeight);
           context.shadowBlur = 0;
         };
-        drawPaddle(current.top.x, 18, "#f04b5f");
-        drawPaddle(current.bottom.x, rect.height - 32, "#50ef9a");
+        drawPaddle(current.top.x, 18, operatorMode === "squash" ? "#ff6a00" : "#f04b5f");
+        drawPaddle(current.bottom.x, rect.height - 32, "#00e5cc");
+        if (operatorMode === "squash") {
+          context.fillStyle = "#111a2a";
+          context.fillRect(0, 0, rect.width, 72);
+          context.fillStyle = "#00e5cc";
+          context.fillRect(0, 72, rect.width, 3);
+          context.fillStyle = "#fff";
+          context.font = "700 11px ui-monospace, monospace";
+          context.fillText("SQUASH WALL · HIT TARGET ZONES", 14, 42);
+          for (let index = 0; index < targetCount; index += 1) {
+            const zoneWidth = rect.width / targetCount;
+            context.fillStyle = hitTargetsRef.current.includes(index) ? "#263246" : "#ff6a00";
+            context.fillRect(index * zoneWidth + 4, 88, Math.max(12, zoneWidth - 8), 18);
+            context.fillStyle = "#05080f";
+            context.font = "700 10px ui-monospace, monospace";
+            context.fillText(`${index + 1}`, index * zoneWidth + zoneWidth / 2 - 3, 101);
+          }
+        }
         context.shadowColor = "#ff9d3f";
         context.shadowBlur = 22;
         context.fillStyle = "#fff7d6";
@@ -138,7 +187,7 @@ export default function PacinPong() {
       window.cancelAnimationFrame(animationFrame);
       observer.disconnect();
     };
-  }, [squash]);
+  }, [squash, operatorMode, targetCount, ballSpeed, wallBounce, rallyGoal, paddleSize]);
 
   const moveFromPointer = (event: ReactPointerEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
@@ -161,7 +210,7 @@ export default function PacinPong() {
   return (
     <main className="pong-shell">
       <header className="pong-topbar"><Link href="/" className="pong-back"><ArrowLeft size={16} /> Hub</Link><div className="pong-brand"><img src={PACINPONG_LOGO} alt="PacinPong" /><span>PACIN<span>PONG</span></span></div><button type="button" className="pong-audio" onClick={() => setSoundOn((value) => !value)} aria-label={soundOn ? "Mute PacinPong audio" : "Enable PacinPong audio"}>{soundOn ? <Volume2 size={16} /> : <VolumeX size={16} />}</button></header>
-      <section className="pong-intro"><div className="pong-eyebrow"><Zap size={14} /> MODULE 10 / KINETIC DEFENSE</div><h1>Hold the <strong>baseline.</strong></h1><p>Play live on one device against another operator or train locally against one of eight illustrated PacinGame personas.</p></section>
+      <section className="pong-intro"><div className="pong-eyebrow"><Zap size={14} /> MODULE 10 / KINETIC DEFENSE</div><h1>Hold the <strong>baseline.</strong></h1><p>PacinPong v2.0 adds an operator-controlled Squash wall trainer alongside local Versus play and AI practice.</p></section>
       <section className="pong-mode-panel">
         <div className="pong-mode-tabs" role="tablist" aria-label="PacinPong local match mode"><button type="button" className={mode === "pvp" ? "is-selected" : ""} onClick={() => setMode("pvp")}>Local 1-on-1</button><button type="button" className={mode === "ai" ? "is-selected" : ""} onClick={() => setMode("ai")}>Practice vs AI</button></div>
         {mode === "ai" ? <>
@@ -176,7 +225,8 @@ export default function PacinPong() {
         <label className="pong-player-card top-card"><span>{mode === "ai" ? "UPPER AI OPERATOR" : "UPPER OPERATOR"}</span><input value={mode === "ai" ? selectedOpponent.name : topName} maxLength={18} autoComplete="nickname" disabled={mode === "ai"} onChange={(event) => setTopName(event.target.value)} onBlur={() => { if (mode !== "ai" && !topName.trim()) setTopName("Operator 2"); }} />{mode === "ai" ? <span className="pong-ai-note">{selectedOpponent.subtitle}</span> : renderTokenButtons("top")}</label>
       </section>
       <section className="pong-scoreboard"><div><span>{mode === "ai" ? selectedOpponent.name : `${topToken} ${topName || "Operator 2"}`}</span><b>{scores.top}</b></div><div className="pong-score-divider">FIRST TO {SCORE_LIMIT}</div><div><b>{scores.bottom}</b><span>{bottomName || "Operator 1"} {bottomToken}</span></div></section>
-      <section className="pong-stage-wrap"><div className="pong-stage-label"><span>PORTRAIT ARENA / {squash ? "SQUASH TRAINING" : mode === "ai" ? "AI PRACTICE" : "MULTI-TOUCH"}</span><small>{winner ? "MATCH COMPLETE" : squash ? "TOP + SIDE WALLS / LOWER PADDLE" : mode === "ai" ? `${selectedOpponent.name.toUpperCase()} / LEVEL ${difficulty}` : "NET: LOCAL"}</small></div><button type="button" className={squash ? "pong-squash-toggle is-selected" : "pong-squash-toggle"} onClick={() => setSquash((value) => !value)}>{squash ? "SQUASH ON · WALL BOUNCE" : "ENABLE SQUASH WALLS"}</button><canvas ref={canvasRef} className="pong-canvas" onPointerDown={(event) => { const rect = event.currentTarget.getBoundingClientRect(); const isTop = event.clientY - rect.top < rect.height / 2; if (configRef.current.mode === "ai" && isTop) return; pointerIds.current.set(event.pointerId, isTop ? "top" : "bottom"); event.currentTarget.setPointerCapture(event.pointerId); moveFromPointer(event); }} onPointerMove={moveFromPointer} onPointerUp={(event) => pointerIds.current.delete(event.pointerId)} onPointerCancel={(event) => pointerIds.current.delete(event.pointerId)} aria-label="PacinPong local two-player touch arena" /></section>
+      <section className="pong-operator-panel"><button type="button" className="pong-operator-toggle" onClick={() => setOperatorOpen((open) => !open)}><span>OPERATOR · {operatorMode === "squash" ? "SQUASH OPTION" : "MATCH SETTINGS"}</span><span>{operatorOpen ? "−" : "+"}</span></button>{operatorOpen && <div className="pong-operator-grid"><label>Mode<select value={operatorMode} onChange={(event) => { const next = event.target.value as OperatorMode; setOperatorMode(next); setSquash(next === "squash"); }}><option value="versus">Versus · Duel</option><option value="squash">Squash · Wall Trainer</option></select></label><label>Target zones<select value={targetCount} onChange={(event) => setTargetCount(Number(event.target.value))}><option value={3}>3 zones</option><option value={5}>5 zones</option><option value={7}>7 zones</option></select></label><label>Ball speed<select value={ballSpeed} onChange={(event) => setBallSpeed(event.target.value as BallSpeed)}><option value="slow">Slow · Learn</option><option value="med">Med · Train</option><option value="fast">Fast · Pro</option><option value="ramp">Ramp · Accel</option></select></label><label>Wall bounce<select value={wallBounce} onChange={(event) => setWallBounce(event.target.value as WallBounce)}><option value="real">Real · Angle</option><option value="sticky">Sticky · Control</option></select></label><label>Rally goal<input type="number" min={3} max={50} value={rallyGoal} onChange={(event) => setRallyGoal(Math.max(3, Math.min(50, Number(event.target.value) || 3)))} /></label><label>Paddle size<select value={paddleSize} onChange={(event) => setPaddleSize(event.target.value as PaddleSize)}><option value="large">Large</option><option value="med">Medium</option><option value="small">Small · Pro</option></select></label></div>}</section>
+      <section className="pong-stage-wrap"><div className="pong-stage-label"><span>PORTRAIT ARENA / {squash ? "SQUASH TRAINING" : mode === "ai" ? "AI PRACTICE" : "MULTI-TOUCH"}</span><small>{winner ? "MATCH COMPLETE" : squash ? "TOP + SIDE WALLS / LOWER PADDLE" : mode === "ai" ? `${selectedOpponent.name.toUpperCase()} / LEVEL ${difficulty}` : "NET: LOCAL"}</small></div><button type="button" className={squash ? "pong-squash-toggle is-selected" : "pong-squash-toggle"} onClick={() => { const next = !squash; setSquash(next); setOperatorMode(next ? "squash" : "versus"); }}>{squash ? "SQUASH ON · WALL BOUNCE" : "ENABLE SQUASH WALLS"}</button><canvas ref={canvasRef} className="pong-canvas" onPointerDown={(event) => { const rect = event.currentTarget.getBoundingClientRect(); const isTop = event.clientY - rect.top < rect.height / 2; if (configRef.current.mode === "ai" && isTop) return; pointerIds.current.set(event.pointerId, isTop ? "top" : "bottom"); event.currentTarget.setPointerCapture(event.pointerId); moveFromPointer(event); }} onPointerMove={moveFromPointer} onPointerUp={(event) => pointerIds.current.delete(event.pointerId)} onPointerCancel={(event) => pointerIds.current.delete(event.pointerId)} aria-label="PacinPong local two-player touch arena" /></section>
       <div className={winner ? "pong-status winner" : "pong-status"}><CircleDot size={16} /> {status}</div>
       <div className="pong-actions"><button type="button" onClick={resetGame}><RotateCcw size={16} /> Reset match</button><span>{mode === "ai" ? `Drag the lower shield. ${selectedOpponent.name} controls the upper line.` : "Drag top and bottom shields independently."}</span></div>
     </main>
