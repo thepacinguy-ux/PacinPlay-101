@@ -84,7 +84,7 @@ export default function PacinCards() {
   const renderTable = () => {
     if (!table) {
       const gameTitle = tab === "bigtwo" ? "Big Two" : tab[0].toUpperCase() + tab.slice(1);
-      return <section className="pacincards-lobby"><div className="pacincards-status">SYSTEM: LOCAL MATCHMAKING ACTIVE</div><h3>{gameTitle} Lobby</h3><p>Assembling synthetic opponents from the PacinGuy Universe...</p><div className="pacincards-roster">{["Operator", "PacinGhost", "Null_Router", "Echo_7"].map((name, index) => <div key={name} className={index === 0 ? "pacincards-roster-slot operator" : "pacincards-roster-slot"}><span>{name}</span><small>{index === 0 ? "OPERATOR" : "SYNTHETIC BOT"}</small></div>)}</div><button type="button" className="pacincards-commence" onClick={() => startTable(tab === "solitaire" ? "bigtwo" : tab)}>Commence Protocol</button><small>Check the floating HUD for rules.</small></section>;
+      return <section className="pacincards-lobby"><div className="pacincards-status">SYSTEM: LOCAL MATCHMAKING ACTIVE</div><h3>{gameTitle} Lobby</h3><p>Assembling synthetic opponents from the PacinGuy Universe...</p><div className="pacincards-roster">{["Operator", "PacinMind", "Null_Router", "Echo_7"].map((name, index) => <div key={name} className={index === 0 ? "pacincards-roster-slot operator" : "pacincards-roster-slot"}><span>{name}</span><small>{index === 0 ? "OPERATOR" : "SYNTHETIC BOT"}</small></div>)}</div><button type="button" className="pacincards-commence" onClick={() => startTable(tab === "solitaire" ? "bigtwo" : tab)}>Commence Protocol</button><small>Check the floating HUD for rules.</small></section>;
     }
     const operator = table.players[0];
     const bots = table.players.slice(1);

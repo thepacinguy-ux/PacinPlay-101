@@ -24,7 +24,7 @@ const operatorBundles: Bundle[] = [
   { id: "family", name: "PacinFamily", tag: "MULTI-GEN · 2–4 PLAYER GAMES · 5/5", description: "Pass and play, no internet. Family game night. Chess added here as requested.", color: "#a3e635", modules: [{ label: "PacinYard · Culture plays here", route: "/caribbean" }, { label: "PacinLeap · Jump or lose", route: "/grounds" }, { label: "PacinPoint · Drop four to win", route: "/pacepoint" }, { label: "PacinPerimeter · Sink the fleet", route: "/pacinperimeter" }, { label: "PacinChess · Final boss Alpha Unit 2350", route: "/chess" }] },
   { id: "learn", name: "PacinLearn", tag: "MATH, WORDS, LOGIC, PACINSCRIBE · 8/8", description: "Train the core. Words, numbers, assembly.", color: "#60a5fa", modules: [{ label: "PacinWords · Your word is power", route: "/words" }, { label: "PacinCrypt · 4 puzzles one brain", route: "/puzzle" }, { label: "PacinGraph · Logic only Sudoku", route: "/pacingraph" }, { label: "PacinRally · Count together", route: "/mymy" }, { label: "PacinGarden", route: "/garden" }, { label: "PacinDoodle", route: "/doodle" }, { label: "PacinDrum", route: "/drum" }, { label: "PacinSort · Junk or treasure", route: "/sort" }] },
   { id: "arcade", name: "PacinArcade", tag: "POP, RETRO, HIGH SCORE · 5/5", description: "Pop retro high-score chase. Food changes RAW → COOKED progress in Chef.", color: "#f97316", modules: [{ label: "PacinPortal · Think in portals", route: "/portal" }, { label: "PacinChef · Ticket Cook Serve RAW to BURNT", route: "/chef" }, { label: "PacinTruck · Heavy haul", route: "/truck" }, { label: "PacinGrounds · Hustle the boroughs", route: "/arbitrage" }, { label: "PacinDrop · High score", route: "/drop" }] },
-  { id: "calm", name: "PacinCalm", tag: "HUMOR, SOLITAIRE, FOCUS · 9/9", description: "No score chasing. Wellness, focus, and all-ages morale resets.", color: "#a78bfa", modules: [{ label: "PacinSolitaire · Solo focus", route: "/solitaire" }, { label: "PacinCantina · Italian table", route: "/cantina" }, { label: "PacinTrio · Big Two Hearts", route: "/trio" }, { label: "PacinFlow/Breathe · Breathe back", route: "/flow" }, { label: "PacinPatch · Calm patterns", route: "/patch" }, { label: "PacinPets · Care to bond", route: "/pets" }, { label: "PacinPulse · Tune your mood", route: "/pulse" }, { label: "PacinFIT · Local movement coach", route: "/fit" }, { label: "PacinPeace · Ghosty calm reset", route: "/peace" }] },
+  { id: "calm", name: "PacinCalm", tag: "HUMOR, SOLITAIRE, FOCUS · 9/9", description: "No score chasing. Wellness, focus, and all-ages morale resets.", color: "#a78bfa", modules: [{ label: "PacinSolitaire · Solo focus", route: "/solitaire" }, { label: "PacinCantina · Italian table", route: "/cantina" }, { label: "PacinTrio · Big Two Hearts", route: "/trio" }, { label: "PacinFlow/Breathe · Breathe back", route: "/flow" }, { label: "PacinPatch · Calm patterns", route: "/patch" }, { label: "PacinPets · Care to bond", route: "/pets" }, { label: "PacinPulse · Tune your mood", route: "/pulse" }, { label: "PacinFIT · Local movement coach", route: "/fit" }, { label: "PacinPeace · Mind calm reset", route: "/peace" }] },
   { id: "sports", name: "PacinSports", tag: "HOCKEY, PONG, RACING · 4/4", description: "Glide Strike Score. One paddle pure reflex.", color: "#fb7185", modules: [{ label: "PacinHockey · Glide Strike Score", route: "/hockey" }, { label: "PacinPong · One paddle Pure reflex", route: "/pong" }, { label: "PacinDrone · Hover Lift Deliver", route: "/drone" }, { label: "PacinCar · City driver", route: "/car" }] },
   { id: "create", name: "PacinCreate", tag: "SCRIBE, NOTES, DRAWING · UTILITY · NOT PINNABLE", description: "Private tools live in Operator Profile. Pin + double-safe local only.", color: "#94a3b8", modules: [{ label: "PacinVault", route: "/vault" }, { label: "PacinMemo", route: "/memo" }, { label: "PacinTrack", route: "/track" }, { label: "PacinLog", route: "/log" }, { label: "PacinScribe", route: "/scribe" }, { label: "PacinDoodle", route: "/doodle" }, { label: "PacinGarden", route: "/garden" }] },
 ];
@@ -44,7 +44,7 @@ const sectors: Sector[] = [
     { number: 46, name: "PacinTRUCK", route: "/truck", note: "SIM GARAGE · Generic Pacin Hauler dock run", icon: Activity, image: PACINTRUCK_LOGO },
     { number: 47, name: "PacinRC", route: "/rc", note: "SIM GARAGE · Radio-control racing with latency", icon: Gauge, image: PACINRC_LOGO },
     { number: 48, name: "PacinHopper", route: "/hopper", note: "Hop, dodge, and ride the logs", icon: Gamepad2, image: PACINHOPPER_LOGO },
-    { number: 49, name: "PacinChef", route: "/chef", note: "Exact-order ghost kitchen rush", icon: Utensils, image: PACINCHEF_LOGO },
+    { number: 49, name: "PacinChef", route: "/chef", note: "Exact-order precision kitchen rush", icon: Utensils, image: PACINCHEF_LOGO },
     { number: 50, name: "PacinWords", route: "/words", note: "Premium-tile word arcade", icon: BookOpen, image: PACINWORDS_LOGO },
     { number: 51, name: "PacinShadow", route: "/shadow", note: "Guess the grayscale silhouette", icon: ScanSearch, image: PACINSHADOW_LOGO },
   ] },
@@ -65,7 +65,7 @@ const sectors: Sector[] = [
     { number: 16, name: "PacinGleich", route: "/matching", note: "Image and emoji recall", icon: Grid3X3, image: PACINGLEICH_LOGO },
     { number: 17, name: "PacinGraph", route: "/pacingraph", note: "World Sudoku protocol", icon: Grid3X3, image: PACINGRAPH_LOGO },
     { number: 18, name: "PacinVault", route: "/vault", note: "Encrypted local vault", icon: ShieldCheck, image: PACINVAULT_LOGO },
-    { number: 36, name: "PacinDoodle", route: "/doodle", note: "Freehand ghost canvas", icon: Sparkles, image: PACINDOODLE_LOGO },
+    { number: 36, name: "PacinDoodle", route: "/doodle", note: "Freehand mind canvas", icon: Sparkles, image: PACINDOODLE_LOGO },
     { number: 40, name: "PacinDrum", route: "/drum", note: "Rich texture rhythm memory", icon: Sparkles, image: PACINDRUM_LOGO },
     { number: 43, name: "PacinScribe", route: "/scribe", note: "Sticky notes and cursive motor lab", icon: BookOpen, image: PACINSCRIBE_LOGO },
   ] },
@@ -92,7 +92,7 @@ const sectors: Sector[] = [
     { number: 52, name: "PacinGarden", route: "/garden", note: "Front-yard design and raised-bed grow loop", icon: TreePalm, image: PACINGARDEN_LOGO },
     { number: 53, name: "PacinGear", route: "/gear", note: "Local equipment ownership, location, and value vault", icon: ShieldCheck, image: PACINGEAR_LOGO },
     { number: 54, name: "PacinFIT", route: "/fit", note: "Local movement coach, routines, logs, and calendar export", icon: HeartPulse, image: PACINFIT_LOGO },
-    { number: 55, name: "PacinPeace", route: "/peace", note: "Ghosty humor, would-you-rather, tongue twisters, and local content packs", icon: HeartPulse, image: PACINPEACE_LOGO },
+    { number: 55, name: "PacinPeace", route: "/peace", note: "Mindful humor, would-you-rather, tongue twisters, and local content packs", icon: HeartPulse, image: PACINPEACE_LOGO },
   ] },
 ];
 
@@ -260,7 +260,7 @@ export default function PacinGameHub() {
 
       <section className="operator-hub-top-hero" aria-label="PacinARK top sector">
         <button id="pacinArk-hero" type="button" className="operator-ark-hero" onClick={() => launchModule(pacinArkTop)} aria-label="Open PacinARK Market Hustle">
-          <span className="operator-ark-hero-icon"><img src={PACINGAME_HUB_ART} alt="PacinGame original orange ghost" /></span>
+          <span className="operator-ark-hero-icon"><img src={PACINGAME_HUB_ART} alt="PacinGame original orange mascot" /></span>
           <span className="operator-ark-hero-copy"><b>PACINARK</b><small>Market Hustle · Driving Car · 7 Boroughs</small><em>Buy low in Scarborough → Sell high in Mississauga</em></span>
           <span className="operator-ark-hero-arrow" aria-hidden="true">›</span>
           <span className="operator-ark-live">LIVE</span>

@@ -110,8 +110,8 @@ describe("PacinFIT module", () => {
     expect(pageSource).toContain("pacinfit-header-toggle");
     expect(pageSource).toContain("Expand details");
     expect(pageSource).toContain("v8.0 · BLACK STUDIO · FIGURE CENTRED · OPERATOR LABELED · COLLAPSIBLE ACTIONS");
-    expect(pageSource).toContain("v8.5 · ALL 4 UPDATED · BLACK→ORANGE MOTION · GHOST TRAIL");
-    expect(pageSource).toContain("ghostTrail");
+    expect(pageSource).toContain("v8.5 · ALL 4 UPDATED · BLACK→ORANGE MOTION · MOTION TRAIL");
+    expect(pageSource).toContain("motionTrail");
     expect(pageSource).toContain("trailRef");
     expect(pageSource).toContain("Squats Video");
     expect(pageSource).toContain("Lunges Video");

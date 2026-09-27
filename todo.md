@@ -830,7 +830,7 @@
 - [x] Add regression coverage, run the full suite and production build, and verify the light responsive puzzle UI.
 
 ## PacinPuzzle Assembly Action Reinforcement
-- [x] Add selectable Cat, Dog, OhElle Deer, CN Tower, Union Station, Kensington, Bunny Ghost, 6ix Skyline, and GTA Board puzzle decks using managed artwork.
+- [x] Add selectable Cat, Dog, OhElle Deer, CN Tower, Union Station, Kensington, Bunny Spirit, 6ix Skyline, and GTA Board puzzle decks using managed artwork.
 - [x] Add Easy 3x3, Medium 3x6, and Hard 6x6 fragment layouts with safe swap logic, hint, reset, and next-puzzle controls.
 - [x] Add completion celebration, difficulty-sensitive local KC rewards, and accessible reduced-motion behavior.
 - [x] Add regression coverage, run the full suite and production build, and verify responsive Assembly Action visuals.

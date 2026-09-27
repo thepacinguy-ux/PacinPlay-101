@@ -49,7 +49,7 @@ export const LOADOUT_MODULES: LoadoutModule[] = [
   { id: "conquest", name: "PacinConquest", route: "/conquest", icon: "🌍", color: "#f97316", description: "World domination" },
   { id: "garden", name: "PacinGarden", route: "/garden", icon: "🌱", color: "#66bb6a", description: "Yard + veg sim" },
   { id: "words", name: "PacinWords", route: "/words", icon: "📝", color: "#40c4ff", description: "Scrabble arena" },
-  { id: "shadow", name: "PacinShadow", route: "/shadow", icon: "👻", color: "#ce93d8", description: "Ghost guessing" },
+  { id: "shadow", name: "PacinShadow", route: "/shadow", icon: "👻", color: "#ce93d8", description: "Silhouette guessing" },
   { id: "pets", name: "PacinPets", route: "/pets", icon: "🐾", color: "#ffc93c", description: "Pet care" },
   { id: "chef", name: "PacinChef", route: "/chef", icon: "🍳", color: "#ff7043", description: "Cooking rush" },
   { id: "pulse", name: "PacinPulse", route: "/pulse", icon: "◌", color: "#2dd4cf", description: "Wellness pause" },

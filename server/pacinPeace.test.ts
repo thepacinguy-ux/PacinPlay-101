@@ -8,7 +8,7 @@ const appSource = readFileSync(new URL("client/src/App.tsx", root), "utf8");
 const hubSource = readFileSync(new URL("client/src/pages/PacinGameHub.tsx", root), "utf8");
 const constSource = readFileSync(new URL("client/src/const.ts", root), "utf8");
 
-describe("PacinPeace Ghosty module", () => {
+describe("PacinPeace Mind module", () => {
   it("ships the all-ages starter deck and wellness configuration", () => {
     expect(PACINPEACE_STARTER_COUNT).toBe(60);
     expect(PACINPEACE_CONFIG.name).toBe("PacinPeace");
@@ -19,7 +19,7 @@ describe("PacinPeace Ghosty module", () => {
     expect(hubSource).toContain('name: "PacinPeace"');
     expect(hubSource).toContain('route: "/peace"');
     expect(constSource).toContain('PACINPEACE_LOGO = "/manus-storage/99651_7832d2bb.jpg"');
-    expect(pageSource).toContain("PacinPeace × Ghosty");
+    expect(pageSource).toContain("PacinPeace × Mind");
     expect(pageSource).toContain("TAP FOR PEACE");
     expect(pageSource).toContain("Would You Rather");
     expect(pageSource).toContain("Tongue Twisters");

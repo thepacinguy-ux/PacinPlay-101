@@ -124,7 +124,7 @@ export const ASSEMBLY_PUZZLES: AssemblyPuzzle[] = [
   { id: 4, name: "CN Tower", src: "/manus-storage/93420_5b722e03.jpg", grade: "MED", difficulty: "medium" },
   { id: 5, name: "Union Station", src: "/manus-storage/93421_40794e8d.jpg", grade: "MED", difficulty: "medium" },
   { id: 6, name: "Kensington Market", src: "/manus-storage/93422_0c0c94d3.jpg", grade: "MED", difficulty: "medium" },
-  { id: 7, name: "Bunny Ghost", src: "/manus-storage/93423_2ed99913.jpg", grade: "HARD", difficulty: "hard" },
+  { id: 7, name: "Bunny Spirit", src: "/manus-storage/93423_2ed99913.jpg", grade: "HARD", difficulty: "hard" },
   { id: 8, name: "6ix Skyline", src: "/manus-storage/93424_9b67fdad.jpg", grade: "HARD", difficulty: "hard" },
   { id: 9, name: "GTA Board", src: "/manus-storage/93425_0a4a2286.jpg", grade: "HARD", difficulty: "hard" },
 ];

@@ -10,7 +10,7 @@ type Cell = Tile | null;
 type Opponent = { id: string; name: string; emoji: string; rating: number; style: string; desc: string; maxWord: number; chance: number };
 
 const OPPONENTS: Opponent[] = [
-  { id: "ghosty", name: "Ghosty", emoji: "👻", rating: 800, style: "#7DD8FF", desc: "Learner · 2–3 letter words", maxWord: 3, chance: 0.4 },
+  { id: "mind", name: "Mind", emoji: "🧠", rating: 800, style: "#7DD8FF", desc: "Learner · 2–3 letter words", maxWord: 3, chance: 0.4 },
   { id: "pacin", name: "Pacin", emoji: "🟡", rating: 1000, style: "#FFD54F", desc: "Starter · short words", maxWord: 4, chance: 0.6 },
   { id: "blinky", name: "Blinky", emoji: "🔴", rating: 1200, style: "#FF6B6B", desc: "Chaser · steady scoring", maxWord: 5, chance: 0.7 },
   { id: "inky", name: "Inky", emoji: "🔵", rating: 1500, style: "#4FC3F7", desc: "Tricky · flexible hooks", maxWord: 6, chance: 0.8 },

@@ -8,7 +8,7 @@ describe("PacinPortal PWA and Offline Configuration", () => {
     expect(fs.existsSync(manifestPath)).toBe(true);
     const content = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
     expect(content).toMatchObject({
-      name: "PacinPortal - GHOST EDITION",
+      name: "PacinPortal - SPIRIT EDITION",
       short_name: "PacinPortal",
       start_url: "/",
       display: "standalone",

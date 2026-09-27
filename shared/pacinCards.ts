@@ -42,7 +42,7 @@ export type PacinTableState = { gameType: "bigtwo" | "presidents" | "hearts"; pl
 
 export function dealPacinTable(gameType: PacinTableState["gameType"], random = Math.random): PacinTableState {
   const deck = buildPacinDeck(random);
-  const names = ["Operator", "PacinGhost", "Null_Router", "Echo_7"];
+  const names = ["Operator", "PacinMind", "Null_Router", "Echo_7"];
   const players = names.map((name, playerIndex) => ({ id: `player-${playerIndex}`, name, isOperator: playerIndex === 0, cards: deck.slice(playerIndex * 13, playerIndex * 13 + 13).map((card) => ({ ...card, faceUp: playerIndex === 0 })), passed: false, finished: false }));
   return { gameType, players, turnIndex: 0, leadCard: null, log: [`[SYSTEM] ${gameType.toUpperCase()} table initialized.`, "[SYSTEM] Four-player synthetic matchmaking complete."], status: "active", winner: null };
 }

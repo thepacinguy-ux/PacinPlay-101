@@ -25,13 +25,13 @@ describe("PacinHockey engine", () => {
     state.score.player = 6; state.puck.x = state.width / 2; state.puck.y = state.puck.radius - 1; state.puck.vy = -5;
     const result = stepHockey(state); expect(result.goal).toBe("player"); expect(state.score.player).toBe(7); expect(state.winner).toBe("player"); expect(state.running).toBe(false);
   });
-  it("uses the supplied Orange Ghost badge and mascot branding", () => {
+  it("uses the supplied orange mascot badge and mascot branding", () => {
     const constants = readFileSync(new URL("../client/src/const.ts", import.meta.url), "utf8");
     const page = readFileSync(new URL("../client/src/pages/PacinHockey.tsx", import.meta.url), "utf8");
     expect(constants).toContain("pacin-hockey-badge_a913e387.jpg");
     expect(constants).toContain("pacin-hockey-mascot_abc973dd.jpg");
     expect(page).toContain("PACINHOCKEY_MASCOT");
-    expect(page).toContain("Orange Ghost PacinHockey mascot");
+    expect(page).toContain("Orange PacinHockey mascot");
   });
   it("detects a low-speed puck or AI corner pin and ignores healthy play", () => {
     const state = createHockeyState();

@@ -129,7 +129,7 @@ describe("PacinGame Operator Hub canonical catalogue", () => {
     expect(hubSource).not.toContain('className="operator-productions-marquee"');
     expect(hubSource).toContain('className="operator-ark-hero"');
     expect(hubSource).toContain('src={PACINGAME_HUB_ART}');
-    expect(hubSource).toContain('alt="PacinGame original orange ghost"');
+    expect(hubSource).toContain('alt="PacinGame original orange mascot"');
     expect(hubSource).toContain('id="pacinArk-hero"');
     expect(hubSource).toContain('route: "/ark"');
   });

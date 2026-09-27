@@ -391,7 +391,7 @@ export default function ComponentsShowcase() {
                   <Button variant="secondary">Secondary</Button>
                   <Button variant="destructive">Destructive</Button>
                   <Button variant="outline">Outline</Button>
-                  <Button variant="ghost">Ghost</Button>
+                  <Button variant="subtle">Subtle</Button>
                   <Button variant="link">Link</Button>
                   <Button size="sm">Small</Button>
                   <Button size="lg">Large</Button>
@@ -990,7 +990,7 @@ export default function ComponentsShowcase() {
               <Card>
                 <CardHeader>
                   <CollapsibleTrigger asChild>
-                    <Button variant="ghost" className="w-full justify-between">
+                    <Button variant="subtle" className="w-full justify-between">
                       <CardTitle>@peduarte starred 3 repositories</CardTitle>
                     </Button>
                   </CollapsibleTrigger>
