@@ -3,16 +3,18 @@ import { useLocation } from "wouter";
 import { useHaptics } from "@/contexts/HapticsContext";
 import {
   PACINARK_LOGO, PACINKIDS_LOGO, PACINVANGUARD_LOGO, PACINPRIME_LOGO,
+  PACINCHEF_LOGO, PACINPETS_LOGO, PACINDRUM_LOGO, PACINSCRIBE_LOGO, PACINGLEICH_LOGO,
   PACINPOP_LOGO, PACINSORT_LOGO, PACIN3_LOGO, PACINDOODLE_LOGO,
-  PACINBOUNCE_LOGO, PACINDRUM_LOGO, PACINDROP_LOGO, PACINHOCKEY_LOGO,
+  PACINBOUNCE_LOGO, PACINDROP_LOGO, PACINHOCKEY_LOGO,
   PACINPONG_LOGO, PACINCAR_LOGO, PACINPATH_LOGO, PACICHESS_LOGO,
-  PACINCANTINA_LOGO, PACINGRAPH_LOGO, PACINSCRIBE_LOGO, PACINPULSE_LOGO,
+  PACINCANTINA_LOGO, PACINGRAPH_LOGO, PACINPULSE_LOGO,
   PACINBREATHE_LOGO, PACINFLOW_LOGO, PACINLOG_LOGO, PACINMEMO_LOGO,
   PACINSOLITAIRE_LOGO, PACINSPADES_LOGO, PACINPERIMETER_LOGO,
 } from "@/const";
+import { PACIN_MODULE_COUNT } from "@shared/pacinToolsRegistry";
 
 export const PACIN_ARK = {
-  master: { id: "pacinark", name: "PacinARK", subtitle: "MASTER VAULT", total: 40, tagline: "40 micro modules · Labs + Modules", codename: "Ryan Kelly Amaya", colors: { bg: "#0F1F35", border: "#FF8A2C" } },
+  master: { id: "pacinark", name: "PacinARK", subtitle: "MASTER VAULT", total: 40, tagline: "40 micro modules · Labs + Modules", codename: "Operator Core", colors: { bg: "#0F1F35", border: "#FF8A2C" } },
   sectors: {
     kids: { id: "pacinkids", name: "PacinKids", subtitle: "PLAY BUNDLE", naming: "8 micro labs", age: "5-10", icon: PACINKIDS_LOGO, modules: [{ id: "Pop", protocol: "POP PROTOCOL", type: "lab" }, { id: "Color", protocol: "COLOR PROTOCOL", type: "lab" }, { id: "Shape", protocol: "SHAPE PROTOCOL", type: "lab" }, { id: "Sort", protocol: "SORT PROTOCOL", type: "lab" }, { id: "Catch", protocol: "CATCH PROTOCOL", type: "lab" }, { id: "Tap", protocol: "TAP PROTOCOL", type: "lab" }, { id: "Bloom", protocol: "GROW PROTOCOL", type: "lab" }, { id: "Letter", protocol: "LETTER PROTOCOL", type: "lab" }] },
     vanguard: { id: "pacinVanguard", name: "PacinVanguard", subtitle: "RHYTHM BUNDLE", naming: "7 micro modules", age: "11-17", hero: true, icon: PACINVANGUARD_LOGO, modules: [{ id: "Drum", protocol: "RHYTHM PROTOCOL", type: "module", texture: "rich leather" }, { id: "Swipe", protocol: "SWIPE PROTOCOL", type: "module" }, { id: "Spin", protocol: "SPIN PROTOCOL", type: "module" }, { id: "Drop", protocol: "DROP PROTOCOL", type: "module" }, { id: "Bounce", protocol: "ANGLE PROTOCOL", type: "module" }, { id: "Hear", protocol: "LISTEN PROTOCOL", type: "module" }, { id: "Pattern", protocol: "PATTERN PROTOCOL", type: "module" }] },
@@ -28,9 +30,9 @@ type Package = { id: PackageId; label: string; ages: string; color: string; desc
 type Module = { id: string; name: string; icon: string; color: string; package: PackageId; ages: string; route?: string };
 
 export const PACIN_ARK_PACKAGES: Package[] = [
-  { id: "PacinKids", label: "PacinKids", ages: "5-10", color: "#7ED957", desc: "Amaya · big buttons, simple", isBase: true },
-  { id: "PacinVanguard", label: "PacinVanguard", ages: "11-17", color: "#88CCFF", desc: "Ryan · arcade, speed, sports", isBase: true },
-  { id: "PacinPrime", label: "PacinPrime", ages: "18+", color: "#FFEB3B", desc: "Kelly · strategy, cards, focus", isBase: true },
+  { id: "PacinKids", label: "PacinKids", ages: "5-10", color: "#7ED957", desc: "Big buttons, simple", isBase: true },
+  { id: "PacinVanguard", label: "PacinVanguard", ages: "11-17", color: "#88CCFF", desc: "Arcade, speed, sports", isBase: true },
+  { id: "PacinPrime", label: "PacinPrime", ages: "18+", color: "#FFEB3B", desc: "Strategy, cards, focus", isBase: true },
   { id: "PacinFamily", label: "PacinFamily", ages: "All", color: "#FF8A9D", desc: "Multi-gen · 2-4 player games" },
   { id: "PacinLearn", label: "PacinLearn", ages: "5-18+", color: "#C9A6FF", desc: "Math, words, logic, PacinScribe" },
   { id: "PacinArcade", label: "PacinArcade", ages: "8-18+", color: "#FF6B6B", desc: "Pop, retro, high score" },
@@ -41,10 +43,11 @@ export const PACIN_ARK_PACKAGES: Package[] = [
 ];
 
 export const PACIN_ARK_MODULES: Module[] = [
-  { id: "pop", name: "PacinPop", icon: PACINPOP_LOGO, color: "#7ED957", package: "PacinKids", ages: "5-10", route: "/pop" },
-  { id: "sort", name: "PacinSort", icon: PACINSORT_LOGO, color: "#7ED957", package: "PacinKids", ages: "5-10", route: "/sort" },
-  { id: "pacin3", name: "Pacin3", icon: PACIN3_LOGO, color: "#7ED957", package: "PacinKids", ages: "5-10", route: "/pacin3" },
-  { id: "doodle", name: "PacinDoodle", icon: PACINDOODLE_LOGO, color: "#FFB86C", package: "PacinKids", ages: "5-10", route: "/doodle" },
+  { id: "chef", name: "PacinChef", icon: PACINCHEF_LOGO, color: "#7ED957", package: "PacinKids", ages: "5-10", route: "/chef" },
+  { id: "pets", name: "PacinPets", icon: PACINPETS_LOGO, color: "#7ED957", package: "PacinKids", ages: "5-10", route: "/pets" },
+  { id: "drum", name: "PacinDrum", icon: PACINDRUM_LOGO, color: "#7ED957", package: "PacinKids", ages: "5-10", route: "/drum" },
+  { id: "scribe", name: "PacinScribe", icon: PACINSCRIBE_LOGO, color: "#7ED957", package: "PacinKids", ages: "5-10", route: "/scribe" },
+  { id: "gleich", name: "PacinGleich", icon: PACINGLEICH_LOGO, color: "#7ED957", package: "PacinKids", ages: "5-10", route: "/matching" },
   { id: "bounce", name: "PacinBounce", icon: PACINBOUNCE_LOGO, color: "#88CCFF", package: "PacinVanguard", ages: "11-17", route: "/bounce" },
   { id: "drum", name: "PacinDrum", icon: PACINDRUM_LOGO, color: "#88CCFF", package: "PacinVanguard", ages: "11-17", route: "/drum" },
   { id: "drop", name: "PacinDrop", icon: PACINDROP_LOGO, color: "#88CCFF", package: "PacinVanguard", ages: "11-17", route: "/drop" },
@@ -83,6 +86,6 @@ export default function PacinARK() {
   const visiblePackages = useMemo(() => PACIN_ARK_PACKAGES.map((pkg) => ({ pkg, modules: packageModuleIds(pkg.id).map((id) => PACIN_ARK_MODULES.find((module) => module.id === id)).filter((module): module is Module => Boolean(module)) })), []);
 
   return <main className="min-h-screen w-full bg-[#FFF8DC] p-3 font-sans text-black"><div className="mx-auto flex w-full max-w-5xl flex-col gap-3 pb-24"><header className="flex h-[52px] items-center justify-between rounded-[14px] border-[3px] border-black bg-black px-4 shadow-[4px_4px_0_black]"><span className="text-[13px] font-black tracking-widest text-white">🦖 PACINARK OS</span><button type="button" onClick={() => { setOpMode((value) => !value); vibrate("tap"); }} className={`rounded-full border-2 border-white px-3 py-1 text-[10px] font-black ${opMode ? "bg-[#FFEB3B] text-black" : "bg-white/20 text-white"}`}>{opMode ? "OPERATOR ✓" : "OPERATOR"}</button></header>
-    <button type="button" onClick={() => navigate("/ark")} className="pacinark-package-router box-border flex min-h-[168px] w-full max-w-full items-center overflow-hidden rounded-[24px] border-[4px] border-black bg-[#FFEB3B] p-4 text-left shadow-[8px_8px_0_black] transition-all active:translate-x-[2px] active:translate-y-[2px] active:shadow-[4px_4px_0_black]"><img src={PACINARK_LOGO} alt="PacinARK master vault" className="h-[86px] w-[86px] min-w-[86px] rounded-[16px] border-[3px] border-black object-contain shadow-[4px_4px_0_black] sm:h-[110px] sm:w-[110px] sm:min-w-[110px] sm:rounded-[20px]" /><div className="ml-3 min-w-0 flex-1 sm:ml-4"><div className="text-[clamp(26px,8vw,38px)] font-black leading-[32px]">PacinARK</div><div className="text-[10px] font-bold uppercase tracking-widest opacity-60">MASTER VAULT · PACKAGE ROUTER</div><div className="mt-2 inline-block max-w-full rounded-full bg-black px-3 py-1 text-[9px] font-black text-white">{PACIN_ARK_MODULES.length} MODULES · 100% OFFLINE</div></div><div className="ml-2 shrink-0 text-[24px] sm:text-[28px]" aria-hidden="true">▶</div></button>
+    <button type="button" onClick={() => navigate("/ark")} className="pacinark-package-router box-border flex min-h-[168px] w-full max-w-full items-center overflow-hidden rounded-[24px] border-[4px] border-black bg-[#FFEB3B] p-4 text-left shadow-[8px_8px_0_black] transition-all active:translate-x-[2px] active:translate-y-[2px] active:shadow-[4px_4px_0_black]"><img src={PACINARK_LOGO} alt="PacinARK master vault" className="h-[86px] w-[86px] min-w-[86px] rounded-[16px] border-[3px] border-black object-contain shadow-[4px_4px_0_black] sm:h-[110px] sm:w-[110px] sm:min-w-[110px] sm:rounded-[20px]" /><div className="ml-3 min-w-0 flex-1 sm:ml-4"><div className="text-[clamp(26px,8vw,38px)] font-black leading-[32px]">PacinARK</div><div className="text-[10px] font-bold uppercase tracking-widest opacity-60">MASTER VAULT · PACKAGE ROUTER</div><div className="mt-2 inline-block max-w-full rounded-full bg-black px-3 py-1 text-[9px] font-black text-white">{PACIN_MODULE_COUNT} MODULES · 100% OFFLINE</div></div><div className="ml-2 shrink-0 text-[24px] sm:text-[28px]" aria-hidden="true">▶</div></button>
     <div className="flex flex-col gap-2">{visiblePackages.map(({ pkg, modules }) => { const isOpen = open === pkg.id; const countOn = modules.filter((module) => enabled.includes(module.id)).length; return <section key={pkg.id} className={`overflow-hidden rounded-[16px] border-[3px] border-black bg-white shadow-[4px_4px_0_black] ${pkg.isBase ? "ring-2 ring-black" : ""}`}><button type="button" onClick={() => { setOpen(isOpen ? null : pkg.id); vibrate("tap"); }} className="flex h-[58px] w-full items-center justify-between px-3" style={{ background: pkg.color }} aria-expanded={isOpen}><div className="flex items-center gap-2 text-left"><div className="flex h-8 w-8 items-center justify-center rounded-full bg-black text-[9px] font-black text-white">{pkg.ages}</div><div><div className="flex items-center gap-1 text-[13px] font-black leading-[12px]">{pkg.label}{pkg.isBase && <span className="ml-1 rounded bg-black px-1 text-[7px] text-white">BASE</span>}</div><div className="text-[8px] font-bold uppercase tracking-widest opacity-60">{pkg.desc} · {countOn}/{modules.length}</div></div></div><div className={`flex h-7 w-7 items-center justify-center rounded-full border-2 border-black bg-white text-[12px] font-black transition-transform ${isOpen ? "rotate-180" : ""}`}>▼</div></button>{isOpen && <div className="grid grid-cols-1 gap-2 bg-[#FFF8DC] p-2 sm:grid-cols-2">{modules.length ? modules.map((module) => { const on = enabled.includes(module.id); return <div key={module.id} className={`flex items-center justify-between rounded-[12px] border-2 border-black p-2 shadow-[2px_2px_0_black] ${on ? "bg-white" : "bg-black/10 opacity-50"}`}><button type="button" onClick={() => launch(module)} disabled={!on} className="flex min-w-0 flex-1 items-center gap-2 text-left"><img src={module.icon} alt="" className="h-10 w-10 shrink-0 rounded-[8px] border-2 border-black object-cover" /><span className="truncate text-[11px] font-black leading-[10px]">{module.name}</span></button>{opMode && <button type="button" onClick={() => toggle(module.id)} className={`h-7 w-7 shrink-0 rounded-full border-2 border-black text-[11px] font-black ${on ? "bg-[#7ED957]" : "bg-[#FF8A9D]"}`} aria-label={`${on ? "Disable" : "Enable"} ${module.name}`}>{on ? "✓" : "✕"}</button>}</div>; }) : <div className="col-span-2 py-3 text-center text-[10px] font-bold opacity-40">No modules assigned yet</div>}</div>}</section>; })}</div></div>{opMode && <div className="fixed bottom-0 left-0 right-0 z-40 flex items-center justify-between bg-black p-3"><span className="text-[9px] font-bold uppercase tracking-widest text-white">{activeCount} active modules</span><button type="button" onClick={() => setEnabled(PACIN_ARK_MODULES.map((module) => module.id))} className="rounded-full bg-white px-3 py-1 text-[10px] font-black text-black">ALL ON</button></div>}</main>;
 }

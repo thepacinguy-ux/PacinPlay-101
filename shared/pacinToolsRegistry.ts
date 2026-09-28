@@ -1,5 +1,5 @@
-// PACINTOOLS ONE BOX - v3.1 - 55 MODULES - PACINARK REMOVED FROM PACINKIDS - NAMES STRIPPED
-export const PACIN_ONE_BOX_VERSION = "3.1.0";
+// PACINTOOLS ONE BOX v3.2 - 55 MODULES - PACINARK REMOVED FROM PACINKIDS - NAMES STRIPPED
+export const PACIN_ONE_BOX_VERSION = "3.2.0";
 export const PACIN_MODULE_COUNT = 55;
 
 export type Bundle = "PacinKids" | "PacinVanguard" | "PacinPrime" | "PacinFamily" | "PacinLearn" | "PacinArcade" | "PacinCalm" | "PacinSports" | "PacinCreate" | "PacinParty" | "PacinTools" | "System";

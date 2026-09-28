@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { PACIN_BUNDLES, PACIN_MODULE_COUNT, PACIN_MODULES, PACIN_ONE_BOX_VERSION } from "../shared/pacinToolsRegistry";
 
-describe("PacinTools one-box v3.1 registry", () => {
+describe("PacinTools one-box v3.2 registry", () => {
   it("preserves the supplied version, offline module records, and bundle metadata", () => {
-    expect(PACIN_ONE_BOX_VERSION).toBe("3.1.0");
+    expect(PACIN_ONE_BOX_VERSION).toBe("3.2.0");
     expect(PACIN_MODULE_COUNT).toBe(55);
     expect(PACIN_MODULES).toHaveLength(57);
     expect(PACIN_MODULES.every((module) => module.offline)).toBe(true);

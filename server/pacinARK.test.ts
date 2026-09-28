@@ -29,5 +29,9 @@ describe("PacinARK master vault", () => {
     expect(PACIN_ARK.sectors.prime.modules).toHaveLength(7);
     expect(PACIN_ARK_MODULES.filter((module) => module.package === "PacinKids").map((module) => module.name)).not.toContain("PacinARK");
     expect(PACIN_ARK_MODULES.find((module) => module.name === "PacinARK")?.package).toBeUndefined();
+    const pacinKidsSource = readFileSync(new URL("../client/src/pages/PacinARK.tsx", import.meta.url), "utf8").match(/export const PACIN_ARK_MODULES[\s\S]*?const bundleMembers/)?.[0] ?? "";
+    expect(pacinKidsSource).not.toContain('{ id: "pacinark"');
+    expect(pacinKidsSource).not.toContain('name: "PacinARK", icon: PACINARK_LOGO, color: "#FFEB3B", package: "PacinKids"');
+    expect(readFileSync(new URL("../client/src/pages/PacinARK.tsx", import.meta.url), "utf8")).toContain("PACIN_MODULE_COUNT} MODULES");
   });
 });
