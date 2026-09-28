@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getSector, PACIN_ARK } from "../client/src/pages/PacinARK";
+import { getSector, PACIN_ARK, PACIN_ARK_MODULES } from "../client/src/pages/PacinARK";
 import { readFileSync } from "node:fs";
 
 const appSource = readFileSync(new URL("../client/src/App.tsx", import.meta.url), "utf8");
@@ -27,5 +27,7 @@ describe("PacinARK master vault", () => {
     expect(PACIN_ARK.sectors.kids.modules).toHaveLength(8);
     expect(PACIN_ARK.sectors.vanguard.modules).toHaveLength(7);
     expect(PACIN_ARK.sectors.prime.modules).toHaveLength(7);
+    expect(PACIN_ARK_MODULES.filter((module) => module.package === "PacinKids").map((module) => module.name)).not.toContain("PacinARK");
+    expect(PACIN_ARK_MODULES.find((module) => module.name === "PacinARK")?.package).toBeUndefined();
   });
 });
