@@ -95,13 +95,13 @@ export default function PacinPoker() {
     <main className="presidents-shell poker-shell">
       <header className="presidents-topbar poker-topbar">
         <Link href="/" className="presidents-back"><ArrowLeft size={15} /> PacinGame</Link>
-        <div className="presidents-brand"><img src={PACINPOKER_LOGO} alt="PacinPoker logo" /><span>PACIN<span>POKER</span></span></div>
+        <div className="presidents-brand"><img src={PACINPOKER_LOGO} alt="PacinGuy Productions- PcinGame Universe" /><span>PACIN<span>POKER</span></span></div>
         <div className="presidents-status"><span className="status-dot" /> PLAY MONEY ONLY</div>
       </header>
 
       {!deployed ? (
         <section className="poker-setup">
-          <div className="poker-setup-art"><img src={PACINPOKER_LOGO} alt="PacinPoker play-money table" /></div>
+          <div className="poker-setup-art"><img src={PACINPOKER_LOGO} alt="PacinGuy Productions- PcinGame Universe" /></div>
           <div className="presidents-kicker"><Coins size={14} /> KINETIC CAPITAL TRAINING</div>
           <h1>Read the grid.<br /><strong>Protect the stack.</strong></h1>
           <p>Practice five poker formats with local AI Saboteurs. This is a play-money discipline lab: no deposits, wagering, cash value, or prizes.</p>

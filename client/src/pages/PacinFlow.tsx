@@ -87,7 +87,7 @@ export default function PacinFlow() {
       <button type="button" className="mb-4 inline-flex items-center gap-2 rounded-full border border-orange-400/50 px-4 py-2 text-sm text-orange-200" onClick={() => navigate("/")}><ArrowLeft size={15} /> Hub</button>
       <section className="rounded-[24px] border-2 border-orange-400 bg-slate-950 p-5 shadow-[0_20px_80px_rgba(245,158,11,0.12)] sm:p-6">
         <header className="mb-5 flex items-center gap-3">
-          <img src={PACINFLOW_LOGO} alt="PacinFlow" className="h-14 w-14 rounded-2xl object-cover" />
+          <img src={PACINFLOW_LOGO} alt="PacinGuy Productions- PcinGame Universe" className="h-14 w-14 rounded-2xl object-cover" />
           <div><h1 className="text-xl font-black text-orange-400">PacinFlow</h1><p className="text-xs tracking-widest text-slate-400">WELLNESS · FLOW STATE · MODULE</p></div>
           <span className="ml-auto rounded-full bg-orange-400 px-2 py-1 text-[10px] font-bold text-slate-950">{userTier.toUpperCase()}</span>
         </header>

@@ -129,7 +129,7 @@ export default function PacinSpades() {
       <div className="mx-auto flex min-h-[calc(100vh-2rem)] w-full max-w-5xl flex-col overflow-hidden rounded-3xl border-2 border-amber-500 bg-slate-900 shadow-2xl">
         <header className="flex flex-wrap items-center gap-3 border-b border-amber-500/30 bg-slate-950/80 p-4">
           <Link href="/" className="rounded-full border border-amber-500/50 px-3 py-2 text-xs font-bold text-amber-200"><ArrowLeft size={14} className="mr-1 inline" /> Hub</Link>
-          <img src={PACINSPADES_LOGO} alt="PacinSpades" className="h-12 w-12 rounded-xl object-cover" />
+          <img src={PACINSPADES_LOGO} alt="PacinGuy Productions- PcinGame Universe" className="h-12 w-12 rounded-xl object-cover" />
           <div><h1 className="text-xl font-black text-amber-400">PacinSpades</h1><p className="text-[10px] uppercase tracking-[0.2em] text-slate-400">Wellness · Strategic Rhythm</p></div>
           <div className="ml-auto flex items-center gap-2"><button type="button" className="rounded-lg border border-slate-700 px-3 py-2 text-xs" onClick={() => { const next = !soundOn; setSoundOn(next); localStorage.setItem("pacingame:sound", String(next)); if (next) cue("success"); }} aria-label={soundOn ? "Mute sound" : "Enable sound"}>{soundOn ? <Volume2 size={15} /> : <VolumeX size={15} />}</button><button type="button" className="rounded-lg border border-amber-500/50 px-3 py-2 text-xs font-bold text-amber-200" onClick={() => { setPlayers(createPlayers()); setRoundNumber(1); setLeadPlayerIdx(0); setPhase("deal"); cue("click"); }}><RotateCcw size={14} className="mr-1 inline" /> Reset</button></div>
         </header>

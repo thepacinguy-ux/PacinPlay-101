@@ -20,7 +20,7 @@ describe("PacinARK master vault", () => {
     expect(appSource).toContain('path={"/ark"}');
     expect(hubSource).toContain('name: "PacinARK"');
     expect(hubSource).toContain('src={PACINGAME_HUB_ART}');
-    expect(hubSource).toContain('alt="PacinGame original orange mascot"');
+    expect(hubSource).toContain('alt="PacinGuy Productions- PcinGame Universe"');
     expect(constSource).toContain('PACINARK_LOGO = "/manus-storage/PacinARK-pixel_eacdc98c.jpg"');
     expect(readFileSync(new URL("../client/src/index.css", import.meta.url), "utf8")).toContain(".operator-ark-hero-icon img");
     expect(readFileSync(new URL("../client/src/pages/PacinARK.tsx", import.meta.url), "utf8")).toContain("pacinark-package-router");

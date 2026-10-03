@@ -31,7 +31,7 @@ describe("PacinHockey engine", () => {
     expect(constants).toContain("pacin-hockey-badge_a913e387.jpg");
     expect(constants).toContain("pacin-hockey-mascot_abc973dd.jpg");
     expect(page).toContain("PACINHOCKEY_MASCOT");
-    expect(page).toContain("Orange PacinHockey mascot");
+    expect(page).toContain("PacinGuy Productions- PcinGame Universe");
   });
   it("detects a low-speed puck or AI corner pin and ignores healthy play", () => {
     const state = createHockeyState();

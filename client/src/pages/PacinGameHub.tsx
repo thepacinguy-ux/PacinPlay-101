@@ -59,7 +59,7 @@ const sectors: Sector[] = [
     { number: 13, name: "PacinPoly", route: "/toronto", note: "GTA Edition · 40-node property trading", icon: MapPin, image: PACINGPOLY_LOGO },
     { number: 44, name: "PacinAUCTION", route: "/auction", note: "Master vault lot flipping", icon: Coins, image: PACINAUCTION_LOGO },
   ] },
-  { id: "brain", title: "Brain & Puzzle", icon: Brain, accent: "#ec4899", description: "Logic core · Recall, assembly, matching, word boards, color cascades, crossword search, jigsaw, flashcards, memory, number logic, shadow rotation, free paint, and rhythm echo.", modules: [
+  { id: "brain", title: "Mind & Puzzle", icon: Brain, accent: "#ec4899", description: "Logic core · Recall, assembly, matching, word boards, color cascades, crossword search, jigsaw, flashcards, memory, number logic, shadow rotation, free paint, and rhythm echo.", modules: [
     { number: 14, name: "Pacin3", route: "/pacin3", note: "8×8 match-3 puzzle", icon: Puzzle, image: PACIN3_LOGO },
     { number: 15, name: "PacinCrypt", route: "/puzzle", note: "Three-mode cognitive puzzle matrix", icon: Puzzle, image: PACINPUZZLE_LOGO },
     { number: 16, name: "PacinGleich", route: "/matching", note: "Image and emoji recall", icon: Grid3X3, image: PACINGLEICH_LOGO },
@@ -233,7 +233,7 @@ export default function PacinGameHub() {
     <main className="operator-hub-shell">
       <header className="operator-hub-header">
         <Link className="operator-brand" href="/" aria-label="Return to PacinGame Operator Hub">
-          <img src={PACINGAME_HUB_ART} alt="PacinGame operator mascot" />
+          <img src={PACINGAME_HUB_ART} alt="PacinGuy Productions- PcinGame Universe" />
           <span><strong>PacinGuy</strong><b>UNIVERSE</b></span>
         </Link>
         <div className="operator-header-actions">
@@ -260,7 +260,7 @@ export default function PacinGameHub() {
 
       <section className="operator-hub-top-hero" aria-label="PacinARK top sector">
         <button id="pacinArk-hero" type="button" className="operator-ark-hero" onClick={() => launchModule(pacinArkTop)} aria-label="Open PacinARK Market Hustle">
-          <span className="operator-ark-hero-icon"><img src={PACINGAME_HUB_ART} alt="PacinGame original orange mascot" /></span>
+          <span className="operator-ark-hero-icon"><img src={PACINGAME_HUB_ART} alt="PacinGuy Productions- PcinGame Universe" /></span>
           <span className="operator-ark-hero-copy"><b>PACINARK</b><small>Market Hustle · Driving Car · 7 Boroughs</small><em>Buy low in Scarborough → Sell high in Mississauga</em></span>
           <span className="operator-ark-hero-arrow" aria-hidden="true">›</span>
           <span className="operator-ark-live">LIVE</span>
@@ -276,7 +276,7 @@ export default function PacinGameHub() {
       </section>
       {showFavsOnly && <div className="operator-favorites-mode" role="status">⭐ FAVORITES FILTER ACTIVE · {favoriteModules.length} saved shortcuts shown below</div>}
       {recentModules.length > 0 && <section className="operator-activity-strip" aria-label="Recent operator activity"><div><b>RECENT OPERATOR ACTIVITY</b><small>Local usage history · never uploaded</small></div>{recentModules.map((module) => <button key={module.route} type="button" onClick={() => launchModule(module)}><b>{module.name}</b><small>{activity[module.route]} launch{activity[module.route] === 1 ? "" : "es"}</small></button>)}</section>}
-      <section className="operator-core operator-core-hero" aria-label={`Operator core with ${allModules.length} active modules`}><div className="operator-core-orbit"><div className="operator-core-avatar"><img src={PACINGAME_HUB_ART} alt="PacinGame operator core" /></div></div><strong>SYSTEM ACTIVE</strong><span>OPERATOR CORE · {allModules.length} MODULES ONLINE</span><small>Select a sector to explore</small></section>
+      <section className="operator-core operator-core-hero" aria-label={`Operator core with ${allModules.length} active modules`}><div className="operator-core-orbit"><div className="operator-core-avatar"><img src={PACINGAME_HUB_ART} alt="PacinGuy Productions- PcinGame Universe" /></div></div><strong>SYSTEM ACTIVE</strong><span>OPERATOR CORE · {allModules.length} MODULES ONLINE</span><small>Select a sector to explore</small></section>
 
       <section className="operator-sector-grid" aria-label="PacinGame module sectors">
         {sectors.map((sector) => {
@@ -288,7 +288,7 @@ export default function PacinGameHub() {
             <button type="button" className="operator-sector-heading" onClick={() => toggleSector(sector.id)} aria-expanded={!isCollapsed} aria-controls={`sector-list-${sector.id}`}>
               <span className="operator-sector-icon"><SectorIcon size={22} /></span><span className="operator-sector-heading-copy"><h2>{sector.title}</h2><p>{sector.description}</p></span><span className="operator-sector-toggle" aria-hidden="true">{isCollapsed ? <ChevronRight size={20} /> : <ChevronDown size={20} />}</span>
             </button>
-            {!isCollapsed && <div id={`sector-list-${sector.id}`} className="operator-module-list">{visibleModules.map((module) => { const ModuleIcon = module.icon; return <button key={module.route} type="button" className="operator-module-btn" onClick={() => launchModule(module)} aria-label={`Module ${module.number} of ${allModules.length}: ${module.name}`}><span className="operator-module-icon"><img src={module.image} alt="" aria-hidden="true" /><ModuleIcon className="operator-module-icon-fallback" size={15} aria-hidden="true" /></span><span className="operator-module-copy"><b>{module.name}</b><small>{module.note}</small></span><span className="operator-module-status" aria-hidden="true"><Check size={12} /></span></button>; })}</div>}
+            {!isCollapsed && <div id={`sector-list-${sector.id}`} className="operator-module-list">{visibleModules.map((module) => { const ModuleIcon = module.icon; return <button key={module.route} type="button" className="operator-module-btn" onClick={() => launchModule(module)} aria-label={`Module ${module.number} of ${allModules.length}: ${module.name}`}><span className="operator-module-icon"><img src={module.image} alt="PacinGuy Productions- PcinGame Universe" aria-hidden="true" /><ModuleIcon className="operator-module-icon-fallback" size={15} aria-hidden="true" /></span><span className="operator-module-copy"><b>{module.name}</b><small>{module.note}</small></span><span className="operator-module-status" aria-hidden="true"><Check size={12} /></span></button>; })}</div>}
           </article>;
         })}
       </section>

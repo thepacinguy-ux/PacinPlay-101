@@ -259,7 +259,7 @@ export default function MyMyGame() {
       <header className="mymy-topbar">
         <Link href="/" className="mymy-back-link"><ArrowLeft size={16} /> PacinGame Hub</Link>
         <div className="mymy-wordmark">
-          <img className="mymy-logo-img" src={MYMY123_HUB_ART} alt="PacinRally logo" />
+          <img className="mymy-logo-img" src={MYMY123_HUB_ART} alt="PacinGuy Productions- PcinGame Universe" />
           <span>PACINGAME <b>PACINRALLY</b></span>
         </div>
         <div className="mymy-topbar-actions">

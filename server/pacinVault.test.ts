@@ -33,7 +33,7 @@ describe("PacinVault", () => {
     expect(vaultHealth([item, old, duplicate])).toMatchObject({ total: 3, old: 1, duplicates: 2 });
   });
 
-  it("exposes the canonical Brain & Puzzle hub and route contract", () => {
+  it("exposes the canonical Mind & Puzzle hub and route contract", () => {
     const hub = readFileSync(resolve(process.cwd(), "client/src/pages/PacinGameHub.tsx"), "utf8");
     const app = readFileSync(resolve(process.cwd(), "client/src/App.tsx"), "utf8");
     const engine = readFileSync(resolve(process.cwd(), "shared/pacinVault.ts"), "utf8");

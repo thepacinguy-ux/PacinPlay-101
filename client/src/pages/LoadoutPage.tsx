@@ -8,13 +8,13 @@ type OperatorRecord = { id: string; name: string; avatar: string; badge: string;
 const STORAGE_KEY = "pacin_users_v4_secure";
 const AVATARS = ["🦊", "🦁", "🐼", "🐯", "🦅", "🐺", "🐙", "🤖", "🧠", "🔥"];
 const BADGES = ["#f97316", "#0ea5e9", "#8b5cf6", "#10b981", "#ec4899", "#eab308"];
-const SECTORS = ["ALL", "ARCADE", "BOARDROOM", "BRAIN & PUZZLE", "CARD TABLE", "LIFE & WELLNESS"];
+const SECTORS = ["ALL", "ARCADE", "BOARDROOM", "MIND & PUZZLE", "CARD TABLE", "LIFE & WELLNESS"];
 
 const MODULE_SECTORS: Record<string, string> = {
-  conquest: "BOARDROOM", garden: "LIFE & WELLNESS", words: "BRAIN & PUZZLE", shadow: "ARCADE", pets: "LIFE & WELLNESS", chef: "LIFE & WELLNESS", pulse: "LIFE & WELLNESS", fit: "LIFE & WELLNESS",
+  conquest: "BOARDROOM", garden: "LIFE & WELLNESS", words: "MIND & PUZZLE", shadow: "ARCADE", pets: "LIFE & WELLNESS", chef: "LIFE & WELLNESS", pulse: "LIFE & WELLNESS", fit: "LIFE & WELLNESS",
   ark: "ARCADE", chess: "BOARDROOM", drop: "ARCADE", hockey: "ARCADE", path: "ARCADE", pong: "ARCADE", riposte: "ARCADE", car: "ARCADE", rc: "ARCADE", hopper: "ARCADE", auction: "ARCADE", drone: "ARCADE", truck: "ARCADE",
   grid: "BOARDROOM", grounds: "BOARDROOM", leap: "BOARDROOM", perimeter: "BOARDROOM", point: "BOARDROOM", poly: "BOARDROOM", flow: "BOARDROOM", portal: "BOARDROOM",
-  crypt: "BRAIN & PUZZLE", graph: "BRAIN & PUZZLE", pacin3: "BRAIN & PUZZLE", memo: "BRAIN & PUZZLE", sort: "BRAIN & PUZZLE", doodle: "BRAIN & PUZZLE", bounce: "BRAIN & PUZZLE", drum: "BRAIN & PUZZLE", scribe: "BRAIN & PUZZLE",
+  crypt: "MIND & PUZZLE", graph: "MIND & PUZZLE", pacin3: "MIND & PUZZLE", memo: "MIND & PUZZLE", sort: "MIND & PUZZLE", doodle: "MIND & PUZZLE", bounce: "MIND & PUZZLE", drum: "MIND & PUZZLE", scribe: "MIND & PUZZLE",
   poker: "CARD TABLE", trio: "CARD TABLE", gin: "CARD TABLE", spades: "CARD TABLE", solitaire: "CARD TABLE", cantina: "CARD TABLE",
   patch: "LIFE & WELLNESS", track: "LIFE & WELLNESS", log: "LIFE & WELLNESS", breathe: "LIFE & WELLNESS", yard: "LIFE & WELLNESS",
 };

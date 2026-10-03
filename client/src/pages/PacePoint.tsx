@@ -124,7 +124,7 @@ export default function PacePoint() {
     <main className="mini-game-shell pacepoint-shell white-canvas-theme">
       <header className="mini-game-topbar">
         <button type="button" className="mini-back-btn" onClick={() => navigate("/")}><ArrowLeft size={17} /> PacinGame</button>
-        <img className="mini-game-logo" src={LOGO} alt="PacinPoint" />
+        <img className="mini-game-logo" src={LOGO} alt="PacinGuy Productions- PcinGame Universe" />
         <span className="mini-game-badge">OFFLINE READY</span>
       </header>
 

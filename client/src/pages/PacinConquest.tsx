@@ -136,7 +136,7 @@ export default function PacinConquest() {
   return <main className="pacinconquest-enterprise">
     <aside className="pacinconquest-sidebar">
       <button className="pacinconquest-back" type="button" onClick={() => navigate("/")}><ArrowLeft size={15} /> Hub</button>
-      <div className="pacinconquest-brand"><img src={PACINCONQUEST_LOGO} alt="PacinConquest World Domination" /><h1>PacinConquest</h1><span>ENTERPRISE GLOBAL STRATEGY</span></div>
+      <div className="pacinconquest-brand"><img src={PACINCONQUEST_LOGO} alt="PacinGuy Productions- PcinGame Universe" /><h1>PacinConquest</h1><span>ENTERPRISE GLOBAL STRATEGY</span></div>
       <div className="pacinconquest-operator"><span style={{ borderColor: profile.badgeColor }}>{avatar.emoji}</span><b>OP: {profile.name.toUpperCase()}</b></div>
       <div className="pacinconquest-status"><div className="pacinconquest-status-head"><strong>{phaseLabel[state.phase]}</strong><span>{state.turn === "OP" ? "OPERATOR" : "HOSTILE AI"}</span></div><div className="pacinconquest-stat-row"><b>{controlled}</b><small>BLUE CONTROL</small><b>{hostile}</b><small>RED CONTROL</small></div><div className="pacinconquest-troops">REINFORCEMENTS: <strong>{state.recruits}</strong></div></div>
       <p className="pacinconquest-help">{phaseHelp}</p>

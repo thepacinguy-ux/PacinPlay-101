@@ -74,7 +74,7 @@ export default function KineticOracle() {
           <ArrowLeft size={17} /> PacinGame Hub
         </button>
         <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-          <img src={LOGO} alt="PacinGame" style={{ width: "28px", height: "28px", borderRadius: "50%", objectFit: "cover" }} />
+          <img src={LOGO} alt="PacinGuy Productions- PcinGame Universe" style={{ width: "28px", height: "28px", borderRadius: "50%", objectFit: "cover" }} />
           <span style={{ fontSize: "0.85rem", fontWeight: "700", letterSpacing: "0.05em" }}>KINETIC ORACLE</span>
         </div>
         <span className="mini-game-badge" style={{ background: "rgba(255,102,0,0.15)", color: "#ff6600", padding: "0.2rem 0.5rem", borderRadius: "4px", fontSize: "0.7rem", fontWeight: "700" }}>TELEMETRY NODE</span>

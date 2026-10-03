@@ -8,7 +8,7 @@ const constSource = readFileSync(new URL("../client/src/const.ts", import.meta.u
 const pageSource = readFileSync(new URL("../client/src/pages/PacinScribe.tsx", import.meta.url), "utf8");
 
 describe("PacinScribe module", () => {
-  it("registers the route, managed logo, and Brain & Puzzle catalogue entry", () => {
+  it("registers the route, managed logo, and Mind & Puzzle catalogue entry", () => {
     expect(appSource).toContain('path={"/scribe"}');
     expect(hubSource).toContain('name: "PacinScribe"');
     expect(hubSource).toContain('route: "/scribe"');

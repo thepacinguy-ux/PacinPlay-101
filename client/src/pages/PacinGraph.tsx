@@ -70,7 +70,7 @@ export default function PacinGraph() {
   return <main className="pacingraph-shell">
     <header className="pacingraph-header">
       <button type="button" className="pacingraph-back" onClick={() => navigate("/")}><ArrowLeft size={16} /> PacinGame Hub</button>
-      <div className="pacingraph-brand"><img src={PACINGRAPH_LOGO} alt="PacinGraph Sudoku Module" /><div><h1>PacinGraph</h1><p>TACTICAL SUDOKU PROTOCOL</p></div></div>
+      <div className="pacingraph-brand"><img src={PACINGRAPH_LOGO} alt="PacinGuy Productions- PcinGame Universe" /><div><h1>PacinGraph</h1><p>TACTICAL SUDOKU PROTOCOL</p></div></div>
       <button type="button" className="pacingraph-sound" onClick={() => { const next = !muted; setMuted(next); localStorage.setItem("pacingame:sound", String(!next)); if (!next) sounds.playPieceSelect(); }} aria-label={muted ? "Enable PacinGraph sound" : "Mute PacinGraph sound"}>{muted ? <VolumeX size={17} /> : <Volume2 size={17} />}</button>
     </header>
     <section className="pacingraph-operator"><span className="pacingraph-avatar" style={{ borderColor: profile.badgeColor }}>{avatar.emoji}</span><span>OPERATOR: <b>{profile.name.toUpperCase()}</b></span><small>LOGIC · PATTERN · SOLVE</small></section>
@@ -79,6 +79,6 @@ export default function PacinGraph() {
     <div className={`pacingraph-grid size-${puzzle.size}`} role="grid" aria-label={`${puzzle.size} by ${puzzle.size} PacinGraph Sudoku grid`} style={{ gridTemplateColumns: `repeat(${puzzle.size}, minmax(0, 1fr))` }}>{puzzle.current.map((value, index) => { const row = Math.floor(index / puzzle.size); const column = index % puzzle.size; const selectedSame = selected !== null && value !== 0 && value === puzzle.current[selected]; const editable = !puzzle.fixed[index]; return <button key={index} type="button" role="gridcell" className={`pacingraph-cell ${puzzle.fixed[index] ? "fixed" : "editable"} ${selected === index ? "selected" : ""} ${selectedSame ? "highlight" : ""} ${conflicts.has(index) ? "error" : ""} ${column % boxColumns(puzzle.size) === boxColumns(puzzle.size) - 1 && column !== puzzle.size - 1 ? "box-right" : ""} ${row % boxRows(puzzle.size) === boxRows(puzzle.size) - 1 && row !== puzzle.size - 1 ? "box-bottom" : ""}`} onClick={() => { setSelected(index); playSelect(); }} aria-label={`Row ${row + 1}, column ${column + 1}${editable ? ", editable" : ", fixed"}${value ? `, ${value}` : ", empty"}`}>{value || ""}</button>; })}</div>
     <section className="pacingraph-numpad" aria-label="Sudoku number pad">{Array.from({ length: puzzle.size }, (_, index) => index + 1).map((value) => <button key={value} type="button" className={selectedValue === value ? "active" : ""} onClick={() => enterNumber(value)}>{value}</button>)}<button type="button" className="clear" onClick={() => enterNumber(0)}><Eraser size={17} /> Clear</button></section>
     {isPacinGraphSolved(puzzle) && <div className="pacingraph-success" role="status"><CheckCircle2 size={18} /><b>GRID SECURED</b><span>Operator pattern complete.</span><button type="button" onClick={() => startNewPuzzle()}>Next grid</button></div>}
-    <footer className="pacingraph-footer">PacinGame Brain & Puzzle · Keyboard arrows and number keys supported</footer>
+    <footer className="pacingraph-footer">PacinGame Mind & Puzzle · Keyboard arrows and number keys supported</footer>
   </main>;
 }

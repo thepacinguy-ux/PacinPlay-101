@@ -15,7 +15,7 @@ describe("PacinPortal arcade module", () => {
     expect(PACIN_PORTAL_REGISTRY.subModules.every((module) => module.sector === "ARCADE")).toBe(true);
   });
 
-  it("places the hub entry in Arcade rather than Brain & Puzzle", () => {
+  it("places the hub entry in Arcade rather than Mind & Puzzle", () => {
     const arcadeBlock = hubSource.match(/id: "arcade"[\s\S]*?id: "boardroom"/)?.[0] ?? "";
     const brainBlock = hubSource.match(/id: "brain"[\s\S]*?id: "cards"/)?.[0] ?? "";
     expect(arcadeBlock).toContain('name: "PacinPortal"');

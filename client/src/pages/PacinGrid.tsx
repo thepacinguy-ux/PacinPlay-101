@@ -103,7 +103,7 @@ export default function PacinGrid() {
     <main className="mini-game-shell pacin-grid-shell">
       <header className="mini-game-topbar">
         <button type="button" className="mini-back-btn" onClick={() => navigate("/")}><ArrowLeft size={17} /> PacinGame</button>
-        <img className="mini-game-logo" src={LOGO} alt="PacinGrid" />
+        <img className="mini-game-logo" src={LOGO} alt="PacinGuy Productions- PcinGame Universe" />
         <span className="mini-game-badge">OFFLINE READY</span>
       </header>
 

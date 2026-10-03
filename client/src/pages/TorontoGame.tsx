@@ -662,7 +662,7 @@ export default function TorontoGame() {
       <header className="gta-topbar">
         <Link href="/" className="gta-back-link"><ArrowLeft size={16} /> PacinGame Hub</Link>
         <div className="gta-wordmark">
-          <img className="gta-logo-img" src={PACINGPOLY_LOGO} alt="PacinPoly Logo" />
+          <img className="gta-logo-img" src={PACINGPOLY_LOGO} alt="PacinGuy Productions- PcinGame Universe" />
           <span>PACINPOLY <b>GTA EDITION</b></span>
         </div>
         <div className="flex items-center gap-2">

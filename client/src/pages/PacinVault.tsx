@@ -8,7 +8,7 @@ type StorageLike = Pick<Storage, "getItem" | "setItem">;
 const STORAGE_KEY = "pacin_vault_db";
 const DEFAULT_GEN: GenOptions = { length: 16, upper: true, lower: true, numbers: true, symbols: true };
 
-export const PACIN_VAULT_CONFIG = { id: "pacinVault", name: "PacinVault", sector: "Brain & Puzzle", description: "Zero-cloud encrypted vault with local password generation and health checks.", icon: PACINVAULT_LOGO, tier: { free: ["3-items", "12-char-generator"], silver: ["unlimited-items", "32-char-generator", "health-scan"], gold: ["64-char-generator", "decoy-mode"] } } as const;
+export const PACIN_VAULT_CONFIG = { id: "pacinVault", name: "PacinVault", sector: "Mind & Puzzle", description: "Zero-cloud encrypted vault with local password generation and health checks.", icon: PACINVAULT_LOGO, tier: { free: ["3-items", "12-char-generator"], silver: ["unlimited-items", "32-char-generator", "health-scan"], gold: ["64-char-generator", "decoy-mode"] } } as const;
 
 export const loadEncryptedVault = (storage: Pick<Storage, "getItem"> | undefined) => storage?.getItem(STORAGE_KEY) ?? null;
 export const vaultItemCountAllowed = (tier: VaultTier, count: number) => count < vaultLimits(tier).maxItems;
@@ -71,7 +71,7 @@ export default function PacinVault({ userTier = "silver" as VaultTier }: { userT
 
   return <main className="pacin-vault-page">
     <section className="pacin-vault-shell">
-      <header className="pacin-vault-header"><Link href="/" className="pacin-vault-back"><ArrowLeft size={15} /> Hub</Link><img src={PACINVAULT_LOGO} alt="PacinVault" /><div><h1>PacinVault</h1><p>Encrypted local vault · Brain &amp; Puzzle</p></div>{view !== "locked" && <button type="button" className="pacin-vault-icon-btn" onClick={() => { setView("dashboard"); setActiveItem(null); }} aria-label="Return to vault dashboard"><X size={16} /></button>}</header>
+      <header className="pacin-vault-header"><Link href="/" className="pacin-vault-back"><ArrowLeft size={15} /> Hub</Link><img src={PACINVAULT_LOGO} alt="PacinGuy Productions- PcinGame Universe" /><div><h1>PacinVault</h1><p>Encrypted local vault · Mind &amp; Puzzle</p></div>{view !== "locked" && <button type="button" className="pacin-vault-icon-btn" onClick={() => { setView("dashboard"); setActiveItem(null); }} aria-label="Return to vault dashboard"><X size={16} /></button>}</header>
       <div className="pacin-vault-body">
         <aside className="pacin-vault-advisory"><ShieldCheck size={18} /><div><b>Security advisory</b><p>Zero cloud means zero recovery. If the Master PIN is lost, encrypted entries are unrecoverable. A compromised device can still expose PINs or decrypted memory.</p></div></aside>
         {notice && <div className="pacin-vault-notice" role="status">{notice}</div>}{error && <div className="pacin-vault-error" role="alert">{error}</div>}
