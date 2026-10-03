@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PACIN_BUNDLES, PACIN_MODULE_COUNT, PACIN_MODULES, PACIN_ONE_BOX_VERSION } from "../shared/pacinToolsRegistry";
+import { PACIN_BUNDLES, PACIN_FINAL_BUNDLES, PACIN_MODULE_COUNT, PACIN_MODULES, PACIN_ONE_BOX_VERSION } from "../shared/pacinToolsRegistry";
 
 describe("PacinTools one-box v3.2 registry", () => {
   it("preserves the supplied version, offline module records, and bundle metadata", () => {
@@ -16,5 +16,13 @@ describe("PacinTools one-box v3.2 registry", () => {
     expect(PACIN_MODULES.find((module) => module.id === "pacinArk")?.name).toBe("PacinARK");
     expect(PACIN_BUNDLES.map((bundle) => bundle.id)).toContain("PacinTools");
     expect(PACIN_BUNDLES.map((bundle) => bundle.id)).toContain("System");
+  });
+
+  it("preserves the supplied final cross-bundle memberships", () => {
+    expect(Object.keys(PACIN_FINAL_BUNDLES)).toHaveLength(10);
+    expect(PACIN_FINAL_BUNDLES.PacinKids).toContain("PacinChef");
+    expect(PACIN_FINAL_BUNDLES.PacinKids).not.toContain("PacinARK");
+    expect(PACIN_FINAL_BUNDLES.PacinParty).toContain("PacinPoint");
+    expect(PACIN_FINAL_BUNDLES.PacinArcade).toContain("PacinTruck");
   });
 });

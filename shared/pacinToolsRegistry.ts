@@ -78,6 +78,23 @@ export const PACIN_MODULES: PacinModule[] = [
   { id: "pacinArk", name: "PacinARK", bundle: "System", tagline: "Master Vault · Package Router", description: "Bundles manager - control deck for all modules. Create custom Arks, set age gate, time limits. 100% OFFLINE.", age: "All", offline: true, isManager: true },
 ];
 
+// Canonical final cross-bundle memberships. Modules may intentionally appear
+// in more than one bundle; this map preserves the supplied operator taxonomy.
+export const PACIN_FINAL_BUNDLES = {
+  PacinKids: ["PacinChef", "PacinDrum", "PacinPets", "PacinScribe", "PacinGleich", "PacinSort", "PacinPuzzle", "PacinBounce", "PacinPoint", "PacinGrid"],
+  PacinVanguard: ["PacinBounce", "PacinDrop", "PacinPong", "PacinDrum", "PacinHockey", "PacinCar", "PacinPath", "PacinChess"],
+  PacinPrime: ["PacinChess", "PacinGraph", "PacinPulse", "PacinFlow", "PacinCantina", "PacinScribe", "PacinBreathe"],
+  PacinFamily: ["PacinChess", "PacinCantina", "PacinPong", "PacinSolitaire", "PacinTrio", "PacinSpades", "PacinHockey", "PacinLeap", "PacinWords"],
+  PacinLearn: ["PacinGraph", "PacinScribe", "PacinMemo", "PacinLog", "PacinVault", "PacinChess"],
+  PacinArcade: ["PacinBounce", "PacinDrop", "PacinPath", "PacinCar", "PacinPortal", "PacinRiposte", "PacinDrone", "PacinTruck", "PacinRC", "PacinHopper", "Pacin3"],
+  PacinCalm: ["PacinSolitaire", "PacinPerimeter", "PacinPulse", "PacinSpades", "PacinBreathe", "PacinPatch"],
+  PacinSports: ["PacinHockey", "PacinPong", "PacinCar", "PacinPath"],
+  PacinCreate: ["PacinScribe", "PacinMemo", "PacinLog", "PacinDoodle"],
+  PacinParty: ["PacinPong", "PacinDrum", "PacinCantina", "PacinChess", "PacinLeap", "PacinHockey", "PacinGrid", "PacinPoint"],
+} as const;
+
+export type PacinFinalBundle = keyof typeof PACIN_FINAL_BUNDLES;
+
 // BUNDLES - neutral operator copy - UI reads subtitle from here
 export const PACIN_BUNDLES = [
   { id: "PacinKids", label: "PacinKids", age: "5-10", subtitle: "Big Buttons, Simple", count: 5 },

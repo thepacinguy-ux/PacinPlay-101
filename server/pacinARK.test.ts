@@ -13,7 +13,7 @@ describe("PacinARK master vault", () => {
     expect(getSector(11).name).toBe("PacinVanguard");
     expect(getSector(17).name).toBe("PacinVanguard");
     expect(getSector(18).name).toBe("PacinPrime");
-    expect(PACIN_ARK.master.total).toBe(40);
+    expect(PACIN_ARK.master.total).toBe(55);
   });
 
   it("registers the master route, logo, and hub entry", () => {
