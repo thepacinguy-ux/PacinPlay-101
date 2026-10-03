@@ -1,7 +1,7 @@
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
-import { Route, Switch } from "wouter";
+import { Route, Switch, useLocation } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Game from "./pages/Game";
@@ -70,8 +70,24 @@ import GlobalControlDock from "./components/GlobalControlDock";
 import BottomMarquee from "./components/BottomMarquee";
 import { SoundProvider } from "./contexts/SoundContext";
 import { HapticsProvider } from "./contexts/HapticsContext";
+import OperatorGuide from "./components/OperatorGuide";
+
+const GUIDE_BY_ROUTE: Record<string, string> = {
+  chess: "PacinChess", pong: "PacinPong", hockey: "PacinHockey", fit: "PacinFit", peace: "PacinPeace",
+  ark: "PacinARK", pacinArk: "PacinARK", drop: "PacinDrop", puzzle: "PacinPuzzle", pacin3: "Pacin3",
+  pacingraph: "PacinGraph", conquest: "PacinConquest", pulse: "PacinPulse", flow: "PacinFlow", breathe: "PacinBreathe",
+  solitaire: "PacinSolitaire", gin: "PacinGin", spades: "PacinSpades", trio: "PacinTrio", track: "PacinTrack",
+  portal: "PacinPortal", cantina: "PacinCantina", log: "PacinLog", pop: "PacinPop", doodle: "PacinDoodle",
+  sort: "PacinSort", bounce: "PacinBounce", car: "PacinCar", scribe: "PacinScribe", auction: "PacinAuction",
+  drone: "PacinDrone", truck: "PacinTruck", rc: "PacinRC", hopper: "PacinHopper", chef: "PacinChef",
+  words: "PacinWords", shadow: "PacinShadow", garden: "PacinGarden", gear: "PacinGear", pets: "PacinPets",
+  patch: "PacinPatch", perimeter: "PacinPerimeter", path: "PacinPath", riposte: "PacinRiposte", grounds: "PacinGrounds",
+};
 
 function Router() {
+  const [location] = useLocation();
+  const routeKey = location.replace(/^\//, "").split("/")[0];
+  const guideModule = GUIDE_BY_ROUTE[routeKey];
   // make sure to consider if you need authentication for certain routes
   return (
     <>
@@ -148,6 +164,7 @@ function Router() {
       {/* Final fallback route */}
       <Route component={NotFound} />
       </Switch>
+      {guideModule && <OperatorGuide moduleId={guideModule} />}
     </>
   );
 }
