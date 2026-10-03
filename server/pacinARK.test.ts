@@ -13,7 +13,7 @@ describe("PacinARK master vault", () => {
     expect(getSector(11).name).toBe("PacinVanguard");
     expect(getSector(17).name).toBe("PacinVanguard");
     expect(getSector(18).name).toBe("PacinPrime");
-    expect(PACIN_ARK.master.total).toBe(55);
+    expect(PACIN_ARK.master.total).toBe(57);
   });
 
   it("registers the master route, logo, and hub entry", () => {
@@ -32,6 +32,6 @@ describe("PacinARK master vault", () => {
     const pacinKidsSource = readFileSync(new URL("../client/src/pages/PacinARK.tsx", import.meta.url), "utf8").match(/export const PACIN_ARK_MODULES[\s\S]*?const bundleMembers/)?.[0] ?? "";
     expect(pacinKidsSource).not.toContain('{ id: "pacinark"');
     expect(pacinKidsSource).not.toContain('name: "PacinARK", icon: PACINARK_LOGO, color: "#FFEB3B", package: "PacinKids"');
-    expect(readFileSync(new URL("../client/src/pages/PacinARK.tsx", import.meta.url), "utf8")).toContain("PACIN_MODULE_COUNT} MODULES");
+    expect(readFileSync(new URL("../client/src/pages/PacinARK.tsx", import.meta.url), "utf8")).toContain("PACIN_MASTER_MODULE_COUNT} MODULES");
   });
 });

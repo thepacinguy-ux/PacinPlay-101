@@ -31,7 +31,11 @@ export default function OperatorGuide({ moduleId }: Props) {
               </div>
             </article>
           ) : (
-            <p className="operator-guide-empty">Select a module to view its operator notes.</p>
+            <article className="operator-guide-current">
+              <div className="operator-guide-kicker">PACINARK MASTER VAULT</div>
+              <h2>57-module Operator Catalogue</h2>
+              <p>Browse the complete offline module guide, including operator, educator, parent, positive-impact, and suggested-use notes.</p>
+            </article>
           )}
           <details className="operator-guide-catalogue">
             <summary>Browse all {PacinGuideLabel(entry)} modules</summary>
@@ -49,5 +53,5 @@ export default function OperatorGuide({ moduleId }: Props) {
 }
 
 function PacinGuideLabel(entry: { title: string } | undefined) {
-  return entry?.title ?? "55-module master guide";
+  return entry?.title ?? "57-module master guide";
 }
