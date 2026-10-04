@@ -204,12 +204,59 @@ function PacinPrince({ audio }: { audio: PortalAudio }) {
 }
 
 function PacinCar({ audio }: { audio: PortalAudio }) {
-  const canvasRef = useRef<HTMLCanvasElement>(null); const { controls, hold, tap } = useHeldControls();
-  useEffect(() => { const canvas = canvasRef.current; const ctx = canvas?.getContext("2d"); if (!canvas || !ctx) return; let frame = 0; let position = 0; let lateral = 0; let previous = performance.now(); const keys: Record<string, boolean> = {}; const down = (event: KeyboardEvent) => { keys[event.code] = true; }; const up = (event: KeyboardEvent) => { keys[event.code] = false; }; window.addEventListener("keydown", down); window.addEventListener("keyup", up); const loop = (now: number) => { const delta = Math.min(32, now - previous); previous = now; const speed = keys.ArrowUp || controls.current.accel ? 140 : 70; const biomes = [["#16351f", "#2f6b3a", "#7ee081"], ["#7c3f16", "#c97826", "#f4c95d"], ["#b8d8e8", "#e8f5ff", "#ffffff"], ["#24134f", "#5b2a86", "#ff4fd8"]] as const; const biome = biomes[Math.floor(position / 900) % biomes.length]; if (keys.ArrowLeft || controls.current.left) lateral -= 0.06; if (keys.ArrowRight || controls.current.right) lateral += 0.06; lateral = Math.max(-1.4, Math.min(1.4, lateral)); position += speed * delta / 16; const { width: W, height: H } = canvas; const sky = ctx.createLinearGradient(0, 0, 0, H / 2); sky.addColorStop(0, biome?.[0] ?? "#0F172A"); sky.addColorStop(1, biome?.[1] ?? "#1E293B"); ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H / 2);
-const scenery = [0, 1, 2, 3, 4, 5, 6, 7];
-scenery.forEach((seed) => { const travel = (position * (0.35 + (seed % 3) * 0.1) + seed * 137) % (H * 1.15); const y = H / 2 - travel; const side = seed % 2 === 0 ? 1 : -1; const x = side > 0 ? W * 0.1 + (seed * 17) % 38 : W * 0.9 - (seed * 19) % 38; const height = 14 + (seed % 4) * 8; if (y > 20 && y < H / 2) { ctx.fillStyle = biome?.[2] ?? "#F59E0B"; ctx.globalAlpha = 0.55; ctx.fillRect(x, y, 3, height); ctx.fillRect(x - 5, y + 5, 13, 3); } });
-ctx.globalAlpha = 1; for (let y = H / 2; y < H; y += 1) { const perspective = (y - H / 2) / (H / 2); const roadWidth = 20 + perspective * 120; const segment = Math.floor(position / 200) + (H - y); const curve = Math.sin(segment * 0.01) * roadWidth * 0.4; const center = W / 2 + curve - lateral * roadWidth; ctx.fillStyle = Math.floor(segment / 3) % 2 === 0 ? (biome?.[1] ?? "#1E293B") : (biome?.[0] ?? "#0F172A"); ctx.fillRect(0, y, W, 1); ctx.fillStyle = Math.floor(segment / 3) % 2 === 0 ? (biome?.[2] ?? "#F59E0B") : "#FFFFFF"; ctx.fillRect(center - roadWidth * 1.25, y, roadWidth * 2.5, 1); ctx.fillStyle = biome?.[1] ?? "#334155"; ctx.fillRect(center - roadWidth, y, roadWidth * 2, 1); if (Math.floor(segment / 5) % 2 === 0) { ctx.fillStyle = "#F59E0B"; ctx.fillRect(center - 2, y, 4, 1); } } ctx.fillStyle = "#FFFFFF"; ctx.fillRect(W / 2 - 18, H - 28, 36, 18); ctx.fillStyle = "#F59E0B"; ctx.fillRect(W / 2 - 20, H - 14, 40, 4); ctx.fillStyle = "#F59E0B"; ctx.font = "bold 11px monospace"; ctx.fillText(`MPH ${Math.floor(speed * 1.2)}`, 10, 18); frame = requestAnimationFrame(loop); }; frame = requestAnimationFrame(loop); return () => { cancelAnimationFrame(frame); window.removeEventListener("keydown", down); window.removeEventListener("keyup", up); recordPortalScore("paccar", position); }; }, [controls]);
-  return <div className="flex flex-1 flex-col gap-2"><div className="overflow-hidden rounded-xl border border-orange-400/20 bg-black"><canvas ref={canvasRef} width={310} height={440} className="h-auto w-full bg-slate-950" /></div><div className="grid grid-cols-3 gap-2"><PortalButton {...hold("left")} onClick={tap("left")} className="bg-white/10">◀</PortalButton><PortalButton {...hold("accel")} onClick={tap("accel")} className="bg-orange-400 text-slate-950">ACCELERATE</PortalButton><PortalButton {...hold("right")} onClick={tap("right")} className="bg-white/10">▶</PortalButton></div></div>;
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const { controls, hold, tap } = useHeldControls();
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx) return;
+    let frame = 0;
+    let position = 0;
+    let lateral = 0;
+    let speed = 0;
+    let previous = performance.now();
+    const keys: Record<string, boolean> = {};
+    const traffic = [
+      { id: 1, x: -30, y: -280, color: "#FFD700" },
+      { id: 2, x: 42, y: -560, color: "#FF4444" },
+      { id: 3, x: -54, y: -860, color: "#4444FF" },
+    ];
+    const down = (event: KeyboardEvent) => { keys[event.code] = true; if (["ArrowLeft", "ArrowRight", "ArrowUp"].includes(event.code)) event.preventDefault(); };
+    const up = (event: KeyboardEvent) => { keys[event.code] = false; };
+    window.addEventListener("keydown", down);
+    window.addEventListener("keyup", up);
+    const loop = (now: number) => {
+      const delta = Math.min(32, now - previous); previous = now;
+      const accelerating = keys.ArrowUp || controls.current.accel;
+      speed += accelerating ? 0.8 : -1.2;
+      speed = Math.max(0, Math.min(84, speed));
+      if (keys.ArrowLeft || controls.current.left) lateral -= 0.06;
+      if (keys.ArrowRight || controls.current.right) lateral += 0.06;
+      lateral = Math.max(-1.4, Math.min(1.4, lateral));
+      position += speed * delta / 16;
+      traffic.forEach((car) => { car.y += speed * delta / 16; if (car.y > 220) { car.y = -800 - Math.random() * 500; car.x = (Math.random() - 0.5) * 110; } });
+      const { width: W, height: H } = canvas;
+
+      // Fixed Cruis'n USA-style scene: blue sky, desert hills, palms, grey asphalt.
+      const sky = ctx.createLinearGradient(0, 0, 0, H / 2);
+      sky.addColorStop(0, "#6BB6FF"); sky.addColorStop(1, "#87CEEB");
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H / 2);
+      ctx.fillStyle = "#D2B48C"; ctx.beginPath(); ctx.moveTo(0, H / 2 - 18); ctx.quadraticCurveTo(W * .23, H / 2 - 72, W * .48, H / 2 - 16); ctx.quadraticCurveTo(W * .76, H / 2 - 78, W, H / 2 - 20); ctx.lineTo(W, H / 2); ctx.lineTo(0, H / 2); ctx.fill();
+      ctx.fillStyle = "#A0826D"; ctx.beginPath(); ctx.moveTo(0, H / 2 - 4); ctx.quadraticCurveTo(W * .35, H / 2 - 48, W * .62, H / 2 - 5); ctx.quadraticCurveTo(W * .82, H / 2 - 45, W, H / 2 - 8); ctx.lineTo(W, H / 2); ctx.lineTo(0, H / 2); ctx.fill();
+      const scenery = [0, 1, 2, 3, 4, 5, 6, 7];
+      scenery.forEach((seed) => { const travel = (position * (0.35 + (seed % 3) * 0.1) + seed * 137) % (H * 1.15); const y = H / 2 - travel; const side = seed % 2 === 0 ? 1 : -1; const x = side > 0 ? W * .1 + (seed * 17) % 38 : W * .9 - (seed * 19) % 38; if (y > 28 && y < H / 2) { ctx.fillStyle = "#1f7a3a"; ctx.fillRect(x, y, 3, 18); ctx.fillRect(x - 7, y + 3, 17, 3); ctx.fillRect(x - 4, y - 3, 12, 3); } });
+      ctx.fillStyle = "#3A3A3A"; ctx.fillRect(0, H / 2, W, H / 2);
+      for (let y = H / 2; y < H; y += 1) { const perspective = (y - H / 2) / (H / 2); const roadWidth = 20 + perspective * 120; const curve = Math.sin((position / 200 + H - y) * .01) * roadWidth * .4; const center = W / 2 + curve - lateral * roadWidth; ctx.fillStyle = "#4A4A4A"; ctx.fillRect(0, y, W, 1); ctx.fillStyle = "#fff"; ctx.fillRect(center - roadWidth * 1.25, y, 4, 1); ctx.fillRect(center + roadWidth * 1.21, y, 4, 1); if (Math.floor((position / 200 + H - y) / 5) % 2 === 0) { ctx.fillStyle = "#FFD700"; ctx.fillRect(center - 2, y, 4, 1); } }
+      traffic.forEach((car) => { const x = W / 2 + car.x - lateral * 5; const y = H / 2 + 100 + car.y * .15; if (y > H / 2 && y < H - 55) { ctx.fillStyle = car.color; ctx.fillRect(x - 13, y, 26, 16); ctx.fillStyle = "#222"; ctx.fillRect(x - 8, y + 2, 16, 5); } });
+      ctx.fillStyle = "#CD853F"; ctx.fillRect(W / 2 - 22 + lateral * 18, H - 54, 44, 26); ctx.fillStyle = "#333"; ctx.fillRect(W / 2 - 13 + lateral * 18, H - 50, 26, 8); ctx.fillStyle = "rgba(0,0,0,.4)"; ctx.fillRect(W / 2 - 25 + lateral * 18, H - 25, 50, 6);
+      ctx.fillStyle = "rgba(0,0,0,.82)"; ctx.fillRect(0, 0, W, 30); ctx.fillStyle = "#00ff88"; ctx.font = "bold 10px monospace"; ctx.fillText(`MPH ${Math.floor(speed)}`, 10, 19); ctx.fillStyle = "#ff4444"; ctx.fillText("6TH", W - 42, 19);
+      if (accelerating && speed > 0) audio.beep(180 + speed * 2, 0.02, "triangle", 0.015);
+      frame = requestAnimationFrame(loop);
+    };
+    frame = requestAnimationFrame(loop);
+    return () => { cancelAnimationFrame(frame); window.removeEventListener("keydown", down); window.removeEventListener("keyup", up); recordPortalScore("paccar", position); };
+  }, [audio, controls]);
+  return <div className="flex flex-1 flex-col gap-2"><div className="overflow-hidden rounded-xl border border-orange-400/20 bg-black"><canvas ref={canvasRef} width={310} height={440} className="h-auto w-full bg-sky-300" aria-label="PacinPortal PacinCar Cruis'n USA submodule" /></div><div className="grid grid-cols-3 gap-2"><PortalButton {...hold("left")} onClick={tap("left")} className="bg-white/10">◀</PortalButton><PortalButton {...hold("accel")} onClick={tap("accel")} className="bg-orange-400 text-slate-950">ACCELERATE</PortalButton><PortalButton {...hold("right")} onClick={tap("right")} className="bg-white/10">▶</PortalButton></div></div>;
 }
 
 export default function PacinPortal() {
