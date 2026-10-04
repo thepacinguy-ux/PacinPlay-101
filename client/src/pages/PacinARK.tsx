@@ -81,11 +81,24 @@ const bundleMembers: Partial<Record<PackageId, string[]>> = {
 
 function packageModuleIds(pkg: PackageId) { return bundleMembers[pkg] ?? PACIN_ARK_MODULES.filter((module) => module.package === pkg).map((module) => module.id); }
 
+const PACIN_MISSION_ROUTES: Record<string, string> = {
+  PacinDrop: "/drop", PacinPop: "/pop", PacinHockey: "/hockey", PacinPath: "/path", PacinPong: "/pong",
+  PacinRiposte: "/riposte", PacinPortal: "/portal", PacinCar: "/car", PacinBounce: "/bounce", PacinDrone: "/drone",
+  PacinTruck: "/truck", PacinRC: "/rc", PacinHopper: "/hopper", PacinChess: "/chess", PacinConquest: "/conquest",
+  PacinGrid: "/pacingrid", PacinGrounds: "/grounds", PacinLeap: "/leap", PacinPerimeter: "/pacinperimeter", PacinPoint: "/pacepoint",
+  PacinPoly: "/toronto", PacinAuction: "/auction", Pacin3: "/pacin3", PacinPuzzle: "/puzzle", PacinGleich: "/matching",
+  PacinGraph: "/pacingraph", PacinVault: "/vault", PacinDoodle: "/doodle", PacinDrum: "/drum", PacinScribe: "/scribe",
+  PacinPoker: "/poker", PacinTrio: "/presidents", PacinSolitaire: "/solitaire", PacinGin: "/gin", PacinSpades: "/spades",
+  PacinCantina: "/cantina", PacinPatch: "/patch", PacinPets: "/pets", PacinRally: "/mymy", PacinFlow: "/flow",
+  PacinPulse: "/pulse", PacinMemo: "/memo", PacinTrack: "/track", PacinLog: "/log", PacinSort: "/sort", PacinBreathe: "/breathe",
+  PacinGarden: "/garden", PacinGear: "/gear", PacinFit: "/fit", PacinPeace: "/peace", PacinChef: "/chef", PacinWords: "/words", PacinShade: "/shadow",
+};
+
 export default function PacinARK() {
   const [, navigate] = useLocation(); const { vibrate } = useHaptics();
   const [enabled, setEnabled] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem("pacin_enabled") || "null") || PACIN_ARK_MODULES.map((module) => module.id); } catch { return PACIN_ARK_MODULES.map((module) => module.id); } });
   const [open, setOpen] = useState<PackageId | null>("PacinKids"); const [opMode, setOpMode] = useState(false); const [missionsOpen, setMissionsOpen] = useState(false);
-  const [missionCategory, setMissionCategory] = useState("ALL"); const [missionOpenId, setMissionOpenId] = useState<string | null>(null);
+  const [missionCategory, setMissionCategory] = useState<string | null>("BOARDROOM"); const [missionOpenId, setMissionOpenId] = useState<string | null>("PacinPoint");
   useEffect(() => { localStorage.setItem("pacin_enabled", JSON.stringify(enabled)); }, [enabled]);
   useEffect(() => {
     if (typeof window === "undefined" || window.location.hash !== "#missions") return;
@@ -96,8 +109,7 @@ export default function PacinARK() {
   const launch = (module: Module) => { if (!module.route || !enabled.includes(module.id)) return; vibrate("complete"); navigate(module.route); };
   const activeCount = enabled.filter((id) => PACIN_ARK_MODULES.some((module) => module.id === id)).length;
   const visiblePackages = useMemo(() => PACIN_ARK_PACKAGES.map((pkg) => ({ pkg, modules: packageModuleIds(pkg.id).map((id) => PACIN_ARK_MODULES.find((module) => module.id === id)).filter((module): module is Module => Boolean(module)) })), []);
-  const missionCategories = useMemo(() => ["ALL", ...Array.from(new Set(PACINARK_MISSION_CATALOGUE.map((mission) => mission.cat)))], []);
-  const visibleMissions = useMemo(() => missionCategory === "ALL" ? PACINARK_MISSION_CATALOGUE : PACINARK_MISSION_CATALOGUE.filter((mission) => mission.cat === missionCategory), [missionCategory]);
+  const missionGroups = useMemo(() => Array.from(new Set(PACINARK_MISSION_CATALOGUE.map((mission) => mission.cat))).map((category) => ({ category, missions: PACINARK_MISSION_CATALOGUE.filter((mission) => mission.cat === category) })), []);
   const missionModule = (title: string) => PACIN_ARK_MODULES.find((module) => module.name === title.split(" ")[0]);
 
   return <main className="min-h-screen w-full bg-[#FFF8DC] p-3 font-sans text-black"><div className="mx-auto flex w-full max-w-5xl flex-col gap-3 pb-24"><header className="flex h-[52px] items-center justify-between rounded-[14px] border-[3px] border-black bg-black px-4 shadow-[4px_4px_0_black]"><span className="text-[13px] font-black tracking-widest text-white">🦖 PACINARK OS</span><button type="button" onClick={() => { setOpMode((value) => !value); vibrate("tap"); }} className={`rounded-full border-2 border-white px-3 py-1 text-[10px] font-black ${opMode ? "bg-[#FFEB3B] text-black" : "bg-white/20 text-white"}`}>{opMode ? "OPERATOR ✓" : "OPERATOR"}</button></header>
@@ -107,22 +119,33 @@ export default function PacinARK() {
         <span>⚡ PACIN MISSIONS · {PACIN_MASTER_MODULE_COUNT} FULL MODULE GUIDES</span><span>{missionsOpen ? "▲" : "▼"}</span>
       </button>
       {missionsOpen && <div className="pacinark-missions-content">
+        <div className="pacinark-missions-topbar">PACIN MISSIONS · BROUGHT TO YOU BY THE CREATIVE MINDS AT PACINGUY PRODUCTIONS · {PACIN_MASTER_MODULE_COUNT} MODULES</div>
         <div className="pacinark-missions-summary"><b>FULL OPERATOR CATALOGUE</b><span>{PACINARK_MISSION_CATALOGUE.length} descriptions · collapsible notes · local-first</span></div>
-        <div className="pacinark-mission-filters" aria-label="Mission categories">
-          {missionCategories.map((category) => <button type="button" key={category} onClick={() => { setMissionCategory(category); setMissionOpenId(null); }} className={missionCategory === category ? "active" : ""}>{category}</button>)}
-        </div>
-        <div className="pacinark-missions-grid">
-          {visibleMissions.map((mission) => {
-            const isOpen = missionOpenId === mission.title;
-            const routeModule = missionModule(mission.title);
-            return <article key={mission.title} className={`pacinark-mission-card ${isOpen ? "is-open" : ""}`}>
-              <button type="button" className="pacinark-mission-heading" onClick={() => { setMissionOpenId(isOpen ? null : mission.title); vibrate("tap"); }} aria-expanded={isOpen}>
-                <span><b>#{mission.n} · {mission.title}</b><small>{mission.cat}</small></span><strong aria-hidden="true">{isOpen ? "−" : "+"}</strong>
+        <div className="pacinark-mission-groups">
+          {missionGroups.map(({ category, missions }) => {
+            const categoryOpen = missionCategory === category;
+            return <section key={category} className="pacinark-mission-category">
+              <button type="button" className="pacinark-mission-category-heading" onClick={() => { setMissionCategory(categoryOpen ? null : category); vibrate("tap"); }} aria-expanded={categoryOpen}>
+                <span>{category} · {missions.length}</span><strong aria-hidden="true">{categoryOpen ? "▲" : "▼"}</strong>
               </button>
-              {isOpen && <div className="pacinark-mission-detail"><p>{mission.desc}</p><div className="pacinark-mission-notes"><div><b>Operator</b><span>{mission.op}</span></div><div><b>Educator</b><span>{mission.edu}</span></div><div><b>Parent / wellbeing</b><span>{mission.par}</span></div><div><b>Positive impact</b><span>{mission.impact}</span></div><div><b>Suggested use</b><span>{mission.use}</span></div></div>{routeModule?.route && <button type="button" onClick={() => launch(routeModule)} className="pacinark-mission-open">OPEN MODULE ▶</button>}</div>}
-            </article>;
+              {categoryOpen && <div className="pacinark-mission-list">
+                {missions.map((mission) => {
+                  const isOpen = missionOpenId === mission.title;
+                  const routeModule = missionModule(mission.title);
+                  const route = PACIN_MISSION_ROUTES[mission.title.split(" ")[0]] ?? routeModule?.route;
+                  return <article key={mission.title} className={`pacinark-mission-card ${isOpen ? "is-open" : ""}`}>
+                    <button type="button" className="pacinark-mission-heading" onClick={() => { setMissionOpenId(isOpen ? null : mission.title); vibrate("tap"); }} aria-expanded={isOpen}>
+                      <span><b>◎ #{mission.n} · {mission.title}</b><small>{mission.cat}</small></span><strong aria-hidden="true">{isOpen ? "▲" : "▼"}</strong>
+                    </button>
+                    <p className="pacinark-mission-short">{mission.desc}</p>
+                    {isOpen && <div className="pacinark-mission-detail"><div className="pacinark-mission-notes"><div><b>Operator</b><span>{mission.op}</span></div><div><b>Educator</b><span>{mission.edu}</span></div><div><b>Parent / wellbeing</b><span>{mission.par}</span></div><div><b>Positive impact</b><span>{mission.impact}</span></div><div><b>Suggested use</b><span>{mission.use}</span></div></div>{route && <button type="button" onClick={() => { vibrate("complete"); navigate(route); }} className="pacinark-mission-open">OPEN {mission.title.split(" ")[0]} ▶</button>}<span className="pacinark-mission-hint">The same guide is available inside the module’s Operator Guide.</span></div>}
+                  </article>;
+                })}
+              </div>}
+            </section>;
           })}
         </div>
+        <button type="button" className="pacinark-missions-return" onClick={() => navigate("/")}>GOT IT · RETURN TO HUB</button>
       </div>}
     </section>
     <div className="pacinark-security-status"><b>{PACINARK_MONETIZATION_ACTIVE ? "MONETIZATION ACTIVE" : "DEV MODE · ALL 57 OPEN"}</b><span>{PACINARK_MONETIZATION_ACTIVE ? `Free ${PACINARK_FREE_MODULES.length} · Master $${PACINARK_PRICING.MASTER}` : "Pricing vault paused · no payment flow enabled"}</span></div>

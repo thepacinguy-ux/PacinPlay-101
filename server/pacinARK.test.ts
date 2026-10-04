@@ -6,6 +6,7 @@ import { PACINARK_FREE_MODULES, PACINARK_MISSION_CATALOGUE, PACINARK_MISSIONS, P
 const appSource = readFileSync(new URL("../client/src/App.tsx", import.meta.url), "utf8");
 const hubSource = readFileSync(new URL("../client/src/pages/PacinGameHub.tsx", import.meta.url), "utf8");
 const constSource = readFileSync(new URL("../client/src/const.ts", import.meta.url), "utf8");
+const guideSource = readFileSync(new URL("../client/src/components/OperatorGuide.tsx", import.meta.url), "utf8");
 
 describe("PacinARK master vault", () => {
   it("routes operators into the supplied age sectors", () => {
@@ -45,11 +46,18 @@ describe("PacinARK master vault", () => {
     expect(PACINARK_MISSION_CATALOGUE).toHaveLength(57);
     expect(PACINARK_MISSION_CATALOGUE[1]).toMatchObject({ n: 2, title: "PacinStack", cat: "ARCADE" });
     expect(PACINARK_MISSION_CATALOGUE.at(-1)).toMatchObject({ n: 57, title: "PacinShade", cat: "MIND & PUZZLE" });
+    expect(PACINARK_MISSION_CATALOGUE.some((mission) => mission.cat === "BRAIN")).toBe(false);
+    expect(Object.fromEntries(Array.from(new Set(PACINARK_MISSION_CATALOGUE.map((mission) => mission.cat))).map((category) => [category, PACINARK_MISSION_CATALOGUE.filter((mission) => mission.cat === category).length]))).toEqual({ ARCADE: 16, BOARDROOM: 9, "MIND & PUZZLE": 10, "CARD TABLE": 6, "LIFE & WELLNESS": 16 });
     expect(page).toContain("PACIN MISSIONS");
     expect(page).toContain("PACINARK_MISSION_CATALOGUE");
-    expect(page).toContain("pacinark-mission-filters");
+    expect(page).toContain('useState<string | null>("BOARDROOM")');
+    expect(page).toContain("pacinark-mission-groups");
+    expect(page).toContain("pacinark-mission-short");
+    expect(page).toContain("GOT IT · RETURN TO HUB");
+    expect(page).toContain('PacinPoint: "/pacepoint"');
     expect(page).toContain("pacinark-mission-notes");
     expect(page).toContain("pacinark-security-status");
+    expect(guideSource).toContain('navigate("/ark#missions")');
     expect(appSource).toContain('<Route path={"/toronto"} component={PacinPoly} />');
   });
 });
