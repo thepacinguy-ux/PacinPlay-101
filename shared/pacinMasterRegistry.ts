@@ -92,3 +92,19 @@ export const PACIN_BUNDLE_META = {
 
 export const PACIN_MODULES = PACIN_MODULES_FULL;
 export const PACIN_MASTER_MODULE_COUNT = Object.keys(PACIN_MODULES_FULL).length;
+
+// PacinARK all-in-one attachment: monetization remains deliberately paused in
+// this local-first web build. These values are metadata only; no payment flow
+// or biometric lock is enabled by default.
+export const PACINARK_MONETIZATION_ACTIVE = false;
+export const PACINARK_FREE_MODULES = ["PacinSort", "PacinBounce", "PacinGrid", "PacinPuzzle", "PacinPeace", "PacinGleich", "PacinPath", "PacinShade"] as const;
+export const PACINARK_PRICING = {
+  Kids: 7.99, Vanguard: 6.99, Arcade: 8.99, Boardroom: 7.99, Brain: 5.99,
+  Card: 4.99, Calm: 9.99, Create: 8.99, Family: 6.99, Prime: 14.99,
+  MASTER: 24.99, CLASSROOM: 99.99, FAMILY10: 39.99,
+} as const;
+export const PACINARK_MISSIONS = [
+  { id: "PacinChess", color: "#2563eb", title: "PacinChess (WhatsApp Group-Chat Chess)", description: PACIN_MODULES_FULL.PacinChess.desc },
+  { id: "PacinPoly", color: "#dc2626", title: "PacinPoly (GTA Edition · 40-Node Real Estate)", description: PACIN_MODULES_FULL.PacinPoly.desc },
+  { id: "PacinGrid", color: "#16a34a", title: "PacinGrid (3×3 Tic Tac Toe)", description: PACIN_MODULES_FULL.PacinGrid.desc },
+] as const;

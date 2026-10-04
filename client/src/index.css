@@ -2942,3 +2942,13 @@ body:has(#thinBottomMarquee) { padding-top: 24px; padding-bottom: 0; }
 .operator-guide-list-item b{color:#fff;font-size:11px}
 .operator-guide-empty{color:#9fb3c8}
 @media(max-width:520px){.operator-guide{width:calc(100% - 16px);margin-bottom:84px}.operator-guide-toggle{grid-template-columns:1fr auto;font-size:13px}.operator-guide-count{grid-column:1/-1;grid-row:2}.operator-guide-body{padding:10px}.operator-guide-current h2{font-size:19px}}
+
+/* PacinARK all-in-one web adaptation: missions and transparent dev-mode status. */
+.pacinark-missions-panel{border:3px solid #000;border-radius:16px;background:#0a0f1e;overflow:hidden;box-shadow:4px 4px 0 #000}
+.pacinark-missions-toggle{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;background:#000;color:#ffeb3b;border:0;font:900 10px ui-monospace,monospace;letter-spacing:.08em;text-align:left;cursor:pointer}
+.pacinark-missions-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:10px;background:#fff8dc}
+.pacinark-mission-card{display:flex;flex-direction:column;gap:7px;border:2px solid #000;border-top:7px solid;border-radius:12px;background:#fff;padding:11px;box-shadow:3px 3px 0 #000}
+.pacinark-mission-card h2{margin:0;font-size:12px;line-height:1.15}.pacinark-mission-card p{margin:0;color:#333;font-size:10px;line-height:1.35;flex:1}
+.pacinark-mission-open{border:0;border-radius:8px;background:#000;color:#fff;padding:8px;font:800 9px ui-monospace,monospace;cursor:pointer}.pacinark-mission-open:active{transform:translateY(1px)}
+.pacinark-security-status{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 11px;border:1px solid #111;border-radius:10px;background:#f5f5dc;color:#111;font:800 9px ui-monospace,monospace}.pacinark-security-status b{color:#087f5b}.pacinark-security-status span{font-weight:600;opacity:.72;text-align:right}
+@media(max-width:720px){.pacinark-missions-grid{grid-template-columns:1fr}.pacinark-security-status{align-items:flex-start;flex-direction:column}.pacinark-security-status span{text-align:left}}

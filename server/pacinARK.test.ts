@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { getSector, PACIN_ARK, PACIN_ARK_MODULES } from "../client/src/pages/PacinARK";
 import { readFileSync } from "node:fs";
+import { PACINARK_FREE_MODULES, PACINARK_MISSIONS, PACINARK_MONETIZATION_ACTIVE, PACINARK_PRICING } from "../shared/pacinMasterRegistry";
 
 const appSource = readFileSync(new URL("../client/src/App.tsx", import.meta.url), "utf8");
 const hubSource = readFileSync(new URL("../client/src/pages/PacinGameHub.tsx", import.meta.url), "utf8");
@@ -33,5 +34,16 @@ describe("PacinARK master vault", () => {
     expect(pacinKidsSource).not.toContain('{ id: "pacinark"');
     expect(pacinKidsSource).not.toContain('name: "PacinARK", icon: PACINARK_LOGO, color: "#FFEB3B", package: "PacinKids"');
     expect(readFileSync(new URL("../client/src/pages/PacinARK.tsx", import.meta.url), "utf8")).toContain("PACIN_MASTER_MODULE_COUNT} MODULES");
+  });
+
+  it("includes the attached missions panel while keeping monetization paused", () => {
+    const page = readFileSync(new URL("../client/src/pages/PacinARK.tsx", import.meta.url), "utf8");
+    expect(PACINARK_MONETIZATION_ACTIVE).toBe(false);
+    expect(PACINARK_FREE_MODULES).toHaveLength(8);
+    expect(PACINARK_PRICING.MASTER).toBe(24.99);
+    expect(PACINARK_MISSIONS.map((mission) => mission.id)).toEqual(["PacinChess", "PacinPoly", "PacinGrid"]);
+    expect(page).toContain("PACIN MISSIONS");
+    expect(page).toContain("pacinark-security-status");
+    expect(page).toContain('"/toronto"');
   });
 });
