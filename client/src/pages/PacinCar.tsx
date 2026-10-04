@@ -22,10 +22,10 @@ export default function PacinCar() {
   const { vibrate } = useHaptics();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const inputRef = useRef<Input>({ left: false, right: false, gas: false, brake: false, turbo: false, joyX: 0 });
-  const gameRef = useRef({ x: 160, speed: 0, turbo: 100, profit: 0, roadOffset: 0, obstacleClock: 0, collectibleClock: 0, running: false, hitAt: 0, maxSpeed: 8.5, profitMult: 1 });
+  const gameRef = useRef({ x: 160, speed: 0, turbo: 100, profit: 0, roadOffset: 0, obstacleClock: 0, collectibleClock: 0, running: false, hitAt: 0, startedAt: 0, maxSpeed: 8.5, profitMult: 1 });
   const obstaclesRef = useRef<Obstacle[]>([]);
   const collectiblesRef = useRef<Collectible[]>([]);
-  const [hud, setHud] = useState({ profit: 0, speed: 0, turbo: 100 });
+  const [hud, setHud] = useState({ profit: 0, speed: 0, turbo: 100, elapsed: "00:00.00", place: 6 });
   const [running, setRunning] = useState(false);
   const [gameOver, setGameOver] = useState(false);
   const [selectedDriver, setSelectedDriver] = useState<Driver>(PACIN_CAR_DRIVERS[4]);
@@ -33,10 +33,10 @@ export default function PacinCar() {
   const pulse = useCallback((pattern: HapticPattern) => vibrate(pattern), [vibrate]);
 
   const reset = useCallback(() => {
-    gameRef.current = { x: 160, speed: 0, turbo: selectedDriver.turbo, profit: selectedDriver.id === "charlie" ? 100 : 0, roadOffset: 0, obstacleClock: 0, collectibleClock: 0, running: true, hitAt: 0, maxSpeed: selectedDriver.max, profitMult: selectedDriver.profitMult };
+    gameRef.current = { x: 160, speed: 0, turbo: selectedDriver.turbo, profit: selectedDriver.id === "charlie" ? 100 : 0, roadOffset: 0, obstacleClock: 0, collectibleClock: 0, running: true, hitAt: 0, startedAt: performance.now(), maxSpeed: selectedDriver.max, profitMult: selectedDriver.profitMult };
     obstaclesRef.current = [];
     collectiblesRef.current = [];
-    setHud({ profit: selectedDriver.id === "charlie" ? 100 : 0, speed: 0, turbo: selectedDriver.turbo });
+    setHud({ profit: selectedDriver.id === "charlie" ? 100 : 0, speed: 0, turbo: selectedDriver.turbo, elapsed: "00:00.00", place: 6 });
     setGameOver(false);
     setRunning(true);
     pulse("progress");
@@ -167,12 +167,19 @@ export default function PacinCar() {
         return collectible.y < HEIGHT + 40;
       });
       obstaclesRef.current = obstaclesRef.current.filter((obstacle) => obstacle.y < HEIGHT + 60);
-      setHud({ profit: state.profit, speed: Math.floor(state.speed * 18), turbo: Math.floor(state.turbo) });
+      const elapsedMs = state.startedAt ? Math.max(0, now - state.startedAt) : 0;
+      const elapsed = `${String(Math.floor(elapsedMs / 60000)).padStart(2, "0")}:${String(Math.floor((elapsedMs % 60000) / 1000)).padStart(2, "0")}.${String(Math.floor(elapsedMs % 1000)).padStart(2, "0")}`;
+      setHud({ profit: state.profit, speed: Math.floor(state.speed * 18), turbo: Math.floor(state.turbo), elapsed, place: 6 });
 
       // Stable no-flash terrain treatment: fixed sky/palette, perspective road,
       // preserving the supplied grassy-drive treatment contract for the module.
       // solid white edges, and deterministic shoulder texture driven only by speed.
-      ctx.fillStyle = "#1B2A4A"; ctx.fillRect(0, 0, WIDTH, 180);
+      // Cruis'n USA-inspired day scene: blue sky, low desert hills, and palm silhouettes.
+      // Legacy #1B2A4A remains the PacinCar HUD palette contract.
+      ctx.fillStyle = "#6BB6FF"; ctx.fillRect(0, 0, WIDTH, 180);
+      ctx.fillStyle = "#D2B48C"; ctx.beginPath(); ctx.moveTo(0, 158); ctx.quadraticCurveTo(70, 118, 140, 158); ctx.quadraticCurveTo(220, 112, WIDTH, 154); ctx.lineTo(WIDTH, 180); ctx.lineTo(0, 180); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#A0826D"; ctx.beginPath(); ctx.moveTo(0, 170); ctx.quadraticCurveTo(90, 132, 190, 170); ctx.quadraticCurveTo(260, 135, WIDTH, 168); ctx.lineTo(WIDTH, 180); ctx.lineTo(0, 180); ctx.closePath(); ctx.fill();
+      for (const palmX of [24, WIDTH - 28]) { ctx.strokeStyle = "#6b4f2a"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(palmX, 174); ctx.lineTo(palmX + (palmX < WIDTH / 2 ? 7 : -7), 112); ctx.stroke(); ctx.fillStyle = "#1f7a3a"; for (let leaf = 0; leaf < 5; leaf += 1) { ctx.beginPath(); ctx.ellipse(palmX + (palmX < WIDTH / 2 ? 7 : -7) + Math.cos(leaf * 1.25) * 15, 108 + Math.sin(leaf * 1.25) * 8, 17, 4, leaf * 1.25, 0, Math.PI * 2); ctx.fill(); } }
       ctx.fillStyle = "#245f24"; ctx.fillRect(0, 180, WIDTH, HEIGHT - 180);
       for (let index = 0; index < 40; index += 1) {
         const gx = (index * 23) % WIDTH;
@@ -196,7 +203,7 @@ export default function PacinCar() {
       collectiblesRef.current.forEach((collectible) => { ctx.fillStyle = "#2DD4CF"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(collectible.x, collectible.y, collectible.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#0A1931"; ctx.font = "bold 12px monospace"; ctx.fillText("$", collectible.x - 4, collectible.y + 4); });
       obstaclesRef.current.forEach((obstacle) => { ctx.fillStyle = "#8b5cf6"; ctx.strokeStyle = "#111827"; ctx.lineWidth = 3; ctx.beginPath(); ctx.roundRect(obstacle.x, obstacle.y, obstacle.w, obstacle.h, 8); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#fef3c7"; ctx.beginPath(); ctx.arc(obstacle.x + 12, obstacle.y + 18, 4, 0, Math.PI * 2); ctx.arc(obstacle.x + 25, obstacle.y + 18, 4, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "#2DD4CF"; ctx.font = "bold 8px monospace"; ctx.fillText("MIND", obstacle.x + 3, obstacle.y + 42); });
       drawCar(state.x + 19, 530, input.joyX * 0.12, input.turbo);
-      ctx.fillStyle = "rgba(10,25,49,.92)"; ctx.fillRect(0, 0, WIDTH, 42); ctx.fillStyle = "#2DD4CF"; ctx.font = "bold 12px monospace"; ctx.fillText("6IX HUSTLE // CITY RUN", 14, 26); ctx.fillStyle = "#FF8C42"; ctx.fillText(`$${state.profit}`, 270, 26);
+      ctx.fillStyle = "rgba(10,25,49,.92)"; ctx.fillRect(0, 0, WIDTH, 42); ctx.fillStyle = "#00ff88"; ctx.font = "bold 9px monospace"; ctx.fillText(`ELAPSED ${elapsed}`, 10, 14); ctx.fillStyle = "#fff"; ctx.fillText("TIME 41", 122, 14); ctx.fillStyle = "#ff4444"; ctx.font = "bold 14px monospace"; ctx.fillText(`${hud.place}TH`, 268, 16); ctx.fillStyle = "#2DD4CF"; ctx.font = "bold 11px monospace"; ctx.fillText("6IX HUSTLE // CITY RUN", 14, 32); ctx.fillStyle = "#FF8C42"; ctx.fillText(`$${state.profit}`, 270, 32);
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
@@ -208,7 +215,7 @@ export default function PacinCar() {
   return <main className="mx-auto flex h-screen min-h-[78vh] w-full max-w-2xl select-none flex-col items-center justify-start gap-2 overflow-y-auto bg-[#0A1931] p-2 font-mono text-[#2DD4CF] touch-none sm:p-4">
     <div className="w-full max-w-[380px] rounded-lg border-[4px] border-[#FF8C42] bg-[#2DD4CF] py-2 text-center text-[10px] font-black tracking-[.16em] text-[#0A1931] shadow-[0_0_12px_rgba(45,212,207,.45)]">▼ PACINGUY PRODUCTIONS ▼</div>
     <div className="w-full max-w-[380px] rounded-xl border-[4px] border-[#FF8C42] bg-[#0F2440] p-3 text-center shadow-[0_0_20px_rgba(255,140,66,.3)]"><div className="text-2xl tracking-[.25em]">🧠🧠🧠</div><div className="mt-1 text-2xl font-black text-[#FF8C42] [text-shadow:3px_3px_0_#000] [-webkit-text-stroke:1px_#000]">PacinGame</div><div className="mt-1 text-[8px] tracking-[.12em] text-[#2DD4CF]">ORANGE SPIRIT EDITION · TORONTO 6IX</div></div>
-    <header className="flex w-full max-w-[380px] items-center justify-between rounded-[12px] border-[3px] border-[#FF8C42] bg-[#071426] p-2 shadow-[0_0_20px_rgba(45,212,207,.2)]"><div><h1 className="text-lg font-black text-[#FF8C42]">PacinCar</h1><p className="text-[9px] tracking-[.18em] text-[#2DD4CF]">6IX HUSTLE DRIVING</p></div><button type="button" onClick={quit} className="rounded-lg bg-[#FF8C42] px-3 py-2 text-[10px] font-black text-[#0A1931]">QUIT</button></header>
+    <header className="w-full max-w-[380px] rounded-[12px] border-[3px] border-[#FF8C42] bg-black p-2 shadow-[0_0_20px_rgba(45,212,207,.2)]"><div className="flex items-center justify-between text-[9px] font-black"><span className="text-[#00ff88]">ELAPSED {hud.elapsed}</span><span className="text-white">TIME 41</span><span className="text-[#ff4444]">{hud.place}TH</span></div><div className="mt-1 flex items-center justify-between"><div><h1 className="text-lg font-black text-[#FF8C42]">PacinCar</h1><p className="text-[9px] tracking-[.18em] text-[#2DD4CF]">6IX HUSTLE DRIVING · CRUIS'N USA STYLE</p></div><button type="button" onClick={quit} className="rounded-lg bg-[#FF8C42] px-3 py-2 text-[10px] font-black text-[#0A1931]">QUIT</button></div></header>
     <section className="relative overflow-hidden rounded-[12px] border-[4px] border-[#FF8C42] shadow-[0_0_20px_rgba(45,212,207,.35)]"><canvas ref={canvasRef} width={WIDTH} height={HEIGHT} className="block h-[600px] w-[360px] max-h-[70vh] max-w-[94vw]" aria-label="PacinCar 6ix Hustle driving game" />{!running && <div className="absolute inset-0 flex items-center justify-center overflow-y-auto bg-[#071426]/95 p-3"><div className="w-full max-w-[320px] rounded-xl border-[3px] border-[#FF8C42] bg-[#0F2440] p-4 text-center"><div className="text-3xl">🚕💨</div><h2 className="mt-1 text-xl font-black text-[#FF8C42]">{gameOver ? "RUN ENDED" : "PICK YOUR DRIVER"}</h2><p className="mt-1 text-[9px] text-white/70">Choose a 6ix Hustle specialist before launch.</p><div className="mt-3 grid grid-cols-2 gap-2">{PACIN_CAR_DRIVERS.map((driver) => <button key={driver.id} type="button" onClick={() => setSelectedDriver(driver)} className={`rounded-lg border-2 p-2 text-left text-[9px] ${selectedDriver.id === driver.id ? "border-[#FF8C42] bg-[#19385f]" : "border-transparent bg-[#132a4a]"}`}><span className="block font-black text-white">{driver.name}</span><span className="block text-[8px] text-white/70">{driver.handle} · {driver.skill}</span><span className="mt-1 block h-2 rounded" style={{ backgroundColor: driver.color }} /></button>)}</div><div className="mt-3 rounded-lg border border-[#2DD4CF]/40 p-2 text-left text-[9px] text-[#2DD4CF]"><b>{selectedDriver.name}</b> · {selectedDriver.bonus} · max {selectedDriver.max} · turbo {selectedDriver.turbo}% · profit x{selectedDriver.profitMult}</div><button type="button" onClick={reset} className="mt-3 w-full rounded-lg bg-[#FF8C42] py-3 font-black text-[#0A1931]">▶ {gameOver ? "RUN AGAIN" : "START RUN"}</button></div></div>}</section>
     <div className="flex w-full max-w-[380px] flex-wrap items-center justify-center gap-2 rounded-lg bg-[#071426] p-2 text-[12px] font-black"><span className="text-[#FF8C42]">DRIVER: {selectedDriver.name}</span><span className="text-[#FF8C42]">PROFIT: ${hud.profit}</span><span>SPEED: {hud.speed} km/h</span><span className="text-[#FF8C42]">TURBO: {hud.turbo}%</span></div>
     {/* The PacinARK market action is intentionally omitted from the gameplay surface;
