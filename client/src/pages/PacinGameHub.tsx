@@ -10,6 +10,7 @@ import OfflineInstallModal from "@/components/OfflineInstallModal";
 import { getUserAvatar, readUserProfile, type UserProfile } from "@shared/userProfile";
 import { playEcosystemSound, triggerHapticFeedback } from "@shared/leaderboardAndFeedback";
 import { buildPacinGameSharePayload } from "@shared/shareLink";
+import { PACINARK_MISSION_CATALOGUE } from "@shared/pacinMasterRegistry";
 
 type SectorId = "arcade" | "boardroom" | "brain" | "cards" | "life";
 type ModuleItem = { number: number; name: string; route: string; note: string; icon: LucideIcon; image: string };
@@ -99,10 +100,27 @@ const sectors: Sector[] = [
 const pacinArkTop: ModuleItem = { number: 41, name: "PacinARK", route: "/ark", note: "Market Hustle · Borough Trading · 7-District Economy · Buy low, move cargo, sell high", icon: ShieldCheck, image: PACINARK_LOGO };
 const allModules = [pacinArkTop, ...sectors.flatMap((sector) => sector.modules)];
 
+const missionCategoryMeta: Record<string, { description: string; color: string; Icon: LucideIcon }> = {
+  ARCADE: { description: "Quick reflex play · Timing, physics, pathfinding, paddle duels, flight, driving, and calm action.", color: "#ec4899", Icon: Gamepad2 },
+  BOARDROOM: { description: "Tactical grids · Strategy boards, property loops, hidden-fleet hunts, chess, and negotiation.", color: "#3b82f6", Icon: Table2 },
+  "MIND & PUZZLE": { description: "Logic core · Recall, assembly, matching, word boards, color cascades, crossword search, jigsaw, flashcards, memory, number logic, shadow rotation, free paint, and rhythm echo.", color: "#ec4899", Icon: Brain },
+  "CARD TABLE": { description: "Deck-only table · Hierarchy, community-card and draw variants, shedding games, solo stack building, rummy, partnership trick bidding, and Italian trick play.", color: "#eab308", Icon: Spade },
+  "LIFE & WELLNESS": { description: "Pacing and companionship · No score chasing, digital pets, co-op counting, sensory calm, breathing, frequency tone, mood journal, seasonal growing, and value-sorting routines.", color: "#fef3c7", Icon: HeartPulse },
+};
+
+const missionGroups = Array.from(new Set(PACINARK_MISSION_CATALOGUE.map((mission) => mission.cat))).map((category) => ({
+  category,
+  missions: PACINARK_MISSION_CATALOGUE.filter((mission) => mission.cat === category),
+  meta: missionCategoryMeta[category] ?? { description: "Operator mission catalogue.", color: "#2dd4cf", Icon: BookOpen },
+}));
+
 export default function PacinGameHub() {
   const [, navigate] = useLocation();
   const [leaderboardOpen, setLeaderboardOpen] = useState(false);
   const [rulesOpen, setRulesOpen] = useState(false);
+  const [missionsOpen, setMissionsOpen] = useState(false);
+  const [openMissionCategory, setOpenMissionCategory] = useState<string | null>(null);
+  const [openMissionId, setOpenMissionId] = useState<string | null>(null);
   const [installModalOpen, setInstallModalOpen] = useState(false);
   const [soundOn, setSoundOn] = useState<boolean>(() => localStorage.getItem("pacingame:sound") !== "false");
   const [moduleSearch, setModuleSearch] = useState("");
@@ -229,6 +247,13 @@ export default function PacinGameHub() {
     tap();
   };
 
+  const openMissionShortcut = (title: string) => {
+    const module = allModules.find((candidate) => candidate.name === title);
+    if (module) launchModule(module);
+    else navigate("/ark#missions");
+    tap();
+  };
+
   return (
     <main className="operator-hub-shell">
       <header className="operator-hub-header">
@@ -293,7 +318,40 @@ export default function PacinGameHub() {
         })}
       </section>
 
-      <nav className="operator-bottom-nav" aria-label="Operator navigation"><button type="button" onClick={() => { setRulesOpen(true); tap(); }}><BookOpen size={17} /> <span>MISSIONS</span></button><button type="button" className="active" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}><Crown size={17} /> <span>HOME</span></button><button type="button" onClick={() => { navigate("/loadout"); tap(); }}><Users size={17} /> <span>LOADOUT</span></button></nav>
+      <section id="home-missions" className={`operator-home-missions${missionsOpen ? " is-open" : ""}`} aria-label="Home screen Missions catalogue">
+        <button type="button" className="operator-home-missions-toggle" onClick={() => { setMissionsOpen((value) => !value); tap(); }} aria-expanded={missionsOpen} aria-controls="home-missions-content">
+          <span><BookOpen size={18} /> MISSIONS · {PACINARK_MISSION_CATALOGUE.length} FULL MODULE GUIDES</span><ChevronDown size={20} className={missionsOpen ? "rotate-180" : ""} />
+        </button>
+        {missionsOpen && <div id="home-missions-content" className="operator-home-missions-content">
+          <div className="operator-home-missions-topbar">PACIN MISSIONS · BROUGHT TO YOU BY THE CREATIVE MINDS AT PACINGUY PRODUCTIONS · {PACINARK_MISSION_CATALOGUE.length} MODULES</div>
+          <div className="operator-home-missions-summary"><b>FULL OPERATOR CATALOGUE</b><span>Short descriptions stay visible · tap any module for its full guide and shortcut</span></div>
+          <div className="operator-home-mission-groups">
+            {missionGroups.map(({ category, missions, meta }) => {
+              const CategoryIcon = meta.Icon;
+              const categoryOpen = openMissionCategory === category;
+              return <section key={category} className="operator-home-mission-category" style={{ "--mission-accent": meta.color } as React.CSSProperties}>
+                <button type="button" className="operator-home-mission-category-heading" onClick={() => { setOpenMissionCategory(categoryOpen ? null : category); tap(); }} aria-expanded={categoryOpen}>
+                  <span className="operator-home-mission-category-icon"><CategoryIcon size={25} /></span><span><b>{category}</b><small>{meta.description}</small></span><strong>{categoryOpen ? "‹" : "›"}</strong>
+                </button>
+                {categoryOpen && <div className="operator-home-mission-list">
+                  {missions.map((mission) => {
+                    const isOpen = openMissionId === mission.title;
+                    return <article key={mission.title} className={`operator-home-mission-card${isOpen ? " is-open" : ""}`}>
+                      <button type="button" className="operator-home-mission-heading" onClick={() => { setOpenMissionId(isOpen ? null : mission.title); tap(); }} aria-expanded={isOpen}>
+                        <span><b>◎ #{mission.n} · {mission.title}</b><small>{mission.desc}</small></span><strong>{isOpen ? "▲" : "▼"}</strong>
+                      </button>
+                      {isOpen && <div className="operator-home-mission-detail"><div className="operator-home-mission-notes"><div><b>Operator</b><span>{mission.op}</span></div><div><b>Educator</b><span>{mission.edu}</span></div><div><b>Parent / wellbeing</b><span>{mission.par}</span></div><div><b>Positive impact</b><span>{mission.impact}</span></div><div><b>Suggested use</b><span>{mission.use}</span></div></div><button type="button" className="operator-home-mission-open" onClick={() => openMissionShortcut(mission.title)}>OPEN {mission.title} ▶</button><span className="operator-home-mission-hint">This module is also available from PacinARK Missions.</span></div>}
+                    </article>;
+                  })}
+                </div>}
+              </section>;
+            })}
+          </div>
+          <button type="button" className="operator-home-missions-ark" onClick={() => { navigate("/ark#missions"); tap(); }}>OPEN PACINARK MISSIONS ▶</button>
+        </div>}
+      </section>
+
+      <nav className="operator-bottom-nav" aria-label="Operator navigation"><button type="button" className={missionsOpen ? "active" : ""} onClick={() => { setMissionsOpen(true); setOpenMissionCategory(null); document.getElementById("home-missions")?.scrollIntoView({ behavior: "smooth", block: "start" }); tap(); }} aria-expanded={missionsOpen}><BookOpen size={17} /> <span>MISSIONS</span></button><button type="button" className={!missionsOpen ? "active" : ""} onClick={() => { setMissionsOpen(false); window.scrollTo({ top: 0, behavior: "smooth" }); tap(); }}><Crown size={17} /> <span>HOME</span></button><button type="button" onClick={() => { navigate("/loadout"); tap(); }}><Users size={17} /> <span>LOADOUT</span></button></nav>
       <ProductionCredit />
 
       {booting && <div className="operator-boot-screen" role="status" aria-live="polite"><div className="operator-boot-panel"><span className="operator-boot-mark"><ArrowUpRight size={20} /></span><b>ESTABLISHING UPLINK</b><strong>[ {booting.name.toUpperCase()} ]</strong><div className="operator-boot-track"><span /></div><small>Operator protocol loading…</small></div></div>}

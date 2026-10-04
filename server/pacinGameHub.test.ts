@@ -121,6 +121,29 @@ describe("PacinGame Operator Hub canonical catalogue", () => {
     expect(hubSource).toContain('description: "Private tools live in Operator Profile');
   });
 
+  it("mirrors the PacinARK Missions pill on the home screen", () => {
+    expect(hubSource).toContain('import { PACINARK_MISSION_CATALOGUE } from "@shared/pacinMasterRegistry"');
+    expect(hubSource).toContain('id="home-missions"');
+    expect(hubSource).toContain('MISSIONS · {PACINARK_MISSION_CATALOGUE.length} FULL MODULE GUIDES');
+    expect(hubSource).toContain("missionGroups.map");
+    expect(hubSource).toContain('"MIND & PUZZLE"');
+    expect(hubSource).toContain("operator-home-mission-detail");
+    expect(hubSource).toContain("OPEN PACINARK MISSIONS");
+    expect(hubSource).toContain("openMissionShortcut");
+    expect(hubSource).toContain('navigate("/ark#missions")');
+  });
+
+  it("turns the bottom Missions button into a local catalogue shortcut", () => {
+    expect(hubSource).toContain("setMissionsOpen(true)");
+    expect(hubSource).toContain('document.getElementById("home-missions")?.scrollIntoView');
+    expect(hubSource).toContain('aria-label="Operator navigation"');
+    expect(hubSource).toContain('aria-expanded={missionsOpen}');
+    const cssSource = readFileSync(new URL("../client/src/index.css", import.meta.url), "utf8");
+    expect(cssSource).toContain(".operator-home-missions");
+    expect(cssSource).toContain(".operator-home-mission-category");
+    expect(cssSource).toContain(".operator-home-mission-open");
+  });
+
   it("places PacinARK in the top hero instead of the Boardroom list", () => {
     const boardroomBlock = hubSource.match(/id: "boardroom"[\s\S]*?id: "brain"/)?.[0] ?? "";
     expect(boardroomBlock).not.toContain('name: "PacinARK"');
