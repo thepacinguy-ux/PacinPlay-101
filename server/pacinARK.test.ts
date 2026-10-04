@@ -60,4 +60,13 @@ describe("PacinARK master vault", () => {
     expect(guideSource).toContain('navigate("/ark#missions")');
     expect(appSource).toContain('<Route path={"/toronto"} component={PacinPoly} />');
   });
+
+  it("keeps the expanded Missions catalogue touch-scrollable as one region", () => {
+    const css = readFileSync(new URL("../client/src/index.css", import.meta.url), "utf8");
+    expect(css).toContain(".pacinark-missions-content{max-height:min(78vh,900px);overflow-y:auto");
+    expect(css).toContain("-webkit-overflow-scrolling:touch");
+    expect(css).toContain(".pacinark-mission-groups{max-height:none;overflow:visible}");
+    expect(css).toContain("max-height:calc(100dvh - 112px)");
+    expect(css).toContain("pacinark-missions-content::-webkit-scrollbar-thumb");
+  });
 });
