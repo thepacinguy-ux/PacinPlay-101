@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { getSector, PACIN_ARK, PACIN_ARK_MODULES } from "../client/src/pages/PacinARK";
 import { readFileSync } from "node:fs";
-import { PACINARK_FREE_MODULES, PACINARK_MISSIONS, PACINARK_MONETIZATION_ACTIVE, PACINARK_PRICING } from "../shared/pacinMasterRegistry";
+import { PACINARK_FREE_MODULES, PACINARK_MISSION_CATALOGUE, PACINARK_MISSIONS, PACINARK_MONETIZATION_ACTIVE, PACINARK_PRICING } from "../shared/pacinMasterRegistry";
 
 const appSource = readFileSync(new URL("../client/src/App.tsx", import.meta.url), "utf8");
 const hubSource = readFileSync(new URL("../client/src/pages/PacinGameHub.tsx", import.meta.url), "utf8");
@@ -42,8 +42,14 @@ describe("PacinARK master vault", () => {
     expect(PACINARK_FREE_MODULES).toHaveLength(8);
     expect(PACINARK_PRICING.MASTER).toBe(24.99);
     expect(PACINARK_MISSIONS.map((mission) => mission.id)).toEqual(["PacinChess", "PacinPoly", "PacinGrid"]);
+    expect(PACINARK_MISSION_CATALOGUE).toHaveLength(57);
+    expect(PACINARK_MISSION_CATALOGUE[1]).toMatchObject({ n: 2, title: "PacinStack", cat: "ARCADE" });
+    expect(PACINARK_MISSION_CATALOGUE.at(-1)).toMatchObject({ n: 57, title: "PacinShade", cat: "MIND & PUZZLE" });
     expect(page).toContain("PACIN MISSIONS");
+    expect(page).toContain("PACINARK_MISSION_CATALOGUE");
+    expect(page).toContain("pacinark-mission-filters");
+    expect(page).toContain("pacinark-mission-notes");
     expect(page).toContain("pacinark-security-status");
-    expect(page).toContain('"/toronto"');
+    expect(appSource).toContain('<Route path={"/toronto"} component={PacinPoly} />');
   });
 });

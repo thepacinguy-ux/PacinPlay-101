@@ -1,10 +1,12 @@
 import { useMemo, useState } from "react";
+import { useLocation } from "wouter";
 import { PACIN_MODULES_FULL, PACIN_MASTER_MODULE_COUNT } from "@shared/pacinMasterRegistry";
 
 type Props = { moduleId?: string };
 
 export default function OperatorGuide({ moduleId }: Props) {
   const [open, setOpen] = useState(false);
+  const [, navigate] = useLocation();
   const entry = moduleId ? PACIN_MODULES_FULL[moduleId as keyof typeof PACIN_MODULES_FULL] : undefined;
   const categories = useMemo(() => Array.from(new Set(Object.values(PACIN_MODULES_FULL).map((item) => item.cat))), []);
 
@@ -37,6 +39,9 @@ export default function OperatorGuide({ moduleId }: Props) {
               <p>Browse the complete offline module guide, including operator, educator, parent, positive-impact, and suggested-use notes.</p>
             </article>
           )}
+          <div className="operator-guide-actions">
+            <button type="button" onClick={() => navigate("/ark#missions")}>OPEN FULL MISSIONS CATALOGUE</button>
+          </div>
           <details className="operator-guide-catalogue">
             <summary>Browse all {PacinGuideLabel(entry)} modules</summary>
             <div className="operator-guide-category-pills">{categories.map((category) => <span key={category}>{category}</span>)}</div>

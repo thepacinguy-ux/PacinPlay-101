@@ -93,6 +93,13 @@ export const PACIN_BUNDLE_META = {
 export const PACIN_MODULES = PACIN_MODULES_FULL;
 export const PACIN_MASTER_MODULE_COUNT = Object.keys(PACIN_MODULES_FULL).length;
 
+// Web adaptation of the supplied PacinMissions_Fixed catalogue. The source
+// attachment was React Native and truncated mid-record; the canonical v4
+// registry remains the source of truth so every module keeps its complete
+// operator, educator, parent, impact, and suggested-use notes.
+export const PACINARK_MISSION_CATALOGUE: PacinMasterEntry[] = Object.values(PACIN_MODULES_FULL)
+  .sort((left, right) => left.n - right.n);
+
 // PacinARK all-in-one attachment: monetization remains deliberately paused in
 // this local-first web build. These values are metadata only; no payment flow
 // or biometric lock is enabled by default.
