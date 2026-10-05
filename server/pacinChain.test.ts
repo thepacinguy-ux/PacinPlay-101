@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { PACINCHAIN_RING_COUNT, PACINCHAIN_TEMPLATE_COUNT } from "../client/src/pages/PacinChain";
+import { PACINCHAIN_RING_COUNT, PACINCHAIN_TEMPLATE_COUNT, PACINCHAIN_VERSION } from "../client/src/pages/PacinChain";
 import { PACINARK_MISSION_CATALOGUE } from "../shared/pacinMasterRegistry";
 import { getPacingOsModule } from "../shared/pacingOsModuleMap";
 
@@ -26,9 +26,11 @@ describe("PacinChain module 57", () => {
   });
 
   it("keeps the supplied creation surface local-first and browser-native", () => {
-    expect(PACINCHAIN_TEMPLATE_COUNT).toBe(15);
+    expect(PACINCHAIN_VERSION).toBe("2.0.0");
+    expect(PACINCHAIN_TEMPLATE_COUNT).toBe(30);
     expect(PACINCHAIN_RING_COUNT).toBe(7);
     expect(page).toContain("PACINCHAIN // KEYCHAIN LAB");
+    expect(page).toContain("30 templates · 7 rings · local creation lab");
     expect(page).toContain("pacin-chain-preview");
     expect(page).toContain("pacin-chain-dial");
     expect(page).toContain("ADD {activeSticker.icon}");

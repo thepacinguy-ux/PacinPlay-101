@@ -19,7 +19,22 @@ const TEMPLATES = [
   { id: 11, name: "FLOWER CORE", shape: "✿", desc: "Flower core", base: "#1F1220" },
   { id: 12, name: "LIGHTNING", shape: "⚡", desc: "Electric mark", base: "#221E10" },
   { id: 13, name: "CRYSTAL", shape: "◬", desc: "Crystal cut", base: "#0A1E22" },
-  { id: 14, name: "SPIRIT BLOOM", shape: "◒", desc: "Spirit bloom", base: "#06120A" },
+  { id: 14, name: "SPIRIT BLOOM", shape: "◈", desc: "Spirit bloom", base: "#06120A" },
+  { id: 15, name: "ORANGE BLAZE", shape: "⬟", desc: "Orange signal", base: "#1E140A" },
+  { id: 16, name: "CYAN CORE", shape: "⬢", desc: "Cyan signal", base: "#0A1E22" },
+  { id: 17, name: "TIGER STRIPE", shape: "🐯", desc: "Striped charge", base: "#1E140A" },
+  { id: 18, name: "OCEAN DROP", shape: "💧", desc: "Ocean drop", base: "#0A1E22" },
+  { id: 19, name: "SUNBURST", shape: "☀", desc: "Warm burst", base: "#221E10" },
+  { id: 20, name: "GALAXY RING", shape: "🪐", desc: "Orbital ring", base: "#12101E" },
+  { id: 21, name: "FIRE VINE", shape: "🔥", desc: "Fire vine", base: "#1E0F0A" },
+  { id: 22, name: "ICE BLOOM", shape: "❄", desc: "Ice bloom", base: "#0A1E22" },
+  { id: 23, name: "NEON SKULL", shape: "☠", desc: "Neon mark", base: "#0A0A0A" },
+  { id: 24, name: "CROWN CUT", shape: "♛", desc: "Crown cut", base: "#1E1A0A" },
+  { id: 25, name: "WING SPROUT", shape: "🪽", desc: "Wing sprout", base: "#0A2516" },
+  { id: 26, name: "BUTTERFLY HEX", shape: "🦋", desc: "Butterfly hex", base: "#1F1220" },
+  { id: 27, name: "ROCKET BLOOM", shape: "🚀", desc: "Rocket bloom", base: "#0F1E2A" },
+  { id: 28, name: "BLOOM SHELL", shape: "🐚", desc: "Shell bloom", base: "#0A1F14" },
+  { id: 29, name: "CYBER HEART", shape: "💚", desc: "Cyber heart", base: "#06120A" },
 ] as const;
 
 const RINGS = [
@@ -53,6 +68,7 @@ const ANIMATIONS = ["NONE", "PULSE RAINBOW", "PULSE NEON", "SPIN", "BOUNCE", "GL
 type DialKey = "templates" | "rings" | "stickers" | "colors" | "textures" | "animations";
 type PlacedSticker = { id: number; stickerId: number; color: string; texture: string; animation: string; x: number; y: number; size: number };
 
+export const PACINCHAIN_VERSION = "2.0.0";
 export const PACINCHAIN_TEMPLATE_COUNT = TEMPLATES.length;
 export const PACINCHAIN_RING_COUNT = RINGS.length;
 
@@ -89,7 +105,7 @@ export default function PacinChain() {
 
   const shareWhatsApp = async () => {
     const stickerIcons = placed.map((item) => STICKERS.find((sticker) => sticker.id === item.stickerId)?.icon ?? "").join("");
-    const message = `🌿✿ PACINCHAIN CREATION ✿🌿\nTemplate: ${template.name} ${template.shape}\nRing: ${ring.name} ${ring.icon}\nStickers: ${placed.length} placed ${stickerIcons}\nTextures: ${Array.from(new Set(placed.map((item) => item.texture))).join(", ") || "MATTE"}\nMade in PACINGUY BLOOM OS v1.5.0 🌱`;
+    const message = `🌿✿ PACINCHAIN CREATION ✿🌿\nTemplate: ${template.name} ${template.shape}\nRing: ${ring.name} ${ring.icon}\nStickers: ${placed.length} placed ${stickerIcons}\nTextures: ${Array.from(new Set(placed.map((item) => item.texture))).join(", ") || "MATTE"}\nMade in PACINGUY BLOOM OS v2.0.0 🌱`;
     try {
       if (navigator.share) {
         await navigator.share({ title: "PacinChain creation", text: message });
@@ -114,7 +130,7 @@ export default function PacinChain() {
   ];
 
   return <main className="pacin-chain-page">
-    <PacingOsHeader moduleKey="PacinChain" logoSrc={PACINCHAIN_LOGO} status="15 templates · 7 rings · local creation lab" onReset={() => setPlaced([])} />
+    <PacingOsHeader moduleKey="PacinChain" logoSrc={PACINCHAIN_LOGO} status="30 templates · 7 rings · local creation lab" onReset={() => setPlaced([])} />
     <section className="pacin-chain-panel">
       <header className="pacin-chain-brand"><img src={PACINCHAIN_LOGO} alt="PacinGuy Productions- PcinGame Universe" /><div><strong>PACINCHAIN // KEYCHAIN LAB</strong><span>🌿 BLOOM OS · CREATE A POCKET-SIZE SIGNAL</span></div><button type="button" onClick={() => void shareWhatsApp()}><Share2 size={15} /> SHARE</button></header>
       <div className="pacin-chain-metrics"><span>MODULE 57</span><span>{TEMPLATES.length} TEMPLATES</span><span>{RINGS.length} RINGS</span><span>LOCAL-FIRST</span></div>
