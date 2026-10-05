@@ -19,6 +19,7 @@ export const PACINGUY_PRODUCTIONS_LOGO = "/manus-storage/88671_c6d8b5c9.jpg";
 export const PACINGUY_PRODUCTIONS_VIDEO = "/manus-storage/90151_67c7e69d.mp4";
 export const PACINGUY_PRODUCTIONS_GIF = "/manus-storage/90152_1afea829.gif";
 export const PACINGUY_CREDIT = "brought to you by the creative minds at PacinGuy Productions";
+export const PACINGY_LOGO = "/manus-storage/100967_f2f77de8.jpg";
 
 // Start the Manus OAuth login. Call this from an event handler or effect at the
 // moment you want to navigate, e.g. `onClick={() => startLogin()}`.
