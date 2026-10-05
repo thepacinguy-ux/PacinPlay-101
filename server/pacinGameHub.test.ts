@@ -144,13 +144,14 @@ describe("PacinGame Operator Hub canonical catalogue", () => {
     expect(cssSource).toContain(".operator-home-mission-open");
   });
 
-  it("shows the new PacinGy module as a visible home-screen card", () => {
-    expect(hubSource).toContain('className="operator-new-module-card"');
-    expect(hubSource).toContain('aria-label="Open new PacinGy gyro balance lab"');
+  it("places the new PacinGy module inside Life & Wellness", () => {
+    const lifeBlock = hubSource.match(/id: "life"[\s\S]*?const pacinArkTop/)?.[0] ?? "";
+    expect(lifeBlock).toContain('name: "PacinGy"');
+    expect(lifeBlock).toContain('route: "/gy"');
     expect(hubSource).toContain("PACINGY_LOGO");
-    expect(hubSource).toContain('route: "/gy"');
+    expect(hubSource).not.toContain('className="operator-new-module-card"');
     const cssSource = readFileSync(new URL("../client/src/index.css", import.meta.url), "utf8");
-    expect(cssSource).toContain(".operator-new-module-card");
+    expect(cssSource).toContain(".operator-sector-life");
   });
 
   it("places PacinARK in the top hero instead of the Boardroom list", () => {

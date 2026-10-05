@@ -13,7 +13,7 @@ import { buildPacinGameSharePayload } from "@shared/shareLink";
 import { PACINARK_MISSION_CATALOGUE } from "@shared/pacinMasterRegistry";
 
 type SectorId = "arcade" | "boardroom" | "brain" | "cards" | "life";
-type ModuleItem = { number: number; name: string; route: string; note: string; icon: LucideIcon; image: string };
+type ModuleItem = { number?: number; name: string; route: string; note: string; icon: LucideIcon; image: string };
 type Sector = { id: SectorId; title: string; icon: LucideIcon; accent: string; description: string; modules: ModuleItem[] };
 type BundleModule = { label: string; route?: string };
 type Bundle = { id: string; name: string; tag: string; description: string; color: string; modules: BundleModule[] };
@@ -94,12 +94,12 @@ const sectors: Sector[] = [
     { number: 53, name: "PacinGear", route: "/gear", note: "Local equipment ownership, location, and value vault", icon: ShieldCheck, image: PACINGEAR_LOGO },
     { number: 54, name: "PacinFIT", route: "/fit", note: "Local movement coach, routines, logs, and calendar export", icon: HeartPulse, image: PACINFIT_LOGO },
     { number: 55, name: "PacinPeace", route: "/peace", note: "Mindful humor, would-you-rather, tongue twisters, and local content packs", icon: HeartPulse, image: PACINPEACE_LOGO },
+    { name: "PacinGy", route: "/gy", note: "NEW · Gyro balance lab · Flat and Perpendicular sensor play", icon: Activity, image: PACINGY_LOGO },
   ] },
 ];
 
 const pacinArkTop: ModuleItem = { number: 41, name: "PacinARK", route: "/ark", note: "Market Hustle · Borough Trading · 7-District Economy · Buy low, move cargo, sell high", icon: ShieldCheck, image: PACINARK_LOGO };
 const allModules = [pacinArkTop, ...sectors.flatMap((sector) => sector.modules)];
-const pacinGyAddon: ModuleItem = { number: Number("55"), name: "PacinGy", route: "/gy", note: "NEW · Gyro balance lab · Flat and Perpendicular sensor play", icon: Activity, image: PACINGY_LOGO };
 
 const missionCategoryMeta: Record<string, { description: string; color: string; Icon: LucideIcon }> = {
   ARCADE: { description: "Quick reflex play · Timing, physics, pathfinding, paddle duels, flight, driving, and calm action.", color: "#ec4899", Icon: Gamepad2 },
@@ -314,17 +314,9 @@ export default function PacinGameHub() {
             <button type="button" className="operator-sector-heading" onClick={() => toggleSector(sector.id)} aria-expanded={!isCollapsed} aria-controls={`sector-list-${sector.id}`}>
               <span className="operator-sector-icon"><SectorIcon size={22} /></span><span className="operator-sector-heading-copy"><h2>{sector.title}</h2><p>{sector.description}</p></span><span className="operator-sector-toggle" aria-hidden="true">{isCollapsed ? <ChevronRight size={20} /> : <ChevronDown size={20} />}</span>
             </button>
-            {!isCollapsed && <div id={`sector-list-${sector.id}`} className="operator-module-list">{visibleModules.map((module) => { const ModuleIcon = module.icon; return <button key={module.route} type="button" className="operator-module-btn" onClick={() => launchModule(module)} aria-label={`Module ${module.number} of ${allModules.length}: ${module.name}`}><span className="operator-module-icon"><img src={module.image} alt="PacinGuy Productions- PcinGame Universe" aria-hidden="true" /><ModuleIcon className="operator-module-icon-fallback" size={15} aria-hidden="true" /></span><span className="operator-module-copy"><b>{module.name}</b><small>{module.note}</small></span><span className="operator-module-status" aria-hidden="true"><Check size={12} /></span></button>; })}</div>}
+            {!isCollapsed && <div id={`sector-list-${sector.id}`} className="operator-module-list">{visibleModules.map((module) => { const ModuleIcon = module.icon; return <button key={module.route} type="button" className="operator-module-btn" onClick={() => launchModule(module)} aria-label={`${module.number ? `Module ${module.number} of ${allModules.length}` : "New Life & Wellness module"}: ${module.name}`}><span className="operator-module-icon"><img src={module.image} alt="PacinGuy Productions- PcinGame Universe" aria-hidden="true" /><ModuleIcon className="operator-module-icon-fallback" size={15} aria-hidden="true" /></span><span className="operator-module-copy"><b>{module.name}</b><small>{module.note}</small></span><span className="operator-module-status" aria-hidden="true"><Check size={12} /></span></button>; })}</div>}
           </article>;
         })}
-      </section>
-
-      <section className="operator-new-module-card" aria-label="New PacinGy module">
-        <button type="button" onClick={() => launchModule(pacinGyAddon)} aria-label="Open new PacinGy gyro balance lab">
-          <span className="operator-new-module-icon"><img src={PACINGY_LOGO} alt="PacinGuy Productions- PcinGame Universe" /><Activity size={16} aria-hidden="true" /></span>
-          <span className="operator-new-module-copy"><b>PacinGy · GYRO BALANCE LAB</b><small>NEW MODULE · Flat and Perpendicular · live sensor or manual preview</small></span>
-          <ArrowUpRight size={18} aria-hidden="true" />
-        </button>
       </section>
 
       <section id="home-missions" className={`operator-home-missions${missionsOpen ? " is-open" : ""}`} aria-label="Home screen Missions catalogue">
