@@ -205,6 +205,7 @@ function PacinPrince({ audio }: { audio: PortalAudio }) {
 
 function PacinCar({ audio }: { audio: PortalAudio }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const startedAt = useRef(performance.now());
   const { controls, hold, tap } = useHeldControls();
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -251,7 +252,8 @@ function PacinCar({ audio }: { audio: PortalAudio }) {
       for (let y = H / 2; y < H; y += 1) { const perspective = (y - H / 2) / (H / 2); const roadWidth = 20 + perspective * 120; const curve = Math.sin((position / 200 + H - y) * .01) * roadWidth * .4; const center = W / 2 + curve - lateral * roadWidth; ctx.fillStyle = "#4A4A4A"; ctx.fillRect(0, y, W, 1); ctx.fillStyle = "#fff"; ctx.fillRect(center - roadWidth * 1.25, y, 4, 1); ctx.fillRect(center + roadWidth * 1.21, y, 4, 1); if (Math.floor((position / 200 + H - y) / 5) % 2 === 0) { ctx.fillStyle = "#FFD700"; ctx.fillRect(center - 2, y, 4, 1); } }
       traffic.forEach((car) => { const x = W / 2 + car.x - lateral * 5; const y = H / 2 + 100 + car.y * .15; if (y > H / 2 && y < H - 55) { ctx.fillStyle = car.color; ctx.fillRect(x - 13, y, 26, 16); ctx.fillStyle = "#222"; ctx.fillRect(x - 8, y + 2, 16, 5); } });
       ctx.fillStyle = "#CD853F"; ctx.fillRect(W / 2 - 22 + lateral * 18, H - 54, 44, 26); ctx.fillStyle = "#333"; ctx.fillRect(W / 2 - 13 + lateral * 18, H - 50, 26, 8); ctx.fillStyle = "rgba(0,0,0,.4)"; ctx.fillRect(W / 2 - 25 + lateral * 18, H - 25, 50, 6);
-      ctx.fillStyle = "rgba(0,0,0,.82)"; ctx.fillRect(0, 0, W, 30); ctx.fillStyle = "#00ff88"; ctx.font = "bold 10px monospace"; ctx.fillText(`MPH ${Math.floor(speed)}`, 10, 19); ctx.fillStyle = "#ff4444"; ctx.fillText("6TH", W - 42, 19);
+      const elapsedMs = Math.max(0, now - startedAt.current); const elapsed = `${String(Math.floor(elapsedMs / 60000)).padStart(2, "0")}:${String(Math.floor((elapsedMs % 60000) / 1000)).padStart(2, "0")}.${String(Math.floor(elapsedMs % 1000)).padStart(3, "0")}`;
+      ctx.fillStyle = "rgba(0,0,0,.82)"; ctx.fillRect(0, 0, W, 42); ctx.fillStyle = "#00ff88"; ctx.font = "bold 9px monospace"; ctx.fillText(`ELAPSED ${elapsed} · TIME 41 · 6TH`, 8, 15); ctx.fillStyle = "#ff8c00"; ctx.fillText(`DRIVER: Echo Unit · PROFIT: $0`, 8, 28); ctx.fillStyle = "#ff4444"; ctx.fillText(`SPEED ${Math.floor(speed)} KM/H · TURBO ${Math.floor(Math.max(0, 100 - speed / 84 * 100))}%`, 8, 39);
       if (accelerating && speed > 0) audio.beep(180 + speed * 2, 0.02, "triangle", 0.015);
       frame = requestAnimationFrame(loop);
     };

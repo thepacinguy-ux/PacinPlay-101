@@ -60,4 +60,11 @@ describe("PacinCar 6ix Hustle Driving", () => {
     expect(car).toContain("QUIT");
     expect(car).toContain("intentionally omitted from the gameplay surface");
   });
+  it("adds the supplied dashboard view with steering, speed, gear, and RPM readouts", () => {
+    expect(car).toContain("dashboardView");
+    expect(car).toContain("DASHBOARD");
+    expect(car).toContain("ROAD VIEW");
+    expect(car).toContain("GEAR {Math.min(5");
+    expect(car).toContain("RPM {hud.speed * 30}");
+  });
 });

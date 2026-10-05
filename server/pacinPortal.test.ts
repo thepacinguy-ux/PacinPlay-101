@@ -66,6 +66,9 @@ describe("PacinPortal arcade module", () => {
     expect(pageSource).toContain("brake: boolean");
     expect(pageSource).toContain('hold("brake")');
     expect(pageSource).toContain('hold("turbo")');
+    expect(pageSource).toContain("startedAt");
+    expect(pageSource).toContain("DRIVER: Echo Unit");
+    expect(pageSource).toContain("TURBO ${Math.floor");
     expect(pageSource).toContain("pacinportal_high_scores");
     expect(pageSource).toContain("recordPortalScore");
     expect(pageSource).toContain("setGameNonce");
