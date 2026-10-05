@@ -27,4 +27,12 @@ describe("PacinHopper and PacinChef arcade modules", () => {
     expect(chef).toContain("FLIP ME · 75–90%");
     expect(chef).toContain("STAGE {cookGame.stage}/3");
   });
+  it("includes the supplied log, traffic, collapsible menu, raw, and cooling cues", () => {
+    const hopper = readFileSync(new URL("client/src/pages/PacinHopper.tsx", root), "utf8");
+    expect(hopper).toContain("TRAVERSIBLE WOOD LOGS");
+    expect(hopper).toContain("#ff6600");
+    expect(chef).toContain("menuOpen");
+    expect(chef).toContain("RAW / GAS / CHARCOAL");
+    expect(chef).toContain("❄️💨 COOLING");
+  });
 });

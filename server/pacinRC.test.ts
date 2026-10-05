@@ -19,4 +19,11 @@ describe("PacinRC arcade module", () => {
     expect(PARTS.motors).toHaveLength(3);
     expect(PARTS.batteries[2].price).toBe(1100);
   });
+  it("shows the supplied triple-lap damage and repair feedback", () => {
+    const page = readFileSync(new URL("client/src/pages/PacinRC.tsx", root), "utf8");
+    expect(page).toContain("LAPS {laps}/3");
+    expect(page).toContain("DAMAGE {damage}%");
+    expect(page).toContain("REPAIR $50");
+    expect(page).toContain("damageRef.current > 70");
+  });
 });

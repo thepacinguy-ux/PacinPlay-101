@@ -63,6 +63,9 @@ describe("PacinPortal arcade module", () => {
     expect(pageSource).toContain('"lullaby"');
     expect(pageSource).toContain("PORTAL_SCORES");
     expect(pageSource).toContain('hold("accel")');
+    expect(pageSource).toContain("brake: boolean");
+    expect(pageSource).toContain('hold("brake")');
+    expect(pageSource).toContain('hold("turbo")');
     expect(pageSource).toContain("pacinportal_high_scores");
     expect(pageSource).toContain("recordPortalScore");
     expect(pageSource).toContain("setGameNonce");

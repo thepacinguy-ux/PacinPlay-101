@@ -4,7 +4,7 @@ import { useLocation } from "wouter";
 import { PACINPORTAL_LOGO } from "@/const";
 
 type ViewState = "locked" | "dashboard" | "invaders" | "prince" | "paccar";
-type TouchState = { left: boolean; right: boolean; shoot: boolean; jump: boolean; accel: boolean };
+type TouchState = { left: boolean; right: boolean; shoot: boolean; jump: boolean; accel: boolean; brake: boolean; turbo: boolean };
 type PortalAudio = { beep: (frequency: number, duration?: number, type?: OscillatorType, volume?: number) => void; toggle: (enabled: boolean) => void; setVolume: (value: number) => void; setTempo: (value: number) => void };
 
 type PortalMusicMode = "off" | "chip" | "ambient" | "drift" | "entertainer" | "maple" | "chopin" | "ode" | "lullaby";
@@ -94,7 +94,7 @@ function VirtualJoystick({ onMove, onEnd }: { onMove: (x: number, y: number) => 
 }
 
 function useHeldControls() {
-  const controls = useRef<TouchState>({ left: false, right: false, shoot: false, jump: false, accel: false });
+  const controls = useRef<TouchState>({ left: false, right: false, shoot: false, jump: false, accel: false, brake: false, turbo: false });
   const hold = (key: keyof TouchState) => ({
     onPointerDown: (event: PointerEvent<HTMLButtonElement>) => { event.preventDefault(); controls.current[key] = true; event.currentTarget.setPointerCapture(event.pointerId); },
     onPointerUp: () => { controls.current[key] = false; },
@@ -228,7 +228,9 @@ function PacinCar({ audio }: { audio: PortalAudio }) {
     const loop = (now: number) => {
       const delta = Math.min(32, now - previous); previous = now;
       const accelerating = keys.ArrowUp || controls.current.accel;
-      speed += accelerating ? 0.8 : -1.2;
+      const braking = keys.ArrowDown || controls.current.brake;
+      const turboing = controls.current.turbo || keys.Space;
+      speed += accelerating ? (turboing ? 1.5 : 0.8) : braking ? -3.5 : -1.2;
       speed = Math.max(0, Math.min(84, speed));
       if (keys.ArrowLeft || controls.current.left) lateral -= 0.06;
       if (keys.ArrowRight || controls.current.right) lateral += 0.06;
@@ -256,7 +258,7 @@ function PacinCar({ audio }: { audio: PortalAudio }) {
     frame = requestAnimationFrame(loop);
     return () => { cancelAnimationFrame(frame); window.removeEventListener("keydown", down); window.removeEventListener("keyup", up); recordPortalScore("paccar", position); };
   }, [audio, controls]);
-  return <div className="flex flex-1 flex-col gap-2"><div className="overflow-hidden rounded-xl border border-orange-400/20 bg-black"><canvas ref={canvasRef} width={310} height={440} className="h-auto w-full bg-sky-300" aria-label="PacinPortal PacinCar Cruis'n USA submodule" /></div><div className="grid grid-cols-3 gap-2"><PortalButton {...hold("left")} onClick={tap("left")} className="bg-white/10">◀</PortalButton><PortalButton {...hold("accel")} onClick={tap("accel")} className="bg-orange-400 text-slate-950">ACCELERATE</PortalButton><PortalButton {...hold("right")} onClick={tap("right")} className="bg-white/10">▶</PortalButton></div></div>;
+  return <div className="flex flex-1 flex-col gap-2"><div className="overflow-hidden rounded-xl border border-orange-400/20 bg-black"><canvas ref={canvasRef} width={310} height={440} className="h-auto w-full bg-sky-300" aria-label="PacinPortal PacinCar Cruis'n USA submodule with joystick, gas, brake, and turbo" /></div><div className="grid grid-cols-3 gap-2"><PortalButton {...hold("left")} onClick={tap("left")} className="bg-white/10">◀</PortalButton><PortalButton {...hold("accel")} onClick={tap("accel")} className="bg-orange-400 text-slate-950">GAS</PortalButton><PortalButton {...hold("brake")} onClick={tap("brake")} className="bg-blue-500 text-white">BRAKE</PortalButton><PortalButton {...hold("turbo")} onClick={tap("turbo")} className="bg-cyan-300 text-slate-950">TURBO</PortalButton><PortalButton {...hold("right")} onClick={tap("right")} className="bg-white/10">▶</PortalButton></div></div>;
 }
 
 export default function PacinPortal() {

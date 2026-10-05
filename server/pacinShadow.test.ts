@@ -26,6 +26,8 @@ describe("PacinShadow grayscale guessing arcade", () => {
     expect(page).toContain("REAL_CATALOG");
     expect(page).toContain("pacin-shadow-svg");
     expect(page).toContain("REAL SILHOUETTES ONLY");
+    expect(page).toContain("MATCHED OVERLAY");
+    expect(page).toContain('strokeOpacity=".28"');
     expect(page).not.toContain("MYSTERY");
     expect(page).not.toContain("T-SHIRT");
   });
