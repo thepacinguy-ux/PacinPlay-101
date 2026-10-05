@@ -4,16 +4,18 @@ export type PacingOsModule = {
   k: string;
   cat: string;
   sym: string;
+  bloom: string;
   let: string;
   col: string;
+  bg: string;
 };
 
-const CATEGORY_STYLE: Record<string, { color: string; symbol: string }> = {
-  ARCADE: { color: "#00FFFF", symbol: "◍" },
-  BOARDROOM: { color: "#FFFFFF", symbol: "♔" },
-  "MIND & PUZZLE": { color: "#8888FF", symbol: "☰" },
-  "CARD TABLE": { color: "#FFD700", symbol: "♤" },
-  "LIFE & WELLNESS": { color: "#00FF88", symbol: "◐" },
+const CATEGORY_STYLE: Record<string, { color: string; symbol: string; bloom: string; bg: string }> = {
+  ARCADE: { color: "#4ADE80", symbol: "◍", bloom: "🌿", bg: "#0A2516" },
+  BOARDROOM: { color: "#86EFAC", symbol: "♔", bloom: "♔", bg: "#0F281A" },
+  "MIND & PUZZLE": { color: "#A78BFA", symbol: "☰", bloom: "🌸", bg: "#18122A" },
+  "CARD TABLE": { color: "#FDE68A", symbol: "♤", bloom: "🌼", bg: "#221E10" },
+  "LIFE & WELLNESS": { color: "#00FF88", symbol: "◐", bloom: "✿", bg: "#0A1F14" },
 };
 
 const SYMBOL_OVERRIDES: Record<string, string> = {
@@ -58,19 +60,21 @@ export const PACING_OS_MODULE_MAP: PacingOsModule[] = PACINARK_MISSION_CATALOGUE
     k: entry.title,
     cat: entry.cat,
     sym: SYMBOL_OVERRIDES[entry.title] ?? style.symbol,
+    bloom: style.bloom,
     let: shortCode(entry.title),
     col: style.color,
+    bg: style.bg,
   };
 });
 
 /** PacinARK is the manager surface and sits outside the 57 routed missions. */
 export const PACING_OS_SPECIAL_MODULES: Record<string, PacingOsModule> = {
-  PacinARK: { k: "PacinARK", cat: "MARKET HUSTLE", sym: "◫", let: "ARK", col: "#FF8C00" },
-  PacinGy: { k: "PacinGy", cat: "LIFE & WELLNESS", sym: "◐", let: "GY", col: "#00FF88" },
+  PacinARK: { k: "PacinARK", cat: "MARKET HUSTLE", sym: "◫", bloom: "✿", let: "ARK", col: "#FF8C00", bg: "#1F160A" },
+  PacinGy: { k: "PacinGy", cat: "LIFE & WELLNESS", sym: "◐", bloom: "✿", let: "GY", col: "#00FF88", bg: "#0A1F14" },
 };
 
 export function getPacingOsModule(key: string): PacingOsModule {
   return PACING_OS_MODULE_MAP.find((module) => module.k.toLowerCase() === key.toLowerCase())
     ?? PACING_OS_SPECIAL_MODULES[key]
-    ?? { k: key, cat: "SYSTEM", sym: "⬡", let: key.replace(/^Pacin/i, "").slice(0, 3).toUpperCase(), col: "#2DD4CF" };
+    ?? { k: key, cat: "SYSTEM", sym: "⬡", bloom: "✿", let: key.replace(/^Pacin/i, "").slice(0, 3).toUpperCase(), col: "#2DD4CF", bg: "#0A1E22" };
 }

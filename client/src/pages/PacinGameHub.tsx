@@ -4,6 +4,7 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { Activity, ArrowUpRight, BookOpen, Brain, CalendarDays, Check, ChevronDown, ChevronRight, CircleDot, Coins, Compass, Crown, Download, Gamepad2, Gauge, Grid3X3, HeartPulse, MapPin, Moon, Puzzle, Radar, RefreshCw, ScanSearch, ShieldCheck, Share2, Sparkles, Spade, Sun, Swords, Table2, Trophy, TreePalm, Utensils, Users, Volume2, VolumeX, type LucideIcon } from "lucide-react";
  import { PACICHESS_LOGO, PACIN3_LOGO, PACINCARD_LOGO, PACINCONQUEST_LOGO, PACINDROP_LOGO, PACINGLEICH_LOGO, PACINGAME_HUB_ART, PACINGRID_LOGO, PACINGRAPH_LOGO, PACINGPOLY_LOGO, PACIN_GROUNDS_ARBITRAGE_LOGO, PACINPATH_LOGO, PACINPATCH_LOGO, PACINPETS_LOGO, PACINPERIMETER_LOGO, PACINPOKER_LOGO, PACINPONG_LOGO, PACINPUZZLE_LOGO, PACIN_RIPOSTE_LOGO, PACINHOCKEY_LOGO, PACINLEAP_LOGO, PACINYARD_LOGO, PACINFLOW_LOGO, PACINSOLITAIRE_LOGO, PACINGIN_LOGO, PACINPULSE_LOGO, PACINSPADES_LOGO, PACINMEMO_LOGO, PACINVAULT_LOGO, PACINTRACK_LOGO, PACINPORTAL_LOGO, PACINCANTINA_LOGO, PACINLOG_LOGO, PACINPOP_LOGO, PACINDOODLE_LOGO, PACINSORT_LOGO, PACINBOUNCE_LOGO, PACINBREATHE_LOGO, PACINDRUM_LOGO, PACINARK_LOGO, PACINCAR_LOGO, PACINSCRIBE_LOGO, PACINAUCTION_LOGO, PACINDRONE_LOGO, PACINTRUCK_LOGO, PACINRC_LOGO, PACINHOPPER_LOGO, PACINCHEF_LOGO, PACINWORDS_LOGO, PACINSHADOW_LOGO, PACINGARDEN_LOGO, PACINGEAR_LOGO, PACINFIT_LOGO, PACINPEACE_LOGO, MYMY123_HUB_ART, PACEPOINT_LOGO, PACINGY_LOGO } from "@/const";
 import ProductionCredit from "@/components/ProductionCredit";
+import PacinBloomBox from "@/components/PacinBloomBox";
 import LeaderboardModal from "@/components/LeaderboardModal";
 import RulesManualModal from "@/components/RulesManualModal";
 import OfflineInstallModal from "@/components/OfflineInstallModal";
@@ -11,6 +12,7 @@ import { getUserAvatar, readUserProfile, type UserProfile } from "@shared/userPr
 import { playEcosystemSound, triggerHapticFeedback } from "@shared/leaderboardAndFeedback";
 import { buildPacinGameSharePayload } from "@shared/shareLink";
 import { PACINARK_MISSION_CATALOGUE } from "@shared/pacinMasterRegistry";
+import type { PacingOsModule } from "@shared/pacingOsModuleMap";
 
 type SectorId = "arcade" | "boardroom" | "brain" | "cards" | "life";
 type ModuleItem = { number?: number; name: string; route: string; note: string; icon: LucideIcon; image: string };
@@ -225,6 +227,16 @@ export default function PacinGameHub() {
     window.setTimeout(() => navigate(module.route), 360);
   };
 
+  const launchBloomModule = (module: PacingOsModule) => {
+    const routedModule = allModules.find((candidate) => candidate.name.toLowerCase() === module.k.toLowerCase());
+    if (routedModule) {
+      launchModule(routedModule);
+      return;
+    }
+    tap();
+    navigate("/ark#missions");
+  };
+
   const toggleFavorite = (module: ModuleItem) => {
     tap();
     setFavorites((current) => {
@@ -303,6 +315,8 @@ export default function PacinGameHub() {
       {showFavsOnly && <div className="operator-favorites-mode" role="status">⭐ FAVORITES FILTER ACTIVE · {favoriteModules.length} saved shortcuts shown below</div>}
       {recentModules.length > 0 && <section className="operator-activity-strip" aria-label="Recent operator activity"><div><b>RECENT OPERATOR ACTIVITY</b><small>Local usage history · never uploaded</small></div>{recentModules.map((module) => <button key={module.route} type="button" onClick={() => launchModule(module)}><b>{module.name}</b><small>{activity[module.route]} launch{activity[module.route] === 1 ? "" : "es"}</small></button>)}</section>}
       <section className="operator-core operator-core-hero" aria-label={`Operator core with ${allModules.length} active modules`}><div className="operator-core-orbit"><div className="operator-core-avatar"><img src={PACINGAME_HUB_ART} alt="PacinGuy Productions- PcinGame Universe" /></div></div><strong>SYSTEM ACTIVE</strong><span>OPERATOR CORE · {allModules.length} MODULES ONLINE</span><small>Select a sector to explore</small></section>
+
+      <PacinBloomBox routes={Object.fromEntries(allModules.map((module) => [module.name, module.route]))} onOpen={launchBloomModule} />
 
       <section className="operator-sector-grid" aria-label="PacinGame module sectors">
         {sectors.map((sector) => {
