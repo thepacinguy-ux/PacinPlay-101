@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { PACINCHAIN_RING_COUNT, PACINCHAIN_TEMPLATE_COUNT, PACINCHAIN_VERSION } from "../client/src/pages/PacinChain";
+import { PACINCHAIN_COLOR_COUNT, PACINCHAIN_EFFECT_COUNT, PACINCHAIN_FONT_COUNT, PACINCHAIN_RING_COUNT, PACINCHAIN_STICKER_COUNT, PACINCHAIN_TEMPLATE_COUNT, PACINCHAIN_TEXTURE_COUNT, PACINCHAIN_VERSION } from "../client/src/pages/PacinChain";
 import { PACINARK_MISSION_CATALOGUE } from "../shared/pacinMasterRegistry";
 import { getPacingOsModule } from "../shared/pacingOsModuleMap";
 
@@ -26,17 +26,26 @@ describe("PacinChain module 57", () => {
   });
 
   it("keeps the supplied creation surface local-first and browser-native", () => {
-    expect(PACINCHAIN_VERSION).toBe("2.0.0");
-    expect(PACINCHAIN_TEMPLATE_COUNT).toBe(30);
-    expect(PACINCHAIN_RING_COUNT).toBe(7);
-    expect(page).toContain("PACINCHAIN // KEYCHAIN LAB");
-    expect(page).toContain("30 templates · 7 rings · local creation lab");
+    expect(PACINCHAIN_VERSION).toBe("4.0.0");
+    expect(PACINCHAIN_TEMPLATE_COUNT).toBe(40);
+    expect(PACINCHAIN_RING_COUNT).toBe(32);
+    expect(PACINCHAIN_STICKER_COUNT).toBe(52);
+    expect(PACINCHAIN_COLOR_COUNT).toBe(30);
+    expect(PACINCHAIN_TEXTURE_COUNT).toBe(25);
+    expect(PACINCHAIN_FONT_COUNT).toBe(25);
+    expect(PACINCHAIN_EFFECT_COUNT).toBe(25);
+    expect(page).toContain("PACINCHAIN // PRODUCTION LAB 4.0");
+    expect(page).toContain("40 templates · 32 rings · 52 stickers · local creation lab");
     expect(page).toContain("pacin-chain-preview");
     expect(page).toContain("pacin-chain-dial");
     expect(page).toContain("ADD {activeSticker.icon}");
     expect(page).toContain("SHARE VIA WHATSAPP");
     expect(page).toContain("navigator.share");
     expect(page).toContain("setPlaced((current) => current.slice(0, -1))");
+    expect(page).toContain("OPERATOR TEXT INPUT");
+    expect(page).toContain("KEYCHAIN SIZER");
+    expect(page).toContain("beginDrag");
+    expect(page).toContain("resizeSelected");
     expect(header).toContain("logoSrc?: string");
     expect(page).not.toMatch(/Ghosty|Ghost/);
   });
