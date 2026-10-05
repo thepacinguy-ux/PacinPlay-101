@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, Play, RotateCcw, Smartphone, Trophy } from "lucide-react";
-import { useLocation } from "wouter";
+import { Play, Smartphone, Trophy } from "lucide-react";
 import { PACINGY_LOGO } from "@/const";
 import { useHaptics } from "@/contexts/HapticsContext";
+import PacingOsHeader from "@/components/PacingOsHeader";
 
 type Mode = "flat" | "perpendicular";
 type Reading = { x: number; y: number; total: number };
@@ -32,7 +32,6 @@ function angle(value: number) { return Math.abs(value * 57.3); }
 function formatReading(reading: Reading) { return `${reading.x.toFixed(1)}° / ${reading.y.toFixed(1)}° / ${reading.total.toFixed(1)}°`; }
 
 export default function PacinGy() {
-  const [, navigate] = useLocation();
   const { vibrate } = useHaptics();
   const [mode, setMode] = useState<Mode>("flat");
   const [reading, setReading] = useState<Reading>({ x: 0, y: 0, total: 0 });
@@ -100,7 +99,7 @@ export default function PacinGy() {
   const bubbleStyle = useMemo(() => ({ transform: `translate(${Math.max(-42, Math.min(42, reading.x * 2))}px, ${Math.max(-42, Math.min(42, reading.y * 2))}px)` }), [reading]);
 
   return <main className="pacin-gy-page">
-    <header className="pacin-mini-header"><button type="button" onClick={() => navigate("/")} aria-label="Back to PacinGuy Universe"><ArrowLeft size={16} /></button><img src={PACINGY_LOGO} alt="PacinGuy Productions- PcinGame Universe" /><div><strong>PacinGy</strong><span>GYRO BALANCE LAB · LOCAL SENSOR PLAY</span><small>{sensorMessage}</small></div><button type="button" onClick={reset} aria-label="Reset balance lab"><RotateCcw size={14} /></button></header>
+    <PacingOsHeader moduleKey="PacinGy" status={sensorMessage} onReset={reset} />
     <section className="pacin-gy-panel">
       <div className="pacin-gy-brand"><img src={PACINGY_LOGO} alt="PacinGuy Productions- PcinGame Universe" /><div><b>PacinGy · Balance Lab</b><span>Flat vs Perpendicular · proportional feedback</span></div></div>
       <div className="pacin-gy-mode-row"><button type="button" className={mode === "flat" ? "active" : ""} onClick={() => setMode("flat")}>FLAT</button><button type="button" className={mode === "perpendicular" ? "active" : ""} onClick={() => setMode("perpendicular")}>PERPENDICULAR</button></div>
