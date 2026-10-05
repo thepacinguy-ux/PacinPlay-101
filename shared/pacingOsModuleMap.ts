@@ -30,7 +30,7 @@ const SYMBOL_OVERRIDES: Record<string, string> = {
   PacinVault: "◰",
   PacinChef: "⌖",
   PacinScribe: "☰",
-  PacinShade: "◑",
+  PacinChain: "⛓",
 };
 
 const SHORT_CODE_OVERRIDES: Record<string, string> = {

@@ -91,7 +91,7 @@ const PACIN_MISSION_ROUTES: Record<string, string> = {
   PacinPoker: "/poker", PacinTrio: "/presidents", PacinSolitaire: "/solitaire", PacinGin: "/gin", PacinSpades: "/spades",
   PacinCantina: "/cantina", PacinPatch: "/patch", PacinPets: "/pets", PacinRally: "/mymy", PacinFlow: "/flow",
   PacinPulse: "/pulse", PacinMemo: "/memo", PacinTrack: "/track", PacinLog: "/log", PacinSort: "/sort", PacinBreathe: "/breathe",
-  PacinGarden: "/garden", PacinGear: "/gear", PacinFit: "/fit", PacinPeace: "/peace", PacinChef: "/chef", PacinWords: "/words", PacinShade: "/shadow",
+  PacinGarden: "/garden", PacinGear: "/gear", PacinFit: "/fit", PacinPeace: "/peace", PacinChef: "/chef", PacinWords: "/words", PacinChain: "/chain",
 };
 
 export default function PacinARK() {

@@ -45,7 +45,7 @@ describe("PacinARK master vault", () => {
     expect(PACINARK_MISSIONS.map((mission) => mission.id)).toEqual(["PacinChess", "PacinPoly", "PacinGrid"]);
     expect(PACINARK_MISSION_CATALOGUE).toHaveLength(57);
     expect(PACINARK_MISSION_CATALOGUE[1]).toMatchObject({ n: 2, title: "PacinStack", cat: "ARCADE" });
-    expect(PACINARK_MISSION_CATALOGUE.at(-1)).toMatchObject({ n: 57, title: "PacinShade", cat: "MIND & PUZZLE" });
+    expect(PACINARK_MISSION_CATALOGUE.at(-1)).toMatchObject({ n: 57, title: "PacinChain", cat: "MIND & PUZZLE" });
     expect(PACINARK_MISSION_CATALOGUE.some((mission) => mission.cat === "BRAIN")).toBe(false);
     expect(Object.fromEntries(Array.from(new Set(PACINARK_MISSION_CATALOGUE.map((mission) => mission.cat))).map((category) => [category, PACINARK_MISSION_CATALOGUE.filter((mission) => mission.cat === category).length]))).toEqual({ ARCADE: 16, BOARDROOM: 9, "MIND & PUZZLE": 10, "CARD TABLE": 6, "LIFE & WELLNESS": 16 });
     expect(page).toContain("PACIN MISSIONS");

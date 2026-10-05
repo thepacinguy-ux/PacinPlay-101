@@ -61,20 +61,20 @@ export const PACIN_MODULES_FULL = {
   PacinPeace: { n:54, cat:"LIFE & WELLNESS", title:"PacinPeace", desc:"Positive tap collection - jokes, Would-You-Rather and tongue twisters for quick positive engagement.", op:"Quick positivity tap.", edu:"Perfect for brain breaks and social language.", par:"Safe, clean humor and language play.", impact:"Supports positive mood, social language and laughter.", use:"Classroom brain break, family laugh break." },
   PacinChef: { n:55, cat:"LIFE & WELLNESS", title:"PacinChef", desc:"Kitchen flow and order management. Prep, time and plate in a busy kitchen flow.", op:"Run your kitchen flow.", edu:"Teaches sequencing, time management and multi-tasking.", par:"Safe cooking concepts without heat or risk.", impact:"Supports sequencing, time management and planning.", use:"Sequencing and time management play." },
   PacinWords: { n:56, cat:"MIND & PUZZLE", title:"PacinWords", desc:"Word board builder inspired by classic crossword board play. Place tiles, connect words, and build high scores across the board with strategic letter placement. Clean board, smooth drag controls, built-in dictionary check and solo or turn-based pass-and-play modes. Designed as a tool to enhance the operator through calm, strategic language play.", op:"Build your word score, own your board. Play at your pace - practice solo or challenge family in pass-and-play.", edu:"Excellent for vocabulary expansion, spelling retention, anagrams, prefix/suffix practice, pattern recognition and strategic board math. Perfect for classroom literacy centers, word walls, and daily 10-minute vocabulary warm-ups.", par:"Safe, ad-free, chat-free word play. Co-play with kids to build vocabulary together without pressure or time stress. Turn-based pace you control.", impact:"Supports vocabulary growth, spelling accuracy, working memory, strategic planning, and focus through language.", use:"10-minute daily word builder, family word night, classroom literacy warm-up, or calm solo focus session before homework." },
-  PacinShade: { n:57, cat:"MIND & PUZZLE", title:"PacinShade", desc:"Shadow shape identification guessing game with calming visuals and multi-choice options. Observe silhouettes, match shapes, and identify objects from shadows with gentle feedback. Designed for low-stimulation focus.", op:"Spot the shape, trust your eyes. Calm pace you control.", edu:"Excellent for visual discrimination, shape recognition, early classification and vocabulary building. Perfect for early learners and calm corners.", par:"Very low stimulation, no timers, soothing visuals ideal for wind-down and quiet focus.", impact:"Supports visual recognition, shape discrimination, attention to detail and calm focus.", use:"Calm visual warm-up, early learning shape practice, or soothing wind-down game." },
+  PacinChain: { n:57, cat:"MIND & PUZZLE", title:"PacinChain", desc:"Keychain creation simulator with 15 templates, 7 ring and chain options, stickers, bling, textures, colors, neon treatments, animations, local undo, and WhatsApp-ready sharing.", op:"Build a pocket-size signal. Choose a base, tune the chain, then place your bloom.", edu:"Supports visual composition, color vocabulary, sequencing, design choices, and creative planning through an approachable maker loop.", par:"Local-first creative play with no payment flow. Every design stays on the device until the operator chooses to share it.", impact:"Encourages self-expression, fine motor planning, aesthetic decision making, and positive ownership of a finished creation.", use:"Creative warm-up, low-pressure maker break, personal icon lab, or a shareable family design activity." },
 };
 
 export const PACIN_BUNDLES_V4 = {
-  PacinKids: ["PacinSort","PacinGleich","PacinShade","PacinBounce","PacinHopper","PacinPop","PacinPath","PacinPets","PacinChef","PacinDoodle","PacinPeace","PacinPuzzle"],
+  PacinKids: ["PacinSort","PacinGleich","PacinChain","PacinBounce","PacinHopper","PacinPop","PacinPath","PacinPets","PacinChef","PacinDoodle","PacinPeace","PacinPuzzle"],
   PacinVanguard: ["PacinDrop","PacinStack","PacinVaders","PacinPrince","PacinPong","PacinHockey","PacinRiposte","PacinCar"],
   PacinArcade: ["PacinDrop","PacinStack","PacinPong","PacinPortal","PacinVaders","PacinPrince","PacinDrone","PacinCar","PacinTruck","PacinRC","PacinHockey","PacinPop","PacinHopper"],
   PacinBoardroom: ["PacinChess","PacinConquest","PacinGrounds","PacinPerimeter","PacinPoly","PacinAuction","PacinGrid","PacinPoint","PacinLeap"],
-  PacinBrain: ["Pacin3","PacinGraph","PacinGleich","PacinDrum","PacinPuzzle","PacinGrid","PacinWords","PacinShade"],
+  PacinBrain: ["Pacin3","PacinGraph","PacinGleich","PacinDrum","PacinPuzzle","PacinGrid","PacinWords","PacinChain"],
   PacinCard: ["PacinTrio","PacinSolitaire","PacinGin","PacinSpades","PacinCantina","PacinPoker"],
   PacinCalm: ["PacinPatch","PacinFlow","PacinBreathe","PacinPulse","PacinFit","PacinPeace","PacinBounce","PacinGarden"],
   PacinCreate: ["PacinScribe","PacinMemo","PacinLog","PacinVault","PacinTrack","PacinGear","PacinDoodle","PacinGarden","PacinChef"],
-  PacinFamily: ["PacinYard","PacinRally","PacinPets","PacinPeace","PacinWords","PacinShade","PacinSort","PacinTrio","PacinLeap","PacinPoint"],
-  PacinPrime: ["PacinChess","PacinConquest","PacinGrid","PacinPoint","PacinTrio","PacinSolitaire","PacinGin","PacinSpades","PacinCantina","PacinGraph","Pacin3","PacinScribe","PacinMemo","PacinLog","PacinVault","PacinTrack","PacinGear","PacinPatch","PacinFlow","PacinBreathe","PacinPulse","PacinFit","PacinWords","PacinAuction","PacinPoly","PacinShade"],
+  PacinFamily: ["PacinYard","PacinRally","PacinPets","PacinPeace","PacinWords","PacinChain","PacinSort","PacinTrio","PacinLeap","PacinPoint"],
+  PacinPrime: ["PacinChess","PacinConquest","PacinGrid","PacinPoint","PacinTrio","PacinSolitaire","PacinGin","PacinSpades","PacinCantina","PacinGraph","Pacin3","PacinScribe","PacinMemo","PacinLog","PacinVault","PacinTrack","PacinGear","PacinPatch","PacinFlow","PacinBreathe","PacinPulse","PacinFit","PacinWords","PacinAuction","PacinPoly","PacinChain"],
 };
 
 export const PACIN_BUNDLE_META = {
@@ -104,7 +104,7 @@ export const PACINARK_MISSION_CATALOGUE: PacinMasterEntry[] = Object.values(PACI
 // this local-first web build. These values are metadata only; no payment flow
 // or biometric lock is enabled by default.
 export const PACINARK_MONETIZATION_ACTIVE = false;
-export const PACINARK_FREE_MODULES = ["PacinSort", "PacinBounce", "PacinGrid", "PacinPuzzle", "PacinPeace", "PacinGleich", "PacinPath", "PacinShade"] as const;
+export const PACINARK_FREE_MODULES = ["PacinSort", "PacinBounce", "PacinGrid", "PacinPuzzle", "PacinPeace", "PacinGleich", "PacinPath", "PacinChain"] as const;
 export const PACINARK_PRICING = {
   Kids: 7.99, Vanguard: 6.99, Arcade: 8.99, Boardroom: 7.99, Brain: 5.99,
   Card: 4.99, Calm: 9.99, Create: 8.99, Family: 6.99, Prime: 14.99,

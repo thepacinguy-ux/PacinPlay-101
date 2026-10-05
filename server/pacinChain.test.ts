@@ -1,0 +1,41 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { PACINCHAIN_RING_COUNT, PACINCHAIN_TEMPLATE_COUNT } from "../client/src/pages/PacinChain";
+import { PACINARK_MISSION_CATALOGUE } from "../shared/pacinMasterRegistry";
+import { getPacingOsModule } from "../shared/pacingOsModuleMap";
+
+const root = new URL("../", import.meta.url);
+const app = readFileSync(new URL("client/src/App.tsx", root), "utf8");
+const hub = readFileSync(new URL("client/src/pages/PacinGameHub.tsx", root), "utf8");
+const ark = readFileSync(new URL("client/src/pages/PacinARK.tsx", root), "utf8");
+const page = readFileSync(new URL("client/src/pages/PacinChain.tsx", root), "utf8");
+const constants = readFileSync(new URL("client/src/const.ts", root), "utf8");
+const header = readFileSync(new URL("client/src/components/PacingOsHeader.tsx", root), "utf8");
+
+
+describe("PacinChain module 57", () => {
+  it("registers the canonical mission, route, hub shortcut, tactical metadata, and managed logo", () => {
+    expect(PACINARK_MISSION_CATALOGUE).toHaveLength(57);
+    expect(PACINARK_MISSION_CATALOGUE.at(-1)).toMatchObject({ n: 57, title: "PacinChain", cat: "MIND & PUZZLE" });
+    expect(app).toContain('path={"/chain"}');
+    expect(hub).toContain('number: 57, name: "PacinChain"');
+    expect(hub).toContain('route: "/chain"');
+    expect(ark).toContain('PacinChain: "/chain"');
+    expect(constants).toContain('PACINCHAIN_LOGO = "/manus-storage/101122_df2a1b41.jpg"');
+    expect(getPacingOsModule("PacinChain")).toMatchObject({ k: "PacinChain", cat: "MIND & PUZZLE", sym: "⛓" });
+  });
+
+  it("keeps the supplied creation surface local-first and browser-native", () => {
+    expect(PACINCHAIN_TEMPLATE_COUNT).toBe(15);
+    expect(PACINCHAIN_RING_COUNT).toBe(7);
+    expect(page).toContain("PACINCHAIN // KEYCHAIN LAB");
+    expect(page).toContain("pacin-chain-preview");
+    expect(page).toContain("pacin-chain-dial");
+    expect(page).toContain("ADD {activeSticker.icon}");
+    expect(page).toContain("SHARE VIA WHATSAPP");
+    expect(page).toContain("navigator.share");
+    expect(page).toContain("setPlaced((current) => current.slice(0, -1))");
+    expect(header).toContain("logoSrc?: string");
+    expect(page).not.toMatch(/Ghosty|Ghost/);
+  });
+});

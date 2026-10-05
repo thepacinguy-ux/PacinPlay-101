@@ -152,6 +152,7 @@ export const PACINHOPPER_LOGO = "/manus-storage/98825_5ac4c565.jpg";
 export const PACINCHEF_LOGO = "/manus-storage/98824_d6b6dea7.jpg";
 export const PACINWORDS_LOGO = "/manus-storage/98828_288baa19.jpg";
 export const PACINSHADOW_LOGO = "/manus-storage/98830_72cb7570.jpg";
+export const PACINCHAIN_LOGO = "/manus-storage/101122_df2a1b41.jpg";
 export const PACINGARDEN_LOGO = "/manus-storage/98860_19c832d5.jpg";
 export const PACINGEAR_LOGO = "/manus-storage/99230_b9e51e37.jpg";
 export const PACINFIT_LOGO = "/manus-storage/99258_3e022986.jpg";
