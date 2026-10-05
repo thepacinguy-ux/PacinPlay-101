@@ -144,6 +144,15 @@ describe("PacinGame Operator Hub canonical catalogue", () => {
     expect(cssSource).toContain(".operator-home-mission-open");
   });
 
+  it("shows the new PacinGy module as a visible home-screen card", () => {
+    expect(hubSource).toContain('className="operator-new-module-card"');
+    expect(hubSource).toContain('aria-label="Open new PacinGy gyro balance lab"');
+    expect(hubSource).toContain("PACINGY_LOGO");
+    expect(hubSource).toContain('route: "/gy"');
+    const cssSource = readFileSync(new URL("../client/src/index.css", import.meta.url), "utf8");
+    expect(cssSource).toContain(".operator-new-module-card");
+  });
+
   it("places PacinARK in the top hero instead of the Boardroom list", () => {
     const boardroomBlock = hubSource.match(/id: "boardroom"[\s\S]*?id: "brain"/)?.[0] ?? "";
     expect(boardroomBlock).not.toContain('name: "PacinARK"');
