@@ -50,7 +50,7 @@ const sectors: Sector[] = [
     { number: 49, name: "PacinChef", route: "/chef", note: "Exact-order precision kitchen rush", icon: Utensils, image: PACINCHEF_LOGO },
     { number: 50, name: "PacinWords", route: "/words", note: "Premium-tile word arcade", icon: BookOpen, image: PACINWORDS_LOGO },
     { number: 51, name: "PacinShadow", route: "/shadow", note: "Guess the grayscale silhouette", icon: ScanSearch, image: PACINSHADOW_LOGO },
-    { name: "PacinChain", route: "/chain", note: "5.0 creator lab · animate, drag, resize, export JPEG", icon: Sparkles, image: PACINCHAIN_LOGO },
+    { name: "PacinChain", route: "/chain", note: "5.1 one-box creator lab · actions on top · export JPEG", icon: Sparkles, image: PACINCHAIN_LOGO },
   ] },
   { id: "boardroom", title: "Boardroom", icon: Table2, accent: "#3b82f6", description: "Tactical grids & strategy boards · Market command, world strategy, property loops, 3-in-row grids, hidden-fleet hunts, chess, diagonal capture, dominoes, Ludi, and dice.", modules: [
     { number: 6, name: "PacinChess", route: "/chess", note: "WhatsApp turn play", icon: Swords, image: PACICHESS_LOGO },
@@ -72,7 +72,7 @@ const sectors: Sector[] = [
     { number: 36, name: "PacinDoodle", route: "/doodle", note: "Freehand mind canvas", icon: Sparkles, image: PACINDOODLE_LOGO },
     { number: 40, name: "PacinDrum", route: "/drum", note: "Rich texture rhythm memory", icon: Sparkles, image: PACINDRUM_LOGO },
     { number: 43, name: "PacinScribe", route: "/scribe", note: "Sticky notes and cursive motor lab", icon: BookOpen, image: PACINSCRIBE_LOGO },
-    { number: 57, name: "PacinChain", route: "/chain", note: "5.0 · collapsible controls · animate · JPEG export", icon: Sparkles, image: PACINCHAIN_LOGO },
+    { number: 57, name: "PacinChain", route: "/chain", note: "5.1 · one-box controls · actions on top · JPEG export", icon: Sparkles, image: PACINCHAIN_LOGO },
   ] },
   { id: "cards", title: "Card Table", icon: Spade, accent: "#eab308", description: "Deck-only table · Hierarchy and capital decisions · Community-card and draw variants, shedding games, solo stack building, rummy, partnership trick bidding, and Italian trick play.", modules: [
     { number: 19, name: "PacinPoker", route: "/poker", note: "Play-money training table", icon: Coins, image: PACINPOKER_LOGO },

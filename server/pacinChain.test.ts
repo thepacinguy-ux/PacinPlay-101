@@ -26,7 +26,7 @@ describe("PacinChain module 57", () => {
   });
 
   it("keeps the supplied creation surface local-first and browser-native", () => {
-    expect(PACINCHAIN_VERSION).toBe("5.0.0");
+    expect(PACINCHAIN_VERSION).toBe("5.1.0");
     expect(PACINCHAIN_TEMPLATE_COUNT).toBe(40);
     expect(PACINCHAIN_RING_COUNT).toBe(32);
     expect(PACINCHAIN_STICKER_COUNT).toBe(52);
@@ -35,8 +35,14 @@ describe("PacinChain module 57", () => {
     expect(PACINCHAIN_FONT_COUNT).toBe(25);
     expect(PACINCHAIN_EFFECT_COUNT).toBe(25);
     expect(PACINCHAIN_ANIMATION_COUNT).toBe(7);
-    expect(page).toContain("PACINCHAIN // PRODUCTION LAB 5.0");
-    expect(page).toContain("5.0 · collapsible · animated · JPEG export");
+    expect(page).toContain("PACINCHAIN // KEYCHAIN BUILDER · PRODUCTION LAB 5.1");
+    expect(page).toContain("5.1 · one box · animated · JPEG export");
+    expect(page).toContain("pacin-chain-51-toolbar");
+    expect(page).toContain("ADD CHERRY BLOOM");
+    expect(page).toContain("pacin-chain-one-box-header");
+    expect(page).toContain("KEYCHAIN COMPONENTS · ONE BOX · COLLAPSIBLE CONTROLS");
+    expect(page).toContain("pacin-chain-operator-section");
+    expect(page).toContain("pacin-chain-add-text");
     expect(page).toContain("pacin-chain-preview");
     expect(page).toContain("pacin-chain-collapsible-controls");
     expect(page).toContain("pacin-chain-scroll-bed");

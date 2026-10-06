@@ -42,7 +42,7 @@ const EFFECTS = ["NONE", "GLOW", "SHADOW", "OUTLINE", "NEON", "CHROME", "FLOAT",
 const ANIMATIONS = ["NONE", "PULSE RAINBOW", "PULSE NEON", "SPIN", "BOUNCE", "GLOW BREATHE", "BLINK BLING"] as const;
 const SIZES = ["MICRO", "POCKET", "STANDARD", "LARGE", "DISPLAY"] as const;
 
-export const PACINCHAIN_VERSION = "5.0.0";
+export const PACINCHAIN_VERSION = "5.1.0";
 export const PACINCHAIN_TEMPLATE_COUNT = TEMPLATES.length;
 export const PACINCHAIN_RING_COUNT = RINGS.length;
 export const PACINCHAIN_STICKER_COUNT = STICKERS.length;
@@ -129,6 +129,7 @@ export default function PacinChain() {
     setPlaced((current) => [...current, item]);
     setSelectedId(item.id);
   };
+  const addCherry = () => { setActiveSticker(STICKERS[0]); addSticker(STICKERS[0]); };
   const addText = () => {
     const text = label.trim();
     if (!text) { setShareMessage("Type a label before adding text"); return; }
@@ -152,7 +153,7 @@ export default function PacinChain() {
   const shareText = async () => {
     const stickerIcons = placed.filter((item) => item.kind === "sticker").map((item) => STICKERS.find((sticker) => sticker.id === item.stickerId)?.icon ?? "").join("");
     const textItems = placed.filter((item) => item.kind === "text").map((item) => item.text).filter(Boolean).join(" | ");
-    const message = `🌿✿ PACINCHAIN 5.0 CREATION ✿🌿\nTemplate: ${template.name} ${template.shape}\nRing: ${ring.name} ${ring.icon}\nSize: ${sizeMode} · ${totalWeight}g\nStickers: ${stickerIcons || "none"}\nText: ${textItems || "none"}\nElements: ${placed.length}\nMade in PACINGUY BLOOM OS v5.0.0 🌱`;
+    const message = `🌿✿ PACINCHAIN 5.1 CREATION ✿🌿\nTemplate: ${template.name} ${template.shape}\nRing: ${ring.name} ${ring.icon}\nSize: ${sizeMode} · ${totalWeight}g\nStickers: ${stickerIcons || "none"}\nText: ${textItems || "none"}\nElements: ${placed.length}\nMade in PACINGUY BLOOM OS v5.1.0 🌱`;
     try {
       if (navigator.share) { await navigator.share({ title: "PacinChain creation", text: message }); setShareMessage("Share sheet ready"); }
       else if (navigator.clipboard) { await navigator.clipboard.writeText(message); setShareMessage("Creation copied — paste it into WhatsApp"); }
@@ -198,13 +199,13 @@ export default function PacinChain() {
     }
     context.font = "700 20px ui-monospace";
     context.fillStyle = "rgba(232,255,232,.75)";
-    context.fillText(`PACINCHAIN 5.0 · ${template.name} · ${ring.name} · ${totalWeight}g`, canvas.width / 2, 950);
+    context.fillText(`PACINCHAIN 5.1 · ${template.name} · ${ring.name} · ${totalWeight}g`, canvas.width / 2, 950);
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.92));
     if (!blob) { setShareMessage("JPEG export failed — your design remains local"); return; }
-    const file = new File([blob], "pacinchain-5.0.jpg", { type: "image/jpeg" });
+    const file = new File([blob], "pacinchain-5.1.jpg", { type: "image/jpeg" });
     try {
       if (navigator.share && navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ title: "PacinChain 5.0 creation", text: "My PacinChain 5.0 creation", files: [file] });
+        await navigator.share({ title: "PacinChain 5.1 creation", text: "My PacinChain 5.1 creation", files: [file] });
         setShareMessage("JPEG ready to share");
         return;
       }
@@ -217,16 +218,23 @@ export default function PacinChain() {
     anchor.download = file.name;
     anchor.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    setShareMessage("JPEG exported — share pacinchain-5.0.jpg to WhatsApp");
+    setShareMessage("JPEG exported — share pacinchain-5.1.jpg to WhatsApp");
   };
   const controlHeader = (key: DialKey, icon: string, title: string, subtitle: string) => <button type="button" className="pacin-chain-control-header" onClick={() => toggleControl(key)} aria-expanded={controlsOpen[key]}><span>{controlsOpen[key] ? "▼" : "▶"} {icon} {title}</span><small>{controlsOpen[key] ? "HIDE" : "SHOW"} · {subtitle}</small></button>;
 
   return <main className="pacin-chain-page">
-    <PacingOsHeader moduleKey="PacinChain" logoSrc={PACINCHAIN_LOGO} status="5.0 · collapsible · animated · JPEG export" onReset={resetBed} />
-    <section className="pacin-chain-panel">
-      <header className="pacin-chain-brand"><img src={PACINCHAIN_LOGO} alt="PacinGuy Productions- PcinGame Universe" /><div><strong>PACINCHAIN // PRODUCTION LAB 5.0</strong><span>🌿 BLOOM OS · COLLAPSIBLE CONTROLS · ANIMATE · JPEG EXPORT</span></div><button type="button" onClick={() => void exportJpeg()}><Download size={15} /> JPEG</button></header>
+    <PacingOsHeader moduleKey="PacinChain" logoSrc={PACINCHAIN_LOGO} status="5.1 · one box · animated · JPEG export" onReset={resetBed} />
+    <section className="pacin-chain-panel pacin-chain-one-box">
+      <header className="pacin-chain-brand"><img src={PACINCHAIN_LOGO} alt="PacinGuy Productions- PcinGame Universe" /><div><strong>PACINCHAIN // KEYCHAIN BUILDER · PRODUCTION LAB 5.1</strong><span>🌿 BLOOM OS · ACTIONS ON TOP · COLLAPSIBLE CONTROLS · LOCAL-FIRST</span></div><button type="button" onClick={() => void exportJpeg()}><Download size={15} /> JPEG</button></header>
+      <div className="pacin-chain-51-toolbar" aria-label="PacinChain 5.1 action buttons">
+        <button type="button" className="pacin-chain-toolbar-green" onClick={addCherry}><Sparkles size={14} /> ADD CHERRY BLOOM</button>
+        <button type="button" className="pacin-chain-toolbar-muted" onClick={() => applyStyle()} disabled={placed.length === 0}><Sparkles size={14} /> APPLY STYLE</button>
+        <button type="button" className="pacin-chain-toolbar-blue" onClick={resetBed}><RotateCcw size={14} /> RESET BED</button>
+        <button type="button" className="pacin-chain-toolbar-muted" onClick={() => void shareText()}><Share2 size={14} /> SHARE TEXT</button>
+        <button type="button" className="pacin-chain-toolbar-orange" onClick={() => void exportJpeg()}><Download size={14} /> EXPORT JPEG</button>
+      </div>
       <div className="pacin-chain-metrics"><span>MODULE 57</span><span>{TEMPLATES.length} TEMPLATES</span><span>{RINGS.length} RINGS</span><span>{STICKERS.length} STICKERS</span><span>{COLORS.length} COLORS</span><span>LOCAL-FIRST</span></div>
-      <section className="pacin-chain-preview" aria-label="PacinChain 5.0 production preview">
+      <section className="pacin-chain-preview" aria-label="PacinChain 5.1 production preview">
         <div className="pacin-chain-console-top"><span>● PLAY AREA · SCROLLABLE BED · {template.name} · {ring.name} · {sizeMode} · {animating ? "ANIMATING" : "IDLE"}</span><i><b /><b /><b /></i></div>
         <div ref={bedRef} className="pacin-chain-bed pacin-chain-scroll-bed" style={{ backgroundColor: template.base }}>
           <span className="pacin-chain-ring" style={{ color: ring.col, transform: `scale(${ringScale})` }}>{ring.icon}</span>
@@ -242,7 +250,8 @@ export default function PacinChain() {
         </div>
         <div className="pacin-chain-bed-controls"><button type="button" onClick={resetBed}><Trash2 size={13} /> CLEAR</button><button type="button" onClick={() => { setPlaced((current) => current.slice(0, -1)); setSelectedId(null); }} disabled={placed.length === 0}><Undo2 size={13} /> UNDO</button>{selected && <button type="button" onClick={() => { setPlaced((items) => items.filter((item) => item.id !== selected.id)); setSelectedId(null); }}><Trash2 size={13} /> DELETE</button>}<button type="button" onClick={() => resizeSelected(-.1)} disabled={!selected}><Move size={13} /> SMALLER</button><button type="button" onClick={() => resizeSelected(.1)} disabled={!selected}><Move size={13} /> LARGER</button><span>{placed.length} ELEMENTS · {selected ? "SELECTED" : "TAP ITEM TO MOVE/SIZE"}</span></div>
       </section>
-      <section className="pacin-chain-collapsible-controls" aria-label="PacinChain 5.0 collapsible controls">
+      <div className="pacin-chain-one-box-header">⬡ KEYCHAIN COMPONENTS · ONE BOX · COLLAPSIBLE CONTROLS</div>
+      <section className="pacin-chain-collapsible-controls" aria-label="PacinChain 5.1 collapsible controls">
         <section className="pacin-chain-control-section">{controlHeader("sizer", "↔", `SIZER · KEYCHAIN ${Math.round(keychainScale * 100)}% · RING ${Math.round(ringScale * 100)}%`, "PLAY AREA VISIBLE")}{controlsOpen.sizer && <div className="pacin-chain-control-body"><div className="pacin-chain-slider-row"><button type="button" onClick={() => setKeychainScale((value) => Math.max(.5, value - .1))}>− KEY</button><div className="pacin-chain-track"><span style={{ width: `${((keychainScale - .5) / 1.7) * 100}%` }} /><b>{Math.round(keychainScale * 100)}%</b></div><button type="button" onClick={() => setKeychainScale((value) => Math.min(2.2, value + .1))}>+ KEY</button></div><div className="pacin-chain-slider-row"><button type="button" onClick={() => setRingScale((value) => Math.max(.5, value - .1))}>− RING</button><div className="pacin-chain-track is-cyan"><span style={{ width: `${((ringScale - .5) / 1.7) * 100}%` }} /><b>{Math.round(ringScale * 100)}%</b></div><button type="button" onClick={() => setRingScale((value) => Math.min(2.2, value + .1))}>+ RING</button></div></div>}</section>
         <section className="pacin-chain-control-section">{controlHeader("effects", "✨", `ANIMATE · ${animating ? "ON" : "OFF"} · ${effect}`, "APPLY CUSTOMIZATIONS")}{controlsOpen.effects && <div className="pacin-chain-control-body"><button type="button" className={`pacin-chain-animate-button ${animating ? "is-on" : ""}`} onClick={() => setAnimating((value) => !value)}>{animating ? "⏸ STOP ANIMATION" : "▶ ANIMATE · APPLY TO OBJECTS"}</button><div className="pacin-chain-pill-grid">{EFFECTS.map((item) => <button type="button" key={item} className={effect === item ? "active" : ""} onClick={() => selectEffect(item)}><Sparkles size={13} /> {item}</button>)}</div><div className="pacin-chain-pill-grid">{ANIMATIONS.map((item) => <button type="button" key={item} className={animation === item ? "active" : ""} onClick={() => { setAnimation(item); applyStyle(effect); setAnimating(true); }}>{item}</button>)}</div><p className="pacin-chain-hint">Choose an effect or animation to apply it to the selected item, or to all items when nothing is selected.</p></div>}</section>
         <section className="pacin-chain-control-section">{controlHeader("templates", "⬡", `40 TEMPLATES · ${template.name}`, "SHAPES")}{controlsOpen.templates && <div className="pacin-chain-control-body pacin-chain-choice-grid">{TEMPLATES.map((item) => <button type="button" key={item.id} className={template.id === item.id ? "active" : ""} onClick={() => setTemplate(item)}><b style={{ color: item.base === "#06120A" ? "#86EFAC" : color }}>{item.shape}</b><span>{item.name}</span><small>{item.material} · {item.temperature}° · {item.desc}</small></button>)}</div>}</section>
@@ -252,11 +261,10 @@ export default function PacinChain() {
         <section className="pacin-chain-control-section">{controlHeader("textures", "◈", `25 TEXTURES · ${texture}`, "SURFACE")}{controlsOpen.textures && <div className="pacin-chain-control-body pacin-chain-pill-grid">{TEXTURES.map((item) => <button type="button" key={item} className={texture === item ? "active" : ""} onClick={() => { setTexture(item); applyStyle(effect); }}>{<Circle size={13} />} {item}</button>)}</div>}</section>
         <section className="pacin-chain-control-section">{controlHeader("fonts", "Aa", `25 FONTS · ${font}`, "TYPE")}{controlsOpen.fonts && <div className="pacin-chain-control-body pacin-chain-pill-grid">{FONTS.map((item) => <button type="button" key={item} className={font === item ? "active" : ""} onClick={() => { setFont(item); applyStyle(effect); }}><Type size={13} /> {item}</button>)}</div>}</section>
       </section>
-      <section className="pacin-chain-text-tools" aria-label="Add text to PacinChain"><div className="pacin-chain-tool-title"><Type size={14} /> OPERATOR TEXT INPUT</div><input value={label} onChange={(event) => setLabel(event.target.value)} maxLength={36} placeholder="Type a short label for the keychain" onKeyDown={(event) => { if (event.key === "Enter") addText(); }} /><button type="button" onClick={addText}><Type size={14} /> ADD TEXT</button></section>
+      <section className="pacin-chain-text-tools pacin-chain-operator-section" aria-label="PacinChain operator text input"><div className="pacin-chain-tool-title"><Type size={14} /> T OPERATOR TEXT INPUT</div><input value={label} onChange={(event) => setLabel(event.target.value)} maxLength={36} placeholder="Type a short label for the keychain" onKeyDown={(event) => { if (event.key === "Enter") addText(); }} /><button type="button" className="pacin-chain-add-text" onClick={addText}><Type size={14} /> ADD TEXT</button></section>
       {selected && <section className="pacin-chain-selected-tools" aria-label="Selected element controls"><strong>SELECTED ELEMENT</strong><span>{selected.kind === "text" ? selected.text : STICKERS[selected.stickerId ?? 0]?.name} · drag on the print bed</span><button type="button" onClick={() => { setPlaced((items) => items.filter((item) => item.id !== selected.id)); setSelectedId(null); }}><Trash2 size={13} /> REMOVE</button></section>}
-      <section className="pacin-chain-actions"><button type="button" onClick={() => addSticker()}><Palette size={16} /> ADD {activeSticker.icon} {activeSticker.name.toUpperCase()}</button><button type="button" onClick={() => applyStyle()} disabled={!selected}><Sparkles size={16} /> APPLY STYLE</button><button type="button" onClick={resetBed}><RotateCcw size={16} /> RESET BED</button><button type="button" onClick={() => void shareText()}><Share2 size={16} /> SHARE TEXT</button><button type="button" onClick={() => void exportJpeg()}><Download size={16} /> EXPORT JPEG</button></section>
       {shareMessage && <p className="pacin-chain-share-status" role="status">{shareMessage}</p>}
-      <p className="pacin-chain-note">Production lab 5.0 · collapsible controls keep the play area visible · local-first text, drag, resize, animation, sizer, and JPEG export · choose when to share to WhatsApp.</p>
+      <p className="pacin-chain-note">Production lab 5.1 · actions stay on top, collapsible controls keep the play area visible, and local-first text, drag, resize, animation, sizer, and JPEG export remain inside one box.</p>
     </section>
   </main>;
 }

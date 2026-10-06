@@ -48,7 +48,7 @@ describe("PacinGame Operator Hub canonical catalogue", () => {
     expect(arcadeBlock).toContain('name: "PacinChain"');
     expect(arcadeBlock).toContain('route: "/chain"');
     expect(arcadeBlock).toContain("PACINCHAIN_LOGO");
-    expect(arcadeBlock).toContain("5.0 creator lab");
+    expect(arcadeBlock).toContain("5.1 one-box creator lab");
   });
 
   it("uses the canonical card-table and puzzle names", () => {
