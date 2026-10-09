@@ -63,9 +63,8 @@ export const PACIN_RIPOSTE_AVATARS = [
   { id: "kay-gee", name: "Kay Gee", image: "/manus-storage/92171_3be44abd.jpg", fallback: "🛡️" },
   { id: "electro-jen", name: "Electro Jen", image: "/manus-storage/92174_dcd97127.jpg", fallback: "⚡" },
 ] as const;
-export const PACIN_RIPOSTE_LOGO = "/manus-storage/pacinriposte-logo_830b9731.jpg";
-
-export const PACINPONG_LOGO = "/manus-storage/92772_529718b2.jpg";
+export const PACIN_RIPOSTE_LOGO = "/manus-storage/101921_c2e9c467.jpg";
+export const PACINPONG_LOGO = "/manus-storage/101924_e036cf9e.jpg";
 
 
 export const PACINPONG_OPPONENTS = [
@@ -91,7 +90,7 @@ export const PACINPRESIDENTS_LOGO = "/manus-storage/pacinpresidents-logo_a71610b
 
 export const PACINPOKER_LOGO = "/manus-storage/101992_649583fb.jpg";
 
-export const PACINPATH_LOGO = "/manus-storage/pacinpath-logo_dffbc5f4.jpg";
+export const PACINPATH_LOGO = "/manus-storage/101913_0d27cafe.jpg";
 export const PACINPATCH_LOGO = "/manus-storage/102008_bb06ebce.jpg";
 export const PACINPATCH_TRUTH_FOCUS_ART = "/manus-storage/pacinpatch-truth-focus_4bf8cb15.jpg";
 
@@ -108,12 +107,12 @@ export const PACINPETS_PIXEL_ROSTER = [
   { id: "blob-10", name: "Aqua Blob", system: "AQUA-10 // BLOB.BIN", role: "Fluid navigator", image: "/manus-storage/93236_fc861deb.jpg", fallback: "💧", tips: ["Balanced care keeps the fluid core bright."] },
 ] as const;
 
-export const PACINHOCKEY_LOGO = "/manus-storage/pacin-hockey-badge_a913e387.jpg";
+export const PACINHOCKEY_LOGO = "/manus-storage/101909_8f059489.jpg";
 export const PACINHOCKEY_MASCOT = "/manus-storage/pacin-hockey-mascot_abc973dd.jpg";
 
-export const PACINDROP_LOGO = "/manus-storage/pacindrop_ab70c19a.jpg";
-export const PACINSTACK_LOGO = "/manus-storage/pacinstack_1e790e9a.jpg";
-export const PACINPOP_LOGO = "/manus-storage/PacinPop_69e9834d.jpg";
+export const PACINDROP_LOGO = "/manus-storage/101915_67424b78.jpg";
+export const PACINSTACK_LOGO = "/manus-storage/101917_a1a4cf91.jpg";
+export const PACINPOP_LOGO = "/manus-storage/101911_e61258b8.jpg";
 export const PACIN3_LOGO = "/manus-storage/pacin3-match3-logo_bd438a4f.jpg";
 
 export const PACINGRAPH_LOGO = PACIN_GRAPH_ICON;
@@ -131,10 +130,10 @@ export const PACINSPADES_LOGO = "/manus-storage/102014_0cadc45d.jpg";
 export const PACINMEMO_LOGO = "/manus-storage/102041_3aa469d8.jpg";
 export const PACINVAULT_LOGO = "/manus-storage/PacinVault_72a89131.jpg";
 export const PACINTRACK_LOGO = "/manus-storage/102043_2ee90811.jpg";
-export const PACINPORTAL_LOGO = "/manus-storage/PacinPortal_858d8f2b.jpg";
+export const PACINPORTAL_LOGO = "/manus-storage/101926_abf125d5.jpg";
 export const PACINCANTINA_LOGO = "/manus-storage/102006_cf607d87.jpg";
 export const PACINLOG_LOGO = "/manus-storage/102045_21630b65.jpg";
-export const PACINDOODLE_LOGO = "/manus-storage/PacinDoodle_eec22ea1.jpg";
+export const PACINDOODLE_LOGO = "/manus-storage/101838_95574cc6.jpg";
 export const PACINSORT_LOGO = "/manus-storage/102047_29b485f6.jpg";
 export const PACINBOUNCE_LOGO = "/manus-storage/101950_9a448c7f.jpg";
 export const PACINBREATHE_LOGO = "/manus-storage/102065_b4320fd2.jpg";
@@ -146,7 +145,8 @@ export const PACINARK_LOGO = "/manus-storage/PacinARK-pixel_eacdc98c.jpg";
 export const PACINCAR_LOGO = "/manus-storage/101969_6146bc76.jpg";
 export const PACINSCRIBE_LOGO = "/manus-storage/101996_141f2c84.jpg";
 export const PACINAUCTION_LOGO = "/manus-storage/PacinAUCTION_022121d1.jpg";
-export const PACINDRONE_LOGO = "/manus-storage/101952_f571d7be.jpg";
+export const PACINDRONE_LOGO = "/manus-storage/101919_665f24fa.jpg";
+export const PACINVADERS_LOGO = PACINDRONE_LOGO;
 export const PACINTRUCK_LOGO = "/manus-storage/101948_bf0e4355.jpg";
 export const PACINRC_LOGO = "/manus-storage/101954_4285e044.jpg";
 export const PACINHOPPER_LOGO = "/manus-storage/101964_ddf18e45.jpg";
