@@ -2,12 +2,12 @@ import { OAUTH_STATE_COOKIE, encodeOAuthState } from "@shared/const";
 
 export { COOKIE_NAME, ONE_YEAR_MS } from "@shared/const";
 
-export const PACIN_RALLY_ICON = "/manus-storage/PacinRally_ade74441.png";
+export const PACIN_RALLY_ICON = "/manus-storage/102039_12b633a6.jpg";
 export const PACIN_CHESS_ICON = "/manus-storage/PacinChess_504690ab.png";
 export const PACIN_POINT_ICON = "/manus-storage/PacinPoint_472781ef.png";
 export const PACIN_POLY_ICON = "/manus-storage/PacinPoly_63e5e04f.png";
 export const PACIN_GRAPH_ICON = "/manus-storage/PacinGraph_33a4c66b.png";
-export const PACIN_PETS_ICON = "/manus-storage/PacinPets_f8860a15.png";
+export const PACIN_PETS_ICON = "/manus-storage/102005_dde11755.jpg";
 
 export const PACICHESS_LOGO = PACIN_CHESS_ICON;
 export const PACINGPOLY_LOGO = PACIN_POLY_ICON;
@@ -82,7 +82,7 @@ export const PACINPONG_OPPONENTS = [
 export const PACINGROUNDS_LOGO = "/manus-storage/pacingrounds-logo_999db8a0.jpg";
 export const PACIN_GROUNDS_ARBITRAGE_LOGO = "/manus-storage/pacingrounds-arbitrage_8e9bb4f8.jpg";
 export const PACIN_GROUNDS_CARIBBEAN_LOGO = "/manus-storage/pacingrounds-caribbean_b1731c5f.jpg";
-export const PACINYARD_LOGO = "/manus-storage/pacin-yard-caribbean-dominoes-cricket_974bf946.jpg";
+export const PACINYARD_LOGO = "/manus-storage/102037_c3fa387c.jpg";
 export const PACINPETS_LOGO = PACIN_PETS_ICON;
 export const PACINPUZZLE_LOGO = "/manus-storage/pacinpuzzle-logo_fa3e710f.jpg";
 export const PACINLEAP_LOGO = "/manus-storage/pacinleap-logo_6f10bb43.jpg";
@@ -92,7 +92,7 @@ export const PACINPRESIDENTS_LOGO = "/manus-storage/pacinpresidents-logo_a71610b
 export const PACINPOKER_LOGO = "/manus-storage/pacinpoker-logo_e67ab21e.jpg";
 
 export const PACINPATH_LOGO = "/manus-storage/pacinpath-logo_dffbc5f4.jpg";
-export const PACINPATCH_LOGO = "/manus-storage/pacinpatch-logo_34e7d0ba.jpg";
+export const PACINPATCH_LOGO = "/manus-storage/102009_35d8ac7a.jpg";
 export const PACINPATCH_TRUTH_FOCUS_ART = "/manus-storage/pacinpatch-truth-focus_4bf8cb15.jpg";
 
 export const PACINPETS_PIXEL_ROSTER = [
@@ -121,18 +121,18 @@ export const PACINGRAPH_LOGO = PACIN_GRAPH_ICON;
 export const PACINCARD_LOGO = "/manus-storage/pacin-cards_51a8b219.jpg";
 
 export const PACINCONQUEST_LOGO = "/manus-storage/pacinconquest-world-domination_d2f07bc9.jpg";
-export const PACINFLOW_LOGO = "/manus-storage/PacinFlow_fd708d3b.jpg";
+export const PACINFLOW_LOGO = "/manus-storage/102035_f5cae4ed.jpg";
 export const PACINSOLITAIRE_LOGO = "/manus-storage/PacinSolitaire_aeca44cf.jpg";
 export const PACINGIN_LOGO = "/manus-storage/PacinGin_0e9d669c.jpg";
-export const PACINPULSE_LOGO = "/manus-storage/PacinPulse_8e1b46ca.jpg";
+export const PACINPULSE_LOGO = "/manus-storage/102033_b886fc06.jpg";
 
-export const PACINSPADES_LOGO = "/manus-storage/PacinSpades_98f2004b.jpg";
+export const PACINSPADES_LOGO = "/manus-storage/102015_df1abc3e.jpg";
 
-export const PACINMEMO_LOGO = "/manus-storage/PacinMemo_cf7f237c.jpg";
+export const PACINMEMO_LOGO = "/manus-storage/102041_3aa469d8.jpg";
 export const PACINVAULT_LOGO = "/manus-storage/PacinVault_72a89131.jpg";
-export const PACINTRACK_LOGO = "/manus-storage/PacinTrack_772e5f55.jpg";
+export const PACINTRACK_LOGO = "/manus-storage/102043_2ee90811.jpg";
 export const PACINPORTAL_LOGO = "/manus-storage/PacinPortal_858d8f2b.jpg";
-export const PACINCANTINA_LOGO = "/manus-storage/PacinCantina_9b72051a.jpg";
+export const PACINCANTINA_LOGO = "/manus-storage/102007_252256db.jpg";
 export const PACINLOG_LOGO = "/manus-storage/102045_21630b65.jpg";
 export const PACINDOODLE_LOGO = "/manus-storage/PacinDoodle_eec22ea1.jpg";
 export const PACINSORT_LOGO = "/manus-storage/102047_29b485f6.jpg";
