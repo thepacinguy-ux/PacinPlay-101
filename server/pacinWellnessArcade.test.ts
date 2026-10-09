@@ -23,7 +23,7 @@ describe("PacinBounce, PacinBreathe, and PacinDrum", () => {
   it("registers routes, logos, and catalogue entries", () => {
     for (const route of ["/bounce", "/breathe", "/drum"]) expect(appSource).toContain(`path={\"${route}\"}`);
     for (const name of ["PacinBounce", "PacinBreathe", "PacinDrum"]) expect(hubSource).toContain(`name: \"${name}\"`);
-    expect(constSource).toContain('PACINBOUNCE_LOGO = "/manus-storage/PacinBounce_d3f4ab4e.jpg"');
+    expect(constSource).toContain('PACINBOUNCE_LOGO = "/manus-storage/101950_9a448c7f.jpg"');
     expect(constSource).toContain('PACINBREATHE_LOGO = "/manus-storage/102065_b4320fd2.jpg"');
     expect(constSource).toContain('PACINDRUM_LOGO = "/manus-storage/102000_1da51589.jpg"');
   });
