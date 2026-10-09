@@ -1,11 +1,11 @@
 {
-  "name": "PacinGuy Universe",
+  "name": "PacinGuy Universe - RyGon v4.1",
   "short_name": "PacinGuy",
   "description": "PacinGuy Universe: a mobile-first offline game ecosystem.",
-  "start_url": "/",
+  "start_url": "/?v=4.1-rygon-fix",
   "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#0f172a",
+  "background_color": "#0a1f18",
+  "theme_color": "#143426",
   "orientation": "portrait-primary",
   "icons": [
     {

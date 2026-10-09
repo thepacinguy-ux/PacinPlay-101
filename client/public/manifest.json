@@ -1,10 +1,10 @@
 {
-  "name": "PacinPortal - SPIRIT EDITION",
-  "short_name": "PacinPortal",
-  "start_url": "/",
+  "name": "PacinGuy Universe - RyGon v4.1",
+  "short_name": "PacinGuy",
+  "start_url": "/?v=4.1-rygon-fix",
   "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#0f172a",
+  "background_color": "#0a1f18",
+  "theme_color": "#143426",
   "icons": [
     {
       "src": "/manus-storage/101867_23c4e8b0.jpg",

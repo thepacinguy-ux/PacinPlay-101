@@ -3,17 +3,17 @@ import fs from "fs";
 import path from "path";
 
 describe("PacinPortal PWA and Offline Configuration", () => {
-  it("includes the requested manifest.json with PacinPortal branding and local icons", () => {
+  it("includes the requested PacinGuy v4.1 manifest branding and managed icons", () => {
     const manifestPath = path.resolve(process.cwd(), "client/public/manifest.json");
     expect(fs.existsSync(manifestPath)).toBe(true);
     const content = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
     expect(content).toMatchObject({
-      name: "PacinPortal - SPIRIT EDITION",
-      short_name: "PacinPortal",
-      start_url: "/",
+      name: "PacinGuy Universe - RyGon v4.1",
+      short_name: "PacinGuy",
+      start_url: "/?v=4.1-rygon-fix",
       display: "standalone",
-      background_color: "#0f172a",
-      theme_color: "#0f172a",
+      background_color: "#0a1f18",
+      theme_color: "#143426",
     });
     expect(content.icons).toEqual([
       expect.objectContaining({ src: "/manus-storage/101867_23c4e8b0.jpg", type: "image/jpeg", purpose: "any maskable" }),
@@ -25,8 +25,8 @@ describe("PacinPortal PWA and Offline Configuration", () => {
     const manifestPath = path.resolve(process.cwd(), "client/public/manifest.webmanifest");
     expect(fs.existsSync(manifestPath)).toBe(true);
     const content = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
-    expect(content.name).toBe("PacinGuy Universe");
-    expect(content.theme_color).toBe("#0f172a");
+    expect(content.name).toBe("PacinGuy Universe - RyGon v4.1");
+    expect(content.theme_color).toBe("#143426");
     expect(content.icons.every((icon: { src: string; type: string }) => icon.src === "/manus-storage/101867_23c4e8b0.jpg" && icon.type === "image/jpeg")).toBe(true);
   });
 
