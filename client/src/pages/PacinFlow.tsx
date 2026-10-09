@@ -6,12 +6,26 @@ import { useSound } from "@/contexts/SoundContext";
 
 type FlowMode = "breath" | "task" | "yoga";
 type Tier = "free" | "silver" | "gold";
-type BreathPhase = "in" | "hold" | "out";
+type PhaseLabel = "INHALE" | "HOLD" | "EXHALE";
+
+type Drill = { label: string; goal: string; seq: Array<{ l: PhaseLabel; d: number }> };
+
+export const FLOW_DRILLS: Record<string, Drill> = {
+  calm: { label: "Calm 4-7-8", goal: "Wind-down", seq: [{ l: "INHALE", d: 4 }, { l: "HOLD", d: 7 }, { l: "EXHALE", d: 8 }] },
+  box: { label: "Build 4-4-4-4 Box", goal: "Focus", seq: [{ l: "INHALE", d: 4 }, { l: "HOLD", d: 4 }, { l: "EXHALE", d: 4 }, { l: "HOLD", d: 4 }] },
+  strong: { label: "Strong 4-2-6", goal: "Resilience", seq: [{ l: "INHALE", d: 4 }, { l: "HOLD", d: 2 }, { l: "EXHALE", d: 6 }] },
+  clarity: { label: "Clarity 6-6", goal: "Clear Mind", seq: [{ l: "INHALE", d: 6 }, { l: "EXHALE", d: 6 }] },
+  balance: { label: "Arrow 5-5-5", goal: "Balance", seq: [{ l: "INHALE", d: 5 }, { l: "HOLD", d: 5 }, { l: "EXHALE", d: 5 }] },
+};
+
+export const FLOW_SOUNDS = { none: 0, ocean: 110, rain: 196, bell: 523, flute: 392, pad: 147, chime: 659, binaural: 174 } as const;
+export const FLOW_VOICES = ["default", "calmF", "deepM", "child", "robot", "prime", "whisper"] as const;
+const VOICE_CONFIG: Record<string, { rate: number; pitch: number; prefix?: string }> = {
+  default: { rate: 0.9, pitch: 0.9 }, calmF: { rate: 0.8, pitch: 1.3 }, deepM: { rate: 0.85, pitch: 0.6 },
+  child: { rate: 1.15, pitch: 1.6 }, robot: { rate: 0.85, pitch: 0.7 }, prime: { rate: 0.72, pitch: 0.35, prefix: "Deep commander, " }, whisper: { rate: 0.8, pitch: 1.1 },
+};
 
 const MODES: FlowMode[] = ["breath", "task", "yoga"];
-const phaseDuration: Record<BreathPhase, number> = { in: 4000, hold: 7000, out: 8000 };
-const phaseOrder: BreathPhase[] = ["in", "hold", "out"];
-
 const canAccess = (tier: Tier, mode: FlowMode) => mode === "breath" || tier === "gold" || (tier === "silver" && mode === "task");
 const formatTime = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 
@@ -20,96 +34,126 @@ export default function PacinFlow() {
   const [, navigate] = useLocation();
   const { soundEnabled } = useSound();
   const [mode, setMode] = useState<FlowMode>("breath");
+  const [drillKey, setDrillKey] = useState("calm");
+  const [soundKey, setSoundKey] = useState<keyof typeof FLOW_SOUNDS>("ocean");
+  const [voiceKey, setVoiceKey] = useState<(typeof FLOW_VOICES)[number]>("prime");
+  const [volume, setVolume] = useState(0.5);
+  const [soundOn, setSoundOn] = useState(true);
+  const [voiceOn, setVoiceOn] = useState(true);
+  const [wakeOn, setWakeOn] = useState(false);
   const [isActive, setIsActive] = useState(false);
   const [timer, setTimer] = useState(0);
-  const [breathPhase, setBreathPhase] = useState<BreathPhase>("in");
+  const [cycle, setCycle] = useState(0);
+  const [phaseIndex, setPhaseIndex] = useState(0);
+  const [secondsLeft, setSecondsLeft] = useState(FLOW_DRILLS.calm.seq[0].d);
   const [isCleansing, setIsCleansing] = useState(false);
   const audioContextRef = useRef<AudioContext | null>(null);
+  const oscillatorRefs = useRef<OscillatorNode[]>([]);
   const cleanseTimeoutRef = useRef<number | null>(null);
+  const wakeLockRef = useRef<WakeLockSentinel | null>(null);
+
+  const drill = FLOW_DRILLS[drillKey];
+  const phase = drill.seq[phaseIndex] ?? drill.seq[0];
 
   useEffect(() => () => {
     if (cleanseTimeoutRef.current) window.clearTimeout(cleanseTimeoutRef.current);
+    oscillatorRefs.current.forEach((oscillator) => { try { oscillator.stop(); } catch { /* already stopped */ } });
     void audioContextRef.current?.close();
+    void wakeLockRef.current?.release();
   }, []);
 
   useEffect(() => {
-    setTimer(0);
-    setIsActive(false);
-    setBreathPhase("in");
-  }, [mode]);
+    setTimer(0); setCycle(0); setPhaseIndex(0); setSecondsLeft(drill.seq[0].d); setIsActive(false);
+  }, [drillKey, mode]);
+
+  useEffect(() => {
+    if (!isActive) return;
+    const interval = window.setInterval(() => {
+      setTimer((value) => value + 1);
+      setSecondsLeft((value) => {
+        if (value > 1) return value - 1;
+        setPhaseIndex((index) => {
+          const next = index + 1;
+          if (next >= drill.seq.length) { setCycle((count) => count + 1); return 0; }
+          return next;
+        });
+        return drill.seq[(phaseIndex + 1) % drill.seq.length]?.d ?? drill.seq[0].d;
+      });
+    }, 1000);
+    return () => window.clearInterval(interval);
+  }, [drill.seq, isActive, phaseIndex]);
 
   useEffect(() => {
     if (!isActive || mode !== "breath") return;
-    const timeout = window.setTimeout(() => {
-      const nextIndex = (phaseOrder.indexOf(breathPhase) + 1) % phaseOrder.length;
-      setBreathPhase(phaseOrder[nextIndex]);
-      setTimer((current) => current + 1);
-    }, phaseDuration[breathPhase]);
-    return () => window.clearTimeout(timeout);
-  }, [breathPhase, isActive, mode]);
+    const cfg = VOICE_CONFIG[voiceKey] ?? VOICE_CONFIG.default;
+    if (!voiceOn || typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(`${cfg.prefix ?? ""}${phase.l}`.toLowerCase());
+    utterance.rate = cfg.rate; utterance.pitch = cfg.pitch; utterance.volume = 0.9;
+    window.speechSynthesis.speak(utterance);
+  }, [phase.l, isActive, voiceKey, voiceOn, mode]);
 
-  useEffect(() => {
-    if (!isActive || (mode !== "task" && mode !== "yoga")) return;
-    const interval = window.setInterval(() => setTimer((current) => current + 1), 1000);
-    return () => window.clearInterval(interval);
-  }, [isActive, mode]);
+  const initAudio = () => {
+    if (!audioContextRef.current) {
+      const Constructor = window.AudioContext ?? (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (Constructor) audioContextRef.current = new Constructor();
+    }
+    return audioContextRef.current;
+  };
+
+  const playMelody = () => {
+    const context = initAudio();
+    if (!context || !soundOn || !soundEnabled || soundKey === "none") return;
+    oscillatorRefs.current.forEach((oscillator) => { try { oscillator.stop(); } catch { /* already stopped */ } });
+    const gain = context.createGain(); gain.gain.value = volume * 0.12; gain.connect(context.destination);
+    const base = FLOW_SOUNDS[soundKey];
+    const first = context.createOscillator(); const second = context.createOscillator();
+    first.type = "triangle"; second.type = "sine"; first.frequency.value = base; second.frequency.value = base * 1.5;
+    first.connect(gain); second.connect(gain); first.start(); second.start(); oscillatorRefs.current = [first, second];
+  };
+
+  const startFlow = async () => {
+    if (isActive) return;
+    if (wakeOn && "wakeLock" in navigator && !wakeLockRef.current) {
+      try { wakeLockRef.current = await navigator.wakeLock.request("screen"); } catch { /* unavailable */ }
+    }
+    playMelody(); setIsActive(true);
+  };
+
+  const reset = () => {
+    setIsActive(false); setTimer(0); setCycle(0); setPhaseIndex(0); setSecondsLeft(drill.seq[0].d);
+    oscillatorRefs.current.forEach((oscillator) => { try { oscillator.stop(); } catch { /* already stopped */ } });
+    oscillatorRefs.current = []; window.speechSynthesis?.cancel();
+  };
 
   const triggerMindCleanse = () => {
     if (isCleansing || !soundEnabled || typeof window === "undefined") return;
-    const AudioContextConstructor = window.AudioContext ?? (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!AudioContextConstructor) return;
-    setIsCleansing(true);
-    const context = audioContextRef.current && audioContextRef.current.state !== "closed" ? audioContextRef.current : new AudioContextConstructor();
-    audioContextRef.current = context;
-    void context.resume();
-    const oscillator = context.createOscillator();
-    const gain = context.createGain();
-    const start = context.currentTime;
-    oscillator.type = "sine";
-    oscillator.frequency.setValueAtTime(528, start);
-    gain.gain.setValueAtTime(0.0001, start);
-    gain.gain.linearRampToValueAtTime(0.15, start + 1.5);
-    gain.gain.setValueAtTime(0.15, start + 3.5);
-    gain.gain.exponentialRampToValueAtTime(0.001, start + 5);
-    oscillator.connect(gain);
-    gain.connect(context.destination);
-    oscillator.start(start);
-    oscillator.stop(start + 5);
+    const context = initAudio(); if (!context) return;
+    setIsCleansing(true); const oscillator = context.createOscillator(); const gain = context.createGain(); const start = context.currentTime;
+    oscillator.type = "sine"; oscillator.frequency.setValueAtTime(528, start); gain.gain.setValueAtTime(0.0001, start); gain.gain.linearRampToValueAtTime(0.15, start + 1.5); gain.gain.setValueAtTime(0.15, start + 3.5); gain.gain.exponentialRampToValueAtTime(0.001, start + 5); oscillator.connect(gain); gain.connect(context.destination); oscillator.start(start); oscillator.stop(start + 5);
     cleanseTimeoutRef.current = window.setTimeout(() => setIsCleansing(false), 5000);
   };
 
-  const reset = () => { setTimer(0); setIsActive(false); setBreathPhase("in"); };
-  const toggleMode = (nextMode: FlowMode) => { if (canAccess(userTier, nextMode)) setMode(nextMode); };
-  const display = mode === "breath" ? `${breathPhase.toUpperCase()} · ${Math.floor(timer / 3)} CYCLES` : `${mode === "task" ? "FOCUS" : "ISLAND STRETCH"} · ${formatTime(timer)}`;
+  const display = mode === "breath" ? `${phase.l} · ${secondsLeft}s · ${cycle} CYCLES` : `${mode === "task" ? "FOCUS" : "ISLAND STRETCH"} · ${formatTime(timer)}`;
+  const toggle = (value: boolean, setter: (value: boolean) => void) => setter(value);
 
-  return <main className="min-h-screen bg-slate-950 px-4 py-8 text-white">
+  return <main className="pacinflow-page min-h-screen px-4 py-6 text-white">
     <div className="mx-auto w-full max-w-xl">
-      <button type="button" className="mb-4 inline-flex items-center gap-2 rounded-full border border-orange-400/50 px-4 py-2 text-sm text-orange-200" onClick={() => navigate("/")}><ArrowLeft size={15} /> Hub</button>
-      <section className="rounded-[24px] border-2 border-orange-400 bg-slate-950 p-5 shadow-[0_20px_80px_rgba(245,158,11,0.12)] sm:p-6">
-        <header className="mb-5 flex items-center gap-3">
-          <img src={PACINFLOW_LOGO} alt="PacinGuy Productions- PcinGame Universe" className="h-14 w-14 rounded-2xl object-cover" />
-          <div><h1 className="text-xl font-black text-orange-400">PacinFlow</h1><p className="text-xs tracking-widest text-slate-400">WELLNESS · FLOW STATE · MODULE</p></div>
-          <span className="ml-auto rounded-full bg-orange-400 px-2 py-1 text-[10px] font-bold text-slate-950">{userTier.toUpperCase()}</span>
-        </header>
-        <div className="mb-6 grid grid-cols-3 gap-2" aria-label="Flow mode selector">
-          {MODES.map((candidate) => <button key={candidate} type="button" disabled={!canAccess(userTier, candidate)} onClick={() => toggleMode(candidate)} className={`rounded-full py-2 text-xs font-bold uppercase transition ${mode === candidate ? "bg-orange-400 text-slate-950" : "bg-white/10 text-white/70"} ${!canAccess(userTier, candidate) ? "cursor-not-allowed opacity-30" : "hover:bg-white/20"}`}>{candidate}{!canAccess(userTier, candidate) && " · LOCKED"}</button>)}
-        </div>
-        <div className="relative flex h-64 flex-col items-center justify-center overflow-hidden rounded-2xl border border-orange-400/40 bg-slate-900">
-          <div className={`absolute inset-0 bg-orange-400 transition-opacity duration-[2500ms] ${isCleansing ? "opacity-20" : "opacity-0"}`} />
-          <div className={`absolute h-40 w-40 rounded-full border-2 border-dashed border-orange-400 transition-all duration-1000 ${isActive ? "animate-spin opacity-100" : "opacity-40"} ${isCleansing ? "scale-110 border-4 shadow-[0_0_50px_rgba(245,158,11,0.8)]" : ""}`} style={{ animationDuration: isCleansing ? "3s" : "8s" }} />
-          <div className={`relative z-10 flex h-28 w-28 items-center justify-center rounded-full bg-white text-5xl text-slate-950 transition-transform ${mode === "breath" && breathPhase === "in" ? "scale-125 duration-[4000ms]" : mode === "breath" && breathPhase === "out" ? "scale-75 duration-[8000ms]" : "scale-100 duration-1000"}`}>👻</div>
-          <div className="absolute bottom-5 z-10 text-xs font-bold tracking-widest text-orange-300">{display}</div>
-        </div>
-        <div className="mt-6 flex gap-2">
-          <button type="button" onClick={() => setIsActive((active) => !active)} className="flex flex-1 items-center justify-center gap-2 rounded-full bg-orange-400 py-3 font-black uppercase tracking-wide text-slate-950 transition hover:brightness-110 active:scale-95">{isActive ? <Pause size={16} /> : <Play size={16} />}{isActive ? "Pause Flow" : `Start ${mode} Flow`}</button>
-          <button type="button" onClick={reset} className="rounded-full border border-orange-400 px-4 text-orange-300" aria-label="Reset flow"><RotateCcw size={16} /></button>
-          <button type="button" onClick={triggerMindCleanse} disabled={isCleansing || !soundEnabled} className={`rounded-full border-2 border-orange-400 px-3 text-xs font-bold uppercase transition ${isCleansing ? "animate-pulse bg-orange-400 text-slate-950" : "text-orange-300 hover:bg-orange-400/10"}`} title={!soundEnabled ? "Enable sound to use Mind Cleanse" : "Play a five-second ambient tone"}>{isCleansing ? "Cleansing" : "Cleanse"}</button>
-        </div>
+      <button type="button" className="mb-4 inline-flex items-center gap-2 rounded-full border border-emerald-300/50 px-4 py-2 text-sm text-emerald-100" onClick={() => navigate("/")}><ArrowLeft size={15} /> Hub</button>
+      <section className="pacinflow-card">
+        <header className="pacinflow-header"><img src={PACINFLOW_LOGO} alt="PacinGuy Productions- PcinGame Universe" /><div><h1>PacinFlow · RyGon v3</h1><p>WELLNESS · VISUAL PACING · LOCAL FLOW</p><span>LEGACY MASCOT COPY REMOVED · 7 SOUNDS · 7 VOICES · NOT MEDICAL</span></div><b>{userTier.toUpperCase()}</b></header>
+        <div className="pacinflow-disclaimer"><b>Note:</b> A calming visual, melodic, and vocal pacing tool based on member experience. It is not medical analysis or a replacement for professional care. Breathe at your own pace.</div>
+        <div className="pacinflow-grid"><label>5 drills<select value={drillKey} onChange={(event) => setDrillKey(event.target.value)}>{Object.entries(FLOW_DRILLS).map(([key, item]) => <option key={key} value={key}>{item.label} · {item.goal}</option>)}</select></label><label>7 melodic sounds<select value={soundKey} onChange={(event) => setSoundKey(event.target.value as keyof typeof FLOW_SOUNDS)}>{Object.keys(FLOW_SOUNDS).map((key) => <option key={key} value={key}>{key === "none" ? "Silent" : key}</option>)}</select></label><label>7 voice cues<select value={voiceKey} onChange={(event) => setVoiceKey(event.target.value as (typeof FLOW_VOICES)[number])}>{FLOW_VOICES.map((key) => <option key={key} value={key}>{key === "prime" ? "Deep Commander" : key}</option>)}</select></label><label>Volume<select value={volume} onChange={(event) => setVolume(Number(event.target.value))}><option value={0.2}>Low</option><option value={0.5}>Medium</option><option value={0.9}>High</option></select></label></div>
+        <div className="pacinflow-switches"><button type="button" className={`pacinflow-switch ${soundOn ? "on" : ""}`} onClick={() => toggle(!soundOn, setSoundOn)} aria-pressed={soundOn}>Sound {soundOn ? "ON" : "OFF"}</button><button type="button" className={`pacinflow-switch ${voiceOn ? "on" : ""}`} onClick={() => toggle(!voiceOn, setVoiceOn)} aria-pressed={voiceOn}>Vocal cues {voiceOn ? "ON" : "OFF"}</button><button type="button" className={`pacinflow-switch ${wakeOn ? "on" : ""}`} onClick={() => toggle(!wakeOn, setWakeOn)} aria-pressed={wakeOn}>Keep awake {wakeOn ? "ON" : "OFF"}</button></div>
+        <div className="mb-5 grid grid-cols-3 gap-2" aria-label="Flow mode selector">{MODES.map((candidate) => <button key={candidate} type="button" disabled={!canAccess(userTier, candidate)} onClick={() => canAccess(userTier, candidate) && setMode(candidate)} className={`rounded-full py-2 text-xs font-bold uppercase ${mode === candidate ? "bg-orange-400 text-slate-950" : "bg-white/10 text-white/70"} ${!canAccess(userTier, candidate) ? "cursor-not-allowed opacity-30" : ""}`}>{candidate}{!canAccess(userTier, candidate) && " · LOCKED"}</button>)}</div>
+        <div className="pacinflow-stage"><div className={`pacinflow-ring ring-one ${isActive ? "active" : ""} ${phase.l === "INHALE" ? "inhale" : phase.l === "EXHALE" ? "exhale" : "hold"}`} /><div className={`pacinflow-ring ring-two ${isActive ? "active" : ""}`} /><img src={PACINFLOW_LOGO} alt="PacinGuy Productions- PcinGame Universe" className={`pacinflow-rygon ${isActive ? phase.l.toLowerCase() : ""}`} /><strong>{isActive ? phase.l : "READY"}</strong></div>
+        <div className="pacinflow-timer">{isActive ? display : "Tap START · Follow the visual pace"}</div><div className="pacinflow-bar"><span style={{ width: `${Math.min(100, ((phase.d - secondsLeft) / phase.d) * 100)}%` }} /></div>
+        <div className="pacinflow-actions"><button type="button" onClick={() => void startFlow()} className="pacinflow-primary">{isActive ? <Pause size={16} /> : <Play size={16} />}{isActive ? "Pause Flow" : "Start Breath Flow"}</button><button type="button" onClick={reset} className="pacinflow-secondary" aria-label="Cleanse or reset"><RotateCcw size={16} /> Reset</button><button type="button" onClick={triggerMindCleanse} disabled={isCleansing || !soundEnabled} className="pacinflow-secondary">{isCleansing ? "Cleansing" : "Cleanse"}</button></div>
+        <div className="pacinflow-status">{soundOn && soundEnabled ? <Volume2 size={13} /> : <VolumeX size={13} />} Global sound {soundOn && soundEnabled ? "enabled" : "muted"} · Timer {formatTime(timer)}</div>
         <p className="mt-4 text-center text-[10px] text-slate-400">Pairs with PacinPatch for micro relief and PacinPulse for macro reports. Audio is optional and can be muted globally.</p>
-        <div className="mt-4 flex items-center justify-between rounded-xl border border-white/10 px-3 py-2 text-xs text-slate-400"><span>{soundEnabled ? <Volume2 className="mr-1 inline" size={13} /> : <VolumeX className="mr-1 inline" size={13} />} Global sound {soundEnabled ? "enabled" : "muted"}</span><span>Timer: {formatTime(timer)}</span></div>
       </section>
     </div>
   </main>;
 }
 
-export const PacinFlowConfig = { id: "pacinFlow", name: "PacinFlow", sector: "Life & Wellness", description: "Breath, task, and yoga flow protocols with optional Mind Cleanse audio", icon: PACINFLOW_LOGO, tier: { free: ["breath", "cleanse"], silver: ["breath", "task", "cleanse"], gold: ["breath", "task", "yoga", "reports", "cleanse"] }, pairsWith: ["pacinPatch", "pacinPulse"] } as const;
+export const PacinFlowConfig = { id: "pacinFlow", name: "PacinFlow", sector: "Life & Wellness", description: "Breath, task, and yoga flow protocols with optional audio, voice cues, and wake-lock pacing", icon: PACINFLOW_LOGO, tier: { free: ["breath", "cleanse"], silver: ["breath", "task", "cleanse"], gold: ["breath", "task", "yoga", "reports", "cleanse"] }, pairsWith: ["pacinPatch", "pacinPulse"] } as const;

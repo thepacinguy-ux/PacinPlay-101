@@ -11,11 +11,11 @@ describe("PacinFlow module contract", () => {
     expect(pageSource).toContain("LOCKED");
   });
 
-  it("implements the 4-7-8 breath cycle and cleans up timers/audio", () => {
-    expect(pageSource).toContain('const phaseDuration: Record<BreathPhase, number> = { in: 4000, hold: 7000, out: 8000 }');
-    expect(pageSource).toContain("return () => window.clearTimeout(timeout)");
+  it("implements the 4-7-8 drill and cleans up interval, oscillator, and wake-lock resources", () => {
+    expect(pageSource).toContain('calm: { label: "Calm 4-7-8", goal: "Wind-down"');
     expect(pageSource).toContain("return () => window.clearInterval(interval)");
     expect(pageSource).toContain("void audioContextRef.current?.close()");
+    expect(pageSource).toContain("void wakeLockRef.current?.release()");
   });
 
   it("uses a global sound gate and a bounded 528Hz Mind Cleanse tone", () => {
@@ -23,5 +23,17 @@ describe("PacinFlow module contract", () => {
     expect(pageSource).toContain("oscillator.frequency.setValueAtTime(528");
     expect(pageSource).toContain("oscillator.stop(start + 5)");
     expect(pageSource).toContain('icon: PACINFLOW_LOGO');
+  });
+
+  it("integrates the supplied v3 breathing-flow controls", () => {
+    expect(pageSource).toContain("export const FLOW_DRILLS");
+    expect(pageSource).toContain('Calm 4-7-8');
+    expect(pageSource).toContain('Build 4-4-4-4 Box');
+    expect(pageSource).toContain('export const FLOW_SOUNDS');
+    expect(pageSource).toContain('export const FLOW_VOICES');
+    expect(pageSource).toContain('navigator.wakeLock.request("screen")');
+    expect(pageSource).toContain("speechSynthesis.speak");
+    expect(pageSource).toContain('LEGACY MASCOT COPY REMOVED');
+    expect(pageSource).not.toMatch(/GHOST REMOVED|\bghost\b/i);
   });
 });
