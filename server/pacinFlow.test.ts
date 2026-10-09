@@ -37,14 +37,24 @@ describe("PacinFlow module contract", () => {
     expect(pageSource).not.toMatch(/GHOST REMOVED|\bghost\b/i);
   });
 
-  it("uses the supplied PacinFlow artwork and v4 focus-symbol controls", () => {
+  it("uses the supplied PacinFlow artwork and v4.2 focus-stage controls", () => {
     const constants = readFileSync(new URL("../client/src/const.ts", import.meta.url), "utf8");
     expect(constants).toContain("102034_73dd1695.jpg");
-    expect(pageSource).toContain("Focus Symbol v4");
+    expect(pageSource).toContain("PacinFlow · Fixed v4.2");
     expect(pageSource).toContain("hapticsOn");
     expect(pageSource).toContain("startModulatedAudio");
     expect(pageSource).toContain("pacinflow-focus-core");
     expect(pageSource).toContain("pacinflow-petal");
     expect(pageSource).toContain("MODULATED SOUND");
+  });
+
+  it("integrates the v4.2 fixed transparent-stage behavior", () => {
+    expect(pageSource).toContain("PacinFlow · Fixed v4.2");
+    expect(pageSource).toContain("pacinflow-ring ring-three");
+    expect(pageSource).toContain("const pulseDevice");
+    expect(pageSource).toContain("const toggleWakeLock");
+    expect(pageSource).toContain("Deep Commander · Optimus Soft");
+    expect(pageSource).toContain("Screen awake");
+    expect(pageSource).toContain("transparent-stage presentation");
   });
 });

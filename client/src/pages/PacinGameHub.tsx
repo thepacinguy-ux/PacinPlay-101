@@ -87,7 +87,7 @@ const sectors: Sector[] = [
     { number: 25, name: "PacinPets", route: "/pets", note: "Digital companionship", icon: HeartPulse, image: PACINPETS_LOGO },
     { number: 26, name: "PacinRally", route: "/mymy", note: "Cognitive pacing drill", icon: Activity, image: MYMY123_HUB_ART },
     { number: 27, name: "PacinYard", route: "/caribbean", note: "Dominoes, Ludi, Cee-lo, and Find the Lady", icon: TreePalm, image: PACINYARD_LOGO },
-    { number: 28, name: "PacinFlow", route: "/flow", note: "Breath, task, and yoga flow protocols", icon: HeartPulse, image: PACINFLOW_LOGO },
+    { number: 28, name: "PacinFlow", route: "/flow", note: "Fixed v4.2 breath lab · three rings · modulated pace", icon: HeartPulse, image: PACINFLOW_LOGO },
     { number: 29, name: "PacinPulse", route: "/pulse", note: "Cognitive resonance pause", icon: HeartPulse, image: PACINPULSE_LOGO },
     { number: 30, name: "PacinMemo", route: "/memo", note: "Private notebook vault on device", icon: Brain, image: PACINMEMO_LOGO },
     { number: 31, name: "PacinTrack", route: "/track", note: "Local time, mileage, and operator reports", icon: CalendarDays, image: PACINTRACK_LOGO },
