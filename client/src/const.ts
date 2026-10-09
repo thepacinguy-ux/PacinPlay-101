@@ -11,8 +11,9 @@ export const PACIN_PETS_ICON = "/manus-storage/PacinPets_f8860a15.png";
 
 export const PACICHESS_LOGO = PACIN_CHESS_ICON;
 export const PACINGPOLY_LOGO = PACIN_POLY_ICON;
-export const PACINGAME_LOGO = "/manus-storage/89891_d50d1b08.jpg";
-export const PACINGAME_HUB_ART = "/manus-storage/89891_d50d1b08.jpg";
+export const PACINGAME_CANONICAL_LOGO = "/manus-storage/101867_23c4e8b0.jpg";
+export const PACINGAME_LOGO = PACINGAME_CANONICAL_LOGO;
+export const PACINGAME_HUB_ART = PACINGAME_CANONICAL_LOGO;
 export const PACINPOLY_HUB_ART = "/manus-storage/89888_145a7d3b.jpg";
 export const MYMY123_HUB_ART = PACIN_RALLY_ICON;
 export const PACINGUY_PRODUCTIONS_LOGO = "/manus-storage/88671_c6d8b5c9.jpg";

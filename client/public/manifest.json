@@ -7,15 +7,15 @@
   "theme_color": "#0f172a",
   "icons": [
     {
-      "src": "/pacin-portal-icon.svg",
+      "src": "/manus-storage/101867_23c4e8b0.jpg",
       "sizes": "192x192",
-      "type": "image/svg+xml",
+      "type": "image/jpeg",
       "purpose": "any maskable"
     },
     {
-      "src": "/pacin-portal-icon.svg",
+      "src": "/manus-storage/101867_23c4e8b0.jpg",
       "sizes": "512x512",
-      "type": "image/svg+xml",
+      "type": "image/jpeg",
       "purpose": "any maskable"
     }
   ]
