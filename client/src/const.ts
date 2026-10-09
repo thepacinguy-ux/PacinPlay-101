@@ -20,7 +20,7 @@ export const PACINGUY_PRODUCTIONS_LOGO = "/manus-storage/88671_c6d8b5c9.jpg";
 export const PACINGUY_PRODUCTIONS_VIDEO = "/manus-storage/90151_67c7e69d.mp4";
 export const PACINGUY_PRODUCTIONS_GIF = "/manus-storage/90152_1afea829.gif";
 export const PACINGUY_CREDIT = "brought to you by the creative minds at PacinGuy Productions";
-export const PACINGY_LOGO = "/manus-storage/100967_f2f77de8.jpg";
+export const PACINGY_LOGO = "/manus-storage/102079_0a95c4ba.jpg";
 
 // Start the Manus OAuth login. Call this from an event handler or effect at the
 // moment you want to navigate, e.g. `onClick={() => startLogin()}`.
@@ -133,11 +133,11 @@ export const PACINVAULT_LOGO = "/manus-storage/PacinVault_72a89131.jpg";
 export const PACINTRACK_LOGO = "/manus-storage/PacinTrack_772e5f55.jpg";
 export const PACINPORTAL_LOGO = "/manus-storage/PacinPortal_858d8f2b.jpg";
 export const PACINCANTINA_LOGO = "/manus-storage/PacinCantina_9b72051a.jpg";
-export const PACINLOG_LOGO = "/manus-storage/PacinLog_92c5730c.jpg";
+export const PACINLOG_LOGO = "/manus-storage/102045_21630b65.jpg";
 export const PACINDOODLE_LOGO = "/manus-storage/PacinDoodle_eec22ea1.jpg";
-export const PACINSORT_LOGO = "/manus-storage/PacinSort_a72b8b8f.jpg";
+export const PACINSORT_LOGO = "/manus-storage/102047_29b485f6.jpg";
 export const PACINBOUNCE_LOGO = "/manus-storage/PacinBounce_d3f4ab4e.jpg";
-export const PACINBREATHE_LOGO = "/manus-storage/PacinBreathe_5d2eb931.jpg";
+export const PACINBREATHE_LOGO = "/manus-storage/102065_b4320fd2.jpg";
 export const PACINDRUM_LOGO = "/manus-storage/PacinDrum_eb5f3121.jpg";
 export const PACINKIDS_LOGO = "/manus-storage/PacinKids_9855faff.jpg";
 export const PACINVANGUARD_LOGO = "/manus-storage/PacinVanguard_61b66933.jpg";
@@ -150,13 +150,13 @@ export const PACINDRONE_LOGO = "/manus-storage/PacinDRONE_3e8332a6.jpg";
 export const PACINTRUCK_LOGO = "/manus-storage/PacinTRUCK_d91e5bf5.jpg";
 export const PACINRC_LOGO = "/manus-storage/98796_9f54e937.jpg";
 export const PACINHOPPER_LOGO = "/manus-storage/98825_5ac4c565.jpg";
-export const PACINCHEF_LOGO = "/manus-storage/98824_d6b6dea7.jpg";
+export const PACINCHEF_LOGO = "/manus-storage/102075_9d43e3bc.jpg";
 export const PACINWORDS_LOGO = "/manus-storage/98828_288baa19.jpg";
 export const PACINSHADOW_LOGO = "/manus-storage/98830_72cb7570.jpg";
-export const PACINCHAIN_LOGO = "/manus-storage/101122_df2a1b41.jpg";
-export const PACINGARDEN_LOGO = "/manus-storage/98860_19c832d5.jpg";
-export const PACINGEAR_LOGO = "/manus-storage/99230_b9e51e37.jpg";
-export const PACINFIT_LOGO = "/manus-storage/99258_3e022986.jpg";
+export const PACINCHAIN_LOGO = "/manus-storage/102077_2d11039b.jpg";
+export const PACINGARDEN_LOGO = "/manus-storage/102069_51ab46f1.jpg";
+export const PACINGEAR_LOGO = "/manus-storage/102073_eff40964.jpg";
+export const PACINFIT_LOGO = "/manus-storage/102067_80f1bdc0.jpg";
 
 export const PACINFIT_EXERCISE_ART = "/manus-storage/99273_9ba42389.jpg";
-export const PACINPEACE_LOGO = "/manus-storage/99651_7832d2bb.jpg";
+export const PACINPEACE_LOGO = "/manus-storage/102071_f9edb2da.jpg";

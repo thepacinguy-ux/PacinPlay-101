@@ -21,7 +21,7 @@ describe("PacinChain module 57", () => {
     expect(hub).toContain('number: 57, name: "PacinChain"');
     expect(hub).toContain('route: "/chain"');
     expect(ark).toContain('PacinChain: "/chain"');
-    expect(constants).toContain('PACINCHAIN_LOGO = "/manus-storage/101122_df2a1b41.jpg"');
+    expect(constants).toContain('PACINCHAIN_LOGO = "/manus-storage/102077_2d11039b.jpg"');
     expect(getPacingOsModule("PacinChain")).toMatchObject({ k: "PacinChain", cat: "MIND & PUZZLE", sym: "⛓" });
   });
 

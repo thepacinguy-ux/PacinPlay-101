@@ -48,6 +48,6 @@ describe("PacinPop, PacinDoodle, and PacinSort contracts", () => {
     expect(hubSource).toContain('route: "/sort"');
     expect(constSource).toContain('PACINPOP_LOGO = "/manus-storage/PacinPop_69e9834d.jpg"');
     expect(constSource).toContain('PACINDOODLE_LOGO = "/manus-storage/PacinDoodle_eec22ea1.jpg"');
-    expect(constSource).toContain('PACINSORT_LOGO = "/manus-storage/PacinSort_a72b8b8f.jpg"');
+    expect(constSource).toContain('PACINSORT_LOGO = "/manus-storage/102047_29b485f6.jpg"');
   });
 });

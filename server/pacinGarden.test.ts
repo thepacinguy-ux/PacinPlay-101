@@ -21,6 +21,6 @@ describe("PacinGarden module", () => {
     expect(appSource).toContain('path={"/garden"}');
     expect(hubSource).toContain('name: "PacinGarden"');
     expect(hubSource).toContain('route: "/garden"');
-    expect(constSource).toContain('PACINGARDEN_LOGO = "/manus-storage/98860_19c832d5.jpg"');
+    expect(constSource).toContain('PACINGARDEN_LOGO = "/manus-storage/102069_51ab46f1.jpg"');
   });
 });

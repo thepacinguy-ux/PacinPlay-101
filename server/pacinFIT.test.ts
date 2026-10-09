@@ -33,7 +33,7 @@ describe("PacinFIT module", () => {
     expect(appSource).toContain('path={"/fit"}');
     expect(hubSource).toContain('name: "PacinFIT"');
     expect(hubSource).toContain('route: "/fit"');
-    expect(constSource).toContain('PACINFIT_LOGO = "/manus-storage/99258_3e022986.jpg"');
+    expect(constSource).toContain('PACINFIT_LOGO = "/manus-storage/102067_80f1bdc0.jpg"');
     expect(constSource).toContain('PACINFIT_EXERCISE_ART = "/manus-storage/99273_9ba42389.jpg"');
     expect(pageSource).toContain("pacinfit_routines_v2");
     expect(pageSource).toContain("pacinfit_logs_v2");

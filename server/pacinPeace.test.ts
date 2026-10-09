@@ -18,7 +18,7 @@ describe("PacinPeace Mind module", () => {
     expect(appSource).toContain('path={"/peace"}');
     expect(hubSource).toContain('name: "PacinPeace"');
     expect(hubSource).toContain('route: "/peace"');
-    expect(constSource).toContain('PACINPEACE_LOGO = "/manus-storage/99651_7832d2bb.jpg"');
+    expect(constSource).toContain('PACINPEACE_LOGO = "/manus-storage/102071_f9edb2da.jpg"');
     expect(pageSource).toContain("PacinPeace × Mind");
     expect(pageSource).toContain("TAP FOR PEACE");
     expect(pageSource).toContain("Would You Rather");
