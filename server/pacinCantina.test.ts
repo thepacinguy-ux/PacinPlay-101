@@ -40,7 +40,7 @@ describe("PacinCantina contracts", () => {
     expect(hubSource).toContain('name: "PacinCantina"');
     expect(hubSource).toContain('route: "/cantina"');
     expect(hubSource).toContain("PACINCANTINA_LOGO");
-    expect(constSource).toContain('PACINCANTINA_LOGO = "/manus-storage/102007_252256db.jpg"');
+    expect(constSource).toContain('PACINCANTINA_LOGO = "/manus-storage/102006_cf607d87.jpg"');
     expect(pageSource).toContain("Deck Matrix Selection");
     expect(pageSource).toContain("BRISCOLA");
     expect(pageSource).toContain("SCOPONE");

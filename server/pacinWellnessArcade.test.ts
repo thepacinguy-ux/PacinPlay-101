@@ -25,6 +25,6 @@ describe("PacinBounce, PacinBreathe, and PacinDrum", () => {
     for (const name of ["PacinBounce", "PacinBreathe", "PacinDrum"]) expect(hubSource).toContain(`name: \"${name}\"`);
     expect(constSource).toContain('PACINBOUNCE_LOGO = "/manus-storage/PacinBounce_d3f4ab4e.jpg"');
     expect(constSource).toContain('PACINBREATHE_LOGO = "/manus-storage/102065_b4320fd2.jpg"');
-    expect(constSource).toContain('PACINDRUM_LOGO = "/manus-storage/PacinDrum_eb5f3121.jpg"');
+    expect(constSource).toContain('PACINDRUM_LOGO = "/manus-storage/102000_1da51589.jpg"');
   });
 });

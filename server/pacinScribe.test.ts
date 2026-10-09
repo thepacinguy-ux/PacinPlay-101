@@ -13,7 +13,7 @@ describe("PacinScribe module", () => {
     expect(hubSource).toContain('name: "PacinScribe"');
     expect(hubSource).toContain('route: "/scribe"');
     expect(hubSource).toContain("PACINSCRIBE_LOGO");
-    expect(constSource).toContain("PacinScribe_846af495.jpg");
+    expect(constSource).toContain("101996_141f2c84.jpg");
   });
 
   it("keeps the supplied sticky-note and cursive practice contracts", () => {
