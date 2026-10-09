@@ -3,7 +3,7 @@ import { OAUTH_STATE_COOKIE, encodeOAuthState } from "@shared/const";
 export { COOKIE_NAME, ONE_YEAR_MS } from "@shared/const";
 
 export const PACIN_RALLY_ICON = "/manus-storage/102039_12b633a6.jpg";
-export const PACIN_CHESS_ICON = "/manus-storage/PacinChess_504690ab.png";
+export const PACIN_CHESS_ICON = "/manus-storage/102104_951a6c05.jpg";
 export const PACIN_POINT_ICON = "/manus-storage/PacinPoint_472781ef.png";
 export const PACIN_POLY_ICON = "/manus-storage/PacinPoly_63e5e04f.png";
 export const PACIN_GRAPH_ICON = "/manus-storage/PacinGraph_33a4c66b.png";
@@ -51,7 +51,7 @@ export const startLogin = () => {
 };
 
 export const PACINGRID_LOGO = "/manus-storage/101962_615c2476.jpg";
-export const PACINPERIMETER_LOGO = "/manus-storage/pacinperimeter-logo_7bed76bb.jpg";
+export const PACINPERIMETER_LOGO = "/manus-storage/102103_f79f4c71.jpg";
 export const PACEPOINT_LOGO = PACIN_POINT_ICON;
 export const KINETIC_ORACLE_ART = "/manus-storage/90185_bb413ca3.jpg";
 export const PACINGLEICH_LOGO = "/manus-storage/91580_a170b9f7.jpg";
@@ -84,7 +84,7 @@ export const PACIN_GROUNDS_CARIBBEAN_LOGO = "/manus-storage/pacingrounds-caribbe
 export const PACINYARD_LOGO = "/manus-storage/102037_c3fa387c.jpg";
 export const PACINPETS_LOGO = PACIN_PETS_ICON;
 export const PACINPUZZLE_LOGO = "/manus-storage/pacinpuzzle-logo_fa3e710f.jpg";
-export const PACINLEAP_LOGO = "/manus-storage/pacinleap-logo_6f10bb43.jpg";
+export const PACINLEAP_LOGO = "/manus-storage/102102_d6c81381.jpg";
 
 export const PACINPRESIDENTS_LOGO = "/manus-storage/pacinpresidents-logo_a71610bc.jpg";
 
@@ -120,7 +120,7 @@ export const PACINGRAPH_LOGO = PACIN_GRAPH_ICON;
 export const PACINCARD_LOGO = "/manus-storage/101994_3c804c8a.jpg";
 
 export const PACINCONQUEST_LOGO = "/manus-storage/101960_11e2b1ee.jpg";
-export const PACINFLOW_LOGO = "/manus-storage/102035_f5cae4ed.jpg";
+export const PACINFLOW_LOGO = "/manus-storage/102034_73dd1695.jpg";
 export const PACINSOLITAIRE_LOGO = "/manus-storage/101998_12f799c5.jpg";
 export const PACINGIN_LOGO = "/manus-storage/102002_bfdad9e9.jpg";
 export const PACINPULSE_LOGO = "/manus-storage/102033_b886fc06.jpg";

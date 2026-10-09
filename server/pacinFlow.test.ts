@@ -33,7 +33,18 @@ describe("PacinFlow module contract", () => {
     expect(pageSource).toContain('export const FLOW_VOICES');
     expect(pageSource).toContain('navigator.wakeLock.request("screen")');
     expect(pageSource).toContain("speechSynthesis.speak");
-    expect(pageSource).toContain('LEGACY MASCOT COPY REMOVED');
+    expect(pageSource).toContain('MODULATED SOUND · SOFT VOICE · HAPTICS · NOT MEDICAL');
     expect(pageSource).not.toMatch(/GHOST REMOVED|\bghost\b/i);
+  });
+
+  it("uses the supplied PacinFlow artwork and v4 focus-symbol controls", () => {
+    const constants = readFileSync(new URL("../client/src/const.ts", import.meta.url), "utf8");
+    expect(constants).toContain("102034_73dd1695.jpg");
+    expect(pageSource).toContain("Focus Symbol v4");
+    expect(pageSource).toContain("hapticsOn");
+    expect(pageSource).toContain("startModulatedAudio");
+    expect(pageSource).toContain("pacinflow-focus-core");
+    expect(pageSource).toContain("pacinflow-petal");
+    expect(pageSource).toContain("MODULATED SOUND");
   });
 });
