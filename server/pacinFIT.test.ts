@@ -13,7 +13,7 @@ describe("PacinFIT module", () => {
     expect(PACINFIT_EXERCISES).toHaveLength(22);
     expect(PACINFIT_EXERCISES.map((exercise) => exercise.name)).toContain("squats");
     expect(PACINFIT_EXERCISES.map((exercise) => exercise.name)).toContain("Shoulder Rolls");
-    expect(PACINFIT_EXERCISES.every((exercise) => exercise.video?.startsWith("/manus-storage/optimal-"))).toBe(true);
+    expect(PACINFIT_EXERCISES.every((exercise) => exercise.video?.startsWith("/manus-storage/"))).toBe(true);
     expect(PACINFIT_EXERCISES.map((exercise) => exercise.name)).toContain("Neck Stretches V2");
     expect(PACINFIT_VIDEO_GALLERY).toHaveLength(22);
     expect(PACINFIT_VIDEO_GALLERY.every((item) => Boolean(item.src))).toBe(true);
@@ -58,8 +58,9 @@ describe("PacinFIT module", () => {
     expect(pageSource).toContain("PERSPECTIVE_SKELETONS");
     expect(pageSource).toContain("SUPPLIED VIDEO DEMO · COMPRESSED FOR MOBILE");
     expect(pageSource).toContain("pacinfit-video");
-    expect(pageSource).toContain("optimal-hamstring-stretch_b51a8237.mp4");
-    expect(pageSource).toContain("optimal-calves-stretch_552dcff5.mp4");
+    expect(pageSource).toContain("102899_f55f7d84.mp4");
+    expect(pageSource).toContain("102917_351ab5be.mp4");
+    expect(pageSource).toContain("v8.6 replacement pack");
     expect(pageSource).toContain("RECOMMENDED ROUTINES · VIDEOS APPEAR HERE");
     expect(pageSource).toContain("STRENGTH · 12 VIDEOS");
     expect(pageSource).toContain("STRETCH & FLEX · 10 VIDEOS");
@@ -110,7 +111,7 @@ describe("PacinFIT module", () => {
     expect(pageSource).toContain("pacinfit-header-toggle");
     expect(pageSource).toContain("Expand details");
     expect(pageSource).toContain("v8.0 · BLACK STUDIO · FIGURE CENTRED · OPERATOR LABELED · COLLAPSIBLE ACTIONS");
-    expect(pageSource).toContain("v8.5 · ALL 4 UPDATED · BLACK→ORANGE MOTION · MOTION TRAIL");
+    expect(pageSource).toContain("v8.6 · 10 VIDEO REPLACEMENTS · BLACK→ORANGE MOTION · MOTION TRAIL");
     expect(pageSource).toContain("motionTrail");
     expect(pageSource).toContain("trailRef");
     expect(pageSource).toContain("Squats Video");
