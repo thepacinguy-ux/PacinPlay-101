@@ -11,7 +11,7 @@ export const PACIN_PETS_ICON = "/manus-storage/102004_1ed39516.jpg";
 
 export const PACICHESS_LOGO = PACIN_CHESS_ICON;
 export const PACINGPOLY_LOGO = PACIN_POLY_ICON;
-export const PACINGAME_CANONICAL_LOGO = "/manus-storage/101867_23c4e8b0.jpg";
+export const PACINGAME_CANONICAL_LOGO = "/manus-storage/102530_86db30f0.jpg";
 export const PACINGAME_LOGO = PACINGAME_CANONICAL_LOGO;
 export const PACINGAME_HUB_ART = PACINGAME_CANONICAL_LOGO;
 export const PACINPOLY_HUB_ART = "/manus-storage/89888_145a7d3b.jpg";
@@ -120,7 +120,13 @@ export const PACINGRAPH_LOGO = PACIN_GRAPH_ICON;
 export const PACINCARD_LOGO = "/manus-storage/101994_3c804c8a.jpg";
 
 export const PACINCONQUEST_LOGO = "/manus-storage/101960_11e2b1ee.jpg";
-export const PACINFLOW_LOGO = "/manus-storage/102034_73dd1695.jpg";
+export const PACINFLOW_LOGO = "/manus-storage/102532_2323df10.jpg";
+export const PACINFLOW_FOCUS_ART = PACINFLOW_LOGO;
+export const PACINFLOW_BREATH_THUMBNAIL = "/manus-storage/102526_eb6e7253.jpg";
+export const PACINFLOW_TASK_ART = "/manus-storage/102531_412a104c.jpg";
+export const PACINFLOW_TASK_LOCKED_ART = "/manus-storage/102535_f0cf797f.jpg";
+export const PACINFLOW_YOGA_ART = "/manus-storage/102527_0c055842.jpg";
+export const PACINFLOW_YOGA_LOCKED_ART = "/manus-storage/102536_494b3180.jpg";
 export const PACINSOLITAIRE_LOGO = "/manus-storage/101998_12f799c5.jpg";
 export const PACINGIN_LOGO = "/manus-storage/102002_bfdad9e9.jpg";
 export const PACINPULSE_LOGO = "/manus-storage/102033_b886fc06.jpg";

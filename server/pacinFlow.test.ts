@@ -39,7 +39,10 @@ describe("PacinFlow module contract", () => {
 
   it("uses the supplied PacinFlow artwork and v4.2 focus-stage controls", () => {
     const constants = readFileSync(new URL("../client/src/const.ts", import.meta.url), "utf8");
-    expect(constants).toContain("102034_73dd1695.jpg");
+    expect(constants).toContain("102532_2323df10.jpg");
+    expect(constants).toContain("export const PACINFLOW_FOCUS_ART = PACINFLOW_LOGO");
+    expect(constants).toContain("PACINFLOW_TASK_LOCKED_ART");
+    expect(constants).toContain("PACINFLOW_YOGA_LOCKED_ART");
     expect(pageSource).toContain("PacinFlow · Fixed v4.2");
     expect(pageSource).toContain("hapticsOn");
     expect(pageSource).toContain("startModulatedAudio");
@@ -56,5 +59,14 @@ describe("PacinFlow module contract", () => {
     expect(pageSource).toContain("Deep Commander · Optimus Soft");
     expect(pageSource).toContain("Screen awake");
     expect(pageSource).toContain("transparent-stage presentation");
+    expect(pageSource).toContain("src={FLOW_MODE_ART[mode]}");
+    expect(pageSource).toContain("FLOW_MODE_LOCKED_ART");
+    expect(pageSource).toContain("pacinflow-mode-tabs");
+  });
+
+  it("keeps the RyGon focus image transparent and separate from the home shield", () => {
+    const css = readFileSync(new URL("../client/src/index.css", import.meta.url), "utf8");
+    expect(css).toContain(".pacinflow-focus-core{background:transparent!important");
+    expect(css).toContain(".pacinflow-focus-core .pacinflow-rygon");
   });
 });
