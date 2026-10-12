@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PACIN_PULSE_CONFIG, PACIN_PULSE_FREQUENCIES, PACIN_PULSE_RESONANCE, SIGNATURE_PULSES, formatPulseTime, pacinPulseCanAccess } from "../client/src/pages/PacinPulse";
+import { PACIN_PULSE_CONFIG, PACIN_PULSE_FREQUENCIES, PACIN_PULSE_RESONANCE, PACIN_PULSE_PHOTOBIOMODULATION, SIGNATURE_PULSES, formatPulseTime, pacinPulseCanAccess } from "../client/src/pages/PacinPulse";
 import { readFileSync } from "node:fs";
 
 const hubSource = readFileSync(new URL("../client/src/pages/PacinGameHub.tsx", import.meta.url), "utf8");
@@ -64,5 +64,17 @@ describe("PacinPulse split integration", () => {
     expect(pageSource).toContain("scheduleSplash");
     expect(pageSource).toContain("pacin-pulse-frequency-${mode}");
     expect(pageSource).toContain('frequency.timbre');
+  });
+
+  it("adds the optional 670nm photobiomodulation companion with stills and videos", () => {
+    expect(PACIN_PULSE_PHOTOBIOMODULATION.wavelength).toBe("670 nm");
+    expect(PACIN_PULSE_PHOTOBIOMODULATION.videos).toHaveLength(2);
+    expect(PACIN_PULSE_PHOTOBIOMODULATION.videos.every((item) => item.src.endsWith(".mp4"))).toBe(true);
+    const pageSource = readFileSync(new URL("../client/src/pages/PacinPulse.tsx", import.meta.url), "utf8");
+    const cssSource = readFileSync(new URL("../client/src/index.css", import.meta.url), "utf8");
+    expect(pageSource).toContain("pacin-pulse-redlight");
+    expect(pageSource).toContain("redLightOpen");
+    expect(pageSource).toContain("670 nm · Photobiomodulation");
+    expect(cssSource).toContain(".pacin-pulse-redlight-stage");
   });
 });

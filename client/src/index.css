@@ -3022,3 +3022,11 @@ body:has(#thinBottomMarquee) { padding-top: 24px; padding-bottom: 0; }
 .pacinflow-focus-core{background:transparent!important;box-shadow:none!important}
 .pacinflow-focus-core .pacinflow-rygon{background:transparent!important;border:0!important;object-fit:contain!important;border-radius:0!important}
 @media(max-width:520px){.pacinflow-mode-tab{font-size:8px}.pacinflow-mode-tab img{width:44px;height:44px}}
+
+/* PacinPulse optional 670nm photobiomodulation companion */
+.pacin-pulse-redlight{box-shadow:0 0 28px rgba(239,68,68,.08);}
+.pacin-pulse-redlight-toggle{transition:transform .16s ease,border-color .16s ease,background-color .16s ease;}
+.pacin-pulse-redlight-toggle:active{transform:scale(.98);}
+.pacin-pulse-redlight-stage{overflow:hidden;border:1px solid rgba(248,113,113,.35);border-radius:14px;background:#120307;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;}
+.pacin-pulse-redlight-stage img,.pacin-pulse-redlight-stage video{width:100%;height:100%;object-fit:cover;display:block;}
+@media (prefers-reduced-motion: reduce){.pacin-pulse-redlight-toggle{transition:none;}}
