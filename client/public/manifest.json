@@ -1,10 +1,11 @@
 {
-  "name": "PacinGuy Universe - RyGon v4.1",
-  "short_name": "PacinGuy",
-  "start_url": "/?v=4.1-rygon-fix",
+  "name": "PacinGame",
+  "short_name": "PacinGame",
+  "description": "PacinPulse • PacinFlow • PacinPatch • PacinBreathe - 670nm Operator",
+  "start_url": "/",
   "display": "standalone",
-  "background_color": "#0a1f18",
-  "theme_color": "#143426",
+  "background_color": "#0B4D2E",
+  "theme_color": "#0B4D2E",
   "icons": [
     {
       "src": "/manus-storage/102530_86db30f0.jpg",

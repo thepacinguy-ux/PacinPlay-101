@@ -3,17 +3,17 @@ import fs from "fs";
 import path from "path";
 
 describe("PacinPortal PWA and Offline Configuration", () => {
-  it("includes the requested PacinGuy v4.1 manifest branding and managed icons", () => {
+  it("includes the requested PacinGame manifest branding and managed icons", () => {
     const manifestPath = path.resolve(process.cwd(), "client/public/manifest.json");
     expect(fs.existsSync(manifestPath)).toBe(true);
     const content = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
     expect(content).toMatchObject({
-      name: "PacinGuy Universe - RyGon v4.1",
-      short_name: "PacinGuy",
-      start_url: "/?v=4.1-rygon-fix",
+      name: "PacinGame",
+      short_name: "PacinGame",
+      start_url: "/",
       display: "standalone",
-      background_color: "#0a1f18",
-      theme_color: "#143426",
+      background_color: "#0B4D2E",
+      theme_color: "#0B4D2E",
     });
     expect(content.icons).toEqual([
       expect.objectContaining({ src: "/manus-storage/102530_86db30f0.jpg", type: "image/jpeg", purpose: "any maskable" }),
@@ -25,16 +25,16 @@ describe("PacinPortal PWA and Offline Configuration", () => {
     const manifestPath = path.resolve(process.cwd(), "client/public/manifest.webmanifest");
     expect(fs.existsSync(manifestPath)).toBe(true);
     const content = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
-    expect(content.name).toBe("PacinGuy Universe - RyGon v4.1");
-    expect(content.theme_color).toBe("#143426");
+    expect(content.name).toBe("PacinGame");
+    expect(content.theme_color).toBe("#0B4D2E");
     expect(content.icons.every((icon: { src: string; type: string }) => icon.src === "/manus-storage/102530_86db30f0.jpg" && icon.type === "image/jpeg")).toBe(true);
   });
 
   it("includes the requested PacinPortal head metadata", () => {
     const indexPath = path.resolve(process.cwd(), "client/index.html");
     const html = fs.readFileSync(indexPath, "utf-8");
-    expect(html).toContain("<title>PacinGuy Universe</title>");
-    expect(html).toContain('name="theme-color" content="#0f172a"');
+    expect(html).toContain("<title>PacinGame</title>");
+    expect(html).toContain('name="theme-color" content="#0B4D2E"');
     expect(html).toContain('rel="icon" type="image/jpeg" href="/manus-storage/102530_86db30f0.jpg"');
     expect(html).toContain('rel="apple-touch-icon"');
     expect(html).toContain('rel="manifest" href="/manifest.json"');
