@@ -5,6 +5,7 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { PACINPATCH_LOGO, PACINPATCH_TRUTH_FOCUS_ART } from "@/const";
 import { sounds } from "@/lib/sounds";
 import { PACIN_PATCH_QUADRANTS, beginPacinPatchBreathing, countLockedPacinPatchQuadrants, createPacinPatchState, getPacinPatchBreathingLabel, isPacinPatchBreathing, lockPacinPatchQuadrant, resetPacinPatch, type PacinPatchQuadrantId, type PacinPatchState } from "@shared/pacinPatch";
+import RedBoxCompanion from "@/components/RedBoxCompanion";
 
 type VoiceProfile = "male" | "female" | "robotic";
 type BreathingMode = "calm" | "easy";
@@ -231,6 +232,7 @@ export default function PacinPatch() {
       <section className="patch-instructions"><div><Wind size={16} /> {breathing ? "Follow the calm point rhythm: inhale, hold, exhale, hold." : session === "ended" ? "Session ended. Reset to run another point protocol." : session === "idle" ? "Press Begin, then tap all four points or use keys 1–4." : "Tap all four points or use keys 1–4."}</div><button type="button" onClick={reset}><RotateCcw size={15} /> Reset grid</button></section>
       {session === "ended" && <section className="patch-report" aria-label="PacinPatch practice report"><div className="patch-report-kicker">PRACTICE REPORT</div><h2>{sessionModeLabel} · {reportMinutes}m {String(reportSeconds).padStart(2, "0")}s</h2><p>You practiced sustained attention for the recorded session duration and secured {lockedCount} of 4 alignment sectors. Paced breathing and repeated attention shifts may support short-term calm and focus regulation for some people; this summary is not a medical measurement or diagnosis.</p><div className="patch-report-grid"><div><strong>{lockedCount}/4</strong><span>sectors secured</span></div><div><strong>{breathing ? "active" : "ready"}</strong><span>breathing state</span></div><div><strong>{sessionModeLabel.toLowerCase()}</strong><span>session mode</span></div></div></section>}
       <footer>pacinpatch // brought to you by the creative minds at PacinGuy Productions</footer>
-    </main>
+    <RedBoxCompanion module="patch" />
+</main>
   );
 }

@@ -10,22 +10,22 @@ const pageSource = readFileSync(new URL("client/src/pages/PacinFIT.tsx", root), 
 
 describe("PacinFIT module", () => {
   it("exposes the supplied movement roster and wellness configuration", () => {
-    expect(PACINFIT_EXERCISES).toHaveLength(22);
+    expect(PACINFIT_EXERCISES).toHaveLength(29);
     expect(PACINFIT_EXERCISES.map((exercise) => exercise.name)).toContain("squats");
     expect(PACINFIT_EXERCISES.map((exercise) => exercise.name)).toContain("Shoulder Rolls");
     expect(PACINFIT_EXERCISES.every((exercise) => exercise.video?.startsWith("/manus-storage/"))).toBe(true);
     expect(PACINFIT_EXERCISES.map((exercise) => exercise.name)).toContain("Neck Stretches V2");
-    expect(PACINFIT_VIDEO_GALLERY).toHaveLength(22);
+    expect(PACINFIT_VIDEO_GALLERY).toHaveLength(29);
     expect(PACINFIT_VIDEO_GALLERY.every((item) => Boolean(item.src))).toBe(true);
-    expect(PACINFIT_VIDEO_GALLERY.filter((item) => item.category === "strength")).toHaveLength(12);
-    expect(PACINFIT_VIDEO_GALLERY.filter((item) => item.category === "stretch")).toHaveLength(10);
+    expect(PACINFIT_VIDEO_GALLERY.filter((item) => item.category === "strength")).toHaveLength(13);
+    expect(PACINFIT_VIDEO_GALLERY.filter((item) => item.category === "stretch")).toHaveLength(16);
     expect(PACINFIT_VIDEO_ROUTINES).toHaveLength(4);
     expect(PACINFIT_VIDEO_ROUTINES.map((routine) => routine.name)).toContain("STRENGTH CORE 7-MIN");
     expect(PACINFIT_VIDEO_GALLERY.find((item) => item.name === "SUPERMAN")?.src).toBeTruthy();
     expect(PACINFIT_VIDEO_SEQUENCES.warm).toHaveLength(5);
-    expect(PACINFIT_VIDEO_SEQUENCES.work).toHaveLength(12);
-    expect(PACINFIT_VIDEO_SEQUENCES.cool).toHaveLength(5);
-    expect(PACINFIT_AUTO_SEQUENCES.full).toHaveLength(22);
+    expect(PACINFIT_VIDEO_SEQUENCES.work).toHaveLength(13);
+    expect(PACINFIT_VIDEO_SEQUENCES.cool).toHaveLength(11);
+    expect(PACINFIT_AUTO_SEQUENCES.full).toHaveLength(29);
     expect(PACINFIT_CONFIG.name).toBe("PacinFIT");
     expect(PACINFIT_CONFIG.sector).toBe("Life & Wellness");
   });
@@ -61,12 +61,14 @@ describe("PacinFIT module", () => {
     expect(pageSource).toContain("102899_f55f7d84.mp4");
     expect(pageSource).toContain("102917_351ab5be.mp4");
     expect(pageSource).toContain("v8.6 replacement pack");
+    expect(pageSource).toContain("COL-DOWNWARDDOG_e37fe876.mp4");
+    expect(pageSource).toContain("WRK-BURPEES_b65ebd05.mp4");
+    expect(pageSource).toContain("STR-TOWELANKLESTRETCH_f47435c7.mp4");
     expect(pageSource).toContain("RECOMMENDED ROUTINES · VIDEOS APPEAR HERE");
-    expect(pageSource).toContain("STRENGTH · 12 VIDEOS");
-    expect(pageSource).toContain("STRETCH & FLEX · 10 VIDEOS");
-    expect(pageSource).toContain("ALL 22 · COLLAPSIBLE LIST");
+    expect(pageSource).toContain("items.length} VIDEOS");
+    expect(pageSource).toContain("ALL {PACINFIT_VIDEO_GALLERY.length} · COLLAPSIBLE LIST");
     expect(pageSource).toContain("pacinfit-video-routines");
-    expect(pageSource).toContain("FULL 22 AUTO");
+    expect(pageSource).toContain("FULL {PACINFIT_AUTO_SEQUENCES.full.length} AUTO");
     expect(pageSource).toContain("35 seconds per video");
     expect(pageSource).toContain("pacinfit-sequence-strip");
     expect(pageSource).toContain("pacinfit-lazy-video");
@@ -111,7 +113,7 @@ describe("PacinFIT module", () => {
     expect(pageSource).toContain("pacinfit-header-toggle");
     expect(pageSource).toContain("Expand details");
     expect(pageSource).toContain("v8.0 · BLACK STUDIO · FIGURE CENTRED · OPERATOR LABELED · COLLAPSIBLE ACTIONS");
-    expect(pageSource).toContain("v8.6 · 10 VIDEO REPLACEMENTS · BLACK→ORANGE MOTION · MOTION TRAIL");
+    expect(pageSource).toContain("v8.7 · 7 NEW VIDEOS · BLACK→ORANGE MOTION · MOTION TRAIL");
     expect(pageSource).toContain("motionTrail");
     expect(pageSource).toContain("trailRef");
     expect(pageSource).toContain("Squats Video");

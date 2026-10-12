@@ -77,4 +77,16 @@ describe("PacinPulse split integration", () => {
     expect(pageSource).toContain("670 nm · Photobiomodulation");
     expect(cssSource).toContain(".pacin-pulse-redlight-stage");
   });
+
+  it("wires the shared RedBoxCompanion into all four wellness routes", () => {
+    const root = new URL("../client/src/pages/", import.meta.url);
+    const componentSource = readFileSync(new URL("../client/src/components/RedBoxCompanion.tsx", import.meta.url), "utf8");
+    expect(componentSource).toContain("670nm");
+    expect(componentSource).toContain("pacin_redbox_history");
+    expect(componentSource).toContain("VISUAL ONLY, NOT MEDICAL");
+    for (const [file, module] of [["PacinPulse.tsx", 'module="pulse"'], ["PacinFlow.tsx", 'module="flow"'], ["PacinBreathe.tsx", 'module="breathe"'], ["PacinPatch.tsx", 'module="patch"']] as const) {
+      expect(readFileSync(new URL(file, root), "utf8")).toContain("RedBoxCompanion");
+      expect(readFileSync(new URL(file, root), "utf8")).toContain(module);
+    }
+  });
 });

@@ -3,6 +3,7 @@ import { ArrowLeft, Pause, Play, RotateCcw, Volume2, VolumeX } from "lucide-reac
 import { useLocation } from "wouter";
 import { PACINFLOW_BREATH_THUMBNAIL, PACINFLOW_FOCUS_ART, PACINFLOW_LOGO, PACINFLOW_TASK_ART, PACINFLOW_TASK_LOCKED_ART, PACINFLOW_YOGA_ART, PACINFLOW_YOGA_LOCKED_ART } from "@/const";
 import { useSound } from "@/contexts/SoundContext";
+import RedBoxCompanion from "@/components/RedBoxCompanion";
 
 type FlowMode = "breath" | "task" | "yoga";
 type Tier = "free" | "silver" | "gold";
@@ -243,7 +244,8 @@ export default function PacinFlow() {
         <p className="mt-4 text-center text-[10px] text-slate-400">Pairs with PacinPatch for micro relief and PacinPulse for macro reports. Audio is optional and can be muted globally.</p>
       </section>
     </div>
-  </main>;
+  <RedBoxCompanion module="flow" />
+</main>;
 }
 
 export const PacinFlowConfig = { id: "pacinFlow", name: "PacinFlow", sector: "Life & Wellness", description: "Fixed v4.2 breathing pace with transparent-stage presentation, three-ring animation, modulated sound, soft voice cues, haptics, and wake-lock support", icon: PACINFLOW_LOGO, tier: { free: ["breath", "cleanse"], silver: ["breath", "task", "cleanse"], gold: ["breath", "task", "yoga", "reports", "cleanse"] }, pairsWith: ["pacinPatch", "pacinPulse"] } as const;
