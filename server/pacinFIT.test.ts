@@ -8,6 +8,7 @@ const hubSource = readFileSync(new URL("client/src/pages/PacinGameHub.tsx", root
 const pageSource = readFileSync(new URL("client/src/pages/PacinFIT.tsx", root), "utf8");
 const companionSource = readFileSync(new URL("client/src/components/RedBoxCompanion.tsx", root), "utf8");
 const trainerSource = readFileSync(new URL("client/src/components/PacinFitTrainer.tsx", root), "utf8");
+const trainerMoves = trainerSource.match(/id: "[A-Z]+_\d+"/g) ?? [];
 
 describe("PacinFIT clean module", () => {
   it("preserves the 29-movement roster and managed video catalog", () => {
@@ -49,14 +50,21 @@ describe("PacinFIT clean module", () => {
     expect(companionSource).toContain("pacin_redbox_history");
   });
 
-  it("registers the five newly supplied trainer clips in managed storage", () => {
+  it("registers the eleven supplied trainer clips in managed storage", () => {
     expect(trainerSource).toContain("PacinFitTrainer");
+    expect(trainerMoves).toHaveLength(11);
     for (const path of [
       "/manus-storage/102996_ec885bb7.mp4",
       "/manus-storage/102998_c61e1cd4.mp4",
       "/manus-storage/103000_4a376b4c.mp4",
       "/manus-storage/103003_7425af18.mp4",
       "/manus-storage/103005_a5454d73.mp4",
+      "/manus-storage/103011_981d7f3c.mp4",
+      "/manus-storage/103013_f8b4bce1.mp4",
+      "/manus-storage/103015_c012e66d.mp4",
+      "/manus-storage/103017_eebd0524.mp4",
+      "/manus-storage/103019_08889d4f.mp4",
+      "/manus-storage/103021_ddfe963a.mp4",
     ]) expect(trainerSource).toContain(path);
     expect(trainerSource).toContain("More trainer videos can be added");
     expect(trainerSource).toContain("VOICE ON");

@@ -18,6 +18,12 @@ export const PACINFIT_TRAINER_MOVES: Move[] = [
   { id: "STR_05", code: "STR", name: "Calf Step Stretch", file: "/manus-storage/103000_4a376b4c.mp4", duration: 30, met: 2.3, prompts: ["Lower the heel gently", "Keep the ankle aligned", "Breathe into the calf"] },
   { id: "WRM_03", code: "WRM", name: "Arm Circles", file: "/manus-storage/103003_7425af18.mp4", duration: 30, met: 3.5, prompts: ["Circle slowly", "Warm the shoulders", "Keep the ribs relaxed"] },
   { id: "WRK_03", code: "WRK", name: "Mountain Climbers", file: "/manus-storage/103005_a5454d73.mp4", duration: 30, met: 8, prompts: ["Keep the core steady", "Move with control", "Last ten seconds"] },
+  { id: "WRM_04", code: "WRM", name: "Arm Circles · Open", file: "/manus-storage/103011_981d7f3c.mp4", duration: 30, met: 3.5, prompts: ["Reach through the fingertips", "Circle with control", "Relax the neck"] },
+  { id: "STR_06", code: "STR", name: "Side-Bend Stretch", file: "/manus-storage/103013_f8b4bce1.mp4", duration: 30, met: 2.3, prompts: ["Lengthen the side body", "Breathe into the ribs", "Return slowly"] },
+  { id: "STR_07", code: "STR", name: "Seated Mobility", file: "/manus-storage/103015_c012e66d.mp4", duration: 30, met: 2.3, prompts: ["Sit tall", "Move without forcing", "Breathe steadily"] },
+  { id: "WRK_04", code: "WRK", name: "Push-Ups · Form", file: "/manus-storage/103017_eebd0524.mp4", duration: 30, met: 8, prompts: ["Brace the core", "Keep the elbows controlled", "Finish strong"] },
+  { id: "WRM_05", code: "WRM", name: "Standing Balance Leg Raise", file: "/manus-storage/103019_08889d4f.mp4", duration: 30, met: 3.5, prompts: ["Find a steady point", "Lift with control", "Switch sides smoothly"] },
+  { id: "STR_08", code: "STR", name: "Seated Hamstring Stretch", file: "/manus-storage/103021_ddfe963a.mp4", duration: 30, met: 2.3, prompts: ["Reach from the hips", "Keep the breath easy", "Release gently"] },
 ];
 
 export default function PacinFitTrainer() {
@@ -29,7 +35,7 @@ export default function PacinFitTrainer() {
   const [weight, setWeight] = useState(75);
   const [voiceOn, setVoiceOn] = useState(true);
   const [full, setFull] = useState(false);
-  const [routine, setRoutine] = useState<Move[]>([PACINFIT_TRAINER_MOVES[0], PACINFIT_TRAINER_MOVES[1], PACINFIT_TRAINER_MOVES[4]]);
+  const [routine, setRoutine] = useState<Move[]>([PACINFIT_TRAINER_MOVES[0], PACINFIT_TRAINER_MOVES[1], PACINFIT_TRAINER_MOVES[4], PACINFIT_TRAINER_MOVES[10]]);
   const [idx, setIdx] = useState(0);
   const videoRef = useRef<HTMLVideoElement>(null);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
