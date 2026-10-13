@@ -7,6 +7,7 @@ const appSource = readFileSync(new URL("client/src/App.tsx", root), "utf8");
 const hubSource = readFileSync(new URL("client/src/pages/PacinGameHub.tsx", root), "utf8");
 const pageSource = readFileSync(new URL("client/src/pages/PacinFIT.tsx", root), "utf8");
 const companionSource = readFileSync(new URL("client/src/components/RedBoxCompanion.tsx", root), "utf8");
+const trainerSource = readFileSync(new URL("client/src/components/PacinFitTrainer.tsx", root), "utf8");
 
 describe("PacinFIT clean module", () => {
   it("preserves the 29-movement roster and managed video catalog", () => {
@@ -35,8 +36,8 @@ describe("PacinFIT clean module", () => {
   it("uses the supplied clean screen and removes legacy controls", () => {
     expect(pageSource).toContain("PacinFitClean");
     expect(pageSource).toContain("v8.7 CLEAN · NO OLD CONTENT");
-    expect(pageSource).toContain("RYGAN READY");
-    expect(pageSource).toContain("Clean movement stage");
+    expect(pageSource).toContain("PacinFitTrainer");
+    expect(pageSource).toContain("clean movement stage");
     expect(pageSource).toContain("RedBoxCompanion");
     expect(pageSource).toContain('module={module}');
     expect(pageSource).not.toContain("TRACKER");
@@ -46,5 +47,19 @@ describe("PacinFIT clean module", () => {
     expect(pageSource).not.toContain("pacinfit-layout");
     expect(pageSource).not.toContain("pacinfit-video-gallery");
     expect(companionSource).toContain("pacin_redbox_history");
+  });
+
+  it("registers the five newly supplied trainer clips in managed storage", () => {
+    expect(trainerSource).toContain("PacinFitTrainer");
+    for (const path of [
+      "/manus-storage/102996_ec885bb7.mp4",
+      "/manus-storage/102998_c61e1cd4.mp4",
+      "/manus-storage/103000_4a376b4c.mp4",
+      "/manus-storage/103003_7425af18.mp4",
+      "/manus-storage/103005_a5454d73.mp4",
+    ]) expect(trainerSource).toContain(path);
+    expect(trainerSource).toContain("More trainer videos can be added");
+    expect(trainerSource).toContain("VOICE ON");
+    expect(trainerSource).toContain("FULLSCREEN");
   });
 });

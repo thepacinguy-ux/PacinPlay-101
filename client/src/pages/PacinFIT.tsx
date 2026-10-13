@@ -3,6 +3,7 @@ import { ArrowLeft } from "lucide-react";
 import { useLocation } from "wouter";
 import { PACINFIT_LOGO } from "@/const";
 import RedBoxCompanion from "@/components/RedBoxCompanion";
+import PacinFitTrainer from "@/components/PacinFitTrainer";
 
 type Exercise = { name: string; muscle: string; level: string; impact: string; how: string; anim: string; cal: number; video?: string };
 type Routine = { id: string; name: string; description?: string; color?: string; muscle: string; focus: string; env: string; steps: { name: string; reps: string }[] };
@@ -114,16 +115,9 @@ export default function PacinFitClean() {
         <div className="hidden text-[9px] text-white/30 sm:block">COLLECTION READY · AUDIO SYNC</div>
       </header>
 
-      <main className="absolute inset-0 bottom-[56px] top-12 flex items-center justify-center bg-gradient-to-b from-[#0B1E16] to-black">
-        <section className="flex flex-col items-center gap-4 text-center" aria-label="PacinFIT clean movement stage">
-          <img src={PACINFIT_LOGO} alt="PacinGuy Productions- PcinGame Universe" className="h-14 w-14 rounded-2xl border border-orange-400/40 object-cover opacity-90" />
-          <div className="grid h-32 w-32 place-items-center rounded-full border border-red-500/20 bg-red-900/20 shadow-[0_0_80px_rgba(220,38,38,.12)]">
-            <span className="text-[10px] tracking-[.2em] text-red-400">RYGAN READY</span>
-          </div>
-          <div>
-            <h1 className="text-lg font-black tracking-[.24em] text-orange-300">PacinFIT</h1>
-            <p className="mt-1 text-[10px] uppercase tracking-widest text-white/40">Clean movement stage · audio sync</p>
-          </div>
+      <main className="absolute inset-0 bottom-[56px] top-12 overflow-auto bg-gradient-to-b from-[#0B1E16] to-black p-3 sm:p-5">
+        <section className="mx-auto flex min-h-full max-w-6xl items-center justify-center py-3" aria-label="PacinFIT clean movement stage">
+          <PacinFitTrainer />
         </section>
       </main>
 
@@ -131,4 +125,3 @@ export default function PacinFitClean() {
     </div>
   );
 }
-
