@@ -13,11 +13,11 @@ const trainerMoves = trainerSource.match(/id: "[A-Z]+_\d+"/g) ?? [];
 describe("PacinFIT clean module", () => {
   it("preserves the 29-movement roster and managed video catalog", () => {
     expect(PACINFIT_EXERCISES).toHaveLength(29);
-    expect(PACINFIT_EXERCISES.every((exercise) => exercise.video?.startsWith("/manus-storage/"))).toBe(true);
+    expect(PACINFIT_EXERCISES.every((exercise) => exercise.video?.startsWith("/manus-storage/pacinfit-silent-"))).toBe(true);
     expect(PACINFIT_EXERCISES.map((exercise) => exercise.name)).toContain("Burpees");
     expect(PACINFIT_EXERCISES.map((exercise) => exercise.name)).toContain("Towel Ankle Stretch");
     expect(PACINFIT_VIDEO_GALLERY).toHaveLength(29);
-    expect(PACINFIT_VIDEO_GALLERY.every((item) => Boolean(item.src))).toBe(true);
+    expect(PACINFIT_VIDEO_GALLERY.every((item) => item.src?.startsWith("/manus-storage/pacinfit-silent-"))).toBe(true);
     expect(PACINFIT_VIDEO_GALLERY.filter((item) => item.category === "strength")).toHaveLength(13);
     expect(PACINFIT_VIDEO_GALLERY.filter((item) => item.category === "stretch")).toHaveLength(16);
     expect(PACINFIT_VIDEO_ROUTINES).toHaveLength(4);
@@ -54,19 +54,21 @@ describe("PacinFIT clean module", () => {
     expect(trainerSource).toContain("PacinFitTrainer");
     expect(trainerMoves).toHaveLength(11);
     for (const path of [
-      "/manus-storage/102996_ec885bb7.mp4",
-      "/manus-storage/102998_c61e1cd4.mp4",
-      "/manus-storage/103000_4a376b4c.mp4",
-      "/manus-storage/103003_7425af18.mp4",
-      "/manus-storage/103005_a5454d73.mp4",
-      "/manus-storage/103011_981d7f3c.mp4",
-      "/manus-storage/103013_f8b4bce1.mp4",
-      "/manus-storage/103015_c012e66d.mp4",
-      "/manus-storage/103017_eebd0524.mp4",
-      "/manus-storage/103019_08889d4f.mp4",
-      "/manus-storage/103021_ddfe963a.mp4",
+      "/manus-storage/pacinfit-silent-102996_ec885bb7_6de20dab.mp4",
+      "/manus-storage/pacinfit-silent-102998_c61e1cd4_6870c53c.mp4",
+      "/manus-storage/pacinfit-silent-103000_4a376b4c_0416a975.mp4",
+      "/manus-storage/pacinfit-silent-103003_7425af18_6701bc9c.mp4",
+      "/manus-storage/pacinfit-silent-103005_a5454d73_3bfd29bd.mp4",
+      "/manus-storage/pacinfit-silent-103011_981d7f3c_ee77e9c5.mp4",
+      "/manus-storage/pacinfit-silent-103013_f8b4bce1_e90e2109.mp4",
+      "/manus-storage/pacinfit-silent-103015_c012e66d_d6c1c57e.mp4",
+      "/manus-storage/pacinfit-silent-103017_eebd0524_224f41a4.mp4",
+      "/manus-storage/pacinfit-silent-103019_08889d4f_2cb97429.mp4",
+      "/manus-storage/pacinfit-silent-103021_ddfe963a_04965988.mp4",
     ]) expect(trainerSource).toContain(path);
-    expect(trainerSource).toContain("More trainer videos can be added");
+    expect(trainerSource).toContain("Silent video mode is active");
+    expect(trainerSource).toContain("Module voice cues are the only audio source");
+    expect(trainerSource).toContain("loop muted playsInline");
     expect(trainerSource).toContain("VOICE ON");
     expect(trainerSource).toContain("FULLSCREEN");
   });

@@ -13,17 +13,17 @@ type Move = {
 
 /** Add future clips here as they are supplied and uploaded. */
 export const PACINFIT_TRAINER_MOVES: Move[] = [
-  { id: "STR_03", code: "STR", name: "Shoulder & Arm Stretch", file: "/manus-storage/102996_ec885bb7.mp4", duration: 30, met: 2.5, prompts: ["Relax the shoulders", "Breathe in", "Open through the arms"] },
-  { id: "STR_04", code: "STR", name: "Hip-Flexor Lunge", file: "/manus-storage/102998_c61e1cd4.mp4", duration: 30, met: 2.5, prompts: ["Keep the front knee supported", "Exhale and release", "Stay tall"] },
-  { id: "STR_05", code: "STR", name: "Calf Step Stretch", file: "/manus-storage/103000_4a376b4c.mp4", duration: 30, met: 2.3, prompts: ["Lower the heel gently", "Keep the ankle aligned", "Breathe into the calf"] },
-  { id: "WRM_03", code: "WRM", name: "Arm Circles", file: "/manus-storage/103003_7425af18.mp4", duration: 30, met: 3.5, prompts: ["Circle slowly", "Warm the shoulders", "Keep the ribs relaxed"] },
-  { id: "WRK_03", code: "WRK", name: "Mountain Climbers", file: "/manus-storage/103005_a5454d73.mp4", duration: 30, met: 8, prompts: ["Keep the core steady", "Move with control", "Last ten seconds"] },
-  { id: "WRM_04", code: "WRM", name: "Arm Circles · Open", file: "/manus-storage/103011_981d7f3c.mp4", duration: 30, met: 3.5, prompts: ["Reach through the fingertips", "Circle with control", "Relax the neck"] },
-  { id: "STR_06", code: "STR", name: "Side-Bend Stretch", file: "/manus-storage/103013_f8b4bce1.mp4", duration: 30, met: 2.3, prompts: ["Lengthen the side body", "Breathe into the ribs", "Return slowly"] },
-  { id: "STR_07", code: "STR", name: "Seated Mobility", file: "/manus-storage/103015_c012e66d.mp4", duration: 30, met: 2.3, prompts: ["Sit tall", "Move without forcing", "Breathe steadily"] },
-  { id: "WRK_04", code: "WRK", name: "Push-Ups · Form", file: "/manus-storage/103017_eebd0524.mp4", duration: 30, met: 8, prompts: ["Brace the core", "Keep the elbows controlled", "Finish strong"] },
-  { id: "WRM_05", code: "WRM", name: "Standing Balance Leg Raise", file: "/manus-storage/103019_08889d4f.mp4", duration: 30, met: 3.5, prompts: ["Find a steady point", "Lift with control", "Switch sides smoothly"] },
-  { id: "STR_08", code: "STR", name: "Seated Hamstring Stretch", file: "/manus-storage/103021_ddfe963a.mp4", duration: 30, met: 2.3, prompts: ["Reach from the hips", "Keep the breath easy", "Release gently"] },
+  { id: "STR_03", code: "STR", name: "Shoulder & Arm Stretch", file: "/manus-storage/pacinfit-silent-102996_ec885bb7_6de20dab.mp4", duration: 30, met: 2.5, prompts: ["Relax the shoulders", "Breathe in", "Open through the arms"] },
+  { id: "STR_04", code: "STR", name: "Hip-Flexor Lunge", file: "/manus-storage/pacinfit-silent-102998_c61e1cd4_6870c53c.mp4", duration: 30, met: 2.5, prompts: ["Keep the front knee supported", "Exhale and release", "Stay tall"] },
+  { id: "STR_05", code: "STR", name: "Calf Step Stretch", file: "/manus-storage/pacinfit-silent-103000_4a376b4c_0416a975.mp4", duration: 30, met: 2.3, prompts: ["Lower the heel gently", "Keep the ankle aligned", "Breathe into the calf"] },
+  { id: "WRM_03", code: "WRM", name: "Arm Circles", file: "/manus-storage/pacinfit-silent-103003_7425af18_6701bc9c.mp4", duration: 30, met: 3.5, prompts: ["Circle slowly", "Warm the shoulders", "Keep the ribs relaxed"] },
+  { id: "WRK_03", code: "WRK", name: "Mountain Climbers", file: "/manus-storage/pacinfit-silent-103005_a5454d73_3bfd29bd.mp4", duration: 30, met: 8, prompts: ["Keep the core steady", "Move with control", "Last ten seconds"] },
+  { id: "WRM_04", code: "WRM", name: "Arm Circles · Open", file: "/manus-storage/pacinfit-silent-103011_981d7f3c_ee77e9c5.mp4", duration: 30, met: 3.5, prompts: ["Reach through the fingertips", "Circle with control", "Relax the neck"] },
+  { id: "STR_06", code: "STR", name: "Side-Bend Stretch", file: "/manus-storage/pacinfit-silent-103013_f8b4bce1_e90e2109.mp4", duration: 30, met: 2.3, prompts: ["Lengthen the side body", "Breathe into the ribs", "Return slowly"] },
+  { id: "STR_07", code: "STR", name: "Seated Mobility", file: "/manus-storage/pacinfit-silent-103015_c012e66d_d6c1c57e.mp4", duration: 30, met: 2.3, prompts: ["Sit tall", "Move without forcing", "Breathe steadily"] },
+  { id: "WRK_04", code: "WRK", name: "Push-Ups · Form", file: "/manus-storage/pacinfit-silent-103017_eebd0524_224f41a4.mp4", duration: 30, met: 8, prompts: ["Brace the core", "Keep the elbows controlled", "Finish strong"] },
+  { id: "WRM_05", code: "WRM", name: "Standing Balance Leg Raise", file: "/manus-storage/pacinfit-silent-103019_08889d4f_2cb97429.mp4", duration: 30, met: 3.5, prompts: ["Find a steady point", "Lift with control", "Switch sides smoothly"] },
+  { id: "STR_08", code: "STR", name: "Seated Hamstring Stretch", file: "/manus-storage/pacinfit-silent-103021_ddfe963a_04965988.mp4", duration: 30, met: 2.3, prompts: ["Reach from the hips", "Keep the breath easy", "Release gently"] },
 ];
 
 export default function PacinFitTrainer() {
@@ -100,7 +100,7 @@ export default function PacinFitTrainer() {
       </header>
       <div className="pacinfit-trainer-body">
         <div className="pacinfit-trainer-video">
-          <video ref={videoRef} src={current.file} loop muted={false} playsInline controls preload="metadata" onPlay={() => setIsPlaying(true)} onPause={() => setIsPlaying(false)} aria-label={`${current.name} PacinFIT demonstration`} />
+          <video ref={videoRef} src={current.file} loop muted playsInline controls preload="metadata" onPlay={() => setIsPlaying(true)} onPause={() => setIsPlaying(false)} aria-label={`${current.name} PacinFIT demonstration`} />
           <div className="pacinfit-trainer-overlay"><small>{current.code} · {current.met} MET · {current.name}</small><strong>{String(Math.floor(rem / 60)).padStart(2, "0")}:{String(rem % 60).padStart(2, "0")}</strong><div><i style={{ width: `${Math.max(0, Math.min(100, ((current.duration - rem) / current.duration) * 100))}%` }} /></div></div>
           <div className="pacinfit-trainer-controls"><button type="button" onClick={togglePlayback}>{isPlaying ? "PAUSE" : "START GUIDED"}</button><button type="button" onClick={() => setVoiceOn((value) => !value)}>{voiceOn ? "VOICE ON" : "VOICE OFF"}</button></div>
         </div>
@@ -109,7 +109,7 @@ export default function PacinFitTrainer() {
           <div className="pacinfit-trainer-filters">{(["ALL", "WRM", "STR", "WRK"] as const).map((item) => <button type="button" key={item} className={filter === item ? "active" : ""} onClick={() => setFilter(item)}>{item}</button>)}</div>
           <div className="pacinfit-trainer-list">{filtered.map((move) => <button type="button" key={move.id} className={current.id === move.id ? "active" : ""} onClick={() => selectMove(move)}><span><b>{move.name}</b><small>{move.code} · {move.duration}s · {move.met} MET</small></span><em onClick={(event) => { event.stopPropagation(); setRoutine((items) => items.some((item) => item.id === move.id) ? items : [...items, move]); }}>+</em></button>)}</div>
           <label className="pacinfit-trainer-weight">Weight for calorie burn <input type="number" min="30" max="250" value={weight} onChange={(event) => setWeight(Number(event.target.value) || 75)} /> kg</label>
-          <div className="pacinfit-trainer-note">Five new clips are live. More trainer videos can be added to the registry as they arrive.</div>
+          <div className="pacinfit-trainer-note">Silent video mode is active. Module voice cues are the only audio source; more clips can be added to the registry.</div>
         </aside>
       </div>
     </section>
