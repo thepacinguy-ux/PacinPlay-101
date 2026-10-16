@@ -120,6 +120,7 @@ export const PACINGRAPH_LOGO = PACIN_GRAPH_ICON;
 export const PACINCARD_LOGO = "/manus-storage/101994_3c804c8a.jpg";
 
 export const PACINCONQUEST_LOGO = "/manus-storage/101960_11e2b1ee.jpg";
+export const PACINGARI_LOGO = "/manus-storage/103475_b252f18a.jpg";
 export const PACINFLOW_LOGO = "/manus-storage/102532_2323df10.jpg";
 export const PACINFLOW_FOCUS_ART = PACINFLOW_LOGO;
 export const PACINFLOW_BREATH_THUMBNAIL = "/manus-storage/102526_eb6e7253.jpg";

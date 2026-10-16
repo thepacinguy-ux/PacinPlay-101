@@ -34,6 +34,7 @@ import PacinGraph from "./pages/PacinGraph";
 import PacinTrio from "./pages/PacinTrio";
 import PacinConquest from "./pages/PacinConquest";
 import PacinFlow from "./pages/PacinFlow";
+import PacinGari from "./pages/PacinGari";
 import PacinSolitaire from "./pages/PacinSolitaire";
 import PacinGin from "./pages/PacinGin";
 import PacinPulse from "./pages/PacinPulse";
@@ -83,7 +84,7 @@ const GUIDE_BY_ROUTE: Record<string, string> = {
   sort: "PacinSort", bounce: "PacinBounce", car: "PacinCar", scribe: "PacinScribe", auction: "PacinAuction",
   drone: "PacinDrone", truck: "PacinTruck", rc: "PacinRC", hopper: "PacinHopper", chef: "PacinChef",
   words: "PacinWords", shadow: "PacinShadow", chain: "PacinChain", garden: "PacinGarden", gear: "PacinGear", pets: "PacinPets",
-  patch: "PacinPatch", perimeter: "PacinPerimeter", path: "PacinPath", riposte: "PacinRiposte", grounds: "PacinGrounds",
+  patch: "PacinPatch", perimeter: "PacinPerimeter", path: "PacinPath", riposte: "PacinRiposte", grounds: "PacinGrounds", gari: "PacinGari",
   gy: "PacinGy",
 };
 
@@ -130,6 +131,7 @@ function Router() {
       <Route path={"/cards"} component={PacinTrio} />
       <Route path={"/conquest"} component={PacinConquest} />
       <Route path={"/flow"} component={PacinFlow} />
+      <Route path={"/gari"} component={PacinGari} />
       <Route path={"/solitaire"} component={PacinSolitaire} />
       <Route path={"/gin"} component={PacinGin} />
       <Route path={"/pulse"} component={PacinPulse} />
