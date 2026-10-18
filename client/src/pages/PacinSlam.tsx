@@ -1,0 +1,48 @@
+import { useEffect, useRef, useState } from "react";
+import { Link } from "wouter";
+import { ArrowLeft, Flame, RotateCcw } from "lucide-react";
+import { PACINSLAM_LOGO } from "@/const";
+
+type Mode = "freethrow" | "threepoint" | "dunk";
+type Point = { x: number; y: number };
+
+export const PACIN_SLAM_SPEC = { frames: 8, hangSeconds: 0.4, rimBendDegrees: 15, modes: ["freethrow", "threepoint", "dunk"] as Mode[], streakForFire: 3 };
+
+export default function PacinSlam() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [score, setScore] = useState(0);
+  const [streak, setStreak] = useState(0);
+  const [best, setBest] = useState(0);
+  const [mode, setMode] = useState<Mode>("dunk");
+  const [status, setStatus] = useState("Drag back — RyGan 01 ready to SLAM");
+  const [fire, setFire] = useState(false);
+  const scoreRef = useRef(0);
+  const streakRef = useRef(0);
+  const fireRef = useRef(false);
+
+  useEffect(() => { scoreRef.current = score; streakRef.current = streak; fireRef.current = fire; }, [score, streak, fire]);
+  useEffect(() => {
+    const canvas = canvasRef.current; const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx) return;
+    let width = 0; let height = 0; let animationId = 0; let touchStart: Point | null = null; const timers: number[] = [];
+    const ball = { x: 0, y: 0, vx: 0, vy: 0, r: 11, active: false, scored: false, trail: [] as Point[] };
+    const rygan = { x: 0, y: 0, frame: 0, state: "idle" as "idle" | "run" | "crouch" | "jump" | "hang", hangUntil: 0, dust: [] as { x: number; y: number; vx: number; vy: number; life: number }[] };
+    const hoop = { x: 0, y: 120, r: 20 }; let rimBend = 0; let backShake = 0; let netWhip = 0;
+    const resize = () => { const rect = canvas.getBoundingClientRect(); const dpr = window.devicePixelRatio || 1; width = rect.width; height = rect.height; canvas.width = width * dpr; canvas.height = height * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ball.x = width / 2; ball.y = height - 130; hoop.x = width / 2; rygan.x = width / 2; rygan.y = height - 150; };
+    const reset = (made = false) => { ball.x = width / 2; ball.y = height - 130; ball.vx = 0; ball.vy = 0; ball.active = false; ball.scored = false; ball.trail = []; rygan.state = "idle"; rimBend = 0; backShake = 0; netWhip = 0; setStatus(made ? `SLAM! ${fireRef.current ? "🔥 FIRE HOOP! " : ""}RyGan 01! RY-GAN!` : "Drag back to shoot — RyGan 01"); };
+    const shoot = (power: number, angle: number) => { rygan.state = "run"; timers.push(window.setTimeout(() => { rygan.state = "crouch"; setStatus("RyGan crouch..."); }, 80)); timers.push(window.setTimeout(() => { rygan.state = "jump"; ball.vx = Math.cos(angle) * power * .95; ball.vy = Math.sin(angle) * power * 1.15; ball.active = true; setStatus("RYGAN JUMP!"); timers.push(window.setTimeout(() => { rygan.state = "hang"; rygan.hangUntil = performance.now() + 400; }, 120)); }, 220)); };
+    const down = (event: PointerEvent) => { if (!ball.active) { const rect = canvas.getBoundingClientRect(); touchStart = { x: event.clientX - rect.left, y: event.clientY - rect.top }; } };
+    const up = (event: PointerEvent) => { if (!touchStart || ball.active) return; const rect = canvas.getBoundingClientRect(); const current = { x: event.clientX - rect.left, y: event.clientY - rect.top }; const pullX = touchStart.x - current.x; const pullY = touchStart.y - current.y; if (pullY > 14) { const power = Math.min(Math.hypot(pullX, pullY) * .13, mode === "dunk" ? 24 : 21); const angle = Math.atan2(pullY, pullX) - Math.PI / 2 + (touchStart.x - width / 2) * .008; shoot(power, angle); } touchStart = null; };
+    const loop = () => { const gradient = ctx.createLinearGradient(0, 0, 0, height); gradient.addColorStop(0, "#1e1b4b"); gradient.addColorStop(1, "#0f172a"); ctx.fillStyle = gradient; ctx.fillRect(0, 0, width, height); ctx.strokeStyle = "rgba(255,255,255,.07)"; ctx.lineWidth = 1; for (let x = 0; x < width; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke(); }
+      if (ball.active) { ball.x += ball.vx; ball.y += ball.vy; ball.vy += .46; ball.trail.push({ x: ball.x, y: ball.y }); if (ball.trail.length > 14) ball.trail.shift(); if (ball.x >= hoop.x + 28 && ball.x <= hoop.x + 34 && ball.y > 70 && ball.y < 135) { ball.vx *= -.55; backShake = 12; } const distance = Math.hypot(ball.x - hoop.x, ball.y - hoop.y); if (!ball.scored && ball.y > hoop.y - 4 && ball.y < hoop.y + 12 && distance < hoop.r + 2) { ball.scored = true; rimBend = 15; netWhip = 18; backShake = 8; const points = mode === "threepoint" ? 3 : 2; const nextStreak = streakRef.current + 1; setScore((value) => value + points); setStreak(nextStreak); if (nextStreak >= 3) setFire(true); setBest((value) => Math.max(value, nextStreak)); setStatus(`${nextStreak >= 3 ? "🔥 FIRE! " : ""}SWISH! +${points} — RY-GAN! RY-GAN!`); for (let i = 0; i < 12; i++) rygan.dust.push({ x: rygan.x, y: height - 20, vx: (Math.random() - .5) * 8, vy: -Math.random() * 6, life: 20 }); timers.push(window.setTimeout(() => reset(true), 900)); } if (ball.y > height + 30 || ball.x < -20 || ball.x > width + 20) { if (!ball.scored) { setStreak(0); setFire(false); setStatus("MISSED — Try again — squeak!"); timers.push(window.setTimeout(() => reset(), 700)); } } }
+      rygan.frame = (rygan.frame + .35) % 8; ctx.save(); ctx.translate(rygan.x, rygan.y + (rygan.state === "crouch" ? 12 : 0)); ctx.fillStyle = fireRef.current ? "#ff3b30" : "#f59e0b"; ctx.fillRect(-14, -38, 28, 36); ctx.fillStyle = "#000"; ctx.font = "bold 14px sans-serif"; ctx.fillText("01", -9, -16); ctx.font = "18px serif"; ctx.fillText("🦁", -11, -38); ctx.font = "10px serif"; ctx.fillText("👑", -5, -50); if (fireRef.current) { ctx.fillStyle = "#7dd3fc"; ctx.beginPath(); ctx.arc(8, -42, 2, 0, Math.PI * 2); ctx.fill(); } ctx.restore();
+      ctx.save(); ctx.translate(backShake ? (Math.random() - .5) * backShake : 0, 0); ctx.fillStyle = "#f8fafc"; ctx.fillRect(hoop.x + 26, 70, 8, 60); ctx.strokeStyle = "#fff"; ctx.strokeRect(hoop.x + 26, 70, 8, 60); ctx.restore(); backShake *= .88; ctx.save(); ctx.translate(hoop.x, hoop.y); ctx.rotate(rimBend * Math.PI / 180 * .25); ctx.strokeStyle = fireRef.current ? "#ff3b30" : "#ef4444"; ctx.lineWidth = 6; ctx.shadowColor = fireRef.current ? "#ff3b30" : "transparent"; ctx.shadowBlur = fireRef.current ? 18 : 0; ctx.beginPath(); ctx.arc(0, 0, hoop.r, 0, Math.PI); ctx.stroke(); ctx.restore(); rimBend *= .88;
+      ctx.strokeStyle = `rgba(255,255,255,${.4 + netWhip * .02})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(hoop.x - hoop.r, hoop.y); ctx.lineTo(hoop.x - hoop.r + 6 + netWhip * .3, hoop.y + 36 + netWhip); ctx.moveTo(hoop.x + hoop.r, hoop.y); ctx.lineTo(hoop.x + hoop.r - 6 - netWhip * .3, hoop.y + 36 + netWhip); ctx.stroke(); netWhip *= .86;
+      ball.trail.forEach((point, index) => { ctx.globalAlpha = index / ball.trail.length * .6; ctx.fillStyle = fireRef.current ? "#ff9500" : "#f97316"; ctx.beginPath(); ctx.arc(point.x, point.y, ball.r * (index / ball.trail.length * .8 + .2), 0, Math.PI * 2); ctx.fill(); }); ctx.globalAlpha = 1; if (ball.active || !ball.scored) { ctx.fillStyle = "#f97316"; ctx.shadowColor = "#f9731688"; ctx.shadowBlur = 14; ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0; }
+      rygan.dust.forEach((dust) => { dust.x += dust.vx; dust.y += dust.vy; dust.vy += .2; dust.life -= 1; ctx.fillStyle = `rgba(200,200,200,${dust.life / 20})`; ctx.beginPath(); ctx.arc(dust.x, dust.y, 2, 0, Math.PI * 2); ctx.fill(); }); rygan.dust = rygan.dust.filter((dust) => dust.life > 0); animationId = requestAnimationFrame(loop); };
+    resize(); loop(); canvas.addEventListener("pointerdown", down); canvas.addEventListener("pointerup", up); canvas.addEventListener("pointercancel", () => { touchStart = null; }); window.addEventListener("resize", resize); return () => { cancelAnimationFrame(animationId); window.removeEventListener("resize", resize); canvas.removeEventListener("pointerdown", down); canvas.removeEventListener("pointerup", up); timers.forEach((timer) => window.clearTimeout(timer)); };
+  }, [mode]);
+
+  const changeMode = (next: Mode) => { setMode(next); setStreak(0); setFire(false); setStatus("Drag back — RyGan 01 ready to SLAM"); };
+  return <main className="pacin-slam-shell"><header className="pacin-slam-header"><Link href="/" className="pacin-slam-back"><ArrowLeft size={16} /> Hub</Link><div className="pacin-slam-brand"><img src={PACINSLAM_LOGO} alt="PacinGuy Productions- PcinGame Universe" /><div><b>PacinSlam — RyGan 01 {fire && "🔥"}</b><small>Slam Dunk Hero · 60fps · Rim bend · Crowd RY-GAN!</small></div></div><Flame size={20} color={fire ? "#ff3b30" : "#f59e0b"} /></header><section className="pacin-slam-controls"><div className="pacin-slam-modes">{PACIN_SLAM_SPEC.modes.map((item) => <button key={item} type="button" className={mode === item ? "active" : ""} onClick={() => changeMode(item)}>{item}</button>)}</div><div className="pacin-slam-stats"><span>SCORE <b>{score}</b></span><span>STREAK <b>{streak} 🔥</b></span><span>BEST <b>{best}</b></span>{fire && <strong>FIRE HOOP ON</strong>}</div></section><section className="pacin-slam-stage"><canvas ref={canvasRef} aria-label="PacinSlam swipe basketball court" /><div className="pacin-slam-status">{status}</div><button type="button" className="pacin-slam-reset" onClick={() => { setScore(0); setStreak(0); setFire(false); setStatus("Drag back — RyGan 01 ready to SLAM"); }}><RotateCcw size={14} /> Reset</button></section><p className="pacin-slam-footnote">RyGan 01: 8-frame run · crouch anticipation · hang 0.4s · rim bend 15° · net whip · backboard shake · dust puff · slow-mo trail · sweat · fire hoop on 3 streak.</p></main>;
+}

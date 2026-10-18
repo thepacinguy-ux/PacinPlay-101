@@ -53,7 +53,7 @@ const sectors: Sector[] = [
     { number: 51, name: "PacinShadow", route: "/shadow", note: "Guess the grayscale silhouette", icon: ScanSearch, image: PACINSHADOW_LOGO },
     { name: "PacinChain", route: "/chain", note: "5.1 one-box creator lab · actions on top · export JPEG", icon: Sparkles, image: PACINCHAIN_LOGO },
     { name: "PacinFoot", route: "/hockey", note: "Sports module · Soccer, hockey, and mode selector", icon: Activity, image: PACINFOOT_LOGO },
-    { name: "PacinSlam", route: "/pong", note: "Basketball module · Slam dunk challenge", icon: Trophy, image: PACINSLAM_LOGO },
+    { name: "PacinSlam", route: "/slam", note: "Basketball module · Slam dunk challenge", icon: Trophy, image: PACINSLAM_LOGO },
     { name: "PacinPutt", route: "/putt", note: "Golf round module · Course and putting practice", icon: Target, image: PACINPUTT_LOGO },
   ] },
   { id: "boardroom", title: "Boardroom", icon: Table2, accent: "#3b82f6", description: "Tactical grids & strategy boards · Market command, world strategy, property loops, 3-in-row grids, hidden-fleet hunts, chess, diagonal capture, dominoes, Ludi, and dice.", modules: [
