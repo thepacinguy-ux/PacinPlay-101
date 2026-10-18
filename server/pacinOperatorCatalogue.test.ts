@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PACIN_CATEGORIES, PACIN_MODULES, PACIN_OPERATOR_MODULE_COUNT, getOperatorModulesByCategory } from "../shared/pacinOperatorCatalogue";
+import { PACIN_CATEGORIES, PACIN_MODULES, PACIN_MODULES_SORTED, PACIN_OPERATOR_MODULE_COUNT, getOperatorModulesByCategory, sortModulesAZ } from "../shared/pacinOperatorCatalogue";
 import { readFileSync } from "node:fs";
 
 const hubSource = readFileSync(new URL("../client/src/pages/PacinGameHub.tsx", import.meta.url), "utf8");
@@ -14,6 +14,16 @@ describe("Pacin operator catalogue", () => {
 
   it("has the expected category distribution", () => {
     expect(PACIN_CATEGORIES.map((category) => getOperatorModulesByCategory(category).length)).toEqual([18, 9, 9, 6, 16]);
+  });
+
+  it("sorts each category alphabetically while retaining the five-category order", () => {
+    expect(PACIN_MODULES_SORTED).toEqual(sortModulesAZ(PACIN_MODULES));
+    for (const category of PACIN_CATEGORIES) {
+      const keys = getOperatorModulesByCategory(category).map((module) => module.key);
+      expect(keys).toEqual([...keys].sort((a, b) => a.localeCompare(b)));
+    }
+    expect(PACIN_MODULES_SORTED[0].key).toBe("PacinBounce");
+    expect(PACIN_MODULES_SORTED.at(-1)?.key).toBe("PacinYard");
   });
 
   it("exposes the five-category presentation on the expandable Missions panel", () => {

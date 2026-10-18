@@ -86,6 +86,16 @@ export const PACIN_MODULES: readonly PacinOperatorModule[] = [
 
 export const PACIN_OPERATOR_MODULE_COUNT = PACIN_MODULES.length;
 
+export function sortModulesAZ(modules: readonly PacinOperatorModule[]) {
+  return [...modules].sort((a, b) => {
+    const categoryOrder = PACIN_CATEGORIES.indexOf(a.category) - PACIN_CATEGORIES.indexOf(b.category);
+    if (categoryOrder !== 0) return categoryOrder;
+    return a.key.localeCompare(b.key);
+  });
+}
+
+export const PACIN_MODULES_SORTED = sortModulesAZ(PACIN_MODULES);
+
 export function getOperatorModulesByCategory(category: PacinOperatorCategory) {
-  return PACIN_MODULES.filter((module) => module.category === category);
+  return PACIN_MODULES_SORTED.filter((module) => module.category === category);
 }
