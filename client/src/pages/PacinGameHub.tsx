@@ -52,7 +52,7 @@ const sectors: Sector[] = [
     { number: 50, name: "PacinWords", route: "/words", note: "Premium-tile word arcade", icon: BookOpen, image: PACINWORDS_LOGO },
     { number: 51, name: "PacinShadow", route: "/shadow", note: "Guess the grayscale silhouette", icon: ScanSearch, image: PACINSHADOW_LOGO },
     { name: "PacinChain", route: "/chain", note: "5.1 one-box creator lab · actions on top · export JPEG", icon: Sparkles, image: PACINCHAIN_LOGO },
-    { name: "PacinFoot", route: "/hockey", note: "Sports module · Soccer, hockey, and mode selector", icon: Activity, image: PACINFOOT_LOGO },
+    { name: "PacinFoot", route: "/foot", note: "Sports module · Soccer, hockey, rugby, and field goal", icon: Activity, image: PACINFOOT_LOGO },
     { name: "PacinSlam", route: "/slam", note: "Basketball module · Slam dunk challenge", icon: Trophy, image: PACINSLAM_LOGO },
     { name: "PacinPutt", route: "/putt", note: "Golf round module · Course and putting practice", icon: Target, image: PACINPUTT_LOGO },
   ] },
