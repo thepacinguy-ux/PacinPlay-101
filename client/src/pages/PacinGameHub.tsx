@@ -12,6 +12,7 @@ import { getUserAvatar, readUserProfile, type UserProfile } from "@shared/userPr
 import { playEcosystemSound, triggerHapticFeedback } from "@shared/leaderboardAndFeedback";
 import { buildPacinGameSharePayload } from "@shared/shareLink";
 import { PACINARK_MISSION_CATALOGUE } from "@shared/pacinMasterRegistry";
+import { PACIN_CATEGORIES, PACIN_OPERATOR_MODULE_COUNT, getOperatorModulesByCategory } from "@shared/pacinOperatorCatalogue";
 import type { PacingOsModule } from "@shared/pacingOsModuleMap";
 
 type SectorId = "arcade" | "boardroom" | "brain" | "cards" | "life";
@@ -341,8 +342,9 @@ export default function PacinGameHub() {
           <span><BookOpen size={18} /> MISSIONS · {PACINARK_MISSION_CATALOGUE.length} FULL MODULE GUIDES</span><ChevronDown size={20} className={missionsOpen ? "rotate-180" : ""} />
         </button>
         {missionsOpen && <div id="home-missions-content" className="operator-home-missions-content">
-          <div className="operator-home-missions-topbar">PACIN MISSIONS · BROUGHT TO YOU BY THE CREATIVE MINDS AT PACINGUY PRODUCTIONS · {PACINARK_MISSION_CATALOGUE.length} MODULES</div>
-          <div className="operator-home-missions-summary"><b>FULL OPERATOR CATALOGUE</b><span>Short descriptions stay visible · tap any module for its full guide and shortcut</span></div>
+          <div className="operator-home-missions-topbar">PACIN MISSIONS · BROUGHT TO YOU BY THE CREATIVE MINDS AT PACINGUY PRODUCTIONS · {PACIN_OPERATOR_MODULE_COUNT} OPERATOR MODULES · 5 CATEGORIES</div>
+          <div className="operator-home-missions-summary"><b>FULL OPERATOR CATALOGUE · {PACIN_OPERATOR_MODULE_COUNT} MODULES</b><span>Short descriptions stay visible · tap any module for its full guide and shortcut</span></div>
+          <div className="operator-category-strip" aria-label="Five-category operator catalogue">{PACIN_CATEGORIES.map((category) => <span key={category}><b>{category}</b><small>{getOperatorModulesByCategory(category).length} modules</small></span>)}</div>
           <div className="operator-home-mission-groups">
             {missionGroups.map(({ category, missions, meta }) => {
               const CategoryIcon = meta.Icon;
