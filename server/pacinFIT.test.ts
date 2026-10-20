@@ -11,19 +11,20 @@ const trainerSource = readFileSync(new URL("client/src/components/PacinFitTraine
 const trainerMoves = trainerSource.match(/id: "[A-Z]+_\d+"/g) ?? [];
 
 describe("PacinFIT clean module", () => {
-  it("preserves the 29-movement roster and managed video catalog", () => {
-    expect(PACINFIT_EXERCISES).toHaveLength(29);
+  it("preserves the 30-movement roster and managed video catalog", () => {
+    expect(PACINFIT_EXERCISES).toHaveLength(30);
     expect(PACINFIT_EXERCISES.every((exercise) => exercise.video?.startsWith("/manus-storage/pacinfit-silent-"))).toBe(true);
     expect(PACINFIT_EXERCISES.map((exercise) => exercise.name)).toContain("Burpees");
     expect(PACINFIT_EXERCISES.map((exercise) => exercise.name)).toContain("Towel Ankle Stretch");
-    expect(PACINFIT_VIDEO_GALLERY).toHaveLength(29);
+    expect(PACINFIT_EXERCISES.map((exercise) => exercise.name)).toContain("Back Rise Stretch");
+    expect(PACINFIT_VIDEO_GALLERY).toHaveLength(30);
     expect(PACINFIT_VIDEO_GALLERY.every((item) => item.src?.startsWith("/manus-storage/pacinfit-silent-"))).toBe(true);
     expect(PACINFIT_VIDEO_GALLERY.filter((item) => item.category === "strength")).toHaveLength(13);
-    expect(PACINFIT_VIDEO_GALLERY.filter((item) => item.category === "stretch")).toHaveLength(16);
+    expect(PACINFIT_VIDEO_GALLERY.filter((item) => item.category === "stretch")).toHaveLength(17);
     expect(PACINFIT_VIDEO_ROUTINES).toHaveLength(4);
     expect(PACINFIT_VIDEO_SEQUENCES.work).toHaveLength(13);
-    expect(PACINFIT_VIDEO_SEQUENCES.cool).toHaveLength(11);
-    expect(PACINFIT_AUTO_SEQUENCES.full).toHaveLength(29);
+    expect(PACINFIT_VIDEO_SEQUENCES.cool).toHaveLength(12);
+    expect(PACINFIT_AUTO_SEQUENCES.full).toHaveLength(30);
     expect(PACINFIT_CONFIG.name).toBe("PacinFIT");
     expect(PACINFIT_CONFIG.sector).toBe("Life & Wellness");
   });
@@ -54,7 +55,7 @@ describe("PacinFIT clean module", () => {
     expect(trainerSource).toContain("PacinFitTrainer");
     expect(trainerMoves).toHaveLength(11);
     for (const path of [
-      "/manus-storage/pacinfit-silent-102996_ec885bb7_6de20dab.mp4",
+      "/manus-storage/pacinfit-silent-102996_4674dc71.mp4",
       "/manus-storage/pacinfit-silent-102998_c61e1cd4_6870c53c.mp4",
       "/manus-storage/pacinfit-silent-103000_4a376b4c_0416a975.mp4",
       "/manus-storage/pacinfit-silent-103003_7425af18_6701bc9c.mp4",
@@ -71,5 +72,13 @@ describe("PacinFIT clean module", () => {
     expect(trainerSource).toContain("loop muted playsInline");
     expect(trainerSource).toContain("VOICE ON");
     expect(trainerSource).toContain("FULLSCREEN");
+  });
+
+  it("maps the refreshed supplied clips to their appropriate PacinFIT slots", () => {
+    expect(pageSource).toContain("pacinfit-silent-102914_2937165b.mp4");
+    expect(pageSource).toContain("pacinfit-silent-102925_2be35606.mp4");
+    expect(pageSource).toContain("pacinfit-silent-102930_5baa76a3.mp4");
+    expect(trainerSource).toContain("pacinfit-silent-102996_4674dc71.mp4");
+    expect(PACINFIT_EXERCISES.find((exercise) => exercise.name === "push-ups")?.video).toBe("/manus-storage/pacinfit-silent-102914_2937165b.mp4");
   });
 });

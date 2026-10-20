@@ -13,7 +13,7 @@ type Move = {
 
 /** Add future clips here as they are supplied and uploaded. */
 export const PACINFIT_TRAINER_MOVES: Move[] = [
-  { id: "STR_03", code: "STR", name: "Shoulder & Arm Stretch", file: "/manus-storage/pacinfit-silent-102996_ec885bb7_6de20dab.mp4", duration: 30, met: 2.5, prompts: ["Relax the shoulders", "Breathe in", "Open through the arms"] },
+  { id: "STR_03", code: "STR", name: "Shoulder & Arm Stretch", file: "/manus-storage/pacinfit-silent-102996_4674dc71.mp4", duration: 30, met: 2.5, prompts: ["Relax the shoulders", "Breathe in", "Open through the arms"] },
   { id: "STR_04", code: "STR", name: "Hip-Flexor Lunge", file: "/manus-storage/pacinfit-silent-102998_c61e1cd4_6870c53c.mp4", duration: 30, met: 2.5, prompts: ["Keep the front knee supported", "Exhale and release", "Stay tall"] },
   { id: "STR_05", code: "STR", name: "Calf Step Stretch", file: "/manus-storage/pacinfit-silent-103000_4a376b4c_0416a975.mp4", duration: 30, met: 2.3, prompts: ["Lower the heel gently", "Keep the ankle aligned", "Breathe into the calf"] },
   { id: "WRM_03", code: "WRM", name: "Arm Circles", file: "/manus-storage/pacinfit-silent-103003_7425af18_6701bc9c.mp4", duration: 30, met: 3.5, prompts: ["Circle slowly", "Warm the shoulders", "Keep the ribs relaxed"] },
