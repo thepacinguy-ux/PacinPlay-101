@@ -14,6 +14,7 @@ import { buildPacinGameSharePayload } from "@shared/shareLink";
 import { PACINARK_MISSION_CATALOGUE } from "@shared/pacinMasterRegistry";
 import { PACIN_CATEGORIES, PACIN_OPERATOR_MODULE_COUNT, getOperatorModulesByCategory } from "@shared/pacinOperatorCatalogue";
 import type { PacingOsModule } from "@shared/pacingOsModuleMap";
+import { EMPTY_ENTITLEMENTS, PACIN_PRODUCTS, isMasterUnlockCommand, nativeBilling, readNativeEntitlements, type EntitlementState } from "@/lib/pacinEntitlements";
 
 type SectorId = "arcade" | "boardroom" | "brain" | "cards" | "life";
 type ModuleItem = { number?: number; name: string; route: string; note: string; icon: LucideIcon; image: string };
@@ -134,6 +135,8 @@ export default function PacinGameHub() {
   const [installModalOpen, setInstallModalOpen] = useState(false);
   const [soundOn, setSoundOn] = useState<boolean>(() => localStorage.getItem("pacingame:sound") !== "false");
   const [moduleSearch, setModuleSearch] = useState("");
+  const [entitlements, setEntitlements] = useState<EntitlementState>(() => readNativeEntitlements());
+  const [unlockMessage, setUnlockMessage] = useState("");
   const [showFavsOnly, setShowFavsOnly] = useState<boolean>(() => localStorage.getItem("pacingame:favorites-only") === "true");
   const [favorites, setFavorites] = useState<string[]>(() => {
     try {
@@ -178,6 +181,36 @@ export default function PacinGameHub() {
     window.addEventListener("pacingame:toggle-all", handleToggleAll);
     return () => { window.removeEventListener("pacingame:favorites-filter", handleFavoritesFilter); window.removeEventListener("pacingame:toggle-all", handleToggleAll); };
   }, []);
+  useEffect(() => {
+    let cancelled = false;
+    const command = moduleSearch.trim().toLowerCase();
+    if (!command) return () => { cancelled = true; };
+    const applyCommand = async () => {
+      if (await isMasterUnlockCommand(command)) {
+        const bridge = nativeBilling();
+        const stored = bridge?.setMasterUnlocked?.() ?? false;
+        if (!cancelled) {
+          setEntitlements(stored ? readNativeEntitlements() : { ...EMPTY_ENTITLEMENTS, isMaster: true, isLifetime: true });
+          setUnlockMessage("Universe Unlocked — future modules included");
+          setModuleSearch("");
+        }
+        return;
+      }
+      const evalMatch = command.match(/^pacin (test|eval) (30|60|90)$/);
+      if (evalMatch && !cancelled) {
+        const days = Number(evalMatch[2]);
+        const label = evalMatch[1] === "test" ? "TESTER BUILD" : `EVAL ${days} DAY`;
+        const expiry = Date.now() + days * 24 * 60 * 60 * 1000;
+        const stored = nativeBilling()?.setEvaluation?.(expiry, label) ?? false;
+        if (!stored) localStorage.setItem("pacin:evaluation", JSON.stringify({ evalExpiry: expiry, evalLabel: label }));
+        setEntitlements({ ...entitlements, evalExpiry: expiry, evalLabel: label });
+        setUnlockMessage(`${label} active — all modules unlocked temporarily`);
+        setModuleSearch("");
+      }
+    };
+    void applyCommand();
+    return () => { cancelled = true; };
+  }, [moduleSearch]);
   const filteredModules = useMemo(() => {
     const query = moduleSearch.trim().toLowerCase();
     const source = showFavsOnly ? allModules.filter((module) => favorites.includes(module.route)) : allModules;
@@ -324,6 +357,11 @@ export default function PacinGameHub() {
         <div className="operator-command-search"><span aria-hidden="true">⌕</span><input value={moduleSearch} onChange={(event) => setModuleSearch(event.target.value)} placeholder="Search modules: car, portal, pop, logic…" aria-label="Search modules" />{moduleSearch && <button type="button" onClick={() => setModuleSearch("")} aria-label="Clear module search">×</button>}<button type="button" onClick={() => setModuleSearch("")}>CLEAR</button></div>
         <div className="operator-favorite-row" aria-label="Favorite module shortcuts"><strong>FAV SHORTCUT:</strong>{favoriteModules.map((module) => <button key={module.route} type="button" onClick={() => launchModule(module)}>{module.name}</button>)}{favoriteModules.length === 0 && <span>No favorites yet.</span>}</div>
         {moduleSearch && <div className="operator-search-results" role="status">Found {filteredModules.length} module{filteredModules.length === 1 ? "" : "s"}<div className="operator-search-result-list">{filteredModules.map((module) => <div key={module.route} className="operator-search-result"><button type="button" onClick={() => launchModule(module)}><b>{module.name}</b><small>{module.note}</small></button><button type="button" className={favorites.includes(module.route) ? "is-favorite" : ""} onClick={() => toggleFavorite(module)} aria-label={`${favorites.includes(module.route) ? "Remove" : "Add"} ${module.name} favorite`}>{favorites.includes(module.route) ? "★" : "☆"}</button></div>)}</div></div>}
+        {unlockMessage && <div className="operator-unlock-status" role="status">{unlockMessage}</div>}
+      </section>
+      <section className="operator-entitlement-vault" aria-label="Lifetime module unlocks">
+        <div><b>OPERATOR VAULT</b><small>{entitlements.isMaster || entitlements.isLifetime ? "MASTER LIFETIME ACTIVE" : entitlements.evalExpiry > Date.now() ? `${entitlements.evalLabel} ACTIVE` : "7 FREE BASE MODULES · LIFETIME BUNDLES"}</small></div>
+        <div className="operator-entitlement-products">{Object.entries(PACIN_PRODUCTS).map(([productId, product]) => <button key={productId} type="button" onClick={() => { const started = nativeBilling()?.launchPurchase?.(productId) ?? false; setUnlockMessage(started ? `Opening ${product.label} lifetime checkout…` : "Open the Android build to purchase lifetime access"); }}><span>🔒 {product.label}</span><b>{product.price}</b></button>)}</div>
       </section>
       <section className="operator-bundle-selector" aria-label="Bundle and age filters">
         <div className="operator-bundle-selector-heading"><b>BUNDLE SELECTOR</b><small>{selectedBundle === "all" ? "ALL MODULES" : activeBundle?.name} · {ageBand} AGE BAND</small></div>
