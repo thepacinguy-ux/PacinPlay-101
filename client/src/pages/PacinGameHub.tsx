@@ -146,7 +146,7 @@ export default function PacinGameHub() {
       return ["/pop", "/car", "/portal"];
     }
   });
-  const [openBundles, setOpenBundles] = useState<Record<string, boolean>>({ master: true, kids: true, vanguard: true, prime: true });
+  const [openBundleId, setOpenBundleId] = useState<string | null>(() => localStorage.getItem("pacingame:operator-vault-open") || null);
   const [selectedBundle, setSelectedBundle] = useState("all");
   const [ageBand, setAgeBand] = useState("All");
   const [activity, setActivity] = useState<Record<string, number>>(() => {
@@ -211,6 +211,15 @@ export default function PacinGameHub() {
     void applyCommand();
     return () => { cancelled = true; };
   }, [moduleSearch]);
+  useEffect(() => {
+    const query = moduleSearch.trim().toLowerCase();
+    if (query.length < 2 || query.startsWith("pacin ") || query.startsWith("ryeguy ")) return;
+    const matchingBundle = operatorBundles.find((bundle) => bundle.modules.some((module) => module.label.toLowerCase().includes(query)));
+    if (matchingBundle && matchingBundle.id !== openBundleId) {
+      setOpenBundleId(matchingBundle.id);
+      localStorage.setItem("pacingame:operator-vault-open", matchingBundle.id);
+    }
+  }, [moduleSearch, openBundleId]);
   const filteredModules = useMemo(() => {
     const query = moduleSearch.trim().toLowerCase();
     const source = showFavsOnly ? allModules.filter((module) => favorites.includes(module.route)) : allModules;
@@ -292,9 +301,14 @@ export default function PacinGameHub() {
     });
   };
 
-  const toggleBundle = (bundleId: string) => {
+  const toggleOperatorBundle = (bundleId: string) => {
     tap();
-    setOpenBundles((current) => ({ ...current, [bundleId]: !current[bundleId] }));
+    setOpenBundleId((current) => {
+      const next = current === bundleId ? null : bundleId;
+      if (next) localStorage.setItem("pacingame:operator-vault-open", next);
+      else localStorage.removeItem("pacingame:operator-vault-open");
+      return next;
+    });
   };
 
   const toggleSector = (sectorId: SectorId) => {
@@ -359,10 +373,6 @@ export default function PacinGameHub() {
         {moduleSearch && <div className="operator-search-results" role="status">Found {filteredModules.length} module{filteredModules.length === 1 ? "" : "s"}<div className="operator-search-result-list">{filteredModules.map((module) => <div key={module.route} className="operator-search-result"><button type="button" onClick={() => launchModule(module)}><b>{module.name}</b><small>{module.note}</small></button><button type="button" className={favorites.includes(module.route) ? "is-favorite" : ""} onClick={() => toggleFavorite(module)} aria-label={`${favorites.includes(module.route) ? "Remove" : "Add"} ${module.name} favorite`}>{favorites.includes(module.route) ? "★" : "☆"}</button></div>)}</div></div>}
         {unlockMessage && <div className="operator-unlock-status" role="status">{unlockMessage}</div>}
       </section>
-      <section className="operator-entitlement-vault" aria-label="Lifetime module unlocks">
-        <div><b>OPERATOR VAULT</b><small>{entitlements.isMaster || entitlements.isLifetime ? "MASTER LIFETIME ACTIVE" : entitlements.evalExpiry > Date.now() ? `${entitlements.evalLabel} ACTIVE` : "7 FREE BASE MODULES · LIFETIME BUNDLES"}</small></div>
-        <div className="operator-entitlement-products">{Object.entries(PACIN_PRODUCTS).map(([productId, product]) => <button key={productId} type="button" onClick={() => { const started = nativeBilling()?.launchPurchase?.(productId) ?? false; setUnlockMessage(started ? `Opening ${product.label} lifetime checkout…` : "Open the Android build to purchase lifetime access"); }}><span>🔒 {product.label}</span><b>{product.price}</b></button>)}</div>
-      </section>
       <section className="operator-bundle-selector" aria-label="Bundle and age filters">
         <div className="operator-bundle-selector-heading"><b>BUNDLE SELECTOR</b><small>{selectedBundle === "all" ? "ALL MODULES" : activeBundle?.name} · {ageBand} AGE BAND</small></div>
         <div className="operator-bundle-selector-controls"><label>Bundle<select value={selectedBundle} onChange={(event) => setSelectedBundle(event.target.value)}><option value="all">All bundles</option>{operatorBundles.map((bundle) => <option key={bundle.id} value={bundle.id}>{bundle.name}</option>)}</select></label><label>Age band<select value={ageBand} onChange={(event) => setAgeBand(event.target.value)}><option>All</option><option>Kids</option><option>Teen</option><option>Adult</option><option>Family</option></select></label><button type="button" onClick={() => { setSelectedBundle("all"); setAgeBand("All"); }}>Reset</button></div>
@@ -423,6 +433,34 @@ export default function PacinGameHub() {
         </div>}
       </section>
 
+      <section className="operator-entitlement-vault" aria-label="Lifetime module unlocks">
+        <div className="operator-entitlement-vault-heading"><b>OPERATOR VAULT</b><small>{entitlements.isMaster || entitlements.isLifetime ? "MASTER LIFETIME ACTIVE" : entitlements.evalExpiry > Date.now() ? `${entitlements.evalLabel} ACTIVE` : "7 FREE BASE MODULES · LIFETIME BUNDLES"}</small></div>
+        <div className="operator-entitlement-list">
+          {Object.entries(PACIN_PRODUCTS).map(([productId, product]) => {
+            const bundle = operatorBundles.find((candidate) => candidate.name === product.bundle);
+            const bundleId = product.bundle === "ALL" ? "all" : bundle?.id ?? productId;
+            const isOpen = openBundleId === bundleId;
+            const moduleRows = product.bundle === "ALL" ? allModules.map((module) => ({ name: module.name, route: module.route, image: module.image })) : (bundle?.modules ?? []).map((module) => {
+              const name = module.label.split(" · ")[0];
+              const routed = allModules.find((candidate) => candidate.route === module.route || candidate.name === name);
+              return { name, route: module.route ?? routed?.route, image: routed?.image };
+            });
+            const firstModule = moduleRows[0];
+            return <article key={productId} className={`operator-entitlement-card${isOpen ? " is-open" : ""}`} style={{ "--bundle-accent": bundle?.color ?? "#0b4d2e" } as React.CSSProperties}>
+              <button type="button" className="operator-entitlement-header" onClick={() => toggleOperatorBundle(bundleId)} aria-expanded={isOpen} aria-controls={`vault-${productId}`}>
+                <span className="operator-entitlement-icon">{firstModule?.image ? <img src={firstModule.image} alt="PacinGuy Productions- PcinGame Universe" /> : "✦"}</span>
+                <span className="operator-entitlement-name"><b>{product.label}</b><small>{moduleRows.length} modules</small></span>
+                <b className="operator-entitlement-price">{product.price}</b><span className="operator-entitlement-lock" aria-hidden="true">🔒</span><span className="operator-entitlement-caret" aria-hidden="true">{isOpen ? "▲" : "▼"}</span>
+              </button>
+              <div id={`vault-${productId}`} className="operator-entitlement-content" aria-hidden={!isOpen}>
+                <p>{bundle?.description ?? "Unlock the complete PacinGuy Universe catalogue, including future modules."}</p>
+                <div className="operator-entitlement-module-list">{moduleRows.map((module) => <button type="button" key={`${productId}-${module.name}`} onClick={() => { const routed = allModules.find((candidate) => candidate.route === module.route || candidate.name === module.name); if (routed) launchModule(routed); }}><span className="operator-entitlement-module-icon">{module.image ? <img src={module.image} alt="PacinGuy Productions- PcinGame Universe" /> : "◎"}</span><span>{module.name}</span><span>›</span></button>)}</div>
+                <button type="button" className="operator-entitlement-unlock" onClick={() => { const started = nativeBilling()?.launchPurchase?.(productId) ?? false; setUnlockMessage(started ? `Opening ${product.label} lifetime checkout…` : "Open the Android build to purchase lifetime access"); }}>UNLOCK {product.label} LIFETIME · {product.price}</button>
+              </div>
+            </article>;
+          })}
+        </div>
+      </section>
       <nav className="operator-bottom-nav" aria-label="Operator navigation"><button type="button" className={missionsOpen ? "active" : ""} onClick={() => { setMissionsOpen(true); setOpenMissionCategory(null); document.getElementById("home-missions")?.scrollIntoView({ behavior: "smooth", block: "start" }); tap(); }} aria-expanded={missionsOpen}><BookOpen size={17} /> <span>MISSIONS</span></button><button type="button" className={!missionsOpen ? "active" : ""} onClick={() => { setMissionsOpen(false); window.scrollTo({ top: 0, behavior: "smooth" }); tap(); }}><Crown size={17} /> <span>HOME</span></button><button type="button" onClick={() => { navigate("/loadout"); tap(); }}><Users size={17} /> <span>LOADOUT</span></button></nav>
       <ProductionCredit />
 
