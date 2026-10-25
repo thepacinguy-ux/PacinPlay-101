@@ -3,10 +3,11 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 
 type AvatarView = "front" | "three" | "side" | "back";
+type AvatarPose = "idle" | "action" | "tpose";
 
 const ALT_TEXT = "PacinGuy Productions- PcinGame Universe";
 
-export default function PacinStyleBlankAvatar3D() {
+export default function PacinStyleBlankAvatar3D({ generated = false, pose = "idle", name = "Unnamed Doll" }: { generated?: boolean; pose?: AvatarPose; name?: string }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const sceneRef = useRef<{ camera: THREE.PerspectiveCamera; controls: OrbitControls; avatar: THREE.Group; renderer: THREE.WebGLRenderer } | null>(null);
   const [view, setView] = useState<AvatarView>("front");
@@ -136,7 +137,7 @@ export default function PacinStyleBlankAvatar3D() {
     <section className="pacin-style-3d-card" aria-label="3D blank avatar canvas">
       <div className="pacin-style-3d-header">
         <div><b>Pacin<span>Style</span> // 3D BLANK-AVATAR CANVAS</b><small>Wireline mannequin · gender-neutral · no hair, clothes, makeup, tattoos, or jewelry</small></div>
-        <span className="pacin-style-3d-badge">ANCHORS READY</span>
+        <span className="pacin-style-3d-badge">{generated ? `GENERATED · ${pose.toUpperCase()}` : "BLANK · READY"}</span>
       </div>
       <div className="pacin-style-3d-toolbar">
         {(["front", "three", "side", "back"] as AvatarView[]).map((item) => <button type="button" key={item} className={view === item ? "active" : ""} onClick={() => setView(item)}>{item === "three" ? "3/4 VIEW" : item.toUpperCase()}</button>)}
@@ -147,7 +148,7 @@ export default function PacinStyleBlankAvatar3D() {
         <canvas ref={canvasRef} aria-label={ALT_TEXT} />
         {loading && <div className="pacin-style-3d-loading">LOADING BLANK AVATAR · WIRELINE 3D MANNEQUIN</div>}
         {error && <div className="pacin-style-3d-loading">3D CANVAS ERROR: {error}</div>}
-        <div className="pacin-style-3d-hint">DRAG: Rotate · SCROLL: Zoom · RIGHT-DRAG / 2-FINGER: Pan<br />Blank canvas: ready for future customization tools</div>
+        <div className="pacin-style-3d-hint">DRAG: Rotate · SCROLL: Zoom · RIGHT-DRAG / 2-FINGER: Pan<br />{generated ? `${name} · MANNEQUIN FINAL DESTINATION · ${pose.toUpperCase()}` : "Blank canvas: generate from the live 2D doll when ready"}</div>
       </div>
       <div className="pacin-style-3d-anchors">HEAD · FACE · SCALP · EARS · NOSE · LIPS · NECK · TORSO · ARMS · HANDS · LEGS · FEET</div>
     </section>

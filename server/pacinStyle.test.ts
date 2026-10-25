@@ -70,6 +70,17 @@ describe("PacinStyle rotating logo module", () => {
     expect(page).toContain("Bald (Blank Template)");
   });
 
+  it("includes the revamped live 2D doll to 3D mannequin workflow", () => {
+    const canvas = readFileSync(new URL("../client/src/components/PacinStyleBlankAvatar3D.tsx", import.meta.url), "utf8");
+    expect(page).toContain("2D BLANK GENERIC DOLL · LIVE");
+    expect(page).toContain("GENERATE TO 3D MANNEQUIN");
+    expect(page).toContain("ACTION POSE");
+    expect(page).toContain("T-POSE");
+    expect(page).toContain("generatedFor3D");
+    expect(canvas).toContain("generated?: boolean");
+    expect(canvas).toContain("MANNEQUIN FINAL DESTINATION");
+  });
+
   it("mounts the adapted 3D wireline blank-avatar canvas", () => {
     const canvas = readFileSync(new URL("../client/src/components/PacinStyleBlankAvatar3D.tsx", import.meta.url), "utf8");
     expect(page).toContain("PacinStyleBlankAvatar3D");
