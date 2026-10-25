@@ -87,7 +87,7 @@ describe("PacinStyle rotating logo module", () => {
     expect(practice).toContain("PACINPERSON");
     expect(practice).toContain("MAKEUP PRACTICE");
     expect(practice).toContain("faceDrawRef");
-    expect(practice).toContain("APPLY TO DOLL + 3D");
+    expect(practice).toContain("APPLY TO MANNEQUIN + 3D");
     expect(practice).toContain("SAVE JSON");
     expect(practice).toContain("PRINT / PDF");
     expect(practice).toContain("SHARE");
@@ -100,7 +100,7 @@ describe("PacinPerson floating preview and ANIN controls", () => {
   it("includes floating-only preview behavior and expanded feature controls", () => {
     const practice = readFileSync(new URL("../client/src/components/PacinPersonPractice.tsx", import.meta.url), "utf8");
     expect(practice).toContain("floatingPreviewOnly");
-    expect(practice).toContain("FLOATING PREVIEW · LIVE");
+    expect(practice).toContain("FLOATING MANNEQUIN PREVIEW · LIVE");
     expect(practice).toContain("ANIN FEATURES · SMOOTH MORPHS");
     expect(practice).toContain("Eye size big");
     expect(practice).toContain("Body scale");
