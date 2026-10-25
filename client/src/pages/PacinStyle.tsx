@@ -25,6 +25,12 @@ type DollState = {
   body: string;
   height: number;
   waist: number;
+  shoulders: number;
+  hips: number;
+  torso: number;
+  legSpread: number;
+  armLength: number;
+  headSize: number;
   cloth: string;
   fabric: string;
   clothColor: string;
@@ -56,6 +62,12 @@ const initialDoll: DollState = {
   body: "Standard",
   height: 168,
   waist: 85,
+  shoulders: 100,
+  hips: 95,
+  torso: 100,
+  legSpread: 40,
+  armLength: 100,
+  headSize: 100,
   cloth: "Tactical Jacket",
   fabric: "Metallic Chrome",
   clothColor: "#9d174d",
@@ -131,6 +143,10 @@ export default function PacinStyle() {
     setDoll((current) => ({
       ...current,
       faceShape: Math.floor(Math.random() * 101),
+      shoulders: 80 + Math.floor(Math.random() * 51),
+      hips: 75 + Math.floor(Math.random() * 51),
+      legSpread: 20 + Math.floor(Math.random() * 51),
+      headSize: 85 + Math.floor(Math.random() * 31),
       eye: ["Almond", "Round", "Starry RyGan", "Cyber Slit"][Math.floor(Math.random() * 4)],
       makeup: ["Foundation", "Rosy Blush", "Frosted Metallic", "Face Gems"][Math.floor(Math.random() * 4)],
       cloth: ["Tee", "Tactical Jacket", "Pleated Skirt", "Dress", "Hoodie"][Math.floor(Math.random() * 5)],
@@ -157,7 +173,7 @@ export default function PacinStyle() {
   };
 
   const blankTemplate = () => {
-    setDoll((current) => ({ ...current, cloth: "Tee", clothColor: "#f5f5f5", hairCut: "Natural", hairColor: "Black", accessories: [], tattoos: [], blackberry: false, nailStyle: "Bare", shoeStyle: "Barefoot" }));
+    setDoll((current) => ({ ...current, cloth: "Tee", height: 168, shoulders: 100, hips: 95, torso: 100, legSpread: 40, armLength: 100, headSize: 100, clothColor: "#f5f5f5", hairCut: "Natural", hairColor: "Black", accessories: [], tattoos: [], blackberry: false, nailStyle: "Bare", shoeStyle: "Barefoot" }));
     setStatus("BLANK TEMPLATE READY ✓");
     setActiveCluster("outfit");
   };
@@ -191,7 +207,10 @@ export default function PacinStyle() {
     "--doll-cloth": doll.clothColor,
     "--doll-waist": `${Math.max(72, Math.min(100, doll.waist))}%`,
     "--makeup-opacity": doll.makeupOpacity / 100,
-  } as React.CSSProperties), [doll.skin, doll.clothColor, doll.waist, doll.makeupOpacity]);
+    "--shape-x": (doll.shoulders + doll.hips) / 200,
+    "--shape-y": doll.height / 168,
+    "--head-size": doll.headSize / 100,
+  } as React.CSSProperties), [doll.skin, doll.clothColor, doll.waist, doll.makeupOpacity, doll.shoulders, doll.hips, doll.height, doll.headSize]);
 
   return (
     <main className="pacin-style-creator" style={previewStyle}>
@@ -211,7 +230,7 @@ export default function PacinStyle() {
 
       {miniPreviewVisible && <div className="pacin-style-mini-preview" aria-label="Floating live mini preview">
         <header><span>MINI PREVIEW · LIVE</span><button type="button" onClick={() => setMiniPreviewVisible(false)} aria-label="Close mini preview">×</button></header>
-        <div className="pacin-style-mini-stage"><img src={activeLogo.src} alt="PacinGuy Productions- PcinGame Universe" /><div className="pacin-style-mini-human"><span className="head" /><span className="torso" /><span className="arms" /><span className="legs" /></div><b>{name}</b></div>
+        <div className="pacin-style-mini-stage"><img src={activeLogo.src} alt="PacinGuy Productions- PcinGame Universe" /><div className="pacin-style-mini-human" style={{ transform: `scale(${doll.headSize / 100}, ${doll.height / 168})` }}><span className="head" /><span className="torso" /><span className="arms" /><span className="legs" /></div><b>{name}</b></div>
       </div>}
 
       <div className="pacin-style-creator-grid">
@@ -245,10 +264,17 @@ export default function PacinStyle() {
             <label>Lash drama <input type="range" min="0" max="100" value={doll.lashDrama} onChange={(event) => update("lashDrama", Number(event.target.value))} /></label>
           </div></details>
 
-          <details><summary>3. BODY — DRESS + HAIR + TATTOOS + PIERCINGS</summary><div className="pacin-style-section-body">
-            {fieldLabel("Body type", doll.body, (value) => update("body", value), ["Standard", "Petite", "Tall Slim", "Curvy", "Athletic", "Chibi RyGan"])}
-            <label>Height <input type="range" min="140" max="200" value={doll.height} onChange={(event) => update("height", Number(event.target.value))} /></label>
-            <label>Waist <input type="range" min="60" max="130" value={doll.waist} onChange={(event) => update("waist", Number(event.target.value))} /></label>
+          <details><summary>3. BODY — LINE FIGURE MORPHS + DRESS</summary><div className="pacin-style-section-body">
+            {fieldLabel("Body type", doll.body, (value) => update("body", value), ["Standard", "Petite", "Tall Slim", "Curvy", "Athletic", "Chibi RyGan", "Star Wide"])}
+            <p className="pacin-style-morph-note">These sliders change the line-figure proportions, not just the colors.</p>
+            <label>Height {doll.height}cm <input type="range" min="140" max="200" value={doll.height} onChange={(event) => update("height", Number(event.target.value))} /></label>
+            <label>Shoulders {doll.shoulders} <input type="range" min="70" max="140" value={doll.shoulders} onChange={(event) => update("shoulders", Number(event.target.value))} /></label>
+            <label>Waist {doll.waist} <input type="range" min="60" max="130" value={doll.waist} onChange={(event) => update("waist", Number(event.target.value))} /></label>
+            <label>Hips {doll.hips} <input type="range" min="70" max="130" value={doll.hips} onChange={(event) => update("hips", Number(event.target.value))} /></label>
+            <label>Torso length {doll.torso} <input type="range" min="70" max="130" value={doll.torso} onChange={(event) => update("torso", Number(event.target.value))} /></label>
+            <label>Leg spread {doll.legSpread} <input type="range" min="10" max="80" value={doll.legSpread} onChange={(event) => update("legSpread", Number(event.target.value))} /></label>
+            <label>Arm length {doll.armLength} <input type="range" min="70" max="130" value={doll.armLength} onChange={(event) => update("armLength", Number(event.target.value))} /></label>
+            <label>Head size {doll.headSize} <input type="range" min="70" max="150" value={doll.headSize} onChange={(event) => update("headSize", Number(event.target.value))} /></label>
             <p className="pacin-style-mini-heading">Dress your body</p><div className="pacin-style-chip-grid">{clothButtons.map((button) => <button type="button" key={button} className={doll.cloth === button ? "active" : ""} onClick={() => update("cloth", button)}>{button}</button>)}</div>
             {fieldLabel("Fabric", doll.fabric, (value) => update("fabric", value), ["Tech-wear", "Denim", "Metallic Chrome", "Velvet Cherry-Cola", "Copper Satin"])}
             <label>Color <input type="color" value={doll.clothColor} onChange={(event) => update("clothColor", event.target.value)} /></label>
@@ -276,7 +302,7 @@ export default function PacinStyle() {
           </div>
           <div className="pacin-style-doll-stage">
             <img src={activeLogo.src} alt="PacinGuy Productions- PcinGame Universe" />
-            <svg className="pacin-style-human-line-art" viewBox="0 0 380 720" aria-hidden="true">
+            <svg className="pacin-style-human-line-art" style={{ transform: `translateY(${(168 - doll.height) * 1.2}px) scale(${(doll.shoulders + doll.hips) / 200}, ${doll.torso / 100})` }} viewBox="0 0 380 720" aria-hidden="true">
               <g fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                 <circle cx="190" cy="120" r="43" /><path d="M190 163 C160 188 151 225 158 285 L162 365 C166 404 178 430 190 454 C202 430 214 404 218 365 L222 285 C229 225 220 188 190 163 M158 205 L72 235 L25 220 M222 205 L308 235 L355 220 M162 365 C175 380 182 390 190 400 C198 390 205 380 218 365 M190 454 L137 560 L92 655 M190 454 L243 560 L288 655" />
               </g>
