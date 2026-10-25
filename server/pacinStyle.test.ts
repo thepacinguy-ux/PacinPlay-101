@@ -30,4 +30,13 @@ describe("PacinStyle rotating logo module", () => {
     expect(hub).toContain('name: "PacinStyle"');
     expect(hub).toContain('route: "/style"');
   });
+
+  it("provides proximity hotspots with contextual face, body, and accessory controls", () => {
+    expect(page).toContain("ProximityZone");
+    expect(page).toContain("pacin-style-hotspot");
+    expect(page).toContain("FACE / MAKEUP");
+    expect(page).toContain("BODY / FIT");
+    expect(page).toContain("ACCESSORIES / OPS");
+    expect(page).toContain("Tap a body part to edit nearby");
+  });
 });

@@ -6,6 +6,7 @@ import { PACINSTYLE_LOGOS } from "@/const";
 const STORAGE_KEY = "pacin-style-registry";
 const PG_BLOCKLIST = ["explicit", "nsfw", "nude", "sexual", "graphic violence", "hate speech"];
 const ALT_TEXT = "PacinGuy Productions- PcinGame Universe";
+type ProximityZone = "face" | "body" | "accessories";
 
 type DollState = {
   name: string;
@@ -96,6 +97,7 @@ export default function PacinStyle() {
   const [registry, setRegistry] = useState<SavedDoll[]>(() => readRegistry());
   const [pgBlocked, setPgBlocked] = useState(false);
   const [status, setStatus] = useState("PG: PASSED ✓");
+  const [selectedZone, setSelectedZone] = useState<ProximityZone | null>("face");
 
   const activeLogo = PACINSTYLE_LOGOS[activeLogoIndex];
   const stars = "★".repeat(doll.coolness) + "☆".repeat(5 - doll.coolness);
@@ -174,7 +176,7 @@ export default function PacinStyle() {
       <header className="pacin-style-creator-header">
         <div>
           <div className="pacin-style-title-row"><Link href="/" className="pacin-style-back">← Universe</Link><h1>Pacin<span>Style</span></h1><b>DIGITAL DOLL CREATOR</b></div>
-          <p>Face = Makeup Practice · Body = Dress + Piercings + Tattoos · Trading Card Export</p>
+          <p>Tap a body part to edit nearby · Face = Makeup Practice · Body = Dress + Piercings + Tattoos</p>
         </div>
         <div className="pacin-style-top-actions">
           <input value={doll.name} maxLength={28} placeholder="Name your doll..." onChange={(event) => { update("name", event.target.value); validatePG(event.target.value); }} />
@@ -231,9 +233,33 @@ export default function PacinStyle() {
             <img src={activeLogo.src} alt="PacinGuy Productions- PcinGame Universe" />
             <div className="pacin-style-doll-glow" style={{ background: doll.skin }} />
             <div className="pacin-style-doll-silhouette"><span className="hair" /><span className="face" /><span className="outfit" style={{ background: doll.clothColor, width: `calc(${doll.waist}% + 52px)` }} /><span className="accessory">{doll.blackberry ? "⌨" : "✦"}</span></div>
+            <div className="pacin-style-hotspot-layer" aria-label="Proximity editor hotspots">
+              <button type="button" className={`pacin-style-hotspot face ${selectedZone === "face" ? "selected" : ""}`} onClick={() => setSelectedZone("face")} aria-label="Edit face">FACE</button>
+              <button type="button" className={`pacin-style-hotspot body ${selectedZone === "body" ? "selected" : ""}`} onClick={() => setSelectedZone("body")} aria-label="Edit body and clothing">BODY</button>
+              <button type="button" className={`pacin-style-hotspot accessories ${selectedZone === "accessories" ? "selected" : ""}`} onClick={() => setSelectedZone("accessories")} aria-label="Edit accessories">OPS</button>
+              {selectedZone && <div className="pacin-style-proximity-panel">
+                <div className="pacin-style-proximity-header"><b>{selectedZone === "face" ? "FACE / MAKEUP" : selectedZone === "body" ? "BODY / FIT" : "ACCESSORIES / OPS"}</b><button type="button" onClick={() => setSelectedZone(null)} aria-label="Close proximity editor">×</button></div>
+                {selectedZone === "face" && <div className="pacin-style-proximity-controls">
+                  <label>Eye<select value={doll.eye} onChange={(event) => update("eye", event.target.value)}><option>Almond</option><option>Round</option><option>Monolid</option><option>Starry RyGan</option><option>Cyber Slit</option></select></label>
+                  <label>Makeup<select value={doll.makeup} onChange={(event) => update("makeup", event.target.value)}>{makeupButtons.map((item) => <option key={item}>{item}</option>)}</select></label>
+                  <label>Lip color<input type="color" value={doll.lipColor} onChange={(event) => update("lipColor", event.target.value)} /></label>
+                </div>}
+                {selectedZone === "body" && <div className="pacin-style-proximity-controls">
+                  <label>Outfit<select value={doll.cloth} onChange={(event) => update("cloth", event.target.value)}>{clothButtons.map((item) => <option key={item}>{item}</option>)}</select></label>
+                  <label>Body<select value={doll.body} onChange={(event) => update("body", event.target.value)}><option>Standard</option><option>Petite</option><option>Tall Slim</option><option>Curvy</option><option>Athletic</option><option>Chibi RyGan</option></select></label>
+                  <label>Color<input type="color" value={doll.clothColor} onChange={(event) => update("clothColor", event.target.value)} /></label>
+                </div>}
+                {selectedZone === "accessories" && <div className="pacin-style-proximity-controls">
+                  <label><input type="checkbox" checked={doll.blackberry} onChange={(event) => update("blackberry", event.target.checked)} /> Elite QWERTY</label>
+                  <p>Quick-toggle accessories from the operator panel.</p>
+                  <button type="button" onClick={() => update("accessories", doll.accessories.length ? [] : ["Smartphone 2026", "BlackBerry Elite QWERTY"])}> {doll.accessories.length ? "Clear accessories" : "Equip core kit"}</button>
+                </div>}
+              </div>}
+            </div>
             <div className="pacin-style-doll-label"><span>{name}</span><span>{stars}</span></div>
             <div className="pacin-style-doll-meta">{doll.eye} · {doll.makeup} · {styleSummary}</div>
           </div>
+          <div className="pacin-style-proximity-hint">Tap <b>FACE</b>, <b>BODY</b>, or <b>OPS</b> on the figure for proximity controls.</div>
           <div className="pacin-style-doll-actions"><button type="button" onClick={randomizeDoll}><WandSparkles size={15} /> Randomize doll</button><button type="button" onClick={saveDoll}><Save size={15} /> Save to registry</button><button type="button" onClick={randomizeLogo}><Dices size={15} /> Random logo</button></div>
         </section>
 
