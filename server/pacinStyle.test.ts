@@ -47,4 +47,15 @@ describe("PacinStyle rotating logo module", () => {
     expect(page).toContain("collapseAllDetails");
     expect(page).not.toContain("<details open>");
   });
+
+  it("adds the blank-template cluster customizer", () => {
+    expect(page).toContain("StyleCluster");
+    expect(page).toContain("CLUSTER OVERVIEW");
+    expect(page).toContain("NAILS");
+    expect(page).toContain("SHOES");
+    expect(page).toContain("Blank template");
+    expect(page).toContain("BLANK TEMPLATE READY");
+    expect(page).toContain("nailStyle");
+    expect(page).toContain("shoeStyle");
+  });
 });

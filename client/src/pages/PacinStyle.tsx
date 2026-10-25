@@ -7,6 +7,7 @@ const STORAGE_KEY = "pacin-style-registry";
 const PG_BLOCKLIST = ["explicit", "nsfw", "nude", "sexual", "graphic violence", "hate speech"];
 const ALT_TEXT = "PacinGuy Productions- PcinGame Universe";
 type ProximityZone = "face" | "body" | "accessories";
+type StyleCluster = "hair" | "face" | "nails" | "outfit" | "shoes";
 
 type DollState = {
   name: string;
@@ -33,6 +34,8 @@ type DollState = {
   blackberry: boolean;
   accessories: string[];
   tattoos: string[];
+  nailStyle: string;
+  shoeStyle: string;
 };
 
 type SavedDoll = DollState & { id: string; savedAt: string };
@@ -62,6 +65,8 @@ const initialDoll: DollState = {
   blackberry: true,
   accessories: ["Smartphone 2026", "BlackBerry Elite QWERTY"],
   tattoos: [],
+  nailStyle: "Short Gloss",
+  shoeStyle: "Platform Boots",
 };
 
 const logoIndex = (except: number | null = null) => {
@@ -99,11 +104,12 @@ export default function PacinStyle() {
   const [status, setStatus] = useState("PG: PASSED ✓");
   const [selectedZone, setSelectedZone] = useState<ProximityZone | null>("face");
   const [miniPreviewVisible, setMiniPreviewVisible] = useState(true);
+  const [activeCluster, setActiveCluster] = useState<StyleCluster>("face");
 
   const activeLogo = PACINSTYLE_LOGOS[activeLogoIndex];
   const stars = "★".repeat(doll.coolness) + "☆".repeat(5 - doll.coolness);
   const name = doll.name.trim() || "Unnamed Doll";
-  const styleSummary = `${doll.body} · ${doll.cloth} · ${doll.hairCut}`;
+  const styleSummary = `${doll.body} · ${doll.cloth} · ${doll.hairCut} · ${doll.shoeStyle}`;
 
   const update = <K extends keyof DollState>(key: K, value: DollState[K]) => {
     setDoll((current) => ({ ...current, [key]: value }));
@@ -143,6 +149,17 @@ export default function PacinStyle() {
 
   const collapseAllDetails = () => {
     document.querySelectorAll(".pacin-style-controls details").forEach((element) => element.removeAttribute("open"));
+  };
+
+  const selectCluster = (cluster: StyleCluster) => {
+    setActiveCluster(cluster);
+    setSelectedZone(cluster === "face" ? "face" : cluster === "nails" ? "accessories" : "body");
+  };
+
+  const blankTemplate = () => {
+    setDoll((current) => ({ ...current, cloth: "Tee", clothColor: "#f5f5f5", hairCut: "Natural", hairColor: "Black", accessories: [], tattoos: [], blackberry: false, nailStyle: "Bare", shoeStyle: "Barefoot" }));
+    setStatus("BLANK TEMPLATE READY ✓");
+    setActiveCluster("outfit");
   };
 
   const saveDoll = () => {
@@ -199,6 +216,15 @@ export default function PacinStyle() {
 
       <div className="pacin-style-creator-grid">
         <aside className="pacin-style-controls">
+          <details className="pacin-style-cluster-overview"><summary>CLUSTER OVERVIEW <small>tap avatar to jump</small></summary><div className="pacin-style-cluster-grid">
+            {([
+              ["hair", "HAIR", "Cut · color · length"],
+              ["face", "FACE", "Eyes · lips · makeup"],
+              ["nails", "NAILS", "Shape · finish · art"],
+              ["outfit", "OUTFIT", "Top · bottom · fabric"],
+              ["shoes", "SHOES", "Heels · platforms · barefoot"],
+            ] as const).map(([cluster, label, detail]) => <button type="button" key={cluster} className={activeCluster === cluster ? "active" : ""} onClick={() => selectCluster(cluster)}><b>{label}</b><small>{detail}</small></button>)}
+          </div></details>
           <details><summary>1. NAME + METADATA <small>(Operator)</small></summary><div className="pacin-style-section-body">
             <input value={doll.name} placeholder="Doll Name" maxLength={28} onChange={(event) => { update("name", event.target.value); validatePG(event.target.value); }} />
             {fieldLabel("Coolness", String(doll.coolness), (value) => update("coolness", Number(value)), ["1", "2", "3", "4", "5"])}
@@ -226,12 +252,17 @@ export default function PacinStyle() {
             <p className="pacin-style-mini-heading">Dress your body</p><div className="pacin-style-chip-grid">{clothButtons.map((button) => <button type="button" key={button} className={doll.cloth === button ? "active" : ""} onClick={() => update("cloth", button)}>{button}</button>)}</div>
             {fieldLabel("Fabric", doll.fabric, (value) => update("fabric", value), ["Tech-wear", "Denim", "Metallic Chrome", "Velvet Cherry-Cola", "Copper Satin"])}
             <label>Color <input type="color" value={doll.clothColor} onChange={(event) => update("clothColor", event.target.value)} /></label>
-            {fieldLabel("Hair", doll.hairCut, (value) => update("hairCut", value), ["Bob", "Butterfly Cut", "Long Layers", "Braids", "Locs", "RyGan Shag Long"])}
+            {fieldLabel("Hair", doll.hairCut, (value) => update("hairCut", value), ["Natural", "Bob", "Butterfly Cut", "Long Layers", "Braids", "Locs", "RyGan Shag Long"])}
             {fieldLabel("Hair color", doll.hairColor, (value) => update("hairColor", value), ["Cherry-Cola", "Copper", "Neon Split", "Black"])}
             <div className="pacin-style-chip-grid">{tattoos.map((tattoo) => <button type="button" key={tattoo} className={doll.tattoos.includes(tattoo) ? "active" : ""} onClick={() => update("tattoos", doll.tattoos.includes(tattoo) ? doll.tattoos.filter((item) => item !== tattoo) : [...doll.tattoos, tattoo])}>{tattoo}</button>)}</div>
           </div></details>
 
-          <details><summary className="dark">4. ACCESSORIES + BLACKBERRY ELITE QWERTY</summary><div className="pacin-style-section-body">
+          <details><summary>4. NAILS + SHOES CLUSTER</summary><div className="pacin-style-section-body">
+            {fieldLabel("Nail style", doll.nailStyle, (value) => update("nailStyle", value), ["Bare", "Short Gloss", "Almond Chrome", "Square Tips", "Star Art"])}
+            {fieldLabel("Shoes", doll.shoeStyle, (value) => update("shoeStyle", value), ["Barefoot", "Sneakers", "Platform Boots", "Heels", "Tech Runners"])}
+          </div></details>
+
+          <details><summary className="dark">5. ACCESSORIES + BLACKBERRY ELITE QWERTY</summary><div className="pacin-style-section-body">
             <div className="pacin-style-accessory-grid">{accessories.map((accessory) => <label key={accessory}><input type="checkbox" checked={doll.accessories.includes(accessory)} onChange={() => update("accessories", doll.accessories.includes(accessory) ? doll.accessories.filter((item) => item !== accessory) : [...doll.accessories, accessory])} /> {accessory}</label>)}</div>
             <label className="pacin-style-qwerty"><input type="checkbox" checked={doll.blackberry} onChange={(event) => update("blackberry", event.target.checked)} /> Equip Elite QWERTY</label>
             {fieldLabel("QWERTY color", doll.bbColor, (value) => update("bbColor", value), ["Classic Black", "Chrome Frost", "Cherry-Cola Red", "Copper Gold", "Pink Coquette"])}
@@ -239,6 +270,10 @@ export default function PacinStyle() {
         </aside>
 
         <section className="pacin-style-doll-column">
+          <div className="pacin-style-cluster-toolbar" aria-label="Avatar clusters">
+            {(["hair", "face", "nails", "outfit", "shoes"] as StyleCluster[]).map((cluster) => <button type="button" key={cluster} className={activeCluster === cluster ? "active" : ""} onClick={() => selectCluster(cluster)}>{cluster.toUpperCase()}</button>)}
+            <button type="button" onClick={blankTemplate}>Blank template</button>
+          </div>
           <div className="pacin-style-doll-stage">
             <img src={activeLogo.src} alt="PacinGuy Productions- PcinGame Universe" />
             <svg className="pacin-style-human-line-art" viewBox="0 0 380 720" aria-hidden="true">
