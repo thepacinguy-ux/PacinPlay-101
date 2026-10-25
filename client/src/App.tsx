@@ -71,6 +71,7 @@ import PacinGy from "./pages/PacinGy";
 import PacinPutt from "./pages/PacinPutt";
 import PacinSlam from "./pages/PacinSlam";
 import PacinFoot from "./pages/PacinFoot";
+import PacinStyle from "./pages/PacinStyle";
 import LoadoutPage from "./pages/LoadoutPage";
 import GlobalControlDock from "./components/GlobalControlDock";
 import BottomMarquee from "./components/BottomMarquee";
@@ -88,7 +89,7 @@ const GUIDE_BY_ROUTE: Record<string, string> = {
   drone: "PacinDrone", truck: "PacinTruck", rc: "PacinRC", hopper: "PacinHopper", chef: "PacinChef",
   words: "PacinWords", shadow: "PacinShadow", chain: "PacinChain", garden: "PacinGarden", gear: "PacinGear", pets: "PacinPets",
   patch: "PacinPatch", perimeter: "PacinPerimeter", path: "PacinPath", riposte: "PacinRiposte", grounds: "PacinGrounds", gari: "PacinGari",
-  gy: "PacinGy", putt: "PacinPutt", slam: "PacinSlam", foot: "PacinFoot",
+  gy: "PacinGy", putt: "PacinPutt", slam: "PacinSlam", foot: "PacinFoot", style: "PacinStyle",
 };
 
 function Router() {
@@ -172,6 +173,7 @@ function Router() {
       <Route path={"/putt"} component={PacinPutt} />
       <Route path={"/slam"} component={PacinSlam} />
       <Route path={"/foot"} component={PacinFoot} />
+      <Route path={"/style"} component={PacinStyle} />
       <Route path={"/loadout"} component={LoadoutPage} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
