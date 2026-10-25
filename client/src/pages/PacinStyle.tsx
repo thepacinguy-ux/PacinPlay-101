@@ -117,6 +117,9 @@ export default function PacinStyle() {
   const [selectedZone, setSelectedZone] = useState<ProximityZone | null>("face");
   const [miniPreviewVisible, setMiniPreviewVisible] = useState(true);
   const [activeCluster, setActiveCluster] = useState<StyleCluster>("face");
+  const [faceChartMode, setFaceChartMode] = useState(false);
+  const [quickPanelOpen, setQuickPanelOpen] = useState(false);
+  const [faceChartType, setFaceChartType] = useState("Standard Bald");
 
   const activeLogo = PACINSTYLE_LOGOS[activeLogoIndex];
   const stars = "★".repeat(doll.coolness) + "☆".repeat(5 - doll.coolness);
@@ -173,9 +176,11 @@ export default function PacinStyle() {
   };
 
   const blankTemplate = () => {
-    setDoll((current) => ({ ...current, cloth: "Tee", height: 168, shoulders: 100, hips: 95, torso: 100, legSpread: 40, armLength: 100, headSize: 100, clothColor: "#f5f5f5", hairCut: "Natural", hairColor: "Black", accessories: [], tattoos: [], blackberry: false, nailStyle: "Bare", shoeStyle: "Barefoot" }));
-    setStatus("BLANK TEMPLATE READY ✓");
-    setActiveCluster("outfit");
+    setDoll((current) => ({ ...current, cloth: "Tee", height: 168, shoulders: 100, hips: 95, torso: 100, legSpread: 40, armLength: 100, headSize: 100, clothColor: "#f5f5f5", hairCut: "Bald (Blank Template)", hairColor: "Black", accessories: [], tattoos: [], blackberry: false, nailStyle: "Bare", shoeStyle: "Barefoot" }));
+    setStatus("BLANK FACE CHART READY ✓");
+    setFaceChartMode(true);
+    setFaceChartType("Standard Bald");
+    setActiveCluster("face");
   };
 
   const saveDoll = () => {
@@ -233,6 +238,9 @@ export default function PacinStyle() {
         <div className="pacin-style-mini-stage"><img src={activeLogo.src} alt="PacinGuy Productions- PcinGame Universe" /><div className="pacin-style-mini-human" style={{ transform: `scale(${doll.headSize / 100}, ${doll.height / 168})` }}><span className="head" /><span className="torso" /><span className="arms" /><span className="legs" /></div><b>{name}</b></div>
       </div>}
 
+      <button type="button" className="pacin-style-float-control" onClick={() => setQuickPanelOpen((value) => !value)} aria-label="Open blank template controls">☰</button>
+      {quickPanelOpen && <div className="pacin-style-quick-panel"><b>BLANK TEMPLATE CONTROLS</b><label>Chart type<select value={faceChartType} onChange={(event) => setFaceChartType(event.target.value)}><option>Standard Bald</option><option>With Neck</option><option>Full Body Croquis</option></select></label><label>Skin<input type="color" value={doll.skin} onChange={(event) => update("skin", event.target.value)} /></label><button type="button" onClick={randomizeDoll}>Randomize shape</button><button type="button" onClick={blankTemplate}>Reset blank face chart</button></div>}
+
       <div className="pacin-style-creator-grid">
         <aside className="pacin-style-controls">
           <details className="pacin-style-cluster-overview"><summary>CLUSTER OVERVIEW <small>tap avatar to jump</small></summary><div className="pacin-style-cluster-grid">
@@ -253,6 +261,8 @@ export default function PacinStyle() {
           </div></details>
 
           <details><summary className="pink">2. FACE — MAKEUP PRACTICE STUDIO</summary><div className="pacin-style-section-body">
+            <label>Face chart mode <input type="checkbox" checked={faceChartMode} onChange={(event) => setFaceChartMode(event.target.checked)} /> Standard blank guide</label>
+            {fieldLabel("Chart type", faceChartType, setFaceChartType, ["Standard Bald", "With Neck", "Full Body Croquis"])}
             <label>Face shape <input type="range" min="0" max="100" value={doll.faceShape} onChange={(event) => update("faceShape", Number(event.target.value))} /></label>
             <label>Skin <input type="color" value={doll.skin} onChange={(event) => update("skin", event.target.value)} /></label>
             {fieldLabel("Eyes", doll.eye, (value) => update("eye", value), ["Almond", "Round", "Monolid", "Starry RyGan", "Cyber Slit"])}
@@ -278,7 +288,7 @@ export default function PacinStyle() {
             <p className="pacin-style-mini-heading">Dress your body</p><div className="pacin-style-chip-grid">{clothButtons.map((button) => <button type="button" key={button} className={doll.cloth === button ? "active" : ""} onClick={() => update("cloth", button)}>{button}</button>)}</div>
             {fieldLabel("Fabric", doll.fabric, (value) => update("fabric", value), ["Tech-wear", "Denim", "Metallic Chrome", "Velvet Cherry-Cola", "Copper Satin"])}
             <label>Color <input type="color" value={doll.clothColor} onChange={(event) => update("clothColor", event.target.value)} /></label>
-            {fieldLabel("Hair", doll.hairCut, (value) => update("hairCut", value), ["Natural", "Bob", "Butterfly Cut", "Long Layers", "Braids", "Locs", "RyGan Shag Long"])}
+            {fieldLabel("Hair", doll.hairCut, (value) => update("hairCut", value), ["Bald (Blank Template)", "Natural", "Bob", "Butterfly Cut", "Long Layers", "Braids", "Locs", "RyGan Shag Long"])}
             {fieldLabel("Hair color", doll.hairColor, (value) => update("hairColor", value), ["Cherry-Cola", "Copper", "Neon Split", "Black"])}
             <div className="pacin-style-chip-grid">{tattoos.map((tattoo) => <button type="button" key={tattoo} className={doll.tattoos.includes(tattoo) ? "active" : ""} onClick={() => update("tattoos", doll.tattoos.includes(tattoo) ? doll.tattoos.filter((item) => item !== tattoo) : [...doll.tattoos, tattoo])}>{tattoo}</button>)}</div>
           </div></details>
@@ -298,10 +308,12 @@ export default function PacinStyle() {
         <section className="pacin-style-doll-column">
           <div className="pacin-style-cluster-toolbar" aria-label="Avatar clusters">
             {(["hair", "face", "nails", "outfit", "shoes"] as StyleCluster[]).map((cluster) => <button type="button" key={cluster} className={activeCluster === cluster ? "active" : ""} onClick={() => selectCluster(cluster)}>{cluster.toUpperCase()}</button>)}
-            <button type="button" onClick={blankTemplate}>Blank template</button>
+            <button type="button" onClick={() => { blankTemplate(); setQuickPanelOpen(false); }}>Blank template</button><button type="button" className={faceChartMode ? "active" : ""} onClick={() => setFaceChartMode((value) => !value)}>Face chart</button>
           </div>
           <div className="pacin-style-doll-stage">
             <img src={activeLogo.src} alt="PacinGuy Productions- PcinGame Universe" />
+            {faceChartMode && <div className={`pacin-style-face-chart ${faceChartType === "Full Body Croquis" ? "croquis" : ""}`} aria-label="Standard blank face chart">
+              <svg viewBox="0 0 380 680" aria-hidden="true"><path className="face-chart-head" d="M90 75 Q190 30 290 75 Q310 130 300 200 Q285 275 190 300 Q95 275 80 200 Q70 130 90 75Z" /><path d="M120 150 Q150 138 178 150 M202 150 Q230 138 260 150 M145 180 Q190 168 235 180 M170 225 Q190 235 210 225" /><path d="M165 300 L215 300 L220 340 L160 340" /></svg><span>FACE · EYES · LIPS</span></div>}
             <svg className="pacin-style-human-line-art" style={{ transform: `translateY(${(168 - doll.height) * 1.2}px) scale(${(doll.shoulders + doll.hips) / 200}, ${doll.torso / 100})` }} viewBox="0 0 380 720" aria-hidden="true">
               <g fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                 <circle cx="190" cy="120" r="43" /><path d="M190 163 C160 188 151 225 158 285 L162 365 C166 404 178 430 190 454 C202 430 214 404 218 365 L222 285 C229 225 220 188 190 163 M158 205 L72 235 L25 220 M222 205 L308 235 L355 220 M162 365 C175 380 182 390 190 400 C198 390 205 380 218 365 M190 454 L137 560 L92 655 M190 454 L243 560 L288 655" />

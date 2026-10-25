@@ -54,8 +54,19 @@ describe("PacinStyle rotating logo module", () => {
     expect(page).toContain("NAILS");
     expect(page).toContain("SHOES");
     expect(page).toContain("Blank template");
-    expect(page).toContain("BLANK TEMPLATE READY");
+    expect(page).toContain("BLANK FACE CHART READY");
     expect(page).toContain("nailStyle");
     expect(page).toContain("shoeStyle");
+  });
+
+  it("includes the standard blank face-chart mode and operator quick panel", () => {
+    expect(page).toContain("faceChartMode");
+    expect(page).toContain("Standard blank guide");
+    expect(page).toContain("Standard Bald");
+    expect(page).toContain("FACE · EYES · LIPS");
+    expect(page).toContain("pacin-style-float-control");
+    expect(page).toContain("BLANK TEMPLATE CONTROLS");
+    expect(page).toContain("Reset blank face chart");
+    expect(page).toContain("Bald (Blank Template)");
   });
 });
