@@ -98,6 +98,7 @@ export default function PacinStyle() {
   const [pgBlocked, setPgBlocked] = useState(false);
   const [status, setStatus] = useState("PG: PASSED ✓");
   const [selectedZone, setSelectedZone] = useState<ProximityZone | null>("face");
+  const [miniPreviewVisible, setMiniPreviewVisible] = useState(true);
 
   const activeLogo = PACINSTYLE_LOGOS[activeLogoIndex];
   const stars = "★".repeat(doll.coolness) + "☆".repeat(5 - doll.coolness);
@@ -139,6 +140,10 @@ export default function PacinStyle() {
     }, 30_000);
     return () => window.clearInterval(timer);
   }, [randomizeLogo]);
+
+  const collapseAllDetails = () => {
+    document.querySelectorAll(".pacin-style-controls details").forEach((element) => element.removeAttribute("open"));
+  };
 
   const saveDoll = () => {
     const saved: SavedDoll = { ...doll, id: `PACIN_${Date.now().toString(36).toUpperCase()}`, savedAt: new Date().toISOString() };
@@ -187,9 +192,14 @@ export default function PacinStyle() {
 
       {pgBlocked && <div className="pacin-style-pg-alert">PG FILTER: Please keep it kind and safe for all ages. Blocked.</div>}
 
+      {miniPreviewVisible && <div className="pacin-style-mini-preview" aria-label="Floating live mini preview">
+        <header><span>MINI PREVIEW · LIVE</span><button type="button" onClick={() => setMiniPreviewVisible(false)} aria-label="Close mini preview">×</button></header>
+        <div className="pacin-style-mini-stage"><img src={activeLogo.src} alt="PacinGuy Productions- PcinGame Universe" /><div className="pacin-style-mini-human"><span className="head" /><span className="torso" /><span className="arms" /><span className="legs" /></div><b>{name}</b></div>
+      </div>}
+
       <div className="pacin-style-creator-grid">
         <aside className="pacin-style-controls">
-          <details open><summary>1. NAME + METADATA <small>(Operator)</small></summary><div className="pacin-style-section-body">
+          <details><summary>1. NAME + METADATA <small>(Operator)</small></summary><div className="pacin-style-section-body">
             <input value={doll.name} placeholder="Doll Name" maxLength={28} onChange={(event) => { update("name", event.target.value); validatePG(event.target.value); }} />
             {fieldLabel("Coolness", String(doll.coolness), (value) => update("coolness", Number(value)), ["1", "2", "3", "4", "5"])}
             <input value={doll.tags} placeholder="Tags: cherry-cola, cyber, coquette" onChange={(event) => { update("tags", event.target.value); validatePG(event.target.value); }} />
@@ -197,7 +207,7 @@ export default function PacinStyle() {
             <div className={pgBlocked ? "pacin-style-status bad" : "pacin-style-status"}>{status}</div>
           </div></details>
 
-          <details open><summary className="pink">2. FACE — MAKEUP PRACTICE STUDIO</summary><div className="pacin-style-section-body">
+          <details><summary className="pink">2. FACE — MAKEUP PRACTICE STUDIO</summary><div className="pacin-style-section-body">
             <label>Face shape <input type="range" min="0" max="100" value={doll.faceShape} onChange={(event) => update("faceShape", Number(event.target.value))} /></label>
             <label>Skin <input type="color" value={doll.skin} onChange={(event) => update("skin", event.target.value)} /></label>
             {fieldLabel("Eyes", doll.eye, (value) => update("eye", value), ["Almond", "Round", "Monolid", "Starry RyGan", "Cyber Slit"])}
@@ -231,6 +241,11 @@ export default function PacinStyle() {
         <section className="pacin-style-doll-column">
           <div className="pacin-style-doll-stage">
             <img src={activeLogo.src} alt="PacinGuy Productions- PcinGame Universe" />
+            <svg className="pacin-style-human-line-art" viewBox="0 0 380 720" aria-hidden="true">
+              <g fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="190" cy="120" r="43" /><path d="M190 163 C160 188 151 225 158 285 L162 365 C166 404 178 430 190 454 C202 430 214 404 218 365 L222 285 C229 225 220 188 190 163 M158 205 L72 235 L25 220 M222 205 L308 235 L355 220 M162 365 C175 380 182 390 190 400 C198 390 205 380 218 365 M190 454 L137 560 L92 655 M190 454 L243 560 L288 655" />
+              </g>
+            </svg>
             <div className="pacin-style-doll-glow" style={{ background: doll.skin }} />
             <div className="pacin-style-doll-silhouette"><span className="hair" /><span className="face" /><span className="outfit" style={{ background: doll.clothColor, width: `calc(${doll.waist}% + 52px)` }} /><span className="accessory">{doll.blackberry ? "⌨" : "✦"}</span></div>
             <div className="pacin-style-hotspot-layer" aria-label="Proximity editor hotspots">
@@ -260,7 +275,7 @@ export default function PacinStyle() {
             <div className="pacin-style-doll-meta">{doll.eye} · {doll.makeup} · {styleSummary}</div>
           </div>
           <div className="pacin-style-proximity-hint">Tap <b>FACE</b>, <b>BODY</b>, or <b>OPS</b> on the figure for proximity controls.</div>
-          <div className="pacin-style-doll-actions"><button type="button" onClick={randomizeDoll}><WandSparkles size={15} /> Randomize doll</button><button type="button" onClick={saveDoll}><Save size={15} /> Save to registry</button><button type="button" onClick={randomizeLogo}><Dices size={15} /> Random logo</button></div>
+          <div className="pacin-style-doll-actions"><button type="button" onClick={collapseAllDetails}><RefreshCw size={15} /> Collapse all</button><button type="button" onClick={() => setMiniPreviewVisible(true)}><Sparkles size={15} /> Show mini preview</button><button type="button" onClick={randomizeDoll}><WandSparkles size={15} /> Randomize doll</button><button type="button" onClick={saveDoll}><Save size={15} /> Save to registry</button><button type="button" onClick={randomizeLogo}><Dices size={15} /> Random logo</button></div>
         </section>
 
         <aside className="pacin-style-card-column">

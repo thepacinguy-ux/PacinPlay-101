@@ -39,4 +39,12 @@ describe("PacinStyle rotating logo module", () => {
     expect(page).toContain("ACCESSORIES / OPS");
     expect(page).toContain("Tap a body part to edit nearby");
   });
+
+  it("includes the human-shape corrective layer, collapsed defaults, and live mini preview", () => {
+    expect(page).toContain("pacin-style-human-line-art");
+    expect(page).toContain("miniPreviewVisible");
+    expect(page).toContain("pacin-style-mini-preview");
+    expect(page).toContain("collapseAllDetails");
+    expect(page).not.toContain("<details open>");
+  });
 });
