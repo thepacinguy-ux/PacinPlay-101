@@ -94,3 +94,23 @@ describe("PacinStyle rotating logo module", () => {
     expect(practice).toContain("PacinGuy Productions- PcinGame Universe");
   });
 });
+
+
+describe("PacinPerson floating preview and ANIN controls", () => {
+  it("includes floating-only preview behavior and expanded feature controls", () => {
+    const practice = readFileSync(new URL("../client/src/components/PacinPersonPractice.tsx", import.meta.url), "utf8");
+    expect(practice).toContain("floatingPreviewOnly");
+    expect(practice).toContain("FLOATING PREVIEW · LIVE");
+    expect(practice).toContain("ANIN FEATURES · SMOOTH MORPHS");
+    expect(practice).toContain("Eye size big");
+    expect(practice).toContain("Body scale");
+    expect(practice).toContain("Hime Cut");
+  });
+
+  it("styles the floating preview and responsive makeup overlay", () => {
+    const css = readFileSync(new URL("../client/src/index.css", import.meta.url), "utf8");
+    expect(css).toContain("pacin-person-floating-only");
+    expect(css).toContain("pacin-person-makeup-overlay");
+    expect(css).toContain("pacin-person-preset-grid");
+  });
+});
