@@ -1,79 +1,256 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
-import { Dices, Heart, RefreshCw, Sparkles } from "lucide-react";
+import { Dices, Download, Heart, RefreshCw, Save, ShieldCheck, Sparkles, WandSparkles } from "lucide-react";
 import { PACINSTYLE_LOGOS } from "@/const";
 
-function randomIndex(except: number | null = null) {
-  if (PACINSTYLE_LOGOS.length < 2) return 0;
+const STORAGE_KEY = "pacin-style-registry";
+const PG_BLOCKLIST = ["explicit", "nsfw", "nude", "sexual", "graphic violence", "hate speech"];
+const ALT_TEXT = "PacinGuy Productions- PcinGame Universe";
+
+type DollState = {
+  name: string;
+  tags: string;
+  description: string;
+  coolness: number;
+  faceShape: number;
+  skin: string;
+  eye: string;
+  lip: string;
+  makeup: string;
+  makeupOpacity: number;
+  lipColor: string;
+  lashDrama: number;
+  body: string;
+  height: number;
+  waist: number;
+  cloth: string;
+  fabric: string;
+  clothColor: string;
+  hairCut: string;
+  hairColor: string;
+  bbColor: string;
+  blackberry: boolean;
+  accessories: string[];
+  tattoos: string[];
+};
+
+type SavedDoll = DollState & { id: string; savedAt: string };
+
+const initialDoll: DollState = {
+  name: "",
+  tags: "cherry-cola, cyber, coquette",
+  description: "",
+  coolness: 4,
+  faceShape: 50,
+  skin: "#f5d0a9",
+  eye: "Starry RyGan",
+  lip: "Soft",
+  makeup: "Frosted Metallic",
+  makeupOpacity: 85,
+  lipColor: "#ff1493",
+  lashDrama: 65,
+  body: "Standard",
+  height: 168,
+  waist: 85,
+  cloth: "Tactical Jacket",
+  fabric: "Metallic Chrome",
+  clothColor: "#9d174d",
+  hairCut: "RyGan Shag Long",
+  hairColor: "Cherry-Cola",
+  bbColor: "Classic Black",
+  blackberry: true,
+  accessories: ["Smartphone 2026", "BlackBerry Elite QWERTY"],
+  tattoos: [],
+};
+
+const logoIndex = (except: number | null = null) => {
   let next = Math.floor(Math.random() * PACINSTYLE_LOGOS.length);
-  while (next === except) next = Math.floor(Math.random() * PACINSTYLE_LOGOS.length);
+  while (PACINSTYLE_LOGOS.length > 1 && next === except) next = Math.floor(Math.random() * PACINSTYLE_LOGOS.length);
   return next;
+};
+
+function readRegistry(): SavedDoll[] {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function fieldLabel(label: string, value: string, setValue: (value: string) => void, options: string[]) {
+  return (
+    <label className="pacin-style-field">
+      <span>{label}</span>
+      <select value={value} onChange={(event) => setValue(event.target.value)}>
+        {options.map((option) => <option key={option}>{option}</option>)}
+      </select>
+    </label>
+  );
 }
 
 export default function PacinStyle() {
-  const [logoIndex, setLogoIndex] = useState(() => randomIndex());
+  const [doll, setDoll] = useState<DollState>(initialDoll);
+  const [activeLogoIndex, setActiveLogoIndex] = useState(() => logoIndex());
   const [randomActionCount, setRandomActionCount] = useState(0);
+  const [registry, setRegistry] = useState<SavedDoll[]>(() => readRegistry());
+  const [pgBlocked, setPgBlocked] = useState(false);
+  const [status, setStatus] = useState("PG: PASSED ✓");
+
+  const activeLogo = PACINSTYLE_LOGOS[activeLogoIndex];
+  const stars = "★".repeat(doll.coolness) + "☆".repeat(5 - doll.coolness);
+  const name = doll.name.trim() || "Unnamed Doll";
+  const styleSummary = `${doll.body} · ${doll.cloth} · ${doll.hairCut}`;
+
+  const update = <K extends keyof DollState>(key: K, value: DollState[K]) => {
+    setDoll((current) => ({ ...current, [key]: value }));
+  };
+
+  const validatePG = useCallback((value: string) => {
+    const blocked = PG_BLOCKLIST.some((word) => value.toLowerCase().includes(word));
+    setPgBlocked(blocked);
+    setStatus(blocked ? "PG: FAILED ✗ Blocked" : "PG: PASSED ✓");
+    return !blocked;
+  }, []);
 
   const randomizeLogo = useCallback(() => {
-    setLogoIndex((current) => randomIndex(current));
+    setActiveLogoIndex((current) => logoIndex(current));
     setRandomActionCount((count) => count + 1);
   }, []);
 
+  const randomizeDoll = useCallback(() => {
+    setDoll((current) => ({
+      ...current,
+      faceShape: Math.floor(Math.random() * 101),
+      eye: ["Almond", "Round", "Starry RyGan", "Cyber Slit"][Math.floor(Math.random() * 4)],
+      makeup: ["Foundation", "Rosy Blush", "Frosted Metallic", "Face Gems"][Math.floor(Math.random() * 4)],
+      cloth: ["Tee", "Tactical Jacket", "Pleated Skirt", "Dress", "Hoodie"][Math.floor(Math.random() * 5)],
+      hairCut: ["Bob", "Butterfly Cut", "Long Layers", "Braids", "RyGan Shag Long"][Math.floor(Math.random() * 5)],
+      clothColor: ["#9d174d", "#111827", "#db2777", "#c2410c", "#7c3aed"][Math.floor(Math.random() * 5)],
+    }));
+    randomizeLogo();
+  }, [randomizeLogo]);
+
   useEffect(() => {
-    // A quiet background surprise: the active style can change during operation.
     const timer = window.setInterval(() => {
       if (Math.random() < 0.45) randomizeLogo();
     }, 30_000);
     return () => window.clearInterval(timer);
   }, [randomizeLogo]);
 
-  const activeLogo = PACINSTYLE_LOGOS[logoIndex];
+  const saveDoll = () => {
+    const saved: SavedDoll = { ...doll, id: `PACIN_${Date.now().toString(36).toUpperCase()}`, savedAt: new Date().toISOString() };
+    const next = [saved, ...registry].slice(0, 20);
+    setRegistry(next);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    setStatus("SAVED TO REGISTRY ✓");
+  };
+
+  const downloadCard = () => {
+    if (pgBlocked) return;
+    const payload = { type: "PacinPeople Trading Card", name, stars, styleSummary, logo: activeLogo.label, tags: doll.tags, description: doll.description, blackberry: doll.blackberry, createdAt: new Date().toISOString() };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${name.replace(/[^a-z0-9]+/gi, "-").toLowerCase() || "pacin-doll"}-trading-card.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const makeupButtons = ["Foundation", "Contour", "Rosy Blush", "Highlighter", "Eyeshadow", "Graphic Liner", "Statement Lashes", "Lip", "Frosted Metallic", "Face Gems"];
+  const clothButtons = ["Tee", "Tactical Jacket", "Cargo Pants", "Pleated Skirt", "Dress", "Hoodie"];
+  const accessories = ["Smartphone 2026", "Headphones", "Ear Pods", "Smartwatch", "Cyber Shades", "BlackBerry Elite QWERTY"];
+  const tattoos = ["★ Star", "Floral", "Moon", "Cyber"];
+  const previewStyle = useMemo(() => ({
+    "--doll-skin": doll.skin,
+    "--doll-cloth": doll.clothColor,
+    "--doll-waist": `${Math.max(72, Math.min(100, doll.waist))}%`,
+    "--makeup-opacity": doll.makeupOpacity / 100,
+  } as React.CSSProperties), [doll.skin, doll.clothColor, doll.waist, doll.makeupOpacity]);
 
   return (
-    <main className="pacin-style-page">
-      <section className="pacin-style-shell" aria-labelledby="pacin-style-title">
-        <header className="pacin-style-header">
-          <Link href="/" className="pacin-style-back">← Universe</Link>
-          <div className="pacin-style-brand">
-            <img src={activeLogo.src} alt="PacinGuy Productions- PcinGame Universe" />
-            <div>
-              <p className="pacin-style-kicker">PacinPeople // Style Lab</p>
-              <h1 id="pacin-style-title">Pacin<span>Style</span></h1>
-              <p>Full Body + Trading Cards + BlackBerry Elite</p>
-            </div>
-          </div>
-          <button type="button" className="pacin-style-random" onClick={randomizeLogo}>
-            <Dices size={16} /> Random action
-          </button>
-        </header>
+    <main className="pacin-style-creator" style={previewStyle}>
+      <header className="pacin-style-creator-header">
+        <div>
+          <div className="pacin-style-title-row"><Link href="/" className="pacin-style-back">← Universe</Link><h1>Pacin<span>Style</span></h1><b>DIGITAL DOLL CREATOR</b></div>
+          <p>Face = Makeup Practice · Body = Dress + Piercings + Tattoos · Trading Card Export</p>
+        </div>
+        <div className="pacin-style-top-actions">
+          <input value={doll.name} maxLength={28} placeholder="Name your doll..." onChange={(event) => { update("name", event.target.value); validatePG(event.target.value); }} />
+          <button type="button" onClick={downloadCard} disabled={pgBlocked}><Download size={14} /> Trading card</button>
+          <button type="button" onClick={() => window.print()}><Download size={14} /> Print/PDF</button>
+        </div>
+      </header>
 
-        <section className="pacin-style-hero">
-          <div className="pacin-style-hero-copy">
-            <div className="pacin-style-badge"><Sparkles size={14} /> STYLE SIGNAL {String(logoIndex + 1).padStart(2, "0")}/{PACINSTYLE_LOGOS.length}</div>
-            <h2>{activeLogo.label}</h2>
-            <p>{activeLogo.description}</p>
-            <div className="pacin-style-actions">
-              <button type="button" onClick={randomizeLogo}><RefreshCw size={15} /> Shuffle logo</button>
-              <span><Heart size={14} /> PG-safe creative workspace</span>
-            </div>
-          </div>
-          <div className="pacin-style-art-card">
+      {pgBlocked && <div className="pacin-style-pg-alert">PG FILTER: Please keep it kind and safe for all ages. Blocked.</div>}
+
+      <div className="pacin-style-creator-grid">
+        <aside className="pacin-style-controls">
+          <details open><summary>1. NAME + METADATA <small>(Operator)</small></summary><div className="pacin-style-section-body">
+            <input value={doll.name} placeholder="Doll Name" maxLength={28} onChange={(event) => { update("name", event.target.value); validatePG(event.target.value); }} />
+            {fieldLabel("Coolness", String(doll.coolness), (value) => update("coolness", Number(value)), ["1", "2", "3", "4", "5"])}
+            <input value={doll.tags} placeholder="Tags: cherry-cola, cyber, coquette" onChange={(event) => { update("tags", event.target.value); validatePG(event.target.value); }} />
+            <textarea value={doll.description} placeholder="Description / style story / inspiration..." onChange={(event) => { update("description", event.target.value); validatePG(event.target.value); }} />
+            <div className={pgBlocked ? "pacin-style-status bad" : "pacin-style-status"}>{status}</div>
+          </div></details>
+
+          <details open><summary className="pink">2. FACE — MAKEUP PRACTICE STUDIO</summary><div className="pacin-style-section-body">
+            <label>Face shape <input type="range" min="0" max="100" value={doll.faceShape} onChange={(event) => update("faceShape", Number(event.target.value))} /></label>
+            <label>Skin <input type="color" value={doll.skin} onChange={(event) => update("skin", event.target.value)} /></label>
+            {fieldLabel("Eyes", doll.eye, (value) => update("eye", value), ["Almond", "Round", "Monolid", "Starry RyGan", "Cyber Slit"])}
+            {fieldLabel("Lips", doll.lip, (value) => update("lip", value), ["Soft", "Full", "Heart", "Gloss Overline"])}
+            <p className="pacin-style-mini-heading">Makeup layers — practice on face</p>
+            <div className="pacin-style-chip-grid">{makeupButtons.map((button) => <button type="button" key={button} className={doll.makeup === button ? "active" : ""} onClick={() => update("makeup", button)}>{button}</button>)}</div>
+            <label>Opacity <input type="range" min="0" max="100" value={doll.makeupOpacity} onChange={(event) => update("makeupOpacity", Number(event.target.value))} /></label>
+            <label>Lip color <input type="color" value={doll.lipColor} onChange={(event) => update("lipColor", event.target.value)} /></label>
+            <label>Lash drama <input type="range" min="0" max="100" value={doll.lashDrama} onChange={(event) => update("lashDrama", Number(event.target.value))} /></label>
+          </div></details>
+
+          <details><summary>3. BODY — DRESS + HAIR + TATTOOS + PIERCINGS</summary><div className="pacin-style-section-body">
+            {fieldLabel("Body type", doll.body, (value) => update("body", value), ["Standard", "Petite", "Tall Slim", "Curvy", "Athletic", "Chibi RyGan"])}
+            <label>Height <input type="range" min="140" max="200" value={doll.height} onChange={(event) => update("height", Number(event.target.value))} /></label>
+            <label>Waist <input type="range" min="60" max="130" value={doll.waist} onChange={(event) => update("waist", Number(event.target.value))} /></label>
+            <p className="pacin-style-mini-heading">Dress your body</p><div className="pacin-style-chip-grid">{clothButtons.map((button) => <button type="button" key={button} className={doll.cloth === button ? "active" : ""} onClick={() => update("cloth", button)}>{button}</button>)}</div>
+            {fieldLabel("Fabric", doll.fabric, (value) => update("fabric", value), ["Tech-wear", "Denim", "Metallic Chrome", "Velvet Cherry-Cola", "Copper Satin"])}
+            <label>Color <input type="color" value={doll.clothColor} onChange={(event) => update("clothColor", event.target.value)} /></label>
+            {fieldLabel("Hair", doll.hairCut, (value) => update("hairCut", value), ["Bob", "Butterfly Cut", "Long Layers", "Braids", "Locs", "RyGan Shag Long"])}
+            {fieldLabel("Hair color", doll.hairColor, (value) => update("hairColor", value), ["Cherry-Cola", "Copper", "Neon Split", "Black"])}
+            <div className="pacin-style-chip-grid">{tattoos.map((tattoo) => <button type="button" key={tattoo} className={doll.tattoos.includes(tattoo) ? "active" : ""} onClick={() => update("tattoos", doll.tattoos.includes(tattoo) ? doll.tattoos.filter((item) => item !== tattoo) : [...doll.tattoos, tattoo])}>{tattoo}</button>)}</div>
+          </div></details>
+
+          <details><summary className="dark">4. ACCESSORIES + BLACKBERRY ELITE QWERTY</summary><div className="pacin-style-section-body">
+            <div className="pacin-style-accessory-grid">{accessories.map((accessory) => <label key={accessory}><input type="checkbox" checked={doll.accessories.includes(accessory)} onChange={() => update("accessories", doll.accessories.includes(accessory) ? doll.accessories.filter((item) => item !== accessory) : [...doll.accessories, accessory])} /> {accessory}</label>)}</div>
+            <label className="pacin-style-qwerty"><input type="checkbox" checked={doll.blackberry} onChange={(event) => update("blackberry", event.target.checked)} /> Equip Elite QWERTY</label>
+            {fieldLabel("QWERTY color", doll.bbColor, (value) => update("bbColor", value), ["Classic Black", "Chrome Frost", "Cherry-Cola Red", "Copper Gold", "Pink Coquette"])}
+          </div></details>
+        </aside>
+
+        <section className="pacin-style-doll-column">
+          <div className="pacin-style-doll-stage">
             <img src={activeLogo.src} alt="PacinGuy Productions- PcinGame Universe" />
-            <span>Active style signal</span>
+            <div className="pacin-style-doll-glow" style={{ background: doll.skin }} />
+            <div className="pacin-style-doll-silhouette"><span className="hair" /><span className="face" /><span className="outfit" style={{ background: doll.clothColor, width: `calc(${doll.waist}% + 52px)` }} /><span className="accessory">{doll.blackberry ? "⌨" : "✦"}</span></div>
+            <div className="pacin-style-doll-label"><span>{name}</span><span>{stars}</span></div>
+            <div className="pacin-style-doll-meta">{doll.eye} · {doll.makeup} · {styleSummary}</div>
           </div>
+          <div className="pacin-style-doll-actions"><button type="button" onClick={randomizeDoll}><WandSparkles size={15} /> Randomize doll</button><button type="button" onClick={saveDoll}><Save size={15} /> Save to registry</button><button type="button" onClick={randomizeLogo}><Dices size={15} /> Random logo</button></div>
         </section>
 
-        <section className="pacin-style-tools" aria-label="PacinStyle tools">
-          <article><b>FULL BODY MATRIX</b><span>Shape, posture, skin tone, eyes, hair, and fashion presets.</span></article>
-          <article><b>TRADING CARD PREVIEW</b><span>Build a shareable PacinPeople identity card from the active look.</span></article>
-          <article><b>BLACKBERRY ELITE</b><span>Add the operator QWERTY accessory line to a creation.</span></article>
-        </section>
+        <aside className="pacin-style-card-column">
+          <div className="pacin-style-card-heading"><div><h2>Trading Card Export</h2><p>Your doll as a collectible card. JSON + print/PDF + share.</p></div><ShieldCheck size={20} /></div>
+          <div className="pacin-style-trading-card">
+            <div className="pacin-style-card-top"><span>PACINPEOPLE TRADING CARD // ELITE</span><span>{stars}</span></div>
+            <div className="pacin-style-card-main"><img src={activeLogo.src} alt="PacinGuy Productions- PcinGame Universe" /><div><h3>{name}</h3><b>{styleSummary}</b><p>{doll.tags || "No tags yet"}</p><p>{doll.description || "A new PacinStyle identity is ready for its story."}</p><div className="pacin-style-card-bb">BLACKBERRY ELITE<br /><span>{doll.blackberry ? doll.bbColor : "Not equipped"}</span></div></div></div>
+            <div className="pacin-style-card-footer"><span>ID: PACIN_{activeLogoIndex + 1}{doll.coolness}{doll.height}</span><span>PG SAFE · RYGAN</span></div>
+          </div>
+          <div className="pacin-style-export-grid"><button type="button" onClick={downloadCard} disabled={pgBlocked}><Download size={13} /> Card JSON</button><button type="button" onClick={() => window.print()}><Download size={13} /> Card PDF</button><button type="button" onClick={() => navigator.share?.({ title: `PacinStyle: ${name}`, text: `${name} · ${styleSummary}` })}><Heart size={13} /> Share</button></div>
+          <h3 className="pacin-style-registry-title">PacinPeople Registry ({registry.length})</h3>
+          <div className="pacin-style-registry">{registry.length === 0 ? <p>No saved dolls yet. Build one and save it here.</p> : registry.map((saved) => <button type="button" key={saved.id} onClick={() => setDoll(saved)}><b>{saved.name || "Unnamed Doll"}</b><small>{saved.body} · {saved.cloth}</small></button>)}</div>
+        </aside>
+      </div>
 
-        <footer className="pacin-style-footer">
-          <span>Logo random actions: {randomActionCount}</span>
-          <span>Changes on load and may rotate during operation.</span>
-        </footer>
-      </section>
+      <footer className="pacin-style-creator-footer"><span><Sparkles size={13} /> Active logo: {activeLogo.label}</span><span>Random logo actions: {randomActionCount}</span><span><Heart size={13} /> Local-first creator workspace</span></footer>
     </main>
   );
 }

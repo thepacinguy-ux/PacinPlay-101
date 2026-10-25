@@ -16,11 +16,11 @@ describe("PacinStyle rotating logo module", () => {
   });
 
   it("randomizes on load and during operation with a manual random action", () => {
-    expect(page).toContain("useState(() => randomIndex())");
+    expect(page).toContain("useState(() => logoIndex())");
     expect(page).toContain("setInterval");
-    expect(page).toContain("Random action");
-    expect(page).toContain("Shuffle logo");
-    expect(page).toContain("Changes on load and may rotate during operation.");
+    expect(page).toContain("Random logo");
+    expect(page).toContain("Randomize doll");
+    expect(page).toContain("Random logo actions:");
   });
 
   it("keeps the shared standardized artwork alt text and is routed from Home", () => {
