@@ -87,7 +87,7 @@ describe("PacinStyle rotating logo module", () => {
     expect(practice).toContain("PACINPERSON");
     expect(practice).toContain("MAKEUP PRACTICE");
     expect(practice).toContain("faceDrawRef");
-    expect(practice).toContain("APPLY TO FACE + 3D");
+    expect(practice).toContain("APPLY TO DOLL + 3D");
     expect(practice).toContain("SAVE JSON");
     expect(practice).toContain("PRINT / PDF");
     expect(practice).toContain("SHARE");
