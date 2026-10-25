@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
 import { Dices, Download, Heart, RefreshCw, Save, ShieldCheck, Sparkles, WandSparkles } from "lucide-react";
 import { PACINSTYLE_LOGOS } from "@/const";
+import PacinStyleBlankAvatar3D from "@/components/PacinStyleBlankAvatar3D";
 
 const STORAGE_KEY = "pacin-style-registry";
 const PG_BLOCKLIST = ["explicit", "nsfw", "nude", "sexual", "graphic violence", "hate speech"];
@@ -240,6 +241,8 @@ export default function PacinStyle() {
 
       <button type="button" className="pacin-style-float-control" onClick={() => setQuickPanelOpen((value) => !value)} aria-label="Open blank template controls">☰</button>
       {quickPanelOpen && <div className="pacin-style-quick-panel"><b>BLANK TEMPLATE CONTROLS</b><label>Chart type<select value={faceChartType} onChange={(event) => setFaceChartType(event.target.value)}><option>Standard Bald</option><option>With Neck</option><option>Full Body Croquis</option></select></label><label>Skin<input type="color" value={doll.skin} onChange={(event) => update("skin", event.target.value)} /></label><button type="button" onClick={randomizeDoll}>Randomize shape</button><button type="button" onClick={blankTemplate}>Reset blank face chart</button></div>}
+
+      <PacinStyleBlankAvatar3D />
 
       <div className="pacin-style-creator-grid">
         <aside className="pacin-style-controls">

@@ -69,4 +69,15 @@ describe("PacinStyle rotating logo module", () => {
     expect(page).toContain("Reset blank face chart");
     expect(page).toContain("Bald (Blank Template)");
   });
+
+  it("mounts the adapted 3D wireline blank-avatar canvas", () => {
+    const canvas = readFileSync(new URL("../client/src/components/PacinStyleBlankAvatar3D.tsx", import.meta.url), "utf8");
+    expect(page).toContain("PacinStyleBlankAvatar3D");
+    expect(canvas).toContain("OrbitControls");
+    expect(canvas).toContain("buildBlankAvatar");
+    expect(canvas).toContain("WIREFRAME");
+    expect(canvas).toContain("3/4 VIEW");
+    expect(canvas).toContain('anchor("head"');
+    expect(canvas).toContain("PacinGuy Productions- PcinGame Universe");
+  });
 });
