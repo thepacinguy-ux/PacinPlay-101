@@ -124,6 +124,20 @@ export default function PacinStyleBlankAvatar3D({ generated = false, pose = "idl
     active.controls.update();
   }, [view, wireframe]);
 
+  useEffect(() => {
+    const active = sceneRef.current;
+    if (!active) return;
+    const leftArm = active.avatar.getObjectByName("avatar-arm-left");
+    const rightArm = active.avatar.getObjectByName("avatar-arm-right");
+    const leftLeg = active.avatar.getObjectByName("avatar-leg-left");
+    const rightLeg = active.avatar.getObjectByName("avatar-leg-right");
+    if (!leftArm || !rightArm || !leftLeg || !rightLeg) return;
+    leftArm.rotation.set(0, 0, -0.18); rightArm.rotation.set(0, 0, 0.18);
+    leftLeg.rotation.set(0, 0, -0.08); rightLeg.rotation.set(0, 0, 0.08);
+    if (pose === "action") { leftArm.rotation.x = -0.8; leftArm.rotation.z = -0.7; rightArm.rotation.x = 0.45; rightArm.rotation.z = 0.65; leftLeg.rotation.x = -0.3; rightLeg.rotation.x = 0.38; }
+    if (pose === "tpose") { leftArm.rotation.z = -Math.PI / 2; rightArm.rotation.z = Math.PI / 2; }
+  }, [pose]);
+
   const resetCamera = () => {
     const active = sceneRef.current;
     if (!active) return;
@@ -131,6 +145,15 @@ export default function PacinStyleBlankAvatar3D({ generated = false, pose = "idl
     active.camera.position.set(0, 1.55, 3.2);
     setView("front");
     active.controls.update();
+  };
+
+  const savePNG = () => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const link = document.createElement("a");
+    link.download = `${name.replace(/[^a-z0-9]+/gi, "-").toLowerCase() || "pacin-mannequin"}-${pose}.png`;
+    link.href = canvas.toDataURL("image/png");
+    link.click();
   };
 
   return (
@@ -143,6 +166,7 @@ export default function PacinStyleBlankAvatar3D({ generated = false, pose = "idl
         {(["front", "three", "side", "back"] as AvatarView[]).map((item) => <button type="button" key={item} className={view === item ? "active" : ""} onClick={() => setView(item)}>{item === "three" ? "3/4 VIEW" : item.toUpperCase()}</button>)}
         <button type="button" onClick={resetCamera}>RESET CAMERA</button>
         <button type="button" className={wireframe ? "active" : ""} onClick={() => setWireframe((value) => !value)}>WIREFRAME: {wireframe ? "ON" : "OFF"}</button>
+        <button type="button" onClick={savePNG}>SAVE MANNEQUIN PNG</button>
       </div>
       <div className="pacin-style-3d-stage">
         <canvas ref={canvasRef} aria-label={ALT_TEXT} />
@@ -186,12 +210,12 @@ function buildBlankAvatar() {
 
   const upperArm = new THREE.CapsuleGeometry(0.07, 0.32, 4, 12), foreArm = new THREE.CapsuleGeometry(0.06, 0.3, 4, 12), hand = new THREE.CapsuleGeometry(0.05, 0.12, 4, 10);
   for (const side of [-1, 1]) {
-    const arm = new THREE.Group(); arm.position.set(side * 0.32, 1.18, 0); arm.rotation.z = side * -0.18; group.add(arm);
+    const arm = new THREE.Group(); arm.name = side < 0 ? "avatar-arm-left" : "avatar-arm-right"; arm.position.set(side * 0.32, 1.18, 0); arm.rotation.z = side * -0.18; group.add(arm);
     makePart(upperArm, new THREE.Vector3(0, -0.18, 0), arm); makePart(foreArm, new THREE.Vector3(0, -0.52, 0), arm); makePart(hand, new THREE.Vector3(0, -0.78, 0), arm); anchor("arms", new THREE.Vector3(0, -0.18, 0), arm); anchor("hands", new THREE.Vector3(0, -0.78, 0), arm);
   }
   const thigh = new THREE.CapsuleGeometry(0.11, 0.42, 6, 14), shin = new THREE.CapsuleGeometry(0.09, 0.4, 6, 14), foot = new THREE.BoxGeometry(0.13, 0.08, 0.24);
   for (const side of [-1, 1]) {
-    const leg = new THREE.Group(); leg.position.set(side * 0.15, 0.55, 0); leg.rotation.z = side * 0.08; group.add(leg);
+    const leg = new THREE.Group(); leg.name = side < 0 ? "avatar-leg-left" : "avatar-leg-right"; leg.position.set(side * 0.15, 0.55, 0); leg.rotation.z = side * 0.08; group.add(leg);
     makePart(thigh, new THREE.Vector3(0, -0.22, 0), leg); makePart(shin, new THREE.Vector3(0, -0.7, 0), leg); makePart(foot, new THREE.Vector3(0, -0.98, 0.05), leg); anchor("legs", new THREE.Vector3(0, -0.22, 0), leg); anchor("feet", new THREE.Vector3(0, -0.98, 0.05), leg);
   }
   return group;
