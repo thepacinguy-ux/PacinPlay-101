@@ -80,4 +80,17 @@ describe("PacinStyle rotating logo module", () => {
     expect(canvas).toContain('anchor("head"');
     expect(canvas).toContain("PacinGuy Productions- PcinGame Universe");
   });
+
+  it("mounts the complete PacinPerson practice workflow", () => {
+    const practice = readFileSync(new URL("../client/src/components/PacinPersonPractice.tsx", import.meta.url), "utf8");
+    expect(page).toContain("PacinPersonPractice");
+    expect(practice).toContain("PACINPERSON");
+    expect(practice).toContain("MAKEUP PRACTICE");
+    expect(practice).toContain("faceDrawRef");
+    expect(practice).toContain("APPLY TO FACE + 3D");
+    expect(practice).toContain("SAVE JSON");
+    expect(practice).toContain("PRINT / PDF");
+    expect(practice).toContain("SHARE");
+    expect(practice).toContain("PacinGuy Productions- PcinGame Universe");
+  });
 });
