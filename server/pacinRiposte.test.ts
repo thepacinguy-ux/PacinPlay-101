@@ -2,15 +2,18 @@ import { describe, expect, it } from "vitest";
 import { classifySwipe, moveFor, nextPrompt, scoreResponse } from "@shared/pacinRiposte";
 import { readFileSync } from "node:fs";
 
-describe("PacinRiposte Fruit Ninja mode", () => {
-  it("uses shared haptics and exposes the supplied vivid slash protocol", () => {
+describe("PacinRiposte RyGan symbol slash mode", () => {
+  it("uses shared haptics and exposes the supplied original symbol protocol", () => {
     const page = readFileSync(new URL("../client/src/pages/PacinRiposte.tsx", import.meta.url), "utf8");
     expect(page).toContain("useHaptics");
     expect(page).toContain('vibrate("complete")');
-    expect(page).toContain("Fruit Ninja Clone");
-    expect(page).toContain("VIVID SLASH PROTOCOL");
+    expect(page).toContain("RyGan slicing arcade");
+    expect(page).toContain("RYGAN SLICE ARCADE");
     expect(page).toContain("riposteCanvas");
-    expect(page).toContain("isBomb");
+    expect(page).toContain("segmentHitsCircle");
+    expect(page).toContain("ZEN · NO FAIL");
+    expect(page).toContain("TIMED · 60S");
+    expect(page).not.toContain("real fruit");
   });
 
   it("classifies the three defense swipes", () => {
