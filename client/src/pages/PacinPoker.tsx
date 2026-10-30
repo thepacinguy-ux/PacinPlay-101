@@ -104,10 +104,10 @@ export default function PacinPoker() {
           <div className="poker-setup-art"><img src={PACINPOKER_LOGO} alt="PacinGuy Productions- PcinGame Universe" /></div>
           <div className="presidents-kicker"><Coins size={14} /> KINETIC CAPITAL TRAINING</div>
           <h1>Read the grid.<br /><strong>Protect the stack.</strong></h1>
-          <p>Practice five poker formats with local AI Saboteurs. This is a play-money discipline lab: no deposits, wagering, cash value, or prizes.</p>
+          <p>Practice five poker formats with local Virtual Opponent Saboteurs. This is a play-money discipline lab: no deposits, wagering, cash value, or prizes.</p>
           <div className="poker-setup-grid">
             <label className="poker-field"><span className="presidents-label">Operational variant</span><select value={variant} onChange={(event) => setVariant(event.target.value as PokerVariant)}>{variantOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select><small>{variantOptions.find((option) => option.value === variant)?.detail}</small></label>
-            <label className="poker-field"><span className="presidents-label">Perimeter size</span><select value={playerCount} onChange={(event) => setPlayerCount(Number(event.target.value))}>{[2, 3, 4, 5, 6, 7, 8].map((count) => <option key={count} value={count}>{count} operators</option>)}</select><small>One human operator plus local AI profiles.</small></label>
+            <label className="poker-field"><span className="presidents-label">Perimeter size</span><select value={playerCount} onChange={(event) => setPlayerCount(Number(event.target.value))}>{[2, 3, 4, 5, 6, 7, 8].map((count) => <option key={count} value={count}>{count} operators</option>)}</select><small>One human operator plus local Virtual Opponent profiles.</small></label>
           </div>
           <label className="poker-toggle"><input type="checkbox" checked={learnerMode} onChange={(event) => setLearnerMode(event.target.checked)} /><span><Brain size={16} /> Tactical Advisor learner mode</span><small>{learnerMode ? "Active: discipline feedback is visible." : "Off: unassisted combat."}</small></label>
           <button type="button" className="presidents-deploy poker-deploy" onClick={deployMatrix}><Sparkles size={16} /> Deploy play-money matrix <ChevronRight size={16} /></button>

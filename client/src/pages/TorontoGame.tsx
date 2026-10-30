@@ -322,7 +322,7 @@ export default function TorontoGame() {
     setDiceResult(null);
     setTurnState("rolled");
     setSelectedTileId(0);
-    const initialLedger = [`New ${difficulty.name} simulation initialized for ${playerProfile.name}. ${selectedOpponentIds.length} AI operators deployed with $${difficulty.startingCapital.toLocaleString()} KC.`];
+    const initialLedger = [`New ${difficulty.name} simulation initialized for ${playerProfile.name}. ${selectedOpponentIds.length} Virtual Opponent operators deployed with $${difficulty.startingCapital.toLocaleString()} KC.`];
     setLedger(initialLedger);
     setSetupMode(false);
     saveGame(freshBoard, freshOps, 0, 1, initialLedger);
@@ -573,7 +573,7 @@ export default function TorontoGame() {
       aiRecoveryAttemptedRef.current = true;
       setTurnState("waiting");
       setAiWatchdogMessage(`${stalledOperator.name} response stalled. Re-running a safe roll and landing resolution.`);
-      addLedger(`${stalledOperator.name} AI turn stalled; retrying the legal roll, purchase, and handoff sequence.`);
+      addLedger(`${stalledOperator.name} Virtual Opponent turn stalled; retrying the legal roll, purchase, and handoff sequence.`);
       aiTurnStartedAtRef.current = Date.now();
       aiHandoffTimerRef.current = window.setTimeout(() => {
         aiHandoffTimerRef.current = null;
@@ -586,7 +586,7 @@ export default function TorontoGame() {
     aiTurnStartedAtRef.current = null;
     setTurnState("decided");
     setAiWatchdogMessage(`${stalledOperator.name} exceeded the retry window. Manual turn recovery is ready.`);
-    addLedger(`${stalledOperator.name} AI turn was safely paused after a second stalled response window.`);
+    addLedger(`${stalledOperator.name} Virtual Opponent turn was safely paused after a second stalled response window.`);
     aiHandoffTimerRef.current = window.setTimeout(() => {
       aiHandoffTimerRef.current = null;
       handleEndTurn();
@@ -716,7 +716,7 @@ export default function TorontoGame() {
               <div>
                 <span className="gta-setup-kicker"><UsersRound size={14} /> NEW GAME SETUP</span>
                 <h2>Build your GTA table</h2>
-                <p>Set your player identity, then choose 2–6 PacinChess-aligned AI opponents for this simulation.</p>
+                <p>Set your player identity, then choose 2–6 PacinChess-aligned Virtual Opponents for this simulation.</p>
               </div>
               <span className="gta-setup-count">{selectedOpponentIds.length} AI</span>
             </div>
@@ -727,13 +727,13 @@ export default function TorontoGame() {
               <div className="gta-opponent-heading">
                 <div>
                   <h3>Choose table format</h3>
-                  <p>Use AI practice or pass the device between local operators.</p>
+                  <p>Use Virtual Opponent practice or pass the device between local operators.</p>
                 </div>
-                <span>{tableMode === "ai" ? `${selectedOpponentIds.length} AI rivals` : `${localPlayerCount} local operators`}</span>
+                <span>{tableMode === "ai" ? `${selectedOpponentIds.length} Virtual Opponent rivals` : `${localPlayerCount} local operators`}</span>
               </div>
               <div className="gta-mode-grid">
                 <button type="button" className={`gta-mode-card ${tableMode === "ai" ? "is-selected" : ""}`} onClick={() => setTableMode("ai")} aria-pressed={tableMode === "ai"}>
-                  <strong>Single Player vs AI</strong><span>Keep the PacinChess-aligned tactical roster.</span>
+                  <strong>Single Player vs Virtual Opponent</strong><span>Keep the PacinChess-aligned tactical roster.</span>
                 </button>
                 <button type="button" className={`gta-mode-card ${tableMode === "local" ? "is-selected" : ""}`} onClick={() => setTableMode("local")} aria-pressed={tableMode === "local"}>
                   <strong>Local Pass &amp; Play</strong><span>Configure a shared table for 4–8 human operators.</span>
@@ -752,7 +752,7 @@ export default function TorontoGame() {
               <div className="gta-opponent-heading">
                 <div>
                   <h3>Choose table difficulty</h3>
-                  <p>Difficulty changes starting capital, AI purchase reserves, and the tempo of AI turns.</p>
+                  <p>Difficulty changes starting capital, Virtual Opponent purchase reserves, and the tempo of Virtual Opponent turns.</p>
                 </div>
                 <span>{difficulty.subtitle}</span>
               </div>
@@ -865,7 +865,7 @@ export default function TorontoGame() {
               <small className="board-center-capital">{activeOp.kineticCapital.toLocaleString()} KC available · {activeOp.ownedAssets.length} assets</small>
               <div className="board-center-status">
                 <span className={`op-dot ${activeOp.isAI ? "ai" : "human"}`} />
-                {activeOp.isAI ? "AI operator calculating" : "Your operator is active"}
+                {activeOp.isAI ? "Virtual Opponent calculating" : "Your operator is active"}
               </div>
               <div className={`pacinpoly-live-dice ${isRollingDice ? "is-rolling" : ""}`} aria-live="polite" aria-label={isRollingDice ? "Dice rolling" : diceResult ? `Dice result ${diceResult[0]} and ${diceResult[1]}` : "Dice ready"}>
                 <span>{isRollingDice ? "🎲" : diceResult ? `${DICE_FACES[diceResult[0]]} ${diceResult[0]}` : "⚄"}</span>
@@ -985,7 +985,7 @@ export default function TorontoGame() {
 
             {activeOp.isAI && aiWatchdogVisible && (
               <div className="gta-ai-watchdog" role="status" aria-live="polite">
-                <strong>AI TURN RECOVERY</strong>
+                <strong>VIRTUAL OPPONENT TURN RECOVERY</strong>
                 <span>{aiWatchdogMessage}</span>
                 <button type="button" onClick={recoverStalledAiTurn} disabled={aiRecoveryRef.current}>Recover safely</button>
               </div>
@@ -1009,7 +1009,7 @@ export default function TorontoGame() {
                       <span className="text-neutral-400 font-normal">{operators[0].ownedAssets.length} Assets</span>
                     </h4>
                     {operators[0].ownedAssets.length === 0 ? (
-                      <p className="text-neutral-400">You own no properties yet. Acquire nodes or trade with AI operators when they land on your assets.</p>
+                      <p className="text-neutral-400">You own no properties yet. Acquire nodes or trade with Virtual Opponent operators when they land on your assets.</p>
                     ) : (
                       <div className="space-y-1.5 max-h-36 overflow-y-auto pr-1">
                         {operators[0].ownedAssets.map(assetId => {
@@ -1049,7 +1049,7 @@ export default function TorontoGame() {
               )}
               {activeOp.isAI && (
                 <div className="ai-waiting-notice">
-                  <span className="spinner-dot" /> AI Operator {activeOp.name} is executing strategy...
+                  <span className="spinner-dot" /> Virtual Opponent {activeOp.name} is executing strategy...
                 </div>
               )}
             </div>
@@ -1108,7 +1108,7 @@ export default function TorontoGame() {
             <span className="victory-kicker">SIMULATION COMPLETE · {difficulty.name.toUpperCase()}</span>
             <h2>{winner.name} takes the table</h2>
             <div className="victory-avatar" style={{ borderColor: winner.tokenColor || getOperatorColor(winner.operatorID, winner.tokenEmoji), backgroundColor: `${winner.tokenColor || getOperatorColor(winner.operatorID, winner.tokenEmoji)}18` }}>{winner.tokenEmoji}</div>
-            <p className="victory-copy">A decisive PacinPoly run across {selectedOpponentIds.length} AI rivals. The winning operator finishes with the strongest combined Kinetic Capital and owned-property value.</p>
+            <p className="victory-copy">A decisive PacinPoly run across {selectedOpponentIds.length} Virtual Opponent rivals. The winning operator finishes with the strongest combined Kinetic Capital and owned-property value.</p>
             <div className="victory-stats">
               <span><small>Winner</small><strong>{winner.name}</strong></span>
               <span><small>Net worth</small><strong>${getOperatorNetWorth(winner).toLocaleString()} KC</strong></span>

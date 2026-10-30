@@ -141,7 +141,7 @@ describe("PacinConquest engine", () => {
     state = endPacinConquestTurn(state);
     expect(state.turn).toBe("AI");
     const aiState = simulatePacinConquestAiTurn(state, () => 0.4);
-    expect(aiState.log.some((entry) => entry.includes("HOSTILE AI"))).toBe(true);
+    expect(aiState.log.some((entry) => entry.includes("HOSTILE VIRTUAL OPPONENT"))).toBe(true);
     expect(["fortify", "complete"]).toContain(aiState.phase);
   });
 });

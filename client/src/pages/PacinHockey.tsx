@@ -156,7 +156,7 @@ export default function PacinHockey() {
     setRecoveryAlert(false);
     setRecoveryCountdown(3);
     state.running = resume && started && !settingsOpen && !winner;
-    setLastEvent("Puck reset · AI corner cleared");
+    setLastEvent("Puck reset · Virtual Opponent corner cleared");
     if (soundEnabled) sounds.playMove();
   };
 
@@ -192,7 +192,7 @@ export default function PacinHockey() {
     configureHockeyMatch(state, preferences.mode, preferences.difficulty, preferences.theme);
     state.running = true; state.winner = null; state.score = { ai: 0, player: 0 }; resetHockeyPuck(state, 1); recoveryRef.current.aiIdleMs = 0; recoveryRef.current.puckIdleMs = 0; setRecoveryAlert(false); setRecoveryCountdown(3);
     setScore({ ai: 0, player: 0 }); celebratedWinnerRef.current = null; setWinner(null); setStarted(true); setSettingsOpen(false);
-    setLastEvent(preferences.mode === "local" ? "Pass-and-play live · both paddles active" : `AI live · ${DIFFICULTY_LABELS[preferences.difficulty]} tracking active`);
+    setLastEvent(preferences.mode === "local" ? "Pass-and-play live · both paddles active" : `Virtual Opponent live · ${DIFFICULTY_LABELS[preferences.difficulty]} tracking active`);
     if (soundEnabled) sounds.playMove();
   };
 
@@ -240,9 +240,9 @@ export default function PacinHockey() {
         setRecoveryAlert(true);
         setLastEvent("Stuck detected · recovery sequence armed");
       }
-      if (result.goal) { setScore({ ...state.score }); setLastEvent(result.goal === "player" ? "Goal secured · puck reset" : `${state.mode === "local" ? "Player 2" : "AI"} goal · counter-strike`); if (soundEnabled) sounds.playCapture(); }
+      if (result.goal) { setScore({ ...state.score }); setLastEvent(result.goal === "player" ? "Goal secured · puck reset" : `${state.mode === "local" ? "Player 2" : "Virtual Opponent"} goal · counter-strike`); if (soundEnabled) sounds.playCapture(); }
       if (result.hit && soundEnabled) sounds.playPieceSelect();
-      if (state.winner) { if (celebratedWinnerRef.current !== state.winner) { celebratedWinnerRef.current = state.winner; if (state.winner === "player") sounds.playWin(); else sounds.playLoss(); } setWinner(state.winner); setLastEvent(state.winner === "player" ? "GRID SECURED · PLAYER 1 WINS" : `${state.mode === "local" ? "PLAYER 2" : "AI"} WINS · RESET AND RETRY`); }
+      if (state.winner) { if (celebratedWinnerRef.current !== state.winner) { celebratedWinnerRef.current = state.winner; if (state.winner === "player") sounds.playWin(); else sounds.playLoss(); } setWinner(state.winner); setLastEvent(state.winner === "player" ? "GRID SECURED · PLAYER 1 WINS" : `${state.mode === "local" ? "PLAYER 2" : "Virtual Opponent"} WINS · RESET AND RETRY`); }
       drawHockey(ctx, state);
       frameRef.current = requestAnimationFrame(loop);
     };
@@ -250,14 +250,14 @@ export default function PacinHockey() {
     return () => { if (frameRef.current !== null) cancelAnimationFrame(frameRef.current); canvas.removeEventListener("pointerdown", pointerDown); canvas.removeEventListener("pointermove", pointerMove); canvas.removeEventListener("pointerup", pointerUp); canvas.removeEventListener("pointercancel", pointerUp); pointerSidesRef.current.clear(); };
   }, [soundEnabled]);
 
-  const topLabel = preferences.mode === "local" ? "PLAYER 2" : `AI · ${DIFFICULTY_LABELS[preferences.difficulty]}`;
+  const topLabel = preferences.mode === "local" ? "PLAYER 2" : `VIRTUAL OPPONENT · ${DIFFICULTY_LABELS[preferences.difficulty]}`;
   return (
     <main className="hockey-page" aria-label="PacinHockey air hockey game">
       <header className="hockey-nav"><Button variant="outline" size="sm" onClick={() => navigate("/")}><ArrowLeft size={16} /> Hub</Button><div className="hockey-brand-lockup"><img className="hockey-nav-mascot" src={PACINHOCKEY_MASCOT} alt="PacinGuy Productions- PcinGame Universe" /><strong>PACINHOCKEY V2</strong></div><div className="hockey-nav-actions"><Button variant="outline" size="sm" onClick={toggleSound} aria-pressed={soundEnabled}>{soundEnabled ? <Volume2 size={15} /> : <VolumeX size={15} />} {soundEnabled ? "Sound On" : "Sound Off"}</Button><Button variant="outline" size="sm" onClick={openSettings}><Settings2 size={15} /> Settings</Button><Button variant="outline" size="sm" onClick={resetMatch}><RotateCcw size={15} /> Reset</Button></div></header>
       <section className="hockey-scoreboard" aria-live="polite"><div className="hockey-score hockey-score-ai">{topLabel} <b>{score.ai}</b></div><div className="hockey-score-divider">FIRST TO 7</div><div className="hockey-score hockey-score-player">PLAYER 1 <b>{score.player}</b></div></section>
       <p className="hockey-status"><span className="hockey-status-mark" aria-hidden="true" />{lastEvent}</p>
       <section className="hockey-game-container"><canvas ref={canvasRef} width={400} height={800} aria-label={preferences.mode === "local" ? "Air hockey table. Drag in the lower half for Player 1 and upper half for Player 2." : "Air hockey table. Drag the blue paddle in the lower half."} /></section>
-      {started && !settingsOpen && !winner && recoveryAlert ? <div className="hockey-stuck-alert" role="alertdialog" aria-live="assertive"><strong>⚠ STUCK DETECTED</strong><span>AI corner pin · auto reset in {recoveryCountdown}s</span><Button size="sm" className="hockey-reset-puck" onClick={() => hardResetPuck(true)}>↻ Reset Puck Now</Button></div> : null}
+      {started && !settingsOpen && !winner && recoveryAlert ? <div className="hockey-stuck-alert" role="alertdialog" aria-live="assertive"><strong>⚠ STUCK DETECTED</strong><span>Virtual Opponent corner pin · auto reset in {recoveryCountdown}s</span><Button size="sm" className="hockey-reset-puck" onClick={() => hardResetPuck(true)}>↻ Reset Puck Now</Button></div> : null}
       {started && !settingsOpen && !winner ? <div
         ref={dockRef}
         className={`hockey-operator-dock${dockDragging ? " is-dragging" : ""}`}
@@ -298,8 +298,8 @@ export default function PacinHockey() {
           <span>{soundEnabled ? "Sound On" : "Sound Off"}</span>
         </button>
       </div> : null}
-      {settingsOpen ? <div className="hockey-modal-overlay"><div className="hockey-modal-box"><img className="hockey-logo" src={PACINHOCKEY_LOGO} alt="PacinGuy Productions- PcinGame Universe" /><img className="hockey-mascot" src={PACINHOCKEY_MASCOT} alt="PacinGuy Productions- PcinGame Universe" /><div className="hockey-kicker">CANVAS PHYSICS · 60 FPS</div><h1>{started ? "MATCH SETTINGS" : "PacinHockey V2"}</h1><p>{preferences.mode === "local" ? "Two Operators can command both paddles at once." : "Track the puck, protect the lower goal, and outpace the AI."}</p><label className="hockey-form-label" htmlFor="hockey-mode">Game mode</label><select id="hockey-mode" className="hockey-select" value={preferences.mode} onChange={(event) => persistPreferences({ ...preferences, mode: event.target.value as HockeyMode })}><option value="ai">Player 1 vs AI</option><option value="local">Local 2-player versus</option></select>{preferences.mode === "ai" ? <><label className="hockey-form-label" htmlFor="hockey-ai">AI opponent tier</label><select id="hockey-ai" className="hockey-select" value={preferences.difficulty} onChange={(event) => persistPreferences({ ...preferences, difficulty: event.target.value as HockeyDifficulty })}><option value="rookie">Rookie · standard training</option><option value="pro">Pro · tactical tracking</option><option value="minimymy">Mini MyMy · lethal vectoring</option></select></> : null}<label className="hockey-form-label" htmlFor="hockey-theme">Board theme</label><select id="hockey-theme" className="hockey-select" value={preferences.theme} onChange={(event) => persistPreferences({ ...preferences, theme: event.target.value as HockeyThemeId })}><option value="classic">Classic Tourney</option><option value="neon">Neon Grid</option><option value="ice">Winter Classic</option></select><Button className="hockey-start-button" onClick={startMatch}>{started ? "SAVE & RESUME" : "INITIALIZE MATCH"}</Button></div></div> : null}
-      {winner ? <div className="hockey-modal-overlay"><div className="hockey-modal-box"><img className="hockey-logo hockey-logo-result" src={PACINHOCKEY_LOGO} alt="PacinGuy Productions- PcinGame Universe" aria-hidden="true" /><div className="hockey-kicker">MATCH COMPLETE</div><h1>{winner === "player" ? "PLAYER 1 WINS" : `${preferences.mode === "local" ? "PLAYER 2" : "AI"} WINS`}</h1><p>{winner === "player" ? "Excellent kinetic control. The grid is secured." : "Reset, re-center, and run the next counter-strike."}</p><Button className="hockey-start-button" onClick={startMatch}>PLAY AGAIN</Button></div></div> : null}
+      {settingsOpen ? <div className="hockey-modal-overlay"><div className="hockey-modal-box"><img className="hockey-logo" src={PACINHOCKEY_LOGO} alt="PacinGuy Productions- PcinGame Universe" /><img className="hockey-mascot" src={PACINHOCKEY_MASCOT} alt="PacinGuy Productions- PcinGame Universe" /><div className="hockey-kicker">CANVAS PHYSICS · 60 FPS</div><h1>{started ? "MATCH SETTINGS" : "PacinHockey V2"}</h1><p>{preferences.mode === "local" ? "Two Operators can command both paddles at once." : "Track the puck, protect the lower goal, and outpace the Virtual Opponent."}</p><label className="hockey-form-label" htmlFor="hockey-mode">Game mode</label><select id="hockey-mode" className="hockey-select" value={preferences.mode} onChange={(event) => persistPreferences({ ...preferences, mode: event.target.value as HockeyMode })}><option value="ai">Player 1 vs Virtual Opponent</option><option value="local">Local 2-player versus</option></select>{preferences.mode === "ai" ? <><label className="hockey-form-label" htmlFor="hockey-ai">Virtual Opponent tier</label><select id="hockey-ai" className="hockey-select" value={preferences.difficulty} onChange={(event) => persistPreferences({ ...preferences, difficulty: event.target.value as HockeyDifficulty })}><option value="rookie">Rookie · standard training</option><option value="pro">Pro · tactical tracking</option><option value="minimymy">Mini MyMy · lethal vectoring</option></select></> : null}<label className="hockey-form-label" htmlFor="hockey-theme">Board theme</label><select id="hockey-theme" className="hockey-select" value={preferences.theme} onChange={(event) => persistPreferences({ ...preferences, theme: event.target.value as HockeyThemeId })}><option value="classic">Classic Tourney</option><option value="neon">Neon Grid</option><option value="ice">Winter Classic</option></select><Button className="hockey-start-button" onClick={startMatch}>{started ? "SAVE & RESUME" : "INITIALIZE MATCH"}</Button></div></div> : null}
+      {winner ? <div className="hockey-modal-overlay"><div className="hockey-modal-box"><img className="hockey-logo hockey-logo-result" src={PACINHOCKEY_LOGO} alt="PacinGuy Productions- PcinGame Universe" aria-hidden="true" /><div className="hockey-kicker">MATCH COMPLETE</div><h1>{winner === "player" ? "PLAYER 1 WINS" : `${preferences.mode === "local" ? "PLAYER 2" : "Virtual Opponent"} WINS`}</h1><p>{winner === "player" ? "Excellent kinetic control. The grid is secured." : "Reset, re-center, and run the next counter-strike."}</p><Button className="hockey-start-button" onClick={startMatch}>PLAY AGAIN</Button></div></div> : null}
     </main>
   );
 }

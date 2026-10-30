@@ -190,7 +190,7 @@ export function claimPacinConquestTerritory(state: ConquestState, territoryId: s
   if (next.phase !== "claim" || !territory || territory.owner !== "NEUTRAL") { next.error = "Select an unclaimed neutral territory during the claim phase."; return next; }
   const claimant = next.claimOrder[next.claimIndex % next.claimOrder.length];
   territory.owner = claimant; territory.armies = 1; next.claimIndex += 1; next.turn = next.claimOrder[next.claimIndex % next.claimOrder.length]; next.error = null;
-  addLog(next, `[CLAIM] ${territory.name} assigned to ${claimant === "OP" ? "Operator" : "Hostile AI"}.`);
+  addLog(next, `[CLAIM] ${territory.name} assigned to ${claimant === "OP" ? "Operator" : "Hostile Virtual Opponent"}.`);
   if (claimComplete(next)) {
     distributeStartingArmies(next);
     next.phase = "recruit"; next.turn = "OP"; next.reinforcementBreakdown = calculatePacinConquestReinforcements(next, "OP"); next.recruits = next.reinforcementBreakdown.total;
@@ -275,7 +275,7 @@ export function beginPacinConquestFortify(state: ConquestState): ConquestState {
 export function endPacinConquestTurn(state: ConquestState): ConquestState {
   const next = clone(state); if (next.phase !== "fortify") { next.error = "Complete attack phase before ending the turn."; return next; }
   next.turn = next.turn === "OP" ? "AI" : "OP"; next.phase = "recruit"; next.reinforcementBreakdown = calculatePacinConquestReinforcements(next, next.turn); next.recruits = next.reinforcementBreakdown.total; next.selectedFortifySource = null; next.error = null; next.battle = null;
-  addLog(next, `[SYSTEM] ${next.turn === "AI" ? "HOSTILE AI" : "Operator"} reinforcement phase. ${next.recruits} troops available.`);
+  addLog(next, `[SYSTEM] ${next.turn === "AI" ? "HOSTILE VIRTUAL OPPONENT" : "Operator"} reinforcement phase. ${next.recruits} troops available.`);
   return next;
 }
 
@@ -283,16 +283,16 @@ export function simulatePacinConquestAiTurn(state: ConquestState, random: () => 
   const next = clone(state); if (next.turn !== "AI" || next.phase !== "recruit") return next;
   const aiTerritories = Object.values(next.territories).filter((territory) => territory.owner === "AI");
   if (aiTerritories.length === 0) { next.phase = "complete"; next.winner = "OP"; return next; }
-  const target = aiTerritories[0]; target.armies += next.recruits; addLog(next, `[HOSTILE AI] Reinforced ${target.name} with ${next.recruits} troops.`); next.recruits = 0;
+  const target = aiTerritories[0]; target.armies += next.recruits; addLog(next, `[HOSTILE VIRTUAL OPPONENT] Reinforced ${target.name} with ${next.recruits} troops.`); next.recruits = 0;
   const attacker = aiTerritories.find((territory) => territory.armies > 1 && territory.adjacent.some((id) => next.territories[id]?.owner === "OP"));
   const targetId = attacker?.adjacent.find((id) => next.territories[id]?.owner === "OP");
   if (attacker && targetId) {
     next.selectedAttacker = attacker.id; next.phase = "attack";
     const afterBattle = resolvePacinConquestBattle(next, targetId, random);
     if (afterBattle.phase === "complete") return afterBattle;
-    const restored = clone(afterBattle); restored.turn = "AI"; restored.phase = "fortify"; restored.selectedAttacker = null; restored.selectedDefender = null; addLog(restored, "[HOSTILE AI] Tactical assault complete. Operator turn pending."); return restored;
+    const restored = clone(afterBattle); restored.turn = "AI"; restored.phase = "fortify"; restored.selectedAttacker = null; restored.selectedDefender = null; addLog(restored, "[HOSTILE VIRTUAL OPPONENT] Tactical assault complete. Operator turn pending."); return restored;
   }
-  addLog(next, "[HOSTILE AI] Holds position. Operator turn pending."); next.phase = "fortify"; return next;
+  addLog(next, "[HOSTILE VIRTUAL OPPONENT] Holds position. Operator turn pending."); next.phase = "fortify"; return next;
 }
 
 export function resetPacinConquest(random: () => number = Math.random): ConquestState { return createPacinConquestState(random); }

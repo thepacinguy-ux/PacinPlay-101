@@ -60,7 +60,7 @@ export type AIChatBoxProps = {
 };
 
 /**
- * A ready-to-use AI chat box component that integrates with the LLM system.
+ * A ready-to-use Virtual Opponent chat box component that integrates with the LLM system.
  *
  * Features:
  * - Matches server-side Message interface for seamless integration
@@ -78,7 +78,7 @@ export type AIChatBoxProps = {
  *
  *   const chatMutation = trpc.ai.chat.useMutation({
  *     onSuccess: (response) => {
- *       // Assuming your tRPC endpoint returns the AI response as a string
+ *       // Assuming your tRPC endpoint returns the Virtual Opponent response as a string
  *       setMessages(prev => [...prev, {
  *         role: "assistant",
  *         content: response
@@ -117,7 +117,7 @@ export function AIChatBox({
   placeholder = "Type your message...",
   className,
   height = "600px",
-  emptyStateMessage = "Start a conversation with AI",
+  emptyStateMessage = "Start a conversation with the Virtual Opponent",
   suggestedPrompts,
 }: AIChatBoxProps) {
   const [input, setInput] = useState("");

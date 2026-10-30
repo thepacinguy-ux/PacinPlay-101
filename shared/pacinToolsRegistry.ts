@@ -30,7 +30,7 @@ export const PACIN_MODULES: PacinModule[] = [
   { id: "pacinPoker", name: "PacinPoker", bundle: "PacinPrime", tagline: "Popular Poker Games", description: "Texas Holdem, Omaha and 5-Card Draw. Play-money only.", age: "11+", offline: true },
   { id: "pacinTrio", name: "PacinTrio", bundle: "PacinPrime", tagline: "Three-Tool Local Launch Pad", description: "PacinLeap, PacinPerimeter, and PacinChess in one local one-box hub.", age: "7+", offline: true },
 
-  { id: "pacinHockey", name: "PacinHockey", bundle: "PacinFamily", tagline: "60FPS Air Hockey", description: "True physics air hockey. Solo vs AI or local duel.", age: "8+", offline: true },
+  { id: "pacinHockey", name: "PacinHockey", bundle: "PacinFamily", tagline: "60FPS Air Hockey", description: "True physics air hockey. Solo vs Virtual Opponent or local duel.", age: "8+", offline: true },
   { id: "pacinPong", name: "PacinPong", bundle: "PacinFamily", tagline: "Local Two-Player Defense", description: "Classic paddle battle on one device.", age: "8+", offline: true },
   { id: "pacinYard", name: "PacinYard", bundle: "PacinFamily", tagline: "Yard Games Pack", description: "Dominoes, Ludi, Cee-lo and Find the Lady.", age: "8+", offline: true },
   { id: "pacinSpades", name: "PacinSpades", bundle: "PacinFamily", tagline: "Classic Card Game", description: "Classic partnership Spades with bid, cover and play.", age: "11+", offline: true },

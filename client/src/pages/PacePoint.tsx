@@ -11,8 +11,8 @@ type Token = PacePointToken;
 function createGrid() { return Array.from({ length: PACEPOINT_ROWS }, () => Array<Token | null>(PACEPOINT_COLS).fill(null)); }
 
 export const PACEPOINT_OPPONENTS = [
-  { id: "demmy", name: "Demmy", subtitle: "The Baseline Arbitrator", difficulty: "Standard AI", desc: "Plays balanced, sound foundational drops." },
-  { id: "whistlekid", name: "OhElle", subtitle: "The Kinetic Striker", difficulty: "Aggressive AI", desc: "Seeks immediate diagonal threats and fast pressure." },
+  { id: "demmy", name: "Demmy", subtitle: "The Baseline Arbitrator", difficulty: "Standard Virtual Opponent", desc: "Plays balanced, sound foundational drops." },
+  { id: "whistlekid", name: "OhElle", subtitle: "The Kinetic Striker", difficulty: "Aggressive Virtual Opponent", desc: "Seeks immediate diagonal threats and fast pressure." },
   { id: "daylynn", name: "Daylynn", subtitle: "The Frequency Disruptor", difficulty: "Tactical Overloader", desc: "Creates complex column complications and chaos." },
   { id: "tee", name: "Tee", subtitle: "The Kinetic Sniper", difficulty: "Precision Aggressor", desc: "Calculates deep tactical locks with zero margin for error." },
   { id: "apex_prime", name: "Apex Prime", subtitle: "The Unbeatable Core", difficulty: "Elite Unbeatable I", desc: "Virtually unbeatable 5-ply tactical minimax operator." },
@@ -131,14 +131,14 @@ export default function PacePoint() {
       <section className="mini-game-hero">
         <span className="mini-game-kicker"><CircleDot size={15} /> MODULE 5 · GRAVITY ARRAY</span>
         <h1>PacinPoint <span>4-POINT HARD-LOCK</span></h1>
-        <p>Drop four tokens into alignment. Play solo against elite AI opponents, challenge a friend locally on the same device with custom emojis, or battle on WhatsApp.</p>
+        <p>Drop four tokens into alignment. Play solo against elite Virtual Opponents, challenge a friend locally on the same device with custom emojis, or battle on WhatsApp.</p>
       </section>
 
       <div className="pacepoint-controls-bar" style={{ display: "flex", flexWrap: "wrap", gap: "12px", alignItems: "center" }}>
         <div className="control-group">
           <label htmlFor="pacepoint-mode-select">Game Mode:</label>
           <select id="pacepoint-mode-select" value={playMode} onChange={(e) => { setPlayMode(e.target.value as any); reset(); }}>
-            <option value="ai">Solo vs. Selected AI</option>
+            <option value="ai">Solo vs. Selected Virtual Opponent</option>
             <option value="local_pvp">Local Pass & Play (2 Player)</option>
             <option value="whatsapp">WhatsApp Turn-Based (PvP)</option>
           </select>

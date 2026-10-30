@@ -10,10 +10,10 @@ const LOGO = "/manus-storage/pacingrid-logo_c9c95b98.jpg";
 type Mark = GridMark;
 
 export const PACINGRID_OPPONENTS = [
-  { id: "jalisa_gee", name: "Jalisa Gee", subtitle: "The Trap Setter", difficulty: "Level 1 AI", desc: "Plays 'Hope Chess' — fast and loose, frequently ignoring imminent tactical threats." },
-  { id: "demmy", name: "Demmy", subtitle: "The Fundamentalist", difficulty: "Level 2 AI", desc: "Reactionary fundamentalist. Takes immediate wins and blocks direct threats." },
-  { id: "tee", name: "Tee", subtitle: "The Apex Aggressor", difficulty: "Level 3 AI", desc: "Driven by minimax calculation. Mathematically unbeatable; draws only." },
-  { id: "aye_gee", name: "Aye Gee", subtitle: "The Romantic Attacker (Elite)", difficulty: "Level 4 AI", desc: "The highest-level romantic attacker. Combines deep minimax with aggressive center-control pressure." },
+  { id: "jalisa_gee", name: "Jalisa Gee", subtitle: "The Trap Setter", difficulty: "Level 1 Virtual Opponent", desc: "Plays 'Hope Chess' — fast and loose, frequently ignoring imminent tactical threats." },
+  { id: "demmy", name: "Demmy", subtitle: "The Fundamentalist", difficulty: "Level 2 Virtual Opponent", desc: "Reactionary fundamentalist. Takes immediate wins and blocks direct threats." },
+  { id: "tee", name: "Tee", subtitle: "The Apex Aggressor", difficulty: "Level 3 Virtual Opponent", desc: "Driven by minimax calculation. Mathematically unbeatable; draws only." },
+  { id: "aye_gee", name: "Aye Gee", subtitle: "The Romantic Attacker (Elite)", difficulty: "Level 4 Virtual Opponent", desc: "The highest-level romantic attacker. Combines deep minimax with aggressive center-control pressure." },
 ];
 
 export const EMOJI_TOKENS = ["❌", "⭕", "⭐", "🔷", "⚡", "🦊", "👑", "🚀", "💎", "🔥"];
@@ -124,7 +124,7 @@ export default function PacinGrid() {
             onChange={(e) => { setPlayMode(e.target.value as any); reset(); }}
             style={{ padding: "8px 12px", background: "#18181b", color: "#fff", border: "1px solid #f97316", borderRadius: "8px", fontWeight: "600" }}
           >
-            <option value="ai">Solo vs. Tiered AI</option>
+            <option value="ai">Solo vs. Tiered Virtual Opponent</option>
             <option value="local_pvp">Local Pass & Play (2 Player)</option>
           </select>
         </div>

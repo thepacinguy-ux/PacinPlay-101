@@ -31,7 +31,7 @@ export default function RulesManualModal({ onClose }: RulesManualModalProps) {
               <Swords size={16} /> PacinChess (WhatsApp Group-Chat Chess)
             </div>
             <p className="text-xs text-neutral-600">
-              Play 64-square turn-based chess against 10 distinct AI practice opponents (ranging from Demmy to Apex Prime and Sovereign X). Select from 3 piece design styles, use up to 3 undo moves, and share match links directly via WhatsApp.
+              Play 64-square turn-based chess against 10 distinct Virtual Opponent practice opponents (ranging from Demmy to Apex Prime and Sovereign X). Select from 3 piece design styles, use up to 3 undo moves, and share match links directly via WhatsApp.
             </p>
           </div>
 
@@ -40,7 +40,7 @@ export default function RulesManualModal({ onClose }: RulesManualModalProps) {
               <MapPin size={16} /> PacinPoly (GTA Edition · 40-Node Real Estate)
             </div>
             <p className="text-xs text-neutral-600">
-              Navigate the Greater Toronto Area board using 8 sovereign hardware tokens. Deploy Solar Nodes, Master Command Centers, and collect Free Parking dividends at Node 20. Trade properties with AI opponents and customize your player profile.
+              Navigate the Greater Toronto Area board using 8 sovereign hardware tokens. Deploy Solar Nodes, Master Command Centers, and collect Free Parking dividends at Node 20. Trade properties with Virtual Opponents and customize your player profile.
             </p>
           </div>
 

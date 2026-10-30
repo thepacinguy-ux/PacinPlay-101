@@ -128,7 +128,7 @@ export function executePerimeterAiStrike(state: PerimeterState, random: () => nu
   const hit = grid[row][col] === 1;
   grid[row][col] = hit ? 3 : 2;
   const phase: PerimeterPhase = hit && grid.flat().filter((cell) => cell === 1).length === 0 ? "saboteur_win" : state.phase;
-  return { ...state, phase, turn: phase === "battle" ? "operator" : "saboteur", operatorGrid: grid, message: phase === "saboteur_win" ? "Operator hardware neutralized. Saboteur perimeter prevails." : hit ? `Saboteur hit at ${String.fromCharCode(65 + col)}${row + 1}.` : `Saboteur miss at ${String.fromCharCode(65 + col)}${row + 1}.`, log: [`> AI STRIKE ${hit ? "HIT" : "MISS"}.`, ...state.log].slice(0, 8) };
+  return { ...state, phase, turn: phase === "battle" ? "operator" : "saboteur", operatorGrid: grid, message: phase === "saboteur_win" ? "Operator hardware neutralized. Saboteur perimeter prevails." : hit ? `Saboteur hit at ${String.fromCharCode(65 + col)}${row + 1}.` : `Saboteur miss at ${String.fromCharCode(65 + col)}${row + 1}.`, log: [`> VIRTUAL OPPONENT STRIKE ${hit ? "HIT" : "MISS"}.`, ...state.log].slice(0, 8) };
 }
 
 export function resetPerimeter(state = createPerimeterState()): PerimeterState { return createPerimeterState(); }

@@ -63,7 +63,7 @@ export function findPacePointBestMove(grid: Array<Array<PacePointToken | null>>,
   const validCols = Array.from({ length: PACEPOINT_COLS }, (_, col) => col).filter((col) => !grid[0][col]);
   if (validCols.length === 0) return -1;
 
-  // 1. Check for immediate AI win
+  // 1. Check for immediate Virtual Opponent win
   for (const col of validCols) {
     const res = dropPacePointToken(grid, col, "Saboteur");
     if (res && hasPacePointFour(res.grid, res.row, col, "Saboteur")) return col;
