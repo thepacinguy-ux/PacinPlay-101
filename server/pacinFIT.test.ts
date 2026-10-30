@@ -17,6 +17,16 @@ describe("PacinFIT clean module", () => {
     expect(PACINFIT_EXERCISES.map((exercise) => exercise.name)).toContain("Burpees");
     expect(PACINFIT_EXERCISES.map((exercise) => exercise.name)).toContain("Towel Ankle Stretch");
     expect(PACINFIT_EXERCISES.map((exercise) => exercise.name)).toContain("Back Rise Stretch");
+    for (const name of ["Temple Palm Stretch", "Back Up Pull", "Back Expansion Triceps", "Towel Ankle Stretch", "Back Rise Stretch"]) {
+      expect(PACINFIT_EXERCISES.find((exercise) => exercise.name === name)?.level).toBe("Mobility");
+    }
+    for (const path of [
+      "pacinfit-silent-STR-TEMPLEPALMSTRETCH_713468bc.mp4",
+      "pacinfit-silent-STR-BACKUPPULL_c58aaf69.mp4",
+      "pacinfit-silent-STR-BACKEXPANSIONTRICEPS_435237ab.mp4",
+      "pacinfit-silent-STR-TOWELANKLESTRETCH_fa4e5dc0.mp4",
+      "pacinfit-silent-STR-BCKRISE_5cafc6e1.mp4",
+    ]) expect(pageSource).toContain(path);
     expect(PACINFIT_VIDEO_GALLERY).toHaveLength(30);
     expect(PACINFIT_VIDEO_GALLERY.every((item) => item.src?.startsWith("/manus-storage/pacinfit-silent-"))).toBe(true);
     expect(PACINFIT_VIDEO_GALLERY.filter((item) => item.category === "strength")).toHaveLength(13);

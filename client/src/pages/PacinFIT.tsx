@@ -36,19 +36,19 @@ export const PACINFIT_EXERCISES: Exercise[] = [
   { name: "Arm Salutation", muscle: "shoulders", level: "Mobility", impact: "Shoulder and upper-body warm-up", how: "Sweep the arms through a comfortable range with relaxed breathing.", anim: "shoulder", cal: 2, video: "/manus-storage/pacinfit-silent-optimal-arm-salutation_79fb644c_d28cb9d2.mp4" },
   { name: "Leg Stretches", muscle: "quads", level: "Mobility", impact: "Lower-body flexibility", how: "Use a supported stance and stretch gradually without bouncing.", anim: "lunge", cal: 2, video: "/manus-storage/pacinfit-silent-102904_5c55bf28_0a9326eb.mp4" },
   { name: "Back Stretches", muscle: "back", level: "Mobility", impact: "Back mobility and release", how: "Fold from the hips and let the back lengthen gently.", anim: "superman", cal: 2, video: "/manus-storage/pacinfit-silent-optimal-back-stretches_4c4f615f_04fea00d.mp4" },
-  { name: "Back Rise Stretch", muscle: "back", level: "Mobility", impact: "Upper-back opening and posture", how: "Rise through the chest while drawing the shoulders back gently; keep the neck relaxed.", anim: "superman", cal: 2, video: "/manus-storage/pacinfit-silent-STR-BCKRISE_98302f8d.mp4" },
+  { name: "Back Rise Stretch", muscle: "back", level: "Mobility", impact: "Upper-back opening and posture", how: "Rise through the chest while drawing the shoulders back gently; keep the neck relaxed.", anim: "superman", cal: 2, video: "/manus-storage/pacinfit-silent-STR-BCKRISE_5cafc6e1.mp4" },
   { name: "Chest Stretches", muscle: "chest", level: "Mobility", impact: "Chest opening and posture", how: "Open through the chest while keeping the shoulders relaxed.", anim: "shoulder", cal: 2, video: "/manus-storage/pacinfit-silent-optimal-chest-stretches_6862b389_5ff56a33.mp4" },
   { name: "Hip Flexor", muscle: "quads", level: "Mobility", impact: "Hip-flexor mobility", how: "Tuck the pelvis gently and keep the front ribs stacked.", anim: "lunge", cal: 2, video: "/manus-storage/pacinfit-silent-102930_5baa76a3.mp4" },
   { name: "Downward Dog", muscle: "full-body", level: "Mobility", impact: "Posterior-chain and shoulder mobility", how: "Press the floor away, lengthen the spine, and keep the knees softly bent as needed.", anim: "default", cal: 2, video: "/manus-storage/pacinfit-silent-COL-DOWNWARDDOG_841d85bd.mp4" },
   { name: "Burpees", muscle: "full-body", level: "Intermediate", impact: "Full-body conditioning", how: "Move from standing to a supported plank, return to standing, and finish with a controlled jump.", anim: "default", cal: 10, video: "/manus-storage/pacinfit-silent-WRK-BURPEES_4e9db492.mp4" },
   { name: "Fist Release", muscle: "shoulders", level: "Mobility", impact: "Hand and forearm release", how: "Open and close the hands slowly while relaxing the wrists and shoulders.", anim: "default", cal: 2, video: "/manus-storage/pacinfit-silent-STR-FistRelease_b92cf864.mp4" },
-  { name: "Temple Palm Stretch", muscle: "shoulders", level: "Mobility", impact: "Temple, neck, and shoulder release", how: "Use light palm contact at the temples and breathe without pressing into pain.", anim: "default", cal: 2, video: "/manus-storage/pacinfit-silent-STR-TEMPLEPALMSTRETCH_7951aeb4.mp4" },
-  { name: "Back Up Pull", muscle: "back", level: "Mobility", impact: "Upper-back activation and posture", how: "Draw the elbows back with a long spine, then release with control.", anim: "default", cal: 2, video: "/manus-storage/pacinfit-silent-STR-BACKUPPULL_c35c6e7d.mp4" },
-  { name: "Back Expansion Triceps", muscle: "triceps", level: "Mobility", impact: "Upper-back and triceps mobility", how: "Open the arms behind the body while keeping the ribs relaxed and the neck long.", anim: "default", cal: 2, video: "/manus-storage/pacinfit-silent-STR-BACKEXPANSIONTRICEPS_cac5c588.mp4" },
-  { name: "Towel Ankle Stretch", muscle: "full-body", level: "Mobility", impact: "Ankle and calf flexibility", how: "Loop a towel around the foot and gently draw the toes toward you without forcing the range.", anim: "default", cal: 2, video: "/manus-storage/pacinfit-silent-STR-TOWELANKLESTRETCH_463bb162.mp4" },
+  { name: "Temple Palm Stretch", muscle: "shoulders", level: "Mobility", impact: "Temple, neck, and shoulder release", how: "Use light palm contact at the temples and breathe without pressing into pain.", anim: "default", cal: 2, video: "/manus-storage/pacinfit-silent-STR-TEMPLEPALMSTRETCH_713468bc.mp4" },
+  { name: "Back Up Pull", muscle: "back", level: "Mobility", impact: "Upper-back activation and posture", how: "Draw the elbows back with a long spine, then release with control.", anim: "default", cal: 2, video: "/manus-storage/pacinfit-silent-STR-BACKUPPULL_c58aaf69.mp4" },
+  { name: "Back Expansion Triceps", muscle: "triceps", level: "Mobility", impact: "Upper-back and triceps mobility", how: "Open the arms behind the body while keeping the ribs relaxed and the neck long.", anim: "default", cal: 2, video: "/manus-storage/pacinfit-silent-STR-BACKEXPANSIONTRICEPS_435237ab.mp4" },
+  { name: "Towel Ankle Stretch", muscle: "full-body", level: "Mobility", impact: "Ankle and calf flexibility", how: "Loop a towel around the foot and gently draw the toes toward you without forcing the range.", anim: "default", cal: 2, video: "/manus-storage/pacinfit-silent-STR-TOWELANKLESTRETCH_fa4e5dc0.mp4" },
 ];
 type VideoGalleryItem = { name: string; src?: string; category: "strength" | "stretch" };
-const STRETCH_VIDEO_NAMES = new Set(["NECK STRETCHES V1", "SHOULDER ROLLS", "NECK STRETCHES V2", "BACK STRETCHES", "BACK RISE STRETCH", "LEG STRETCHES", "ARM SALUTATION", "CHEST STRETCHES", "HIP FLEXOR", "CALVES STRETCH", "HAMSTRING STRETCH"]);
+const STRETCH_VIDEO_NAMES = new Set(["NECK STRETCHES V1", "SHOULDER ROLLS", "NECK STRETCHES V2", "BACK STRETCHES", "BACK RISE STRETCH", "LEG STRETCHES", "ARM SALUTATION", "CHEST STRETCHES", "HIP FLEXOR", "CALVES STRETCH", "HAMSTRING STRETCH", "TEMPLE PALM STRETCH", "BACK UP PULL", "BACK EXPANSION TRICEPS", "TOWEL ANKLE STRETCH"]);
 export const PACINFIT_VIDEO_ROUTINES = [
   { name: "MORNING WAKE 3-MIN", detail: "4 vids · Daily", videos: ["STANDING LEG RAISES", "ARM SALUTATION"] },
   { name: "DESK FIX 5-MIN", detail: "5 vids · Every 2h", videos: ["NECK STRETCHES V1", "SHOULDER ROLLS"] },
@@ -84,7 +84,7 @@ export const PACINFIT_VIDEO_GALLERY: VideoGalleryItem[] = [
   { name: "SIT UPS", src: "/manus-storage/pacinfit-silent-optimal-sit-ups_b72ee71c_2e67d34c.mp4", category: "strength" },
   { name: "NECK STRETCHES V2", src: "/manus-storage/pacinfit-silent-optimal-neck-stretches-v2_61537a6c_86bd3e08.mp4", category: "stretch" },
   { name: "BACK STRETCHES", src: "/manus-storage/pacinfit-silent-optimal-back-stretches_4c4f615f_04fea00d.mp4", category: "stretch" },
-  { name: "BACK RISE STRETCH", src: "/manus-storage/pacinfit-silent-STR-BCKRISE_98302f8d.mp4", category: "stretch" },
+  { name: "BACK RISE STRETCH", src: "/manus-storage/pacinfit-silent-STR-BCKRISE_5cafc6e1.mp4", category: "stretch" },
   { name: "LEG STRETCHES", src: "/manus-storage/pacinfit-silent-102904_5c55bf28_0a9326eb.mp4", category: "stretch" },
   { name: "ARM SALUTATION", src: "/manus-storage/pacinfit-silent-optimal-arm-salutation_79fb644c_d28cb9d2.mp4", category: "stretch" },
   { name: "CHEST STRETCHES", src: "/manus-storage/pacinfit-silent-optimal-chest-stretches_6862b389_5ff56a33.mp4", category: "stretch" },
@@ -94,10 +94,10 @@ export const PACINFIT_VIDEO_GALLERY: VideoGalleryItem[] = [
   { name: "DOWNWARD DOG", src: "/manus-storage/pacinfit-silent-COL-DOWNWARDDOG_841d85bd.mp4", category: "stretch" },
   { name: "BURPEES", src: "/manus-storage/pacinfit-silent-WRK-BURPEES_4e9db492.mp4", category: "strength" },
   { name: "FIST RELEASE", src: "/manus-storage/pacinfit-silent-STR-FistRelease_b92cf864.mp4", category: "stretch" },
-  { name: "TEMPLE PALM STRETCH", src: "/manus-storage/pacinfit-silent-STR-TEMPLEPALMSTRETCH_7951aeb4.mp4", category: "stretch" },
-  { name: "BACK UP PULL", src: "/manus-storage/pacinfit-silent-STR-BACKUPPULL_c35c6e7d.mp4", category: "stretch" },
-  { name: "BACK EXPANSION TRICEPS", src: "/manus-storage/pacinfit-silent-STR-BACKEXPANSIONTRICEPS_cac5c588.mp4", category: "stretch" },
-  { name: "TOWEL ANKLE STRETCH", src: "/manus-storage/pacinfit-silent-STR-TOWELANKLESTRETCH_463bb162.mp4", category: "stretch" },
+  { name: "TEMPLE PALM STRETCH", src: "/manus-storage/pacinfit-silent-STR-TEMPLEPALMSTRETCH_713468bc.mp4", category: "stretch" },
+  { name: "BACK UP PULL", src: "/manus-storage/pacinfit-silent-STR-BACKUPPULL_c58aaf69.mp4", category: "stretch" },
+  { name: "BACK EXPANSION TRICEPS", src: "/manus-storage/pacinfit-silent-STR-BACKEXPANSIONTRICEPS_435237ab.mp4", category: "stretch" },
+  { name: "TOWEL ANKLE STRETCH", src: "/manus-storage/pacinfit-silent-STR-TOWELANKLESTRETCH_fa4e5dc0.mp4", category: "stretch" },
 ];
 export const PACINFIT_CONFIG = { id: "pacinFIT", name: "PacinFIT", sector: "Life & Wellness", description: "Local movement coach with custom exercise menus, routines, logs, and calendar export.", icon: PACINFIT_LOGO } as const;
 
