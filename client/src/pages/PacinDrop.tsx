@@ -15,6 +15,71 @@ const AI_PROFILES = [
 type AiId = (typeof AI_PROFILES)[number]["id"];
 const VirtualInput: Record<string, boolean> = {};
 
+type PopPhysicsBubble = { key: string; x: number; y: number; vx: number; vy: number; radius: number; color: number };
+
+const popPhysicsKey = (bubble: { x: number; y: number; color: number }) => `${bubble.x}:${bubble.y}:${bubble.color}`;
+
+/**
+ * The logical Pop board remains grid-based for deterministic shots and tests.
+ * This companion layer gives the rendered bubbles snooker-style contact:
+ * light drift toward their logical pocket, boundary bounce, overlap resolve,
+ * and equal-mass velocity exchange along the collision normal.
+ */
+function advancePopSnookerPhysics(
+  bubbles: ReadonlyArray<{ x: number; y: number; color: number }>,
+  physics: Map<string, PopPhysicsBubble>,
+  width: number,
+  boardTop: number,
+  size: number,
+) {
+  const activeKeys = new Set(bubbles.map(popPhysicsKey));
+  Array.from(physics.keys()).forEach((key) => { if (!activeKeys.has(key)) physics.delete(key); });
+  bubbles.forEach((bubble, index) => {
+    const key = popPhysicsKey(bubble);
+    if (!physics.has(key)) {
+      physics.set(key, {
+        key,
+        x: (bubble.x + 0.5) * size,
+        y: boardTop + (bubble.y + 0.5) * size,
+        vx: ((index % 3) - 1) * 0.12,
+        vy: (index % 2 ? -1 : 1) * 0.08,
+        radius: size * 0.42,
+        color: bubble.color,
+      });
+    }
+    const item = physics.get(key)!;
+    const targetX = (bubble.x + 0.5) * size;
+    const targetY = boardTop + (bubble.y + 0.5) * size;
+    item.vx = (item.vx + (targetX - item.x) * 0.012) * 0.93;
+    item.vy = (item.vy + (targetY - item.y) * 0.012) * 0.93;
+    item.x += item.vx;
+    item.y += item.vy;
+    if (item.x - item.radius < 0 || item.x + item.radius > width) {
+      item.x = Math.max(item.radius, Math.min(width - item.radius, item.x));
+      item.vx *= -0.92;
+    }
+    const bottom = boardTop + 14 * size;
+    if (item.y - item.radius < boardTop || item.y + item.radius > bottom) {
+      item.y = Math.max(boardTop + item.radius, Math.min(bottom - item.radius, item.y));
+      item.vy *= -0.92;
+    }
+  });
+  const active = Array.from(physics.values());
+  for (let i = 0; i < active.length; i += 1) for (let j = i + 1; j < active.length; j += 1) {
+    const a = active[i]; const b = active[j];
+    const dx = b.x - a.x; const dy = b.y - a.y; const distance = Math.hypot(dx, dy); const minimum = a.radius + b.radius;
+    if (distance <= 0 || distance >= minimum) continue;
+    const nx = dx / distance; const ny = dy / distance; const overlap = (minimum - distance) / 2;
+    a.x -= nx * overlap; a.y -= ny * overlap; b.x += nx * overlap; b.y += ny * overlap;
+    const relativeVelocity = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+    if (relativeVelocity < 0) {
+      a.vx += relativeVelocity * nx; a.vy += relativeVelocity * ny;
+      b.vx -= relativeVelocity * nx; b.vy -= relativeVelocity * ny;
+    }
+  }
+  return physics;
+}
+
 function ArcadeController({ mode, onAction }: { mode: PacinDropMode; onAction: (action: "left" | "right" | "rotate" | "drop" | "shoot") => void }) {
   const [open, setOpen] = useState(false);
   const holdRef = useRef<number | null>(null);
@@ -66,6 +131,7 @@ export default function PacinDrop() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const stackRef = useRef<StackState | null>(null);
   const popRef = useRef<PopState | null>(null);
+  const popPhysicsRef = useRef<Map<string, PopPhysicsBubble>>(new Map());
   const frameRef = useRef<number | null>(null);
   const holdTimerRef = useRef<number | null>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
@@ -101,6 +167,7 @@ export default function PacinDrop() {
     const seed = nextRound + (mode === "pacipop" ? 3 : 0);
     stackRef.current = createStackState(seed);
     popRef.current = createPopState(seed);
+    popPhysicsRef.current.clear();
     scoreRef.current = { operator: 0, ai: 0 };
     setScore({ operator: 0, ai: 0 });
     setStatus(`${mode === "pacistack" ? "Stack" : "Pop"} round ${nextRound} live. Build pressure, then clear the board.`);
@@ -257,7 +324,14 @@ export default function PacinDrop() {
         if (current) {
           const state = runningRef.current ? tickPopProjectile(tickPopAim(tickPopParticles(current))) : current;
           popRef.current = state;
-          state.bubbles.forEach((bubble) => { context.fillStyle = COLORS[bubble.color % COLORS.length]; context.shadowColor = context.fillStyle; context.shadowBlur = 10; context.beginPath(); context.arc(boardLeft + (bubble.x + 0.5) * size, boardTop + bubble.y * size, size * 0.42, 0, Math.PI * 2); context.fill(); context.shadowBlur = 0; });
+          advancePopSnookerPhysics(state.bubbles, popPhysicsRef.current, width, boardTop, size);
+          state.bubbles.forEach((bubble) => {
+            const visual = popPhysicsRef.current.get(popPhysicsKey(bubble));
+            const x = visual?.x ?? boardLeft + (bubble.x + 0.5) * size;
+            const y = visual?.y ?? boardTop + (bubble.y + 0.5) * size;
+            context.fillStyle = COLORS[bubble.color % COLORS.length]; context.shadowColor = context.fillStyle; context.shadowBlur = 10; context.beginPath(); context.arc(x, y, size * 0.42, 0, Math.PI * 2); context.fill(); context.shadowBlur = 0;
+            context.fillStyle = "rgba(255,255,255,.72)"; context.beginPath(); context.arc(x - size * 0.13, y - size * 0.13, size * 0.11, 0, Math.PI * 2); context.fill();
+          });
           state.particles.forEach((particle) => { context.globalAlpha = Math.max(0, particle.life); context.fillStyle = COLORS[particle.color % COLORS.length]; context.beginPath(); context.arc(boardLeft + (particle.x + 0.5) * size, boardTop + particle.y * size, Math.max(2, size * particle.life * 0.18), 0, Math.PI * 2); context.fill(); });
           if (state.projectile) {
             const shotY = state.projectile.startY + (state.projectile.targetY - state.projectile.startY) * state.projectile.progress;

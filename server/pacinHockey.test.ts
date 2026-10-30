@@ -45,4 +45,10 @@ describe("PacinHockey engine", () => {
     expect(clampHockeyDockPosition({ x: -200, y: 9999 }, viewport)).toEqual({ x: 8, y: 778 });
     expect(clampHockeyDockPosition({ x: 9999, y: -40 }, viewport)).toEqual({ x: 112, y: 8 });
   });
+  it("keeps the full Hockey screen vertically scrollable on touch devices", () => {
+    const styles = readFileSync(new URL("../client/src/index.css", import.meta.url), "utf8");
+    expect(styles).toContain(".hockey-page{min-height:100dvh");
+    expect(styles).toContain("overflow-y:auto");
+    expect(styles).toContain("-webkit-overflow-scrolling:touch");
+  });
 });

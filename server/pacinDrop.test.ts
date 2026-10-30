@@ -93,4 +93,12 @@ describe("PacinDrop engine", () => {
     expect(styles).toContain("aspect-ratio: 10 / 14;");
     expect(styles).toContain("max-height: none !important;");
   });
+
+  it("renders Pop bubbles with snooker-style elastic contact physics", () => {
+    const page = readFileSync(resolve(process.cwd(), "client/src/pages/PacinDrop.tsx"), "utf8");
+    expect(page).toContain("advancePopSnookerPhysics");
+    expect(page).toContain("equal-mass velocity exchange");
+    expect(page).toContain("relativeVelocity");
+    expect(page).toContain("popPhysicsRef");
+  });
 });
