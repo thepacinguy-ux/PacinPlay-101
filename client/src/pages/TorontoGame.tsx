@@ -54,6 +54,12 @@ const PACINPOLY_NODE_ICONS: Record<number, string> = {
   30: "💥", 31: "📍", 32: "💼", 33: "❓", 34: "🚈", 35: "🗼", 36: "❓", 37: "📸", 38: "💰", 39: "📻",
 };
 
+function getColorSetStatus(tile: PropertyNode, operator: Operator, board: PropertyNode[]) {
+  const members = board.filter((node) => node.price > 0 && node.subtitle === tile.subtitle);
+  const owned = members.filter((node) => operator.ownedAssets.includes(node.id));
+  return { members, owned, complete: members.length < 2 || owned.length === members.length };
+}
+
 const DICE_FACES = ["", "⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
 
 const DEFAULT_OPPONENT_IDS = ["demmy", "ohelle"];
@@ -270,6 +276,7 @@ export default function TorontoGame() {
   const activeOp = operators[safeActiveOperatorIndex] || operators[0];
   const humanOp = operators.find((operator) => !operator.isAI) || operators[0];
   const selectedTile = board.find(b => b.id === selectedTileId) || board[0];
+  const selectedColorSet = getColorSetStatus(selectedTile, activeOp, board);
   const getOperatorNetWorth = (operator: Operator) => operator.kineticCapital + operator.ownedAssets.reduce((total, assetId) => total + (board.find((tile) => tile.id === assetId)?.price || 0), 0);
   const winner = operators.length > 0 ? operators.reduce((best, operator) => getOperatorNetWorth(operator) > getOperatorNetWorth(best) ? operator : best, operators[0]) : null;
 
@@ -511,6 +518,11 @@ export default function TorontoGame() {
     if (!tile || tile.ownerId !== activeOp.operatorID) return;
 
     if (tile.solarNodes < 4) {
+      const colorSet = getColorSetStatus(tile, activeOp, board);
+      if (!colorSet.complete) {
+        addLedger(`Solar Node locked: complete the ${tile.subtitle} color set first (${colorSet.owned.length}/${colorSet.members.length} owned).`);
+        return;
+      }
       if (activeOp.kineticCapital < tile.solarCost) {
         addLedger(`Insufficient Kinetic Capital to deploy a Solar Node ($${tile.solarCost} KC required).`);
         return;
@@ -1035,9 +1047,12 @@ export default function TorontoGame() {
                     </button>
                   )}
                   {selectedTile.ownerId === activeOp.operatorID && selectedTile.category !== "transit" && selectedTile.category !== "utility" && (
-                    <button type="button" className="gta-action-btn upgrade-btn" onClick={() => handleUpgradeProperty(selectedTile.id)}>
-                      {selectedTile.solarNodes < 4 ? `Deploy Solar Node ($${selectedTile.solarCost} KC)` : selectedTile.hasApexCommandCenter ? "Max Upgraded" : `Upgrade to Master Command ($${selectedTile.solarCost * 2} KC)`}
-                    </button>
+                    <>
+                      {!selectedColorSet.complete && selectedTile.solarNodes < 4 && <p className="gta-color-set-lock">Solar Nodes locked: own the full {selectedTile.subtitle} color set ({selectedColorSet.owned.length}/{selectedColorSet.members.length}).</p>}
+                      <button type="button" className="gta-action-btn upgrade-btn" onClick={() => handleUpgradeProperty(selectedTile.id)} disabled={selectedTile.solarNodes < 4 && !selectedColorSet.complete}>
+                        {selectedTile.solarNodes < 4 ? `Deploy Solar Node ($${selectedTile.solarCost} KC)` : selectedTile.hasApexCommandCenter ? "Max Upgraded" : `Upgrade to Master Command ($${selectedTile.solarCost * 2} KC)`}
+                      </button>
+                    </>
                   )}
                   <button type="button" className="gta-secondary-btn" onClick={handleEndTurn}>
                     End Turn
