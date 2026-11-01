@@ -57,7 +57,9 @@ const PACINPOLY_NODE_ICONS: Record<number, string> = {
 function getColorSetStatus(tile: PropertyNode, operator: Operator, board: PropertyNode[]) {
   const members = board.filter((node) => node.price > 0 && node.subtitle === tile.subtitle);
   const owned = members.filter((node) => operator.ownedAssets.includes(node.id));
-  return { members, owned, complete: members.length < 2 || owned.length === members.length };
+  const minNodes = members.length ? Math.min(...members.map((node) => node.solarNodes)) : 0;
+  const allFour = members.length > 0 && members.every((node) => node.solarNodes >= 4);
+  return { members, owned, complete: members.length < 2 || owned.length === members.length, minNodes, allFour };
 }
 
 const DICE_FACES = ["", "⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
@@ -523,6 +525,10 @@ export default function TorontoGame() {
         addLedger(`Solar Node locked: complete the ${tile.subtitle} color set first (${colorSet.owned.length}/${colorSet.members.length} owned).`);
         return;
       }
+      if (tile.solarNodes > colorSet.minNodes) {
+        addLedger(`Even-building rule: build the ${tile.subtitle} properties evenly before adding another Solar Node here.`);
+        return;
+      }
       if (activeOp.kineticCapital < tile.solarCost) {
         addLedger(`Insufficient Kinetic Capital to deploy a Solar Node ($${tile.solarCost} KC required).`);
         return;
@@ -535,6 +541,11 @@ export default function TorontoGame() {
       addLedger(`${activeOp.name} deployed Solar Node #${tile.solarNodes + 1} on ${tile.name} for $${tile.solarCost} KC.`);
       saveGame(updatedBoard, updatedOps, activeOperatorIndex, turnCount, ledger);
     } else if (tile.solarNodes === 4 && !tile.hasApexCommandCenter) {
+      const colorSet = getColorSetStatus(tile, activeOp, board);
+      if (!colorSet.allFour) {
+        addLedger(`Master Command locked: every ${tile.subtitle} property needs 4 Solar Nodes first.`);
+        return;
+      }
       if (activeOp.kineticCapital < tile.solarCost * 2) {
         addLedger(`Insufficient Kinetic Capital for Master Command Center ($${tile.solarCost * 2} KC required).`);
         return;
@@ -849,6 +860,17 @@ export default function TorontoGame() {
         <p>Deploy Solar Nodes, command transit stations, extract Kinetic Capital, and outmaneuver rival operators across Greater Toronto.</p>
       </section>
 
+      <details className="pacinpoly-classic-rules">
+        <summary><span>CLASSIC RULES // PACINPOLY GTA EDITION</span><span>▼</span></summary>
+        <div className="pacinpoly-classic-rules-body">
+          <p><strong>Solar Nodes:</strong> complete a colour group before building. Build evenly: no property may have more than one Solar Node more than another property in the group.</p>
+          <p><strong>Master Command:</strong> every property in the group must reach four Solar Nodes before a command-center upgrade is available.</p>
+          <p><strong>Transit and utilities:</strong> use title-deed rent logic. Mortgaged assets do not collect rent.</p>
+          <p><strong>Turn discipline:</strong> resolve the landed node before ending the turn. Doubles grant another turn; three consecutive doubles route the operator to The Mental Sludge.</p>
+          <p className="pacinpoly-rule-note">These rules apply to the human operator and all Virtual Opponent operators.</p>
+        </div>
+      </details>
+
       <section className="pacinpoly-dashboard" aria-label="PacinPoly operator dashboard">
         {operators.map((operator) => {
           const operatorNet = getOperatorNetWorth(operator);
@@ -1049,8 +1071,10 @@ export default function TorontoGame() {
                   {selectedTile.ownerId === activeOp.operatorID && selectedTile.category !== "transit" && selectedTile.category !== "utility" && (
                     <>
                       {!selectedColorSet.complete && selectedTile.solarNodes < 4 && <p className="gta-color-set-lock">Solar Nodes locked: own the full {selectedTile.subtitle} color set ({selectedColorSet.owned.length}/{selectedColorSet.members.length}).</p>}
-                      <button type="button" className="gta-action-btn upgrade-btn" onClick={() => handleUpgradeProperty(selectedTile.id)} disabled={selectedTile.solarNodes < 4 && !selectedColorSet.complete}>
-                        {selectedTile.solarNodes < 4 ? `Deploy Solar Node ($${selectedTile.solarCost} KC)` : selectedTile.hasApexCommandCenter ? "Max Upgraded" : `Upgrade to Master Command ($${selectedTile.solarCost * 2} KC)`}
+                      {selectedColorSet.complete && selectedTile.solarNodes < 4 && selectedTile.solarNodes > selectedColorSet.minNodes && <p className="gta-color-set-lock">Even-building rule: raise the other {selectedTile.subtitle} properties to {selectedTile.solarNodes} Solar Nodes first.</p>}
+                      {selectedColorSet.complete && selectedTile.solarNodes === 4 && !selectedColorSet.allFour && <p className="gta-color-set-lock">Master Command requires 4 Solar Nodes on every {selectedTile.subtitle} property.</p>}
+                      <button type="button" className="gta-action-btn upgrade-btn" onClick={() => handleUpgradeProperty(selectedTile.id)} disabled={(selectedTile.solarNodes < 4 && (!selectedColorSet.complete || selectedTile.solarNodes > selectedColorSet.minNodes)) || (selectedTile.solarNodes === 4 && !selectedColorSet.allFour)}>
+                        {selectedTile.solarNodes < 4 ? `Deploy Solar Node ($${selectedTile.solarCost} KC)` : selectedTile.hasApexCommandCenter ? "Max Upgraded" : selectedColorSet.allFour ? `Upgrade to Master Command ($${selectedTile.solarCost * 2} KC)` : "Master Command Locked"}
                       </button>
                     </>
                   )}
