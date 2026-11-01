@@ -5,8 +5,9 @@ import ProductionCredit from "@/components/ProductionCredit";
 import { sounds } from "@/lib/sounds";
 import { dropPacePointToken, hasPacePointFour, findPacePointBestMoveAdvanced, PACEPOINT_COLS, PACEPOINT_ROWS, type PacePointToken } from "@shared/miniGames";
 import { triggerHapticFeedback, playEcosystemSound } from "@shared/leaderboardAndFeedback";
+import { PACEPOINT_LOGO } from "@/const";
 
-const LOGO = "/manus-storage/pacepoint-logo_3765d1da.jpg";
+const LOGO = PACEPOINT_LOGO;
 type Token = PacePointToken;
 function createGrid() { return Array.from({ length: PACEPOINT_ROWS }, () => Array<Token | null>(PACEPOINT_COLS).fill(null)); }
 
