@@ -72,24 +72,23 @@ describe("PacinStyle rotating logo module", () => {
   });
 
   it("includes the revamped live 2D doll to 3D mannequin workflow", () => {
-    const canvas = readFileSync(new URL("../client/src/components/PacinStyleBlankAvatar3D.tsx", import.meta.url), "utf8");
-    expect(page).toContain("2D BLANK GENERIC DOLL · LIVE");
+    const canvas = readFileSync(new URL("../client/src/components/AvatarMannequin.tsx", import.meta.url), "utf8");
+    expect(page).toContain("3D BLANK-AVATAR CANVAS");
     expect(page).toContain("GENERATE TO 3D MANNEQUIN");
     expect(page).toContain("ACTION POSE");
     expect(page).toContain("T-POSE");
     expect(page).toContain("generatedFor3D");
-    expect(canvas).toContain("generated?: boolean");
-    expect(canvas).toContain("MANNEQUIN FINAL DESTINATION");
+    expect(canvas).toContain("AvatarAnimation");
+    expect(canvas).toContain("ROT Y");
+    expect(canvas).toContain("TILT X");
   });
 
   it("mounts the adapted 3D wireline blank-avatar canvas", () => {
-    const canvas = readFileSync(new URL("../client/src/components/PacinStyleBlankAvatar3D.tsx", import.meta.url), "utf8");
-    expect(page).toContain("PacinStyleBlankAvatar3D");
-    expect(canvas).toContain("OrbitControls");
-    expect(canvas).toContain("buildBlankAvatar");
-    expect(canvas).toContain("WIREFRAME");
-    expect(canvas).toContain("3/4 VIEW");
-    expect(canvas).toContain('anchor("head"');
+    const canvas = readFileSync(new URL("../client/src/components/AvatarMannequin.tsx", import.meta.url), "utf8");
+    expect(page).toContain("AvatarMannequin");
+    expect(canvas).toContain("requestAnimationFrame");
+    expect(canvas).toContain("pointerdown");
+    expect(canvas).toContain("wheel");
     expect(canvas).toContain("PacinGuy Productions- PcinGame Universe");
   });
 
@@ -143,12 +142,13 @@ describe("PacinStyle avatar builder extension", () => {
   });
 
   it("provides avatar metrics, title, poses, and 3D rotation controls", () => {
+    const mannequin = readFileSync(new URL("../client/src/components/AvatarMannequin.tsx", import.meta.url), "utf8");
     expect(page).toContain("AVATAR METRICS + 3D POSE");
     expect(page).toContain("Power {doll.power}");
     expect(page).toContain("Speed {doll.speed}");
     expect(page).toContain("Style {doll.style}");
     expect(page).toContain("Rotate Y {doll.rotY.toFixed(0)}");
-    expect(page).toContain("Drag to rotate 3D");
+    expect(mannequin).toContain("DRAG: ROTATE");
     expect(page).toContain("Rookie Creator");
   });
 

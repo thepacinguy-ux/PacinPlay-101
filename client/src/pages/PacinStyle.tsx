@@ -4,6 +4,8 @@ import { Dices, Download, Heart, RefreshCw, Save, ShieldCheck, Sparkles, WandSpa
 import { PACINPEOPLE_LOGO, PACINSTYLE_LOGOS } from "@/const";
 import PacinStyleBlankAvatar3D from "@/components/PacinStyleBlankAvatar3D";
 import PacinPersonPractice from "@/components/PacinPersonPractice";
+import AvatarMannequin from "@/components/AvatarMannequin";
+import { DEFAULT_AVATAR, clampAvatar } from "@/components/avatarSpecs";
 
 const STORAGE_KEY = "pacin-style-registry";
 const PG_BLOCKLIST = ["explicit", "nsfw", "nude", "sexual", "graphic violence", "hate speech"];
@@ -178,6 +180,7 @@ export default function PacinStyle() {
   const stars = "★".repeat(doll.coolness) + "☆".repeat(5 - doll.coolness);
   const name = doll.name.trim() || "Unnamed Doll";
   const styleSummary = `${doll.body} · ${doll.cloth} · ${doll.hairCut} · ${doll.shoeStyle}`;
+  const activeAvatar = useMemo(() => clampAvatar({ ...DEFAULT_AVATAR, ...avatarSpecs, name, skinTone: doll.skin, hairColor: "#4b2a1f", outColor: doll.clothColor }), [avatarSpecs, doll.skin, doll.clothColor, name]);
 
   const update = <K extends keyof DollState>(key: K, value: DollState[K]) => {
     setDoll((current) => ({ ...current, [key]: value }));
@@ -243,6 +246,7 @@ export default function PacinStyle() {
 
   const generateFor3D = () => {
     setGeneratedFor3D(true);
+    localStorage.setItem("pacin_active_character", JSON.stringify(activeAvatar));
     setStatus(`GENERATED TO 3D MANNEQUIN · ${name}`);
   };
 
@@ -335,20 +339,10 @@ export default function PacinStyle() {
       <button type="button" className="pacin-style-float-control" onClick={() => setQuickPanelOpen((value) => !value)} aria-label="Open blank template controls">☰</button>
       {quickPanelOpen && <div className="pacin-style-quick-panel"><b>BLANK TEMPLATE CONTROLS</b><label>Chart type<select value={faceChartType} onChange={(event) => setFaceChartType(event.target.value)}><option>Standard Bald</option><option>With Neck</option><option>Full Body Croquis</option></select></label><label>Skin<input type="color" value={doll.skin} onChange={(event) => update("skin", event.target.value)} /></label><button type="button" onClick={randomizeDoll}>Randomize shape</button><button type="button" onClick={blankTemplate}>Reset blank face chart</button></div>}
 
-      <section className="pacin-style-2d-card" aria-label="Live 2D blank generic doll preview">
-        <div className="pacin-style-2d-header"><b>2D BLANK GENERIC DOLL · LIVE</b><span>{generatedFor3D ? "3D DESTINATION READY ✓" : "EDIT BEFORE GENERATE"}</span></div>
-        <p>All changes appear here live, then <b>GENERATE TO 3D MANNEQUIN</b> sends the current design to the final destination.</p>
-        <div ref={avatarRef} className="pacin-style-2d-stage pacin-style-avatar-builder-stage" onPointerMove={(event) => { if (event.buttons) { const box = event.currentTarget.getBoundingClientRect(); update("rotY", ((event.clientX - box.left) / box.width - 0.5) * 120); update("rotX", ((event.clientY - box.top) / box.height - 0.5) * -60); } }}>
-          <svg viewBox="0 0 300 460" role="img" aria-label="PacinGuy Productions- PcinGame Universe blank generic doll">
-            <ellipse cx="150" cy="105" rx={58 + doll.faceShape * 0.18} ry="70" fill={doll.skin} fillOpacity=".35" stroke="#111" strokeWidth="3" />
-            <path d="M118 108 Q135 98 145 108 M155 108 Q165 98 182 108" fill="none" stroke="#111" strokeWidth="3" />
-            <path d="M132 140 Q150 151 168 140" fill="none" stroke={doll.lipColor} strokeWidth="4" />
-            <path d="M150 176 L150 275 M150 195 L82 255 M150 195 L218 255 M150 275 L100 390 M150 275 L200 390" fill="none" stroke="#111" strokeWidth="4" strokeLinecap="round" />
-            <path d="M108 180 L192 180 L205 270 L95 270 Z" fill={doll.clothColor} fillOpacity=".35" stroke="#111" strokeWidth="2" strokeDasharray="7 5" />
-            {doll.hairCut !== "Bald (Blank Template)" && <path d="M92 86 Q150 28 208 86 L202 126 L98 126Z" fill="#4b2a1f" fillOpacity=".7" stroke="#111" strokeWidth="2" />}
-          </svg>
-          <div className="pacin-style-2d-label"><span>{name}</span><span>{doll.body} · {doll.cloth}</span></div>
-        </div>
+      <section className="pacin-style-2d-card pacin-style-avatar-builder-stage" aria-label="3D blank avatar canvas and final mannequin destination">
+        <div className="pacin-style-2d-header"><b>PacinStyle // 3D BLANK-AVATAR CANVAS · WIRELINE MANNEQUIN</b><span>{generatedFor3D ? "3D DESTINATION READY ✓" : "READY · GENERATE WHEN SET"}</span></div>
+        <p>DRAG rotate · SCROLL zoom · RIGHT-DRAG / 2-FINGER pan · Y-up metre-scale avatar coordinates.</p>
+        <AvatarMannequin a={activeAvatar} anim={pose === "tpose" ? "tpose" : pose === "action" ? "action" : "idle"} />
         <div className="pacin-style-2d-actions">
           <button type="button" onClick={() => setPose("idle")} className={pose === "idle" ? "active" : ""}>IDLE</button>
           <button type="button" onClick={() => setPose("action")} className={pose === "action" ? "active" : ""}>ACTION POSE</button>
@@ -356,7 +350,7 @@ export default function PacinStyle() {
           <button type="button" onClick={captureToCard}>📸 CAPTURE TO CARD</button>
           <button type="button" onClick={generateFor3D} className="primary">★ GENERATE TO 3D MANNEQUIN</button>
         </div>
-        <div className="pacin-style-avatar-readout">Drag to rotate 3D · ROT Y {doll.rotY.toFixed(0)}° · TILT X {doll.rotX.toFixed(0)}° · {doll.title}</div>
+        <div className="pacin-style-avatar-readout">{AVATAR_COORDINATE_SYSTEM} · {name}</div>
       </section>
       <PacinStyleBlankAvatar3D generated={generatedFor3D} pose={pose} name={name} />
       <PacinPersonPractice />
