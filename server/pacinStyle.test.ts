@@ -13,7 +13,7 @@ describe("PacinStyle rotating logo module", () => {
     expect(constants).toContain("105144_b9ca0659.jpg");
     expect(constants).toContain("105158_af1ee3f6.jpg");
     expect(constants).toContain("105159_bc1c6c0a.jpg");
-    expect(constants).toContain("107040_fbcc8a38.jpg");
+    expect(constants).toContain("107040_4c0d3d0e.jpg");
   });
 
   it("randomizes on load and during operation with a manual random action", () => {
