@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTheme } from "@/contexts/ThemeContext";
 import { Activity, ArrowUpRight, BookOpen, Brain, CalendarDays, Check, ChevronDown, ChevronRight, CircleDot, Clock3, Coins, Compass, Crown, Download, Gamepad2, Gauge, Grid3X3, HeartPulse, MapPin, Moon, Puzzle, Radar, RefreshCw, ScanSearch, ShieldCheck, Share2, Sparkles, Spade, Sun, Swords, Table2, Target, Trophy, TreePalm, Utensils, Users, Volume2, VolumeX, type LucideIcon } from "lucide-react";
  import { PACICHESS_LOGO, PACIN3_LOGO, PACINCARD_LOGO, PACINCONQUEST_LOGO, PACINDROP_LOGO, PACINGLEICH_LOGO, PACINGAME_HUB_ART, PACINGUY_PRODUCTIONS_HEADER_LOGO, PACINGRID_LOGO, PACINGRAPH_LOGO, PACINGPOLY_LOGO, PACIN_GROUNDS_ARBITRAGE_LOGO, PACINPATH_LOGO, PACINPATCH_LOGO, PACINPETS_LOGO, PACINPEOPLE_LOGO, PACINDOLL_LOGO, PACINPERIMETER_LOGO, PACINPOKER_LOGO, PACINPONG_LOGO, PACINPUZZLE_LOGO, PACIN_RIPOSTE_LOGO, PACINHOCKEY_LOGO, PACINLEAP_LOGO, PACINYARD_LOGO, PACINFLOW_LOGO, PACINSOLITAIRE_LOGO, PACINGIN_LOGO, PACINPULSE_LOGO, PACINSPADES_LOGO, PACINMEMO_LOGO, PACINVAULT_LOGO, PACINTRACK_LOGO, PACINPORTAL_LOGO, PACINCANTINA_LOGO, PACINLOG_LOGO, PACINPOP_LOGO, PACINDOODLE_LOGO, PACINSORT_LOGO, PACINBOUNCE_LOGO, PACINBREATHE_LOGO, PACINDRUM_LOGO, PACINARK_LOGO, PACINCHAIN_LOGO, PACINCAR_LOGO, PACINSCRIBE_LOGO, PACINAUCTION_LOGO, PACINDRONE_LOGO, PACINTRUCK_LOGO, PACINRC_LOGO, PACINHOPPER_LOGO, PACINCHEF_LOGO, PACINWORDS_LOGO, PACINSHADOW_LOGO, PACINGARDEN_LOGO, PACINGEAR_LOGO, PACINFIT_LOGO, PACINPEACE_LOGO, PACINFOOT_LOGO, PACINSLAM_LOGO, PACINPUTT_LOGO, MYMY123_HUB_ART, PACEPOINT_LOGO, PACINGY_LOGO, PACINGARI_LOGO, PACINSTYLE_LOGOS } from "@/const";
@@ -137,6 +137,8 @@ export default function PacinGameHub() {
   const [openMissionId, setOpenMissionId] = useState<string | null>(null);
   const [installModalOpen, setInstallModalOpen] = useState(false);
   const [soundOn, setSoundOn] = useState<boolean>(() => localStorage.getItem("pacingame:sound") !== "false");
+  const audioRef = useRef<AudioContext | null>(null);
+  const [isMuted, setIsMuted] = useState(() => localStorage.getItem("pacin_mute") === "1");
   const [moduleSearch, setModuleSearch] = useState("");
   const [entitlements, setEntitlements] = useState<EntitlementState>(() => readNativeEntitlements());
   const [unlockMessage, setUnlockMessage] = useState("");
@@ -174,6 +176,59 @@ export default function PacinGameHub() {
   });
   const profileAvatar = getUserAvatar(profile.avatarId);
   const { theme, setTheme } = useTheme();
+  const getAudioCtx = async () => {
+    if (isMuted) return null;
+    if (!audioRef.current) {
+      const AudioCtor = window.AudioContext ?? (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!AudioCtor) return null;
+      audioRef.current = new AudioCtor();
+    }
+    if (audioRef.current.state === "suspended") await audioRef.current.resume();
+    return audioRef.current;
+  };
+  const playPacinGuyTheme = async () => {
+    try {
+      const context = await getAudioCtx();
+      if (!context) return;
+      const now = context.currentTime;
+      const master = context.createGain();
+      master.gain.setValueAtTime(0.18, now);
+      master.connect(context.destination);
+      [523.25, 659.25, 783.99, 1046.5].forEach((frequency, index) => {
+        const oscillator = context.createOscillator();
+        const gain = context.createGain();
+        const start = now + index * 0.06;
+        oscillator.type = "triangle";
+        oscillator.frequency.setValueAtTime(frequency, start);
+        gain.gain.setValueAtTime(0, start);
+        gain.gain.linearRampToValueAtTime(0.9, start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.45);
+        oscillator.connect(gain).connect(master);
+        oscillator.start(start);
+        oscillator.stop(start + 0.5);
+      });
+    } catch {
+      // Audio is an enhancement; never interrupt hub navigation.
+    }
+  };
+  const playTap = async () => {
+    try {
+      const context = await getAudioCtx();
+      if (!context) return;
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+      const now = context.currentTime;
+      oscillator.frequency.value = 800;
+      oscillator.type = "sine";
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      oscillator.connect(gain).connect(context.destination);
+      oscillator.start(now);
+      oscillator.stop(now + 0.15);
+    } catch {
+      // Audio is an enhancement; never interrupt hub navigation.
+    }
+  };
   useEffect(() => {
     const handleFavoritesFilter = (event: Event) => setShowFavsOnly((event as CustomEvent<boolean>).detail === true);
     const handleToggleAll = (event: Event) => {
@@ -360,7 +415,8 @@ export default function PacinGameHub() {
           <button type="button" className="operator-utility-btn" onClick={() => { navigate("/oracle"); tap(); }} title="Open The Kinetic Oracle"><Compass size={14} /> Kinetic Oracle</button>
           <button type="button" className="operator-utility-btn operator-share-btn" onClick={() => { void shareAppLink(); tap(); }}><Share2 size={14} /> Share App</button>
           <button type="button" className="operator-utility-btn operator-install-btn" onClick={() => { setInstallModalOpen(true); tap(); }}><Download size={14} /> Install</button>
-          <button type="button" className="operator-sound-btn" onClick={() => { const next = !soundOn; setSoundOn(next); localStorage.setItem("pacingame:sound", String(next)); if (next) playEcosystemSound("success"); triggerHapticFeedback("light"); }} aria-label={soundOn ? "Mute Operator Hub audio" : "Enable Operator Hub audio"}>{soundOn ? <Volume2 size={16} /> : <VolumeX size={16} />}</button>
+          <button type="button" className="operator-sound-btn" onClick={() => { const next = !isMuted; setIsMuted(next); localStorage.setItem("pacin_mute", next ? "1" : "0"); void playTap(); }} aria-label={isMuted ? "Enable PacinGuy audio" : "Mute PacinGuy audio"}>{isMuted ? <VolumeX size={16} /> : <Volume2 size={16} />}</button>
+          <button type="button" className="operator-sound-btn" onClick={() => { void playPacinGuyTheme(); }} aria-label="Play PacinGuy theme" title="Play PacinGuy theme">♫</button>
           <button type="button" className="operator-profile-btn" onClick={() => { navigate("/loadout"); tap(); }} aria-label="Open player loadout"><span style={{ borderColor: profile.badgeColor, backgroundColor: `${profile.badgeColor}28` }}>{profileAvatar.emoji}</span><b>{profile.name}</b></button>
           <div className="operator-productions-logo"><img src={PACINGUY_PRODUCTIONS_HEADER_LOGO} alt="PacinGuy Productions- PcinGame Universe" /></div>
         </div>
