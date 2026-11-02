@@ -8,13 +8,13 @@ describe("PacinPutt", () => {
 
   it("implements the supplied production golf module", () => {
     expect(page).toContain("COURSE_17");
-    expect(page).toContain("Spirit Alley");
-    expect(page).toContain("14 CLUBS MAX");
-    expect(page).toContain("Complete hole");
-    expect(page).toContain("Swipe up to drive");
+    expect(page).toContain("SPIRIT ALLEY");
+    expect(page).toContain("CLUB KIT · 14 CLUBS");
+    expect(page).toContain("Complete<br />hole");
+    expect(page).toContain("SWIPE UP TO DRIVE");
     expect(page).toContain("onPointerDown");
     expect(page).toContain("WIND");
-    expect(page).toContain("SCORECARD · STROKES PER HOLE");
+    expect(page).toContain("SCORECARD · 17 HOLES");
   });
 
   it("is registered as a dedicated route and hub shortcut", () => {
