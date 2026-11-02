@@ -128,6 +128,16 @@ describe("PacinPerson floating preview and ANIN controls", () => {
 });
 
 describe("PacinStyle avatar builder extension", () => {
+  it("includes the sole avatar generator contract with bounded metre-scale specs", () => {
+    expect(page).toContain("AVATAR_COORDINATE_SYSTEM");
+    expect(page).toContain("Y-UP · 1 UNIT = 1 METRE · ORIGIN AT FEET CENTRE · Z-FORWARD");
+    expect(page).toContain("clampAvatarSpecs");
+    expect(page).toContain("values.waist = Math.max(values.waist, values.chest * 0.65)");
+    expect(page).toContain("values.shoulderW = Math.min(values.shoulderW, values.waist * 1.3)");
+    expect(page).toContain("values.armLen = Math.min(values.armLen, values.height * 0.45)");
+    expect(page).toContain("SOLE AVATAR GENERATOR · BODY + FACE");
+  });
+
   it("provides avatar metrics, title, poses, and 3D rotation controls", () => {
     expect(page).toContain("AVATAR METRICS + 3D POSE");
     expect(page).toContain("Power {doll.power}");

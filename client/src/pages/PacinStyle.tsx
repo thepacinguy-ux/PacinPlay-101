@@ -10,6 +10,36 @@ const PG_BLOCKLIST = ["explicit", "nsfw", "nude", "sexual", "graphic violence", 
 const ALT_TEXT = "PacinGuy Productions- PcinGame Universe";
 type ProximityZone = "face" | "body" | "accessories";
 type StyleCluster = "hair" | "face" | "nails" | "outfit" | "shoes";
+type AvatarMetricKey = "height" | "build" | "shoulderW" | "chest" | "waist" | "hip" | "legRatio" | "armLen" | "posture" | "headScale" | "jaw" | "cheekH" | "chinProj" | "noseLen";
+type AvatarMetric = { label: string; unit: string; min: number; max: number; def: number; inc: number; note: string };
+
+// Sole avatar-generator contract: Y-up, metres, origin at feet centre, Z-forward.
+export const AVATAR_COORDINATE_SYSTEM = "Y-UP · 1 UNIT = 1 METRE · ORIGIN AT FEET CENTRE · Z-FORWARD";
+export const SPECS: Record<AvatarMetricKey, AvatarMetric> = {
+  height: { label: "Height", unit: "m", min: 1.4, max: 2.1, def: 1.75, inc: 0.01, note: "Total height; leg and torso proportions remain bounded." },
+  build: { label: "Build", unit: "0–1", min: 0, max: 1, def: 0.5, inc: 0.01, note: "Lean to heavy body interpolation." },
+  shoulderW: { label: "Shoulder Width", unit: "m", min: 0.32, max: 0.55, def: 0.42, inc: 0.005, note: "Clamped to avoid inverted torso geometry." },
+  chest: { label: "Chest", unit: "m", min: 0.75, max: 1.3, def: 0.96, inc: 0.01, note: "Upper-torso circumference." },
+  waist: { label: "Waist", unit: "m", min: 0.6, max: 1.2, def: 0.82, inc: 0.01, note: "Minimum is chest × 0.65." },
+  hip: { label: "Hip", unit: "m", min: 0.32, max: 0.55, def: 0.4, inc: 0.005, note: "Bi-trochanteric width." },
+  legRatio: { label: "Leg Ratio", unit: "% height", min: 0.42, max: 0.54, def: 0.48, inc: 0.005, note: "Bounded short-leg to long-leg range." },
+  armLen: { label: "Arm Length", unit: "m", min: 0.55, max: 0.85, def: 0.7, inc: 0.005, note: "Clamped to height × 0.45." },
+  posture: { label: "Posture", unit: "deg", min: -10, max: 15, def: 0, inc: 1, note: "Forward head offset is bounded." },
+  headScale: { label: "Head Scale", unit: "×", min: 0.9, max: 1.15, def: 1, inc: 0.01, note: "Mii-style head proportion." },
+  jaw: { label: "Jaw Width", unit: "0–1", min: 0.3, max: 1, def: 0.6, inc: 0.02, note: "Face width control." },
+  cheekH: { label: "Cheek Height", unit: "0–1", min: 0, max: 1, def: 0.5, inc: 0.02, note: "Cheekbone height." },
+  chinProj: { label: "Chin Projection", unit: "mm", min: -10, max: 15, def: 0, inc: 1, note: "Forward chin projection." },
+  noseLen: { label: "Nose Length", unit: "mm", min: 35, max: 62, def: 48, inc: 0.5, note: "Nasion to tip." },
+};
+
+export function clampAvatarSpecs(input: Partial<Record<AvatarMetricKey, number>>): Record<AvatarMetricKey, number> {
+  const values = Object.fromEntries(Object.entries(SPECS).map(([key, spec]) => [key, Math.max(spec.min, Math.min(spec.max, input[key as AvatarMetricKey] ?? spec.def))])) as Record<AvatarMetricKey, number>;
+  values.waist = Math.max(values.waist, values.chest * 0.65);
+  values.shoulderW = Math.min(values.shoulderW, values.waist * 1.3);
+  values.armLen = Math.min(values.armLen, values.height * 0.45);
+  return values;
+}
+const AVATAR_METRIC_KEYS = Object.keys(SPECS) as AvatarMetricKey[];
 
 type DollState = {
   name: string;
@@ -123,6 +153,7 @@ function fieldLabel(label: string, value: string, setValue: (value: string) => v
 
 export default function PacinStyle() {
   const [doll, setDoll] = useState<DollState>(initialDoll);
+  const [avatarSpecs, setAvatarSpecs] = useState(() => clampAvatarSpecs({}));
   const [activeLogoIndex, setActiveLogoIndex] = useState(() => logoIndex());
   const [randomActionCount, setRandomActionCount] = useState(0);
   const [registry, setRegistry] = useState<SavedDoll[]>(() => readRegistry());
@@ -146,6 +177,10 @@ export default function PacinStyle() {
 
   const update = <K extends keyof DollState>(key: K, value: DollState[K]) => {
     setDoll((current) => ({ ...current, [key]: value }));
+  };
+
+  const updateAvatarSpec = (key: AvatarMetricKey, value: number) => {
+    setAvatarSpecs((current) => clampAvatarSpecs({ ...current, [key]: value }));
   };
 
   const validatePG = useCallback((value: string) => {
@@ -266,6 +301,9 @@ export default function PacinStyle() {
     "--shape-x": (doll.shoulders + doll.hips) / 200,
     "--shape-y": doll.height / 168,
     "--head-size": doll.headSize / 100,
+    "--avatar-height": avatarSpecs.height,
+    "--avatar-leg-ratio": avatarSpecs.legRatio,
+    "--avatar-head-scale": avatarSpecs.headScale,
   } as React.CSSProperties), [doll.skin, doll.clothColor, doll.waist, doll.makeupOpacity, doll.shoulders, doll.hips, doll.height, doll.headSize]);
 
   return (
@@ -381,6 +419,15 @@ export default function PacinStyle() {
             <label>Rotate Y {doll.rotY.toFixed(0)}°<input type="range" min="-60" max="60" value={doll.rotY} onChange={(event) => update("rotY", Number(event.target.value))} /></label>
             <label>Tilt X {doll.rotX.toFixed(0)}°<input type="range" min="-30" max="30" value={doll.rotX} onChange={(event) => update("rotX", Number(event.target.value))} /></label>
             <p className="pacin-style-morph-note">Avatar metrics are carried into the trading card. Drag the live preview to rotate the 3D presentation.</p>
+          </div></details>
+
+          <details><summary>3B. SOLE AVATAR GENERATOR · BODY + FACE</summary><div className="pacin-style-section-body pacin-style-sole-generator">
+            <p className="pacin-style-coordinate-contract">{AVATAR_COORDINATE_SYSTEM}</p>
+            <p className="pacin-style-morph-note">Anatomically plausible ranges are clamped live to reduce mesh intersections: waist ≥ chest × 0.65, shoulders ≤ waist × 1.3, arms ≤ height × 0.45.</p>
+            <div className="pacin-style-sole-spec-grid">
+              {AVATAR_METRIC_KEYS.map((key) => { const spec = SPECS[key]; const value = avatarSpecs[key]; return <label key={key}>{spec.label} <span>{value}{spec.unit}</span><input type="range" min={spec.min} max={spec.max} step={spec.inc} value={value} onChange={(event) => updateAvatarSpec(key, Number(event.target.value))} /><small>{spec.note}</small></label>; })}
+            </div>
+            <button type="button" onClick={() => setAvatarSpecs(clampAvatarSpecs({}))}>RESET ANATOMICAL DEFAULTS</button>
           </div></details>
 
           <details><summary>4. NAILS + SHOES CLUSTER</summary><div className="pacin-style-section-body">
