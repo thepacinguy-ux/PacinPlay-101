@@ -148,6 +148,7 @@ export default function PacinGameHub() {
       return ["/pop", "/car", "/portal"];
     }
   });
+  const [vaultOpen, setVaultOpen] = useState<boolean>(() => localStorage.getItem("pacingame:operator-vault-visible") === "true");
   const [openBundleId, setOpenBundleId] = useState<string | null>(() => localStorage.getItem("pacingame:operator-vault-open") || null);
   const [selectedBundle, setSelectedBundle] = useState("all");
   const [ageBand, setAgeBand] = useState("All");
@@ -313,6 +314,15 @@ export default function PacinGameHub() {
     });
   };
 
+  const toggleOperatorVault = () => {
+    tap();
+    setVaultOpen((current) => {
+      const next = !current;
+      localStorage.setItem("pacingame:operator-vault-visible", String(next));
+      return next;
+    });
+  };
+
   const toggleSector = (sectorId: SectorId) => {
     setCollapsedSectors((current) => {
       const next = { ...current, [sectorId]: !current[sectorId] };
@@ -435,8 +445,12 @@ export default function PacinGameHub() {
         </div>}
       </section>
 
-      <section className="operator-entitlement-vault" aria-label="Lifetime module unlocks">
-        <div className="operator-entitlement-vault-heading"><b>OPERATOR VAULT</b><small>{entitlements.isMaster || entitlements.isLifetime ? "MASTER LIFETIME ACTIVE" : entitlements.evalExpiry > Date.now() ? `${entitlements.evalLabel} ACTIVE` : "7 FREE BASE MODULES · LIFETIME BUNDLES"}</small></div>
+      <section className={`operator-entitlement-vault${vaultOpen ? " is-open" : ""}`} aria-label="Lifetime module unlocks">
+        <button type="button" className="operator-entitlement-vault-heading operator-entitlement-vault-toggle" onClick={toggleOperatorVault} aria-expanded={vaultOpen} aria-controls="operator-vault-content">
+          <span><b>OPERATOR VAULT</b><small>{vaultOpen ? "Tap to minimize · " : ""}{entitlements.isMaster || entitlements.isLifetime ? "MASTER LIFETIME ACTIVE" : entitlements.evalExpiry > Date.now() ? `${entitlements.evalLabel} ACTIVE` : "7 FREE BASE MODULES · LIFETIME BUNDLES"}</small></span>
+          <span className="operator-entitlement-vault-count">{vaultOpen ? "−" : "+"} {Object.keys(PACIN_PRODUCTS).length}</span><span className="operator-entitlement-caret" aria-hidden="true">{vaultOpen ? "▲" : "▼"}</span>
+        </button>
+        {vaultOpen && <div id="operator-vault-content" className="operator-entitlement-vault-content">
         <div className="operator-entitlement-list">
           {Object.entries(PACIN_PRODUCTS).map(([productId, product]) => {
             const bundle = operatorBundles.find((candidate) => candidate.name === product.bundle);
@@ -462,6 +476,8 @@ export default function PacinGameHub() {
             </article>;
           })}
         </div>
+        <div className="operator-vault-quick-launch"><small>QUICK LAUNCH · FREE BASE</small><div>{["PacinPath", "PacinPeople", "PacinTrack"].map((name) => { const module = allModules.find((candidate) => candidate.name === name); return module ? <button key={name} type="button" onClick={() => launchModule(module)}>{name.replace("Pacin", "")}</button> : null; })}</div></div>
+        </div>}
       </section>
       <nav className="operator-bottom-nav" aria-label="Operator navigation"><button type="button" className={missionsOpen ? "active" : ""} onClick={() => { setMissionsOpen(true); setOpenMissionCategory(null); document.getElementById("home-missions")?.scrollIntoView({ behavior: "smooth", block: "start" }); tap(); }} aria-expanded={missionsOpen}><BookOpen size={17} /> <span>MISSIONS</span></button><button type="button" className={!missionsOpen ? "active" : ""} onClick={() => { setMissionsOpen(false); window.scrollTo({ top: 0, behavior: "smooth" }); tap(); }}><Crown size={17} /> <span>HOME</span></button><button type="button" onClick={() => { navigate("/loadout"); tap(); }}><Users size={17} /> <span>LOADOUT</span></button></nav>
       <ProductionCredit />
