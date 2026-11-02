@@ -135,7 +135,11 @@ describe("PacinStyle avatar builder extension", () => {
     expect(page).toContain("values.waist = Math.max(values.waist, values.chest * 0.65)");
     expect(page).toContain("values.shoulderW = Math.min(values.shoulderW, values.waist * 1.3)");
     expect(page).toContain("values.armLen = Math.min(values.armLen, values.height * 0.45)");
-    expect(page).toContain("SOLE AVATAR GENERATOR · BODY + FACE");
+    expect(page).toContain("AVATAR_BUILDER_PARAM_COUNT");
+    expect(page).toContain("SOLE AVATAR GENERATOR · {AVATAR_BUILDER_PARAM_COUNT} PARAMS");
+    expect(page).toContain("noseW");
+    expect(page).toContain("spineX");
+    expect(page).toContain("expr");
   });
 
   it("provides avatar metrics, title, poses, and 3D rotation controls", () => {

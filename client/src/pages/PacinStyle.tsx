@@ -10,7 +10,7 @@ const PG_BLOCKLIST = ["explicit", "nsfw", "nude", "sexual", "graphic violence", 
 const ALT_TEXT = "PacinGuy Productions- PcinGame Universe";
 type ProximityZone = "face" | "body" | "accessories";
 type StyleCluster = "hair" | "face" | "nails" | "outfit" | "shoes";
-type AvatarMetricKey = "height" | "build" | "shoulderW" | "chest" | "waist" | "hip" | "legRatio" | "armLen" | "posture" | "headScale" | "jaw" | "cheekH" | "chinProj" | "noseLen";
+type AvatarMetricKey = "height" | "build" | "shoulderW" | "chest" | "waist" | "hip" | "legRatio" | "armLen" | "posture" | "headScale" | "headShape" | "skinTone" | "jaw" | "cheek" | "chin" | "noseLen" | "noseW" | "hairStyle" | "hairLen" | "hairColor" | "facialHair" | "eyeShape" | "eyeSize" | "eyeSpace" | "eyeColor" | "browStyle" | "browThick" | "browAngle" | "outfit" | "outColor" | "pattern" | "shoes" | "glasses" | "jewel" | "spineX" | "spineY" | "armL" | "armR" | "elbowL" | "elbowR" | "legL" | "legR" | "kneeL" | "kneeR" | "expr";
 type AvatarMetric = { label: string; unit: string; min: number; max: number; def: number; inc: number; note: string };
 
 // Sole avatar-generator contract: Y-up, metres, origin at feet centre, Z-forward.
@@ -26,10 +26,13 @@ export const SPECS: Record<AvatarMetricKey, AvatarMetric> = {
   armLen: { label: "Arm Length", unit: "m", min: 0.55, max: 0.85, def: 0.7, inc: 0.005, note: "Clamped to height × 0.45." },
   posture: { label: "Posture", unit: "deg", min: -10, max: 15, def: 0, inc: 1, note: "Forward head offset is bounded." },
   headScale: { label: "Head Scale", unit: "×", min: 0.9, max: 1.15, def: 1, inc: 0.01, note: "Mii-style head proportion." },
-  jaw: { label: "Jaw Width", unit: "0–1", min: 0.3, max: 1, def: 0.6, inc: 0.02, note: "Face width control." },
-  cheekH: { label: "Cheek Height", unit: "0–1", min: 0, max: 1, def: 0.5, inc: 0.02, note: "Cheekbone height." },
-  chinProj: { label: "Chin Projection", unit: "mm", min: -10, max: 15, def: 0, inc: 1, note: "Forward chin projection." },
-  noseLen: { label: "Nose Length", unit: "mm", min: 35, max: 62, def: 48, inc: 0.5, note: "Nasion to tip." },
+  headShape: { label: "Head Shape", unit: "enum", min: 0, max: 4, def: 2, inc: 1, note: "Round, square, oval, long, or wide." }, skinTone: { label: "Skin Tone", unit: "hex", min: 0, max: 5, def: 2, inc: 1, note: "Fitzpatrick I–VI palette index." },
+  jaw: { label: "Jaw Width", unit: "0–1", min: 0.3, max: 1, def: 0.6, inc: 0.02, note: "Face width control." }, cheek: { label: "Cheek Height", unit: "0–1", min: 0, max: 1, def: 0.5, inc: 0.02, note: "Cheekbone height." }, chin: { label: "Chin Projection", unit: "mm", min: -10, max: 15, def: 0, inc: 1, note: "Forward chin projection." },
+  noseLen: { label: "Nose Length", unit: "mm", min: 35, max: 62, def: 48, inc: 0.5, note: "Nasion to tip." }, noseW: { label: "Nose Width", unit: "mm", min: 25, max: 45, def: 34, inc: 0.5, note: "Alar width." },
+  hairStyle: { label: "Hair Style", unit: "enum", min: 0, max: 8, def: 2, inc: 1, note: "Style palette index." }, hairLen: { label: "Hair Length", unit: "0–1", min: 0, max: 1, def: 0.5, inc: 0.01, note: "Short to long." }, hairColor: { label: "Hair Color", unit: "enum", min: 0, max: 7, def: 1, inc: 1, note: "Color palette index." }, facialHair: { label: "Facial Hair", unit: "enum", min: 0, max: 5, def: 0, inc: 1, note: "Facial-hair palette index." },
+  eyeShape: { label: "Eye Shape", unit: "enum", min: 0, max: 5, def: 2, inc: 1, note: "Eye-shape palette index." }, eyeSize: { label: "Eye Size", unit: "0–1", min: 0.7, max: 1.3, def: 1, inc: 0.01, note: "Bounded eye scale." }, eyeSpace: { label: "Eye Spacing", unit: "mm", min: 25, max: 45, def: 34, inc: 0.5, note: "Interpupillary spacing." }, eyeColor: { label: "Eye Color", unit: "enum", min: 0, max: 6, def: 2, inc: 1, note: "Color palette index." }, browStyle: { label: "Brow Style", unit: "enum", min: 0, max: 5, def: 2, inc: 1, note: "Brow palette index." }, browThick: { label: "Brow Thickness", unit: "0–1", min: 0, max: 1, def: 0.5, inc: 0.01, note: "Fine to bold." }, browAngle: { label: "Brow Angle", unit: "deg", min: -20, max: 20, def: 0, inc: 1, note: "Expression angle." },
+  outfit: { label: "Outfit", unit: "enum", min: 0, max: 8, def: 1, inc: 1, note: "Outfit palette index." }, outColor: { label: "Outfit Color", unit: "enum", min: 0, max: 7, def: 2, inc: 1, note: "Color palette index." }, pattern: { label: "Pattern", unit: "enum", min: 0, max: 6, def: 0, inc: 1, note: "Pattern palette index." }, shoes: { label: "Shoes", unit: "enum", min: 0, max: 6, def: 1, inc: 1, note: "Shoe palette index." }, glasses: { label: "Glasses", unit: "enum", min: 0, max: 5, def: 0, inc: 1, note: "Glasses palette index." }, jewel: { label: "Jewelry", unit: "enum", min: 0, max: 6, def: 0, inc: 1, note: "Jewelry palette index." },
+  spineX: { label: "Spine X", unit: "m", min: -0.08, max: 0.08, def: 0, inc: 0.005, note: "Bounded lateral posture." }, spineY: { label: "Spine Y", unit: "m", min: -0.08, max: 0.08, def: 0, inc: 0.005, note: "Bounded vertical posture." }, armL: { label: "Arm L", unit: "deg", min: -30, max: 30, def: 0, inc: 1, note: "Left arm pose." }, armR: { label: "Arm R", unit: "deg", min: -30, max: 30, def: 0, inc: 1, note: "Right arm pose." }, elbowL: { label: "Elbow L", unit: "deg", min: 0, max: 150, def: 15, inc: 1, note: "Left elbow bend." }, elbowR: { label: "Elbow R", unit: "deg", min: 0, max: 150, def: 15, inc: 1, note: "Right elbow bend." }, legL: { label: "Leg L", unit: "deg", min: -20, max: 20, def: 0, inc: 1, note: "Left leg pose." }, legR: { label: "Leg R", unit: "deg", min: -20, max: 20, def: 0, inc: 1, note: "Right leg pose." }, kneeL: { label: "Knee L", unit: "deg", min: 0, max: 120, def: 0, inc: 1, note: "Left knee bend." }, kneeR: { label: "Knee R", unit: "deg", min: 0, max: 120, def: 0, inc: 1, note: "Right knee bend." }, expr: { label: "Expression", unit: "0–1", min: 0, max: 1, def: 0.5, inc: 0.01, note: "Neutral to expressive." },
 };
 
 export function clampAvatarSpecs(input: Partial<Record<AvatarMetricKey, number>>): Record<AvatarMetricKey, number> {
@@ -40,6 +43,7 @@ export function clampAvatarSpecs(input: Partial<Record<AvatarMetricKey, number>>
   return values;
 }
 const AVATAR_METRIC_KEYS = Object.keys(SPECS) as AvatarMetricKey[];
+export const AVATAR_BUILDER_PARAM_COUNT = AVATAR_METRIC_KEYS.length;
 
 type DollState = {
   name: string;
@@ -421,7 +425,7 @@ export default function PacinStyle() {
             <p className="pacin-style-morph-note">Avatar metrics are carried into the trading card. Drag the live preview to rotate the 3D presentation.</p>
           </div></details>
 
-          <details><summary>3B. SOLE AVATAR GENERATOR · BODY + FACE</summary><div className="pacin-style-section-body pacin-style-sole-generator">
+          <details><summary>3B. SOLE AVATAR GENERATOR · {AVATAR_BUILDER_PARAM_COUNT} PARAMS</summary><div className="pacin-style-section-body pacin-style-sole-generator">
             <p className="pacin-style-coordinate-contract">{AVATAR_COORDINATE_SYSTEM}</p>
             <p className="pacin-style-morph-note">Anatomically plausible ranges are clamped live to reduce mesh intersections: waist ≥ chest × 0.65, shoulders ≤ waist × 1.3, arms ≤ height × 0.45.</p>
             <div className="pacin-style-sole-spec-grid">
