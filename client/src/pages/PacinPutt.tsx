@@ -1,51 +1,85 @@
-import { useEffect, useRef, useState } from "react";
+import { useMemo, useState, type PointerEvent } from "react";
 import { Link } from "wouter";
 import { ArrowLeft, Flag, RotateCcw } from "lucide-react";
 import { PACINPUTT_LOGO } from "@/const";
 
-type Course = { id: string; name: string; flag: string; caddy: string; grass: string; accent: string; rygan: string; line: string };
-const COURSES: Course[] = [
-  { id: "negril", name: "Negril RyGan Bay", flag: "🇯🇲", caddy: "Rasta headband + vest + bag", grass: "#0a5c36", accent: "#f5d547", rygan: "RyGan beach Irie!", line: "Mmm... beach putt mon!" },
-  { id: "banff", name: "Banff Maple Putt", flag: "🇨🇦", caddy: "Toque + maple vest + ice patch", grass: "#e8f6ff", accent: "#ff2d2d", rygan: "RyGan toque — Let's go eh!", line: "Brrr... ice break!" },
-  { id: "pebble", name: "Pebble Shores", flag: "🇺🇸", caddy: "Polo + visor", grass: "#064e3b", accent: "#10b981", rygan: "RyGan pro", line: "Nice stroke!" },
-  { id: "standrews", name: "St Andrews Old", flag: "🏴", caddy: "Flat cap", grass: "#4a7c2e", accent: "#d4a843", rygan: "RyGan links", line: "Och, read the wind!" },
-  { id: "azalea", name: "Azalea National", flag: "🌸", caddy: "Green jacket", grass: "#1a5c1a", accent: "#ff69b4", rygan: "RyGan masters", line: "Putt for glory!" },
+type ClubCategory = "driver" | "wood" | "hybrid" | "iron" | "wedge" | "putter";
+type Club = { id: string; name: string; cat: ClubCategory; dist: string; loft: string; use: string };
+type Shot = { id: string; clubId: string; stroke: number; lie: string; penalty: number; note: string };
+type Hole = { n: number; name: string; par: number; yds: number; hcp: number; shots: Shot[]; completed: boolean };
+
+const CLUB_KIT: Club[] = [
+  { id: "dr", name: "Driver - PacinBlast D1", cat: "driver", dist: "230-280y", loft: "10.5°", use: "Tee - max distance" },
+  { id: "3w", name: "Fairway Wood 3W", cat: "wood", dist: "210-240y", loft: "15°", use: "Fairway long, tee alt" },
+  { id: "5w", name: "Fairway Wood 5W", cat: "wood", dist: "190-210y", loft: "18°", use: "Fairway, high launch" },
+  { id: "hy4", name: "Hybrid 4H - Rescue", cat: "hybrid", dist: "170-190y", loft: "22°", use: "Rough, fairway, long-iron replacement" },
+  { id: "i5", name: "Iron 5", cat: "iron", dist: "150-170y", loft: "26°", use: "Long approach" },
+  { id: "i6", name: "Iron 6", cat: "iron", dist: "140-155y", loft: "30°", use: "Mid approach" },
+  { id: "i7", name: "Iron 7", cat: "iron", dist: "130-145y", loft: "34°", use: "Standard approach - most used" },
+  { id: "i8", name: "Iron 8", cat: "iron", dist: "120-135y", loft: "38°", use: "Short approach" },
+  { id: "i9", name: "Iron 9", cat: "iron", dist: "110-125y", loft: "42°", use: "High short approach" },
+  { id: "pw", name: "PW - Pitching Wedge", cat: "wedge", dist: "90-110y", loft: "46°", use: "Pitch, full wedge" },
+  { id: "gw", name: "GW - Gap Wedge 52°", cat: "wedge", dist: "70-90y", loft: "52°", use: "Gap, 3/4 shots" },
+  { id: "sw", name: "SW - Sand Wedge 56°", cat: "wedge", dist: "50-75y", loft: "56°", use: "Bunker, flop, sand" },
+  { id: "lw", name: "LW - Lob Wedge 60°", cat: "wedge", dist: "30-60y", loft: "60°", use: "High lob, over hazard" },
+  { id: "pt", name: "Putter - PacinRoll", cat: "putter", dist: "0-30y", loft: "3°", use: "Green only - rolling" },
 ];
 
+const COURSE_17: Omit<Hole, "shots" | "completed">[] = [
+  { n: 1, name: "Mole Exit", par: 4, yds: 385, hcp: 11 }, { n: 2, name: "Maze Bend", par: 3, yds: 155, hcp: 17 }, { n: 3, name: "Atom Ridge", par: 5, yds: 520, hcp: 3 },
+  { n: 4, name: "Dragon Tail", par: 4, yds: 410, hcp: 7 }, { n: 5, name: "Shield Wall", par: 4, yds: 365, hcp: 13 }, { n: 6, name: "Spirit Alley", par: 3, yds: 178, hcp: 15 },
+  { n: 7, name: "Tilt Flow", par: 4, yds: 435, hcp: 5 }, { n: 8, name: "Guide Path", par: 5, yds: 540, hcp: 1 }, { n: 9, name: "Stabilize Turn", par: 4, yds: 395, hcp: 9 },
+  { n: 10, name: "Shift Loop", par: 4, yds: 405, hcp: 8 }, { n: 11, name: "PacinPutt Lagoon", par: 3, yds: 165, hcp: 16 }, { n: 12, name: "Labyrinth Fairway", par: 4, yds: 445, hcp: 2 },
+  { n: 13, name: "Operator Bunker", par: 4, yds: 375, hcp: 12 }, { n: 14, name: "Pine Trap", par: 5, yds: 530, hcp: 4 }, { n: 15, name: "Neon Green", par: 3, yds: 195, hcp: 14 },
+  { n: 16, name: "Final Guide", par: 4, yds: 425, hcp: 6 }, { n: 17, name: "Master Vault Hole", par: 4, yds: 455, hcp: 10 },
+];
+
+const INITIAL_HOLES = () => COURSE_17.map((hole) => ({ ...hole, shots: [], completed: false }));
+const TOTAL_STROKES = (hole: Hole) => hole.shots.length + hole.shots.reduce((sum, shot) => sum + shot.penalty, 0);
+
 export default function PacinPutt() {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const strokesRef = useRef(0);
-  const [score, setScore] = useState(0);
-  const [strokes, setStrokes] = useState(0);
-  const [holesPlayed, setHolesPlayed] = useState(1);
-  const [totalHoles, setTotalHoles] = useState<3 | 9 | 18>(3);
-  const [courseIdx, setCourseIdx] = useState(0);
+  const [holes, setHoles] = useState<Hole[]>(INITIAL_HOLES);
+  const [activeHole, setActiveHole] = useState(1);
+  const [openCats, setOpenCats] = useState<Record<ClubCategory, boolean>>({ driver: true, wood: false, hybrid: false, iron: true, wedge: false, putter: false });
+  const [selectedClub, setSelectedClub] = useState("i7");
+  const [lie, setLie] = useState("Fairway");
+  const [ballId, setBallId] = useState("Ball 1 - ProV1");
   const [status, setStatus] = useState("Swipe up to drive");
-  const [scorecard, setScorecard] = useState<number[]>([]);
-  const [showCard, setShowCard] = useState(false);
-  const course = COURSES[courseIdx];
+  const [swipeStart, setSwipeStart] = useState<{ x: number; y: number } | null>(null);
+  const hole = holes.find((item) => item.n === activeHole) ?? holes[0];
+  const club = CLUB_KIT.find((item) => item.id === selectedClub) ?? CLUB_KIT[6];
+  const completed = holes.filter((item) => item.completed);
+  const grandTotal = holes.reduce((sum, item) => sum + TOTAL_STROKES(item), 0);
+  const grandPar = completed.reduce((sum, item) => sum + item.par, 0);
+  const overUnder = grandTotal - grandPar;
+  const wind = useMemo(() => ((activeHole * 17) % 9 - 4) / 10, [activeHole]);
 
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-    let width = 0; let height = 0; let dpr = 1; let animationId = 0; let wind = 0;
-    const timers: number[] = [];
-    const ball = { x: 0, y: 0, vx: 0, vy: 0, r: 8, moving: false };
-    const hole = { x: 0, y: 0, r: 14 };
-    let touchStart: { x: number; y: number } | null = null;
-    const resize = () => { const rect = canvas.getBoundingClientRect(); dpr = window.devicePixelRatio || 1; width = rect.width; height = rect.height; canvas.width = width * dpr; canvas.height = height * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ball.x = width / 2; ball.y = height - 90; hole.x = width / 2; hole.y = 160; };
-    const resetHole = (next = false) => { ball.x = width / 2; ball.y = height - 90; ball.vx = 0; ball.vy = 0; ball.moving = false; hole.x = width / 2 + (Math.random() - 0.5) * 120; hole.y = 130 + Math.random() * 70; wind = (Math.random() - 0.5) * 1.2; if (next) setHolesPlayed((value) => { const nextHole = value + 1; if (nextHole > totalHoles) { setShowCard(true); return value; } return nextHole; }); setStatus(`${course.rygan} — ${course.line}`); };
-    const pointerDown = (event: PointerEvent) => { if (!ball.moving) { const rect = canvas.getBoundingClientRect(); touchStart = { x: event.clientX - rect.left, y: event.clientY - rect.top }; } };
-    const pointerUp = (event: PointerEvent) => { if (!touchStart || ball.moving) return; const rect = canvas.getBoundingClientRect(); const dx = event.clientX - rect.left - touchStart.x; const dy = event.clientY - rect.top - touchStart.y; if (dy < -12) { const power = Math.min(Math.hypot(dx, dy) * 0.19, 28); const angle = Math.atan2(dy, dx); ball.vx = Math.cos(angle) * power * 0.85 + wind * 0.6; ball.vy = Math.sin(angle) * power; ball.moving = true; strokesRef.current += 1; setStrokes(strokesRef.current); setStatus("Ball in flight..."); } touchStart = null; };
-    const draw = () => { ctx.fillStyle = course.grass; ctx.fillRect(0, 0, width, height); ctx.strokeStyle = `${course.accent}66`; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(28, 0); ctx.lineTo(28, height); ctx.moveTo(width - 28, 0); ctx.lineTo(width - 28, height); ctx.stroke(); ctx.fillStyle = "rgba(255,255,255,.62)"; ctx.font = "11px monospace"; ctx.fillText(`WIND ${wind > 0 ? "→" : "←"} ${Math.abs(wind).toFixed(1)}`, width / 2 - 40, 28);
-      if (ball.moving) { ball.x += ball.vx; ball.y += ball.vy; ball.vx *= 0.984; ball.vy *= 0.984; ball.vx += wind * 0.01; if (ball.x <= 40 || ball.x >= width - 40) ball.vx *= -0.65; if (Math.hypot(ball.vx, ball.vy) < 0.18) { ball.vx = 0; ball.vy = 0; ball.moving = false; const distance = Math.hypot(ball.x - hole.x, ball.y - hole.y); if (distance < hole.r) { const earned = Math.max(100 - strokesRef.current * 5, 20); setScore((value) => value + earned); setScorecard((value) => [...value, strokesRef.current]); strokesRef.current = 0; setStrokes(0); setStatus(`IN THE CUP! +${earned} ${course.rygan}`); timers.push(window.setTimeout(() => resetHole(true), 1000)); } else setStatus("Ball at rest — swipe to putt"); } if (ball.y < 30 || ball.y > height + 20) { setStatus("Out of bounds"); timers.push(window.setTimeout(() => resetHole(), 600)); } }
-      ctx.fillStyle = course.id === "banff" ? "#c8e8ff" : "#2ee59d"; ctx.beginPath(); ctx.arc(hole.x, hole.y, 52, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "#021a12"; ctx.beginPath(); ctx.arc(hole.x, hole.y, hole.r, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "#fff"; ctx.fillRect(hole.x - 2, hole.y - 52, 4, 52); ctx.fillStyle = course.accent; ctx.beginPath(); ctx.moveTo(hole.x + 2, hole.y - 52); ctx.lineTo(hole.x + 26, hole.y - 42); ctx.lineTo(hole.x + 2, hole.y - 32); ctx.fill(); ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.beginPath(); ctx.ellipse(ball.x + 3, ball.y + 4, ball.r * .9, ball.r * .5, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "#f8fafc"; ctx.shadowColor = "rgba(0,0,0,.4)"; ctx.shadowBlur = 8; ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0; ctx.fillStyle = "#fff"; ctx.font = "36px serif"; ctx.fillText("🦁", width - 92, height - 48); ctx.font = "bold 9px sans-serif"; ctx.fillStyle = course.accent; ctx.fillText("RYGAN CADDY", width - 112, height - 20); animationId = requestAnimationFrame(draw); };
-    resize(); resetHole(); draw(); window.addEventListener("resize", resize); canvas.addEventListener("pointerdown", pointerDown); canvas.addEventListener("pointerup", pointerUp); canvas.addEventListener("pointercancel", () => { touchStart = null; });
-    return () => { cancelAnimationFrame(animationId); window.removeEventListener("resize", resize); canvas.removeEventListener("pointerdown", pointerDown); canvas.removeEventListener("pointerup", pointerUp); timers.forEach((timer) => window.clearTimeout(timer)); };
-  }, [courseIdx, course, totalHoles]);
+  const addStroke = (penalty = 0) => {
+    const shot: Shot = { id: `${Date.now()}-${hole.shots.length}`, clubId: selectedClub, stroke: hole.shots.length + 1, lie, penalty, note: ballId };
+    setHoles((current) => current.map((item) => item.n === activeHole ? { ...item, shots: [...item.shots, shot] } : item));
+    setStatus(penalty ? `Penalty logged with ${club.name.split(" - ")[0]}.` : `${club.name.split(" - ")[0]} stroke logged. Wind ${wind > 0 ? "→" : "←"} ${Math.abs(wind).toFixed(1)}.`);
+  };
+  const undoStroke = () => setHoles((current) => current.map((item) => item.n === activeHole ? { ...item, shots: item.shots.slice(0, -1) } : item));
+  const completeHole = () => { setHoles((current) => current.map((item) => item.n === activeHole ? { ...item, completed: true } : item)); setActiveHole((current) => Math.min(17, current + 1)); setStatus(`Hole ${activeHole} complete. Next station ready.`); };
+  const newRound = () => { setHoles(INITIAL_HOLES()); setActiveHole(1); setStatus("Swipe up to drive"); };
+  const pointerDown = (event: PointerEvent<HTMLDivElement>) => setSwipeStart({ x: event.clientX, y: event.clientY });
+  const pointerUp = (event: PointerEvent<HTMLDivElement>) => { if (!swipeStart) return; const dy = event.clientY - swipeStart.y; if (dy < -12) addStroke(0); setSwipeStart(null); };
 
-  const newRound = () => { setScorecard([]); setScore(0); strokesRef.current = 0; setStrokes(0); setHolesPlayed(1); setShowCard(false); setStatus("Swipe up to drive"); };
-  return <main className="pacin-putt-shell"><header className="pacin-putt-header"><Link href="/" className="pacin-putt-back"><ArrowLeft size={16} /> Hub</Link><div className="pacin-putt-brand"><img src={PACINPUTT_LOGO} alt="PacinGuy Productions- PcinGame Universe" /><div><b>PacinPutt</b><small>{course.flag} {course.name} · RyGan Caddy</small></div></div><Flag size={20} color={course.accent} /></header><section className="pacin-putt-controls"><div className="pacin-putt-holes">{[3, 9, 18].map((holes) => <button key={holes} type="button" className={totalHoles === holes ? "active" : ""} onClick={() => { setTotalHoles(holes as 3 | 9 | 18); newRound(); }}>{holes} HOLES</button>)}</div><div className="pacin-putt-courses">{COURSES.map((item, index) => <button key={item.id} type="button" className={index === courseIdx ? "active" : ""} onClick={() => { setCourseIdx(index); newRound(); }}>{item.flag} {item.name}</button>)}</div></section><section className="pacin-putt-stage"><canvas ref={canvasRef} aria-label="PacinPutt swipe golf course" /><div className="pacin-putt-status">{status}</div><div className="pacin-putt-hud">HOLE {holesPlayed}/{totalHoles} · STROKES {strokes} · SCORE {score} 🐾</div><button type="button" className="pacin-putt-scorecard-button" onClick={() => setShowCard(true)}>🐾 SCORECARD</button></section>{showCard && <div className="pacin-putt-modal"><div className="pacin-putt-scorecard"><h2>🐾 PacinPutt Scorecard</h2><p>{course.flag} {course.name} · {course.caddy}</p><div className="pacin-putt-score-grid">{scorecard.map((value, index) => <div key={`${index}-${value}`}><small>H{index + 1}</small><b>{value} 🐾</b></div>)}{scorecard.length === 0 && <span>No holes yet — swipe to start.</span>}</div><div className="pacin-putt-total"><span>Total: {scorecard.reduce((sum, value) => sum + value, 0)} strokes</span><span>Score: {score}</span></div><div className="pacin-putt-modal-actions"><button type="button" onClick={newRound}><RotateCcw size={15} /> Play Again</button><button type="button" onClick={() => setShowCard(false)}>Continue</button></div><small>RyGan Caddy: {course.rygan} — {course.line}</small></div></div>}</main>;
+  return <main className="pacin-putt-shell pacin-putt-matrix-shell">
+    <header className="pacin-putt-header"><Link href="/" className="pacin-putt-back"><ArrowLeft size={16} /> Hub</Link><div className="pacin-putt-brand"><img src={PACINPUTT_LOGO} alt="PacinGuy Productions- PcinGame Universe" /><div><b>PacinPutt</b><small>17-HOLE OPERATOR SCORE MATRIX · 14-CLUB KIT</small></div></div><Flag size={20} color="#fdbA74" /></header>
+    <section className="pacin-putt-matrix-summary"><span>TOTAL {grandTotal}</span><span>COMPLETED PAR {grandPar}</span><strong>{overUnder >= 0 ? `+${overUnder}` : overUnder}</strong><button type="button" onClick={newRound}><RotateCcw size={14} /> New round</button></section>
+    <div className="pacin-putt-matrix-grid">
+      <aside className="pacin-putt-course-map"><p>COURSE MAP · 17 HOLES</p>{holes.map((item) => <button key={item.n} type="button" onClick={() => setActiveHole(item.n)} className={activeHole === item.n ? "active" : ""}><span>#{item.n} {item.name} · P{item.par}</span><b>{TOTAL_STROKES(item) || "-"}{item.completed ? " ✓" : ""}</b></button>)}</aside>
+      <section className="pacin-putt-active-hole">
+        <div className="pacin-putt-hole-heading"><div><p>HOLE {hole.n} · {hole.name.toUpperCase()}</p><h2>Par {hole.par} · {hole.yds} yds · HCP {hole.hcp}</h2></div><button type="button" onClick={completeHole}>Complete hole</button></div>
+        <div className="pacin-putt-swipe-surface" onPointerDown={pointerDown} onPointerUp={pointerUp} onPointerCancel={() => setSwipeStart(null)} role="application" aria-label="PacinPutt swipe golf course"><span className="pacin-putt-wind">WIND {wind > 0 ? "→" : "←"} {Math.abs(wind).toFixed(1)}</span><strong>SWIPE UP TO DRIVE</strong><small>{status}</small></div>
+        <div className="pacin-putt-shot-tools"><label>BALL<select value={ballId} onChange={(event) => setBallId(event.target.value)}><option>Ball 1 - ProV1</option><option>Ball 2 - ProV1x (backup)</option><option>Ball 3 - Range (lost ball penalty)</option></select></label><label>LIE<select value={lie} onChange={(event) => setLie(event.target.value)}><option>Fairway</option><option>Tee</option><option>Rough</option><option>Bunker</option><option>Green</option><option>Penalty Area (water)</option><option>OB / Lost</option></select></label></div>
+        <div className="pacin-putt-shot-list">{hole.shots.map((shot) => { const shotClub = CLUB_KIT.find((item) => item.id === shot.clubId) ?? club; return <div key={shot.id}><b>#{shot.stroke} {shotClub.name.split(" - ")[0]}</b><span>{shot.lie} {shot.penalty ? `+${shot.penalty} PEN` : ""}</span><small>{shot.note}</small></div>; })}</div>
+        <p className="pacin-putt-strokes">Strokes {hole.shots.length} + Penalty {hole.shots.reduce((sum, shot) => sum + shot.penalty, 0)} = Total {TOTAL_STROKES(hole)}</p>
+        <div className="pacin-putt-actions"><button type="button" onClick={() => addStroke(0)}>+ Stroke with {club.name.split(" - ")[0]}</button><button type="button" onClick={() => addStroke(1)}>+ Penalty +1</button><button type="button" onClick={undoStroke}>Undo</button></div>
+        <div className="pacin-putt-scorecard-matrix"><p>SCORECARD · STROKES PER HOLE</p>{holes.map((item) => <div key={item.n} className={item.completed ? "completed" : ""}><b>#{item.n}</b><span>P{item.par}</span><strong>{TOTAL_STROKES(item) || "-"}</strong></div>)}</div>
+      </section>
+      <aside className="pacin-putt-club-kit"><p>OPERATOR KIT · 14 CLUBS MAX</p><small>Tap a category to expand. Selection applies to the next stroke.</small>{(["driver", "wood", "hybrid", "iron", "wedge", "putter"] as ClubCategory[]).map((category) => <div key={category} className="pacin-putt-club-category"><button type="button" onClick={() => setOpenCats((current) => ({ ...current, [category]: !current[category] }))}>{category} ({CLUB_KIT.filter((item) => item.cat === category).length}) <span>{openCats[category] ? "▼" : "▶"}</span></button>{openCats[category] && <div>{CLUB_KIT.filter((item) => item.cat === category).map((item) => <button type="button" key={item.id} className={selectedClub === item.id ? "active" : ""} onClick={() => setSelectedClub(item.id)}><b>{item.name}</b><span>{item.loft} · {item.dist}</span><small>{item.use}</small></button>)}</div>}</div>)}<div className="pacin-putt-rule-check"><b>Rule check:</b> 14-club limit per round. Record the lie, ball, stroke, and any penalty before advancing.</div></aside>
+    </div>
+  </main>;
 }

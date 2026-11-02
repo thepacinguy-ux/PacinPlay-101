@@ -7,12 +7,14 @@ describe("PacinPutt", () => {
   const hub = readFileSync(new URL("../client/src/pages/PacinGameHub.tsx", import.meta.url), "utf8");
 
   it("implements the supplied production golf module", () => {
-    expect(page).toContain("Negril RyGan Bay");
-    expect(page).toContain("Banff Maple Putt");
+    expect(page).toContain("COURSE_17");
+    expect(page).toContain("Spirit Alley");
+    expect(page).toContain("14 CLUBS MAX");
+    expect(page).toContain("Complete hole");
     expect(page).toContain("Swipe up to drive");
-    expect(page).toContain("pointerdown");
+    expect(page).toContain("onPointerDown");
     expect(page).toContain("WIND");
-    expect(page).toContain("PacinPutt Scorecard");
+    expect(page).toContain("SCORECARD · STROKES PER HOLE");
   });
 
   it("is registered as a dedicated route and hub shortcut", () => {
