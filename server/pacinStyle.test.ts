@@ -125,3 +125,23 @@ describe("PacinPerson floating preview and ANIN controls", () => {
     expect(css).toContain("pacin-person-preset-grid");
   });
 });
+
+describe("PacinStyle avatar builder extension", () => {
+  it("provides avatar metrics, title, poses, and 3D rotation controls", () => {
+    expect(page).toContain("AVATAR METRICS + 3D POSE");
+    expect(page).toContain("Power {doll.power}");
+    expect(page).toContain("Speed {doll.speed}");
+    expect(page).toContain("Style {doll.style}");
+    expect(page).toContain("Rotate Y {doll.rotY.toFixed(0)}");
+    expect(page).toContain("Drag to rotate 3D");
+    expect(page).toContain("Rookie Creator");
+  });
+
+  it("supports screenshot capture and PNG download for the trading card", () => {
+    expect(page).toContain("captureToCard");
+    expect(page).toContain("CAPTURE TO CARD");
+    expect(page).toContain("SCREENSHOT CAPTURED · TRADING CARD");
+    expect(page).toContain("Download PNG");
+    expect(page).toContain("canvas.toDataURL(\"image/png\")");
+  });
+});

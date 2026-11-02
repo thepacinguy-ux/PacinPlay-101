@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "wouter";
 import { Dices, Download, Heart, RefreshCw, Save, ShieldCheck, Sparkles, WandSparkles } from "lucide-react";
 import { PACINSTYLE_LOGOS } from "@/const";
@@ -13,6 +13,7 @@ type StyleCluster = "hair" | "face" | "nails" | "outfit" | "shoes";
 
 type DollState = {
   name: string;
+  title: string;
   tags: string;
   description: string;
   coolness: number;
@@ -44,12 +45,18 @@ type DollState = {
   tattoos: string[];
   nailStyle: string;
   shoeStyle: string;
+  power: number;
+  speed: number;
+  style: number;
+  rotY: number;
+  rotX: number;
 };
 
 type SavedDoll = DollState & { id: string; savedAt: string };
 
 const initialDoll: DollState = {
   name: "",
+  title: "Rookie Creator",
   tags: "cherry-cola, cyber, coquette",
   description: "",
   coolness: 4,
@@ -81,6 +88,11 @@ const initialDoll: DollState = {
   tattoos: [],
   nailStyle: "Short Gloss",
   shoeStyle: "Platform Boots",
+  power: 70,
+  speed: 65,
+  style: 80,
+  rotY: -15,
+  rotX: 10,
 };
 
 const logoIndex = (except: number | null = null) => {
@@ -92,7 +104,7 @@ const logoIndex = (except: number | null = null) => {
 function readRegistry(): SavedDoll[] {
   try {
     const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-    return Array.isArray(parsed) ? parsed : [];
+    return Array.isArray(parsed) ? parsed.map((item) => ({ ...initialDoll, ...item })) : [];
   } catch {
     return [];
   }
@@ -124,6 +136,8 @@ export default function PacinStyle() {
   const [faceChartType, setFaceChartType] = useState("Standard Bald");
   const [generatedFor3D, setGeneratedFor3D] = useState(false);
   const [pose, setPose] = useState<"idle" | "action" | "tpose">("idle");
+  const [capturedCard, setCapturedCard] = useState<string | null>(null);
+  const avatarRef = useRef<HTMLDivElement>(null);
 
   const activeLogo = PACINSTYLE_LOGOS[activeLogoIndex];
   const stars = "★".repeat(doll.coolness) + "☆".repeat(5 - doll.coolness);
@@ -213,6 +227,33 @@ export default function PacinStyle() {
     URL.revokeObjectURL(url);
   };
 
+  const captureToCard = useCallback(() => {
+    const node = avatarRef.current;
+    if (!node) return;
+    const width = 600;
+    const height = 620;
+    const safe = (value: string) => value.replace(/[&<>]/g, "");
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 600 620"><rect width="600" height="620" rx="28" fill="${doll.clothColor}"/><rect x="18" y="18" width="564" height="584" rx="22" fill="${doll.skin}" fill-opacity=".22" stroke="#E9D5A5" stroke-width="4"/><text x="32" y="52" fill="#FDBA74" font-family="monospace" font-size="18" font-weight="700">PACINSTYLE // AVATAR 3D BUILDER</text><circle cx="300" cy="205" r="82" fill="${doll.skin}" stroke="#111827" stroke-width="5"/><circle cx="267" cy="195" r="${7 + doll.headSize / 18}" fill="#111827"/><circle cx="333" cy="195" r="${7 + doll.headSize / 18}" fill="#111827"/><path d="M270 238 Q300 258 330 238" fill="none" stroke="${doll.lipColor}" stroke-width="7"/><path d="M240 125 Q300 70 360 125" fill="none" stroke="#4b2a1f" stroke-width="24" stroke-linecap="round"/><path d="M245 285 L355 285 L390 455 L210 455 Z" fill="${doll.clothColor}" stroke="#111827" stroke-width="5"/><path d="M210 320 L105 380 M390 320 L495 380 M255 455 L210 560 M345 455 L390 560" fill="none" stroke="#111827" stroke-width="9" stroke-linecap="round"/><text x="32" y="500" fill="#fff" font-family="monospace" font-size="24" font-weight="700">${safe(name)}</text><text x="32" y="530" fill="#fff" font-family="monospace" font-size="15">${safe(doll.title)} · ${pose.toUpperCase()}</text><text x="32" y="570" fill="#fff" font-family="monospace" font-size="14">PWR ${doll.power}   SPD ${doll.speed}   STL ${doll.style}</text></svg>`;
+    const image = new Image();
+    image.onload = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      canvas.getContext("2d")?.drawImage(image, 0, 0);
+      setCapturedCard(canvas.toDataURL("image/png"));
+      setStatus("AVATAR CAPTURED TO CARD ✓");
+    };
+    image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+  }, [doll, name, pose]);
+
+  const downloadCapturedPng = () => {
+    if (!capturedCard) return;
+    const link = document.createElement("a");
+    link.href = capturedCard;
+    link.download = `${name.replace(/[^a-z0-9]+/gi, "-").toLowerCase() || "pacin-avatar"}.png`;
+    link.click();
+  };
+
   const makeupButtons = ["Foundation", "Contour", "Rosy Blush", "Highlighter", "Eyeshadow", "Graphic Liner", "Statement Lashes", "Lip", "Frosted Metallic", "Face Gems"];
   const clothButtons = ["Tee", "Tactical Jacket", "Cargo Pants", "Pleated Skirt", "Dress", "Hoodie"];
   const accessories = ["Smartphone 2026", "Headphones", "Ear Pods", "Smartwatch", "Cyber Shades", "BlackBerry Elite QWERTY"];
@@ -236,6 +277,7 @@ export default function PacinStyle() {
         </div>
         <div className="pacin-style-top-actions">
           <input value={doll.name} maxLength={28} placeholder="Name your doll..." onChange={(event) => { update("name", event.target.value); validatePG(event.target.value); }} />
+          <button type="button" onClick={captureToCard}><Sparkles size={14} /> CAPTURE TO CARD</button>
           <button type="button" onClick={downloadCard} disabled={pgBlocked}><Download size={14} /> Trading card</button>
           <button type="button" onClick={() => window.print()}><Download size={14} /> Print/PDF</button>
         </div>
@@ -254,7 +296,7 @@ export default function PacinStyle() {
       <section className="pacin-style-2d-card" aria-label="Live 2D blank generic doll preview">
         <div className="pacin-style-2d-header"><b>2D BLANK GENERIC DOLL · LIVE</b><span>{generatedFor3D ? "3D DESTINATION READY ✓" : "EDIT BEFORE GENERATE"}</span></div>
         <p>All changes appear here live, then <b>GENERATE TO 3D MANNEQUIN</b> sends the current design to the final destination.</p>
-        <div className="pacin-style-2d-stage">
+        <div ref={avatarRef} className="pacin-style-2d-stage pacin-style-avatar-builder-stage" onPointerMove={(event) => { if (event.buttons) { const box = event.currentTarget.getBoundingClientRect(); update("rotY", ((event.clientX - box.left) / box.width - 0.5) * 120); update("rotX", ((event.clientY - box.top) / box.height - 0.5) * -60); } }}>
           <svg viewBox="0 0 300 460" role="img" aria-label="PacinGuy Productions- PcinGame Universe blank generic doll">
             <ellipse cx="150" cy="105" rx={58 + doll.faceShape * 0.18} ry="70" fill={doll.skin} fillOpacity=".35" stroke="#111" strokeWidth="3" />
             <path d="M118 108 Q135 98 145 108 M155 108 Q165 98 182 108" fill="none" stroke="#111" strokeWidth="3" />
@@ -269,8 +311,10 @@ export default function PacinStyle() {
           <button type="button" onClick={() => setPose("idle")} className={pose === "idle" ? "active" : ""}>IDLE</button>
           <button type="button" onClick={() => setPose("action")} className={pose === "action" ? "active" : ""}>ACTION POSE</button>
           <button type="button" onClick={() => setPose("tpose")} className={pose === "tpose" ? "active" : ""}>T-POSE</button>
+          <button type="button" onClick={captureToCard}>📸 CAPTURE TO CARD</button>
           <button type="button" onClick={generateFor3D} className="primary">★ GENERATE TO 3D MANNEQUIN</button>
         </div>
+        <div className="pacin-style-avatar-readout">Drag to rotate 3D · ROT Y {doll.rotY.toFixed(0)}° · TILT X {doll.rotX.toFixed(0)}° · {doll.title}</div>
       </section>
       <PacinStyleBlankAvatar3D generated={generatedFor3D} pose={pose} name={name} />
       <PacinPersonPractice />
@@ -288,6 +332,7 @@ export default function PacinStyle() {
           </div></details>
           <details><summary>1. NAME + METADATA <small>(Operator)</small></summary><div className="pacin-style-section-body">
             <input value={doll.name} placeholder="Doll Name" maxLength={28} onChange={(event) => { update("name", event.target.value); validatePG(event.target.value); }} />
+            <input value={doll.title} placeholder="Avatar title" maxLength={32} onChange={(event) => { update("title", event.target.value); validatePG(event.target.value); }} />
             {fieldLabel("Coolness", String(doll.coolness), (value) => update("coolness", Number(value)), ["1", "2", "3", "4", "5"])}
             <input value={doll.tags} placeholder="Tags: cherry-cola, cyber, coquette" onChange={(event) => { update("tags", event.target.value); validatePG(event.target.value); }} />
             <textarea value={doll.description} placeholder="Description / style story / inspiration..." onChange={(event) => { update("description", event.target.value); validatePG(event.target.value); }} />
@@ -325,6 +370,17 @@ export default function PacinStyle() {
             {fieldLabel("Hair", doll.hairCut, (value) => update("hairCut", value), ["Bald (Blank Template)", "Natural", "Bob", "Butterfly Cut", "Long Layers", "Braids", "Locs", "RyGan Shag Long"])}
             {fieldLabel("Hair color", doll.hairColor, (value) => update("hairColor", value), ["Cherry-Cola", "Copper", "Neon Split", "Black"])}
             <div className="pacin-style-chip-grid">{tattoos.map((tattoo) => <button type="button" key={tattoo} className={doll.tattoos.includes(tattoo) ? "active" : ""} onClick={() => update("tattoos", doll.tattoos.includes(tattoo) ? doll.tattoos.filter((item) => item !== tattoo) : [...doll.tattoos, tattoo])}>{tattoo}</button>)}</div>
+          </div></details>
+
+          <details><summary>3A. AVATAR METRICS + 3D POSE</summary><div className="pacin-style-section-body">
+            <div className="pacin-style-metric-grid">
+              <label>Power {doll.power}<input type="range" min="0" max="99" value={doll.power} onChange={(event) => update("power", Number(event.target.value))} /></label>
+              <label>Speed {doll.speed}<input type="range" min="0" max="99" value={doll.speed} onChange={(event) => update("speed", Number(event.target.value))} /></label>
+              <label>Style {doll.style}<input type="range" min="0" max="99" value={doll.style} onChange={(event) => update("style", Number(event.target.value))} /></label>
+            </div>
+            <label>Rotate Y {doll.rotY.toFixed(0)}°<input type="range" min="-60" max="60" value={doll.rotY} onChange={(event) => update("rotY", Number(event.target.value))} /></label>
+            <label>Tilt X {doll.rotX.toFixed(0)}°<input type="range" min="-30" max="30" value={doll.rotX} onChange={(event) => update("rotX", Number(event.target.value))} /></label>
+            <p className="pacin-style-morph-note">Avatar metrics are carried into the trading card. Drag the live preview to rotate the 3D presentation.</p>
           </div></details>
 
           <details><summary>4. NAILS + SHOES CLUSTER</summary><div className="pacin-style-section-body">
@@ -392,6 +448,7 @@ export default function PacinStyle() {
             <div className="pacin-style-card-main"><img src={activeLogo.src} alt="PacinGuy Productions- PcinGame Universe" /><div><h3>{name}</h3><b>{styleSummary}</b><p>{doll.tags || "No tags yet"}</p><p>{doll.description || "A new PacinStyle identity is ready for its story."}</p><div className="pacin-style-card-bb">BLACKBERRY ELITE<br /><span>{doll.blackberry ? doll.bbColor : "Not equipped"}</span></div></div></div>
             <div className="pacin-style-card-footer"><span>ID: PACIN_{activeLogoIndex + 1}{doll.coolness}{doll.height}</span><span>PG SAFE · RYGAN</span></div>
           </div>
+          {capturedCard && <div className="pacin-style-capture-card"><b>SCREENSHOT CAPTURED · TRADING CARD</b><img src={capturedCard} alt="PacinGuy Productions- PcinGame Universe" /><div><button type="button" onClick={downloadCapturedPng}>Download PNG</button><button type="button" onClick={() => setCapturedCard(null)}>Clear</button></div></div>}
           <div className="pacin-style-export-grid"><button type="button" onClick={downloadCard} disabled={pgBlocked}><Download size={13} /> Card JSON</button><button type="button" onClick={() => window.print()}><Download size={13} /> Card PDF</button><button type="button" onClick={() => navigator.share?.({ title: `PacinStyle: ${name}`, text: `${name} · ${styleSummary}` })}><Heart size={13} /> Share</button></div>
           <h3 className="pacin-style-registry-title">PacinPeople Registry ({registry.length})</h3>
           <div className="pacin-style-registry">{registry.length === 0 ? <p>No saved dolls yet. Build one and save it here.</p> : registry.map((saved) => <button type="button" key={saved.id} onClick={() => setDoll(saved)}><b>{saved.name || "Unnamed Doll"}</b><small>{saved.body} · {saved.cloth}</small></button>)}</div>
