@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "wouter";
 import { Dices, Download, Heart, RefreshCw, Save, ShieldCheck, Sparkles, WandSparkles } from "lucide-react";
-import { PACINSTYLE_LOGOS } from "@/const";
+import { PACINPEOPLE_LOGO, PACINSTYLE_LOGOS } from "@/const";
 import PacinStyleBlankAvatar3D from "@/components/PacinStyleBlankAvatar3D";
 import PacinPersonPractice from "@/components/PacinPersonPractice";
 
@@ -272,7 +272,7 @@ export default function PacinStyle() {
     <main className="pacin-style-creator" style={previewStyle}>
       <header className="pacin-style-creator-header">
         <div>
-          <div className="pacin-style-title-row"><Link href="/" className="pacin-style-back">← Universe</Link><h1>Pacin<span>Style</span></h1><b>DIGITAL DOLL CREATOR</b></div>
+          <div className="pacin-style-title-row"><Link href="/" className="pacin-style-back">← Universe</Link><img className="pacin-style-pacinpeople-logo" src={PACINPEOPLE_LOGO} alt="PacinGuy Productions- PcinGame Universe" /><h1>Pacin<span>Style</span></h1><b>DIGITAL DOLL CREATOR · PACINPEOPLE AVATAR MATRIX</b></div>
           <p>Tap a body part to edit nearby · Face = Makeup Practice · Body = Dress + Piercings + Tattoos</p>
         </div>
         <div className="pacin-style-top-actions">
@@ -287,7 +287,7 @@ export default function PacinStyle() {
 
       {miniPreviewVisible && <div className="pacin-style-mini-preview" aria-label="Floating live mini preview">
         <header><span>MINI PREVIEW · LIVE</span><button type="button" onClick={() => setMiniPreviewVisible(false)} aria-label="Close mini preview">×</button></header>
-        <div className="pacin-style-mini-stage"><img src={activeLogo.src} alt="PacinGuy Productions- PcinGame Universe" /><div className="pacin-style-mini-human" style={{ transform: `scale(${doll.headSize / 100}, ${doll.height / 168})` }}><span className="head" /><span className="torso" /><span className="arms" /><span className="legs" /></div><b>{name}</b></div>
+        <div className="pacin-style-mini-stage"><img src={PACINPEOPLE_LOGO} alt="PacinGuy Productions- PcinGame Universe" /><div className="pacin-style-mini-human" style={{ transform: `scale(${doll.headSize / 100}, ${doll.height / 168})` }}><span className="head" /><span className="torso" /><span className="arms" /><span className="legs" /></div><b>{name}</b></div>
       </div>}
 
       <button type="button" className="pacin-style-float-control" onClick={() => setQuickPanelOpen((value) => !value)} aria-label="Open blank template controls">☰</button>

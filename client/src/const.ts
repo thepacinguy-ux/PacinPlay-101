@@ -171,6 +171,7 @@ export const PACINFIT_LOGO = "/manus-storage/102067_80f1bdc0.jpg";
 
 export const PACINFIT_EXERCISE_ART = "/manus-storage/99273_9ba42389.jpg";
 export const PACINPEACE_LOGO = "/manus-storage/102071_f9edb2da.jpg";
+export const PACINPEOPLE_LOGO = "/manus-storage/107040_fbcc8a38.jpg";
 
 export const PACINSTYLE_LOGOS = [
   { src: "/manus-storage/105156_82d77b3c.jpg", label: "PacinStyle Coquette", description: "Pink-forward PacinStyle identity with a playful, polished creator signal." },

@@ -13,6 +13,7 @@ describe("PacinStyle rotating logo module", () => {
     expect(constants).toContain("105144_b9ca0659.jpg");
     expect(constants).toContain("105158_af1ee3f6.jpg");
     expect(constants).toContain("105159_bc1c6c0a.jpg");
+    expect(constants).toContain("107040_fbcc8a38.jpg");
   });
 
   it("randomizes on load and during operation with a manual random action", () => {
@@ -143,5 +144,11 @@ describe("PacinStyle avatar builder extension", () => {
     expect(page).toContain("SCREENSHOT CAPTURED · TRADING CARD");
     expect(page).toContain("Download PNG");
     expect(page).toContain("canvas.toDataURL(\"image/png\")");
+  });
+
+  it("uses the supplied PacinPeople avatar-matrix logo in identity surfaces", () => {
+    expect(page).toContain("PACINPEOPLE_LOGO");
+    expect(page).toContain("PACINPEOPLE AVATAR MATRIX");
+    expect(page).toContain("pacin-style-pacinpeople-logo");
   });
 });
