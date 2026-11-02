@@ -32,16 +32,16 @@ export default function PacinPeople() {
       <header className="pacin-people-header">
         <Link href="/" className="pacin-people-back">← Universe</Link>
         <img src={PACINPEOPLE_LOGO} alt="PacinGuy Productions- PcinGame Universe" />
-        <div><p className="pacin-people-kicker">LIFE &amp; WELLNESS · AVATAR MATRIX</p><h1>Pacin<span>People</span></h1><p>Shared live identity from the PacinStyle operator generator.</p></div>
+        <div><p className="pacin-people-kicker">LIFE &amp; WELLNESS · AVATAR MATRIX</p><h1>Pacin<span>People</span></h1><p>Shared live identity with a local-first mannequin registry.</p></div>
       </header>
       <section className="pacin-people-hero" aria-label="PacinPeople avatar matrix introduction">
-        <div><b>ACTIVE OPERATOR · LIVE MANNEQUIN</b><h2>{operator.name || "Unnamed PacinPerson"}</h2><p>{Number(operator.height).toFixed(2)}m · Y-up coordinate contract · local-first registry.</p><Link href="/style" className="pacin-people-primary">OPEN PACINSTYLE BUILDER →</Link></div>
+        <div><b>ACTIVE OPERATOR · LIVE MANNEQUIN</b><h2>{operator.name || "Unnamed PacinPerson"}</h2><p>{Number(operator.height).toFixed(2)}m · Y-up coordinate contract · local-first registry.</p><Link href="/people" className="pacin-people-primary">REFRESH AVATAR MATRIX →</Link></div>
         <div className="pacin-people-live-avatar"><AvatarMannequin a={operator} anim="idle" width={260} height={360} /></div>
       </section>
       <section className="pacin-people-grid" aria-label="PacinPeople avatar registry">
-        {team.length ? team.map((avatar) => <article key={avatar.id} className="pacin-people-card pacin-people-squad-card"><AvatarMannequin a={avatar} anim="idle" width={140} height={190} interactive={false} /><div><h3>{avatar.name || "Unnamed"}</h3><small>{Number(avatar.height).toFixed(2)}m · Outfit {avatar.outfit}</small></div></article>) : AVATAR_ARCHETYPES.map((avatar) => <article key={avatar.name} className="pacin-people-card"><span aria-hidden="true">{avatar.mark}</span><div><h3>{avatar.name}</h3><small>{avatar.tone}</small><p>{avatar.description}</p></div><Link href="/style">CREATE</Link></article>)}
+        {team.length ? team.map((avatar) => <article key={avatar.id} className="pacin-people-card pacin-people-squad-card"><AvatarMannequin a={avatar} anim="idle" width={140} height={190} interactive={false} /><div><h3>{avatar.name || "Unnamed"}</h3><small>{Number(avatar.height).toFixed(2)}m · Outfit {avatar.outfit}</small></div></article>) : AVATAR_ARCHETYPES.map((avatar) => <article key={avatar.name} className="pacin-people-card"><span aria-hidden="true">{avatar.mark}</span><div><h3>{avatar.name}</h3><small>{avatar.tone}</small><p>{avatar.description}</p></div><Link href="/people">VIEW</Link></article>)}
       </section>
-      <footer className="pacin-people-footer">LOCAL-FIRST IDENTITY · SHARED PACINSTYLE ENGINE · OPERATOR CONTROL</footer>
+      <footer className="pacin-people-footer">LOCAL-FIRST IDENTITY · SHARED MANNEQUIN REGISTRY · OPERATOR CONTROL</footer>
     </main>
   );
 }

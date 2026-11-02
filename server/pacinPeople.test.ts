@@ -18,10 +18,10 @@ const catalogue = readFileSync(new URL("../shared/pacinOperatorCatalogue.ts", im
     expect(catalogue).toContain('{ id: 59, key: "PacinPeople", name: "PacinPeople", category: "LIFE AND WELLNESS"');
   });
 
-  it("preserves the supplied logo and opens the full creator", () => {
+  it("preserves the supplied logo and keeps the avatar matrix self-contained", () => {
     expect(page).toContain("PACINPEOPLE_LOGO");
     expect(page).toContain("PacinPeople");
-    expect(page).toContain('href="/style"');
+    expect(page).toContain('href="/people"');
     expect(page).toContain('alt="PacinGuy Productions- PcinGame Universe"');
   });
 });

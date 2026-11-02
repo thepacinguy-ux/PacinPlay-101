@@ -12,9 +12,8 @@ describe("About Us disclosure page", () => {
     expect(hub).toContain('href="/about"');
   });
 
-  it("documents the avatar engine and local-first storage", () => {
-    expect(page).toContain("WHAT IS PACINSTYLE?");
-    expect(page).toContain("Y-up coordinates");
+  it("documents the avatar matrix and local-first storage", () => {
+    expect(page).toContain("PACINPEOPLE");
     expect(page).toContain("pacin_active_character");
     expect(page).toContain("pacin_avatar_registry");
   });

@@ -17,11 +17,7 @@ export default function AboutUs() {
         <div className="pacin-about-body">
           <section>
             <h2>WHO WE ARE</h2>
-            <p><b>PacinGuy Universe</b> is a creative digital doll and avatar universe built by <b>PacinGuy Productions</b>. We design tools for players to create, collect, and play with custom characters: PacinPeople, PacinStyle, PacinGuy operatives, trading cards, and story modules.</p>
-          </section>
-          <section>
-            <h2>WHAT IS PACINSTYLE?</h2>
-            <p>PacinStyle is our custom operator avatar generator inspired by life-simulation and open-world character creators. Players can design a movable, poseable 3D model across body proportions, head and face, hair, eyes and brows, clothing, accessories, animation, expression, and posture. The system uses Y-up coordinates, one unit per metre, a feet-centered origin, and plausible limits that reduce mesh intersections. Presets can be saved and reloaded locally.</p>
+            <p><b>PacinGuy Universe</b> is a creative digital avatar and game universe built by <b>PacinGuy Productions</b>. We design tools for players to play, collect, and manage local operator identities, trading cards, and story modules.</p>
           </section>
           <section className="pacin-about-advisory">
             <h2>CREATIVE-ASSET DISCLOSURE</h2>

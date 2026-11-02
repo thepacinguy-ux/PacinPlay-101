@@ -173,11 +173,3 @@ export const PACINFIT_LOGO = "/manus-storage/102067_80f1bdc0.jpg";
 export const PACINFIT_EXERCISE_ART = "/manus-storage/99273_9ba42389.jpg";
 export const PACINPEACE_LOGO = "/manus-storage/102071_f9edb2da.jpg";
 export const PACINPEOPLE_LOGO = "/manus-storage/107040_4c0d3d0e.jpg";
-export const PACINDOLL_LOGO = "/manus-storage/107201_1dcbfd28.jpg";
-
-export const PACINSTYLE_LOGOS = [
-  { src: "/manus-storage/105156_82d77b3c.jpg", label: "PacinStyle Coquette", description: "Pink-forward PacinStyle identity with a playful, polished creator signal." },
-  { src: "/manus-storage/105144_b9ca0659.jpg", label: "PacinStyle Chrome", description: "Monochrome operator styling with a bright pink signature accent." },
-  { src: "/manus-storage/105158_af1ee3f6.jpg", label: "PacinStyle Apex", description: "RyGan mascot styling with a secure digital-apex presentation." },
-  { src: "/manus-storage/105159_bc1c6c0a.jpg", label: "PacinStyle Street", description: "Streetwear PacinStyle look with a soft coquette edge and mascot energy." },
-] as const;
