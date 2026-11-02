@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { AI_HELP_QUOTES, ASSEMBLY_PUZZLES, CAPITAL_SCAVENGE_WORDS, CROSSWORD_CLUES, CROSSWORD_NUMBERING, MASTER_FLASHCARDS, createAssemblyOrder, createAssemblyTileOrder, createCapitalScavenge, createFlashcardReport, createFlashcardTracker, createScatteredWordSearch, createThemedWordSearch, createWordSearch, flashcardCategories, flashcardDeck, generateFlashcard, getAssemblyDimensions, getAssemblyReward, getPuzzleModeLabel, getStraightPath, getWordSearchLine, getWordSearchValue, isAssemblySolved, isCrosswordSolved, recordFlashcardAnswer, swapAssemblyPieces, toggleWordSearchCell } from "@shared/pacinPuzzle";
+import { VIRTUAL_OPPONENT_HELP_QUOTES, ASSEMBLY_PUZZLES, CAPITAL_SCAVENGE_WORDS, CROSSWORD_CLUES, CROSSWORD_NUMBERING, MASTER_FLASHCARDS, createAssemblyOrder, createAssemblyTileOrder, createCapitalScavenge, createFlashcardReport, createFlashcardTracker, createScatteredWordSearch, createThemedWordSearch, createWordSearch, flashcardCategories, flashcardDeck, generateFlashcard, getAssemblyDimensions, getAssemblyReward, getPuzzleModeLabel, getStraightPath, getWordSearchLine, getWordSearchValue, isAssemblySolved, isCrosswordSolved, recordFlashcardAnswer, swapAssemblyPieces, toggleWordSearchCell } from "@shared/pacinPuzzle";
 
-describe("PacinPuzzle Cognitive Crypt engine", () => {
+describe("PacinPuzzle Cognitive Puzzle Matrix engine", () => {
   it("creates deterministic crossword and word-search data", () => {
     expect(createWordSearch(11)).toEqual(createWordSearch(11));
     expect(createWordSearch(11)).toHaveLength(64);
     expect(getPuzzleModeLabel("crossword")).toBe("Crossword Matrix");
-    expect(AI_HELP_QUOTES.length).toBeGreaterThanOrEqual(4);
+    expect(VIRTUAL_OPPONENT_HELP_QUOTES.length).toBeGreaterThanOrEqual(4);
     expect(CROSSWORD_CLUES.length).toBeGreaterThanOrEqual(3);
     const capital = createCapitalScavenge(7);
     expect(capital.words).toEqual(CAPITAL_SCAVENGE_WORDS);
@@ -124,6 +124,9 @@ describe("PacinPuzzle Cognitive Crypt engine", () => {
     expect(page).toContain("GRADE {item}");
     expect(page).toContain("Not quite.");
     expect(page).toContain("Array.from({ length: 6 }");
-    expect(hub).toContain("PacinCrypt");
+    expect(hub).toContain("PacinPuzzle");
+    expect(page).toContain("COGNITIVE PUZZLE MATRIX");
+    expect(page).toContain("4 SUB-MODULES");
+    expect(page).toContain("Virtual Opponent");
   });
 });

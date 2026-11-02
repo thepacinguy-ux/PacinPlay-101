@@ -27,7 +27,7 @@ export const CROSSWORD_CLUES = [
 ] as const;
 export const CROSSWORD_NUMBERING = CROSSWORD_LAYOUT.map((row, rowIndex) => row.map((cell, colIndex) => cell && (rowIndex === 0 || !CROSSWORD_LAYOUT[rowIndex - 1]?.[colIndex] || colIndex === 0 || !row[colIndex - 1]) ? rowIndex * row.length + colIndex + 1 : 0));
 export function isCrosswordSolved(answers: string[]): boolean { return answers.filter(Boolean).length >= 5 && answers.slice(0, 5).join("").toUpperCase() === "RIPOS"; }
-export const AI_HELP_QUOTES = ["Focus on the R in the top left, Operator.", "Check your verbiage: Sludge blocks the mental matrix.", "A Riposte is both a strike and a defense.", "Look to the kinetic vectors. You are missing a vowel."] as const;
+export const VIRTUAL_OPPONENT_HELP_QUOTES = ["Focus on the R in the top left, Operator.", "Check your verbiage: Sludge blocks the mental matrix.", "A Riposte is both a strike and a defense.", "Look to the kinetic vectors. You are missing a vowel."] as const;
 export type WordSearchTheme = "canada" | "tech" | "math";
 export const WORD_SEARCH_THEMES: Record<WordSearchTheme, readonly string[]> = {
   canada: ["MAPLE", "OTTAWA", "HOCKEY", "NORTH"],

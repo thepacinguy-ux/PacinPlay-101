@@ -27,7 +27,7 @@ import PacinPatch from "./pages/PacinPatch";
 import PacinGroundsCaribbean from "./pages/PacinGroundsCaribbean";
 import PacinHockey from "./pages/PacinHockey";
 import PacinPets from "./pages/PacinPets";
-import PacinCrypt from "./pages/PacinCrypt";
+import PacinPuzzle from "./pages/PacinCrypt";
 import PacinDrop from "./pages/PacinDrop";
 import PacinPummell from "./pages/PacinPummell";
 import Pacin3 from "./pages/Pacin3";
@@ -128,7 +128,7 @@ function Router() {
       <Route path={"/caribbean"} component={PacinGroundsCaribbean} />
       <Route path={"/hockey"} component={PacinHockey} />
       <Route path={"/pets"} component={PacinPets} />
-      <Route path={"/puzzle"} component={PacinCrypt} />
+      <Route path={"/puzzle"} component={PacinPuzzle} />
       <Route path={"/drop"} component={PacinDrop} />
       <Route path={"/pummell"} component={PacinPummell} />
       <Route path={"/pacin3"} component={Pacin3} />

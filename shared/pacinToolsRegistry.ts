@@ -54,7 +54,7 @@ export const PACIN_MODULES: PacinModule[] = [
 
   { id: "pacinPerimeter", name: "PacinPerimeter", bundle: "PacinSports", tagline: "10x10 Fog of War", description: "Hunt and hide on a 10x10 hidden battlefield.", age: "11+", offline: true },
   { id: "pacinHopper", name: "PacinHopper", bundle: "PacinSports", tagline: "Hop, Dodge & Ride", description: "Hop, dodge and ride - classic cross-the-road arcade for kids.", age: "5+", offline: true },
-  { id: "pacinCrypt", name: "PacinCrypt", bundle: "PacinSports", tagline: "Three-Mode Cognitive Matrix", description: "Code break, pattern match, sequence unlock.", age: "10+", offline: true },
+  { id: "pacinPuzzle", name: "PacinPuzzle", bundle: "PacinLearn", tagline: "Four-Module Cognitive Puzzle Matrix", description: "Crossword, word search, assembly, and flashcard protocols.", age: "10+", offline: true },
   { id: "pacinWander", name: "PacinWander", bundle: "PacinSports", tagline: "Open Map Explorer", description: "Open map explorer - wander, discover, collect routes.", age: "8+", offline: true },
 
   { id: "pacinDoodle", name: "PacinDoodle", bundle: "PacinCreate", tagline: "Freehand Digital Canvas", description: "Zero-friction draw pad with pen, marker, layers and export.", age: "5+", offline: true },

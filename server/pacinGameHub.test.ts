@@ -63,11 +63,11 @@ describe("PacinGame Operator Hub canonical catalogue", () => {
     expect(cardsBlock).toContain("PACINSPADES_LOGO");
     expect(cardsBlock).toContain('route: "/trio"');
     expect(cardsBlock).not.toContain('PacinPresidents');
-    expect(hubSource).toContain('name: "PacinCrypt"');
+    expect(hubSource).toContain('name: "PacinPuzzle"');
     expect(hubSource).toContain('name: "PacinPulse"');
     expect(hubSource).toContain('route: "/pulse"');
     expect(hubSource).toContain("PACINPULSE_LOGO");
-    expect(hubSource).not.toContain('PacinPuzzle: Cognitive Crypt');
+    expect(hubSource).not.toContain('PacinCrypt: Cognitive Crypt');
     expect(hubSource).toContain('name: "PacinGraph"');
     const brainBlock = hubSource.match(/id: "brain"[\s\S]*?id: "cards"/)?.[0] ?? "";
     expect(brainBlock).not.toContain('name: "PacinMemo"');

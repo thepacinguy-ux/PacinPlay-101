@@ -67,7 +67,7 @@ export const LOADOUT_MODULES: LoadoutModule[] = [
   { id: "perimeter", name: "PacinPerimeter", route: "/pacinperimeter", icon: "◈", color: "#26a69a", description: "Boundary defense" },
   { id: "point", name: "PacinPoint", route: "/pacepoint", icon: "✦", color: "#ffd54f", description: "Precision target" },
   { id: "poly", name: "PacinPoly", route: "/toronto", icon: "🏢", color: "#40c4ff", description: "Market survival" },
-  { id: "crypt", name: "PacinCrypt", route: "/puzzle", icon: "🔐", color: "#9b5de5", description: "Word search" },
+  { id: "puzzle", name: "PacinPuzzle", route: "/puzzle", icon: "🧩", color: "#9b5de5", description: "Four-module cognitive puzzle matrix" },
   { id: "graph", name: "PacinGraph", route: "/pacingraph", icon: "🔢", color: "#66bb6a", description: "Sudoku logic" },
   { id: "pacin3", name: "Pacin3", route: "/pacin3", icon: "3️⃣", color: "#ff7043", description: "Number fusion" },
   { id: "memo", name: "PacinMemo", route: "/memo", icon: "🧠", color: "#e94e9c", description: "Recall + pattern" },

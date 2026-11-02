@@ -83,7 +83,7 @@ export const PACIN_GROUNDS_ARBITRAGE_LOGO = "/manus-storage/101958_8295651d.jpg"
 export const PACIN_GROUNDS_CARIBBEAN_LOGO = "/manus-storage/pacingrounds-caribbean_b1731c5f.jpg";
 export const PACINYARD_LOGO = "/manus-storage/102037_c3fa387c.jpg";
 export const PACINPETS_LOGO = PACIN_PETS_ICON;
-export const PACINPUZZLE_LOGO = "/manus-storage/pacinpuzzle-logo_fa3e710f.jpg";
+export const PACINPUZZLE_LOGO = "/manus-storage/106961_acc6b1a6.jpg";
 export const PACINLEAP_LOGO = "/manus-storage/102102_d6c81381.jpg";
 
 export const PACINPRESIDENTS_LOGO = "/manus-storage/pacinpresidents-logo_a71610bc.jpg";
