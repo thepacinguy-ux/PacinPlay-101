@@ -16,19 +16,19 @@ describe("PacinPuzzle Cognitive Puzzle Matrix engine", () => {
   });
 
   it("generates grade-aware cards and reports answers", () => {
-    const card = generateFlashcard(12, 4);
-    expect(card.grade).toBe(12);
+    const card = generateFlashcard(10, 4);
+    expect(card.grade).toBe(10);
     expect(card.options).toContain(card.correctAnswer);
     const gtaCard = generateFlashcard(4, 0, "Geography");
     expect(gtaCard.question).toContain("neighborhood");
     expect(gtaCard.category).toBe("Geography");
-    expect(flashcardCategories(4)).toEqual(["Math", "Geography", "General"]);
-    expect(flashcardDeck(4, "Math")).toHaveLength(5);
+    expect(flashcardCategories(4)).toEqual(["Math", "Geography", "Trivia"]);
+    expect(flashcardDeck(4, "Math")).toHaveLength(75);
     let tracker = createFlashcardTracker();
-    tracker = recordFlashcardAnswer(tracker, 12, true);
-    tracker = recordFlashcardAnswer(tracker, 12, false);
+    tracker = recordFlashcardAnswer(tracker, 10, true);
+    tracker = recordFlashcardAnswer(tracker, 10, false);
     expect(createFlashcardReport(tracker)).toContain("Overall Accuracy: 50%");
-    expect(createFlashcardReport(tracker)).toContain("Grade 12: 50% (1/2)");
+    expect(createFlashcardReport(tracker)).toContain("Grade 10: 50% (1/2)");
   });
 
   it("provides the supplied Assembly Action catalog and safe difficulty rules", () => {
@@ -123,7 +123,7 @@ describe("PacinPuzzle Cognitive Puzzle Matrix engine", () => {
     expect(styles).toContain("max-height: calc(100dvh - 330px)");
     expect(page).toContain("GRADE {item}");
     expect(page).toContain("Not quite.");
-    expect(page).toContain("Array.from({ length: 6 }");
+    expect(page).toContain("Array.from({ length: 10 }");
     expect(hub).toContain("PacinPuzzle");
     expect(page).toContain("COGNITIVE PUZZLE MATRIX");
     expect(page).toContain("4 SUB-MODULES");

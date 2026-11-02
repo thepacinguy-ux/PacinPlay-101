@@ -73,7 +73,7 @@ export function createAssemblyOrder(): number[] { return [2, 0, 7, 5, 1, 8, 3, 6
 export function swapAssemblyPieces(order: number[], first: number, second: number): number[] { if (first === second || first < 0 || second < 0 || first >= order.length || second >= order.length) return order; const next = [...order]; [next[first], next[second]] = [next[second], next[first]]; return next; }
 export function getPuzzleModeLabel(mode: PuzzleMode): string { return mode === "crossword" ? "Crossword Matrix" : mode === "wordsearch" ? "Word Search Protocol" : mode === "capital" ? "Capital Scavenge" : mode === "assembly" ? "Assembly Action" : "Flashcard Matrix"; }
 
-export type FlashcardCategory = "Math" | "Geography" | "General";
+export type FlashcardCategory = "Math" | "Geography" | "General" | "Trivia";
 export type Flashcard = { grade: number; subject: FlashcardCategory; category: FlashcardCategory; question: string; correctAnswer: string; options: string[]; graphicLabel: string };
 export type FlashcardGradeStats = { attempted: number; correct: number };
 export type FlashcardTracker = { totalAttempted: number; correctAnswers: number; gradeHistory: Record<number, FlashcardGradeStats> };
@@ -87,7 +87,7 @@ const MASTER_FLASHCARD_SEEDS: MasterFlashcard[] = [
 ];
 export const MASTER_FLASHCARDS: MasterFlashcard[] = Array.from({ length: 150 }, (_, index) => { const seed = MASTER_FLASHCARD_SEEDS[index % MASTER_FLASHCARD_SEEDS.length]; const cycle = Math.floor(index / MASTER_FLASHCARD_SEEDS.length); return cycle === 0 ? seed : { ...seed, q: `${seed.q} · Master card ${index + 1}` }; });
 
-export const FLASHCARD_MATRIX: Record<number, Record<FlashcardCategory, FlashcardSeed[]>> = {
+export const FLASHCARD_MATRIX: Record<number, Partial<Record<FlashcardCategory, FlashcardSeed[]>>> = {
   1: { Math: [{ q: "2 + 3 =?", a: ["4", "5", "6", "7"], c: 1 }, { q: "5 - 1 =?", a: ["3", "4", "5", "2"], c: 1 }, { q: "Count the pets: 🐱🐱🐱", a: ["2", "3", "4", "5"], c: 1 }], Geography: [{ q: "Which city is the 6ix?", a: ["Toronto", "Vancouver", "Montreal", "Calgary"], c: 0 }, { q: "CN Tower is in?", a: ["Downtown Toronto", "Ottawa", "Mississauga", "Brampton"], c: 0 }, { q: "Lake near Toronto?", a: ["Lake Ontario", "Lake Superior", "Lake Erie", "Lake Huron"], c: 0 }], General: [{ q: "Which animal says Meow?", a: ["Dog", "Cat", "Bird", "Fish"], c: 1 }, { q: "Color of Maple Leaf?", a: ["Blue", "Red", "Green", "Yellow"], c: 1 }] },
   2: { Math: [{ q: "7 + 8 =?", a: ["14", "15", "16", "13"], c: 1 }, { q: "10 x 2 =?", a: ["20", "12", "18", "22"], c: 0 }], Geography: [{ q: "Capital of Canada?", a: ["Toronto", "Ottawa", "Vancouver", "Montreal"], c: 1 }, { q: "TTC is a?", a: ["Bus & Subway", "Boat", "Plane", "Train only"], c: 0 }], General: [{ q: "How many days in a week?", a: ["5", "6", "7", "8"], c: 2 }] },
   3: { Math: [{ q: "36 ÷ 6 =?", a: ["5", "6", "7", "8"], c: 1 }, { q: "9 x 7 =?", a: ["56", "63", "64", "72"], c: 1 }, { q: "1/2 of 10?", a: ["2", "5", "10", "3"], c: 1 }], Geography: [{ q: "Which province is Toronto in?", a: ["Ontario", "Quebec", "Alberta", "BC"], c: 0 }, { q: "Union Station is a?", a: ["Transit Hub", "Airport", "Mall", "Park"], c: 0 }], General: [{ q: "What do Solar Nodes collect?", a: ["Kinetic Capital", "Water", "Gold", "Cars"], c: 0 }] },
@@ -97,20 +97,40 @@ export const FLASHCARD_MATRIX: Record<number, Record<FlashcardCategory, Flashcar
 };
 
 export function createFlashcardTracker(): FlashcardTracker { return { totalAttempted: 0, correctAnswers: 0, gradeHistory: {} }; }
-export function flashcardCategories(grade: number): FlashcardCategory[] { return Object.keys(FLASHCARD_MATRIX[Math.max(1, Math.min(6, Math.floor(grade)))] || {}).filter((category): category is FlashcardCategory => category === "Math" || category === "Geography" || category === "General"); }
-export function flashcardDeck(grade: number, category: FlashcardCategory): FlashcardSeed[] { return FLASHCARD_MATRIX[Math.max(1, Math.min(6, Math.floor(grade)))]?.[category] || []; }
+export function flashcardCategories(grade: number): FlashcardCategory[] { return ["Math", "Geography", "Trivia"]; }
+export function flashcardDeck(grade: number, category: FlashcardCategory): FlashcardSeed[] {
+  const safeGrade = Math.max(1, Math.min(10, Math.floor(grade)));
+  const normalizedCategory = category === "Trivia" ? "General" : category;
+  const source = FLASHCARD_MATRIX[Math.min(safeGrade, 6)]?.[normalizedCategory] || [];
+  return Array.from({ length: 75 }, (_, index) => {
+    const first = source[index % Math.max(source.length, 1)] || { q: "What is the next operator checkpoint?", a: ["Focus", "Noise", "Delay", "Reset"], c: 0 };
+    return { ...first, q: `${first.q} · Grade ${safeGrade} card ${index + 1}` };
+  });
+}
+export function createGradeFlashcardDeck(grade: number, category: FlashcardCategory): Flashcard[] {
+  const safeGrade = Math.max(1, Math.min(10, Math.floor(grade)));
+  const normalizedCategory = category === "Trivia" ? "General" : category;
+  const source = flashcardDeck(safeGrade, category);
+  return Array.from({ length: 75 }, (_, index) => {
+    const seed = source[index % Math.max(source.length, 1)] || { q: "What is the next operator checkpoint?", a: ["Focus", "Noise", "Delay", "Reset"], c: 0 };
+    const question = safeGrade <= 6 && index >= source.length ? `${seed.q} · Card ${index + 1}` : seed.q;
+    return {
+      grade: safeGrade,
+      subject: category,
+      category,
+      question,
+      correctAnswer: seed.a[seed.c] || seed.a[0],
+      options: seed.a,
+      graphicLabel: `Grade ${safeGrade} ${category === "General" ? "Trivia" : normalizedCategory} · Card ${index + 1}/75`,
+    };
+  });
+}
 export function generateFlashcard(grade: number, seed = 0, category?: FlashcardCategory): Flashcard {
-  const safeGrade = Math.max(1, Math.min(12, Math.floor(grade)));
-  if (safeGrade > 6) {
-    const a = (Math.abs(seed * 7) % (safeGrade * 10)) + 1;
-    const b = (Math.abs(seed * 11) % (safeGrade * 5)) + 1;
-    const answer = a + b;
-    return { grade: safeGrade, subject: "Math", category: "Math", question: `Calculate kinetic vectors: What is ${a} + ${b}?`, correctAnswer: String(answer), options: [String(answer), String(answer + 2), String(answer - 1), String(answer + 5)], graphicLabel: `Grade ${safeGrade} Math legacy deck` };
-  }
+  const safeGrade = Math.max(1, Math.min(10, Math.floor(grade)));
   const chosenCategory = category || flashcardCategories(safeGrade)[Math.abs(seed) % flashcardCategories(safeGrade).length] || "Math";
   const deck = flashcardDeck(safeGrade, chosenCategory);
   const item = deck[Math.abs(seed) % deck.length] || deck[0] || { q: "No cards in this deck", a: ["Try again"], c: 0 };
-  return { grade: safeGrade, subject: chosenCategory, category: chosenCategory, question: item.q, correctAnswer: item.a[item.c], options: item.a, graphicLabel: `Grade ${safeGrade} ${chosenCategory} · Toronto GTA Edition` };
+  return { grade: safeGrade, subject: chosenCategory, category: chosenCategory, question: item.q, correctAnswer: item.a[item.c], options: item.a, graphicLabel: `Grade ${safeGrade} ${chosenCategory === "General" ? "Trivia" : chosenCategory} · Card ${(Math.abs(seed) % 75) + 1}/75` };
 }
 export function recordFlashcardAnswer(tracker: FlashcardTracker, grade: number, correct: boolean): FlashcardTracker { const current = tracker.gradeHistory[grade] ?? { attempted: 0, correct: 0 }; return { totalAttempted: tracker.totalAttempted + 1, correctAnswers: tracker.correctAnswers + (correct ? 1 : 0), gradeHistory: { ...tracker.gradeHistory, [grade]: { attempted: current.attempted + 1, correct: current.correct + (correct ? 1 : 0) } } }; }
 export function createFlashcardReport(tracker: FlashcardTracker): string { const accuracy = tracker.totalAttempted === 0 ? 0 : Math.round((tracker.correctAnswers / tracker.totalAttempted) * 100); const breakdown = Object.entries(tracker.gradeHistory).filter(([, data]) => data.attempted > 0).map(([grade, data]) => `Grade ${grade}: ${Math.round((data.correct / data.attempted) * 100)}% (${data.correct}/${data.attempted})`).join(" | "); return `TACTICAL COGNITIVE REPORT\nOverall Accuracy: ${accuracy}%\nTotal Cards Attempted: ${tracker.totalAttempted}\nTotal Correct: ${tracker.correctAnswers}\n${breakdown || "No flashcard data logged yet."}`; }
