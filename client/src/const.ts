@@ -17,6 +17,7 @@ export const PACINGAME_HUB_ART = PACINGAME_CANONICAL_LOGO;
 export const PACINPOLY_HUB_ART = "/manus-storage/89888_145a7d3b.jpg";
 export const MYMY123_HUB_ART = PACIN_RALLY_ICON;
 export const PACINGUY_PRODUCTIONS_LOGO = "/manus-storage/88671_c6d8b5c9.jpg";
+export const PACINGUY_PRODUCTIONS_HEADER_LOGO = "/manus-storage/107119_bb56a68a.jpg";
 export const PACINGUY_PRODUCTIONS_VIDEO = "/manus-storage/90151_67c7e69d.mp4";
 export const PACINGUY_PRODUCTIONS_GIF = "/manus-storage/90152_1afea829.gif";
 export const PACINGUY_CREDIT = "brought to you by the creative minds at PacinGuy Productions";
