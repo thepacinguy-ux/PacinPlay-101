@@ -481,6 +481,7 @@ export default function PacinGameHub() {
         </div>}
       </section>
       <nav className="operator-bottom-nav" aria-label="Operator navigation"><button type="button" className={missionsOpen ? "active" : ""} onClick={() => { setMissionsOpen(true); setOpenMissionCategory(null); document.getElementById("home-missions")?.scrollIntoView({ behavior: "smooth", block: "start" }); tap(); }} aria-expanded={missionsOpen}><BookOpen size={17} /> <span>MISSIONS</span></button><button type="button" className={!missionsOpen ? "active" : ""} onClick={() => { setMissionsOpen(false); window.scrollTo({ top: 0, behavior: "smooth" }); tap(); }}><Crown size={17} /> <span>HOME</span></button><button type="button" onClick={() => { navigate("/loadout"); tap(); }}><Users size={17} /> <span>LOADOUT</span></button></nav>
+      <div className="operator-about-link"><Link href="/about">ABOUT PACINGUY PRODUCTIONS · DATA &amp; CREATIVE DISCLOSURE</Link></div>
       <ProductionCredit />
 
       {booting && <div className="operator-boot-screen" role="status" aria-live="polite"><div className="operator-boot-panel"><span className="operator-boot-mark"><ArrowUpRight size={20} /></span><b>ESTABLISHING UPLINK</b><strong>[ {booting.name.toUpperCase()} ]</strong><div className="operator-boot-track"><span /></div><small>Operator protocol loading…</small></div></div>}
