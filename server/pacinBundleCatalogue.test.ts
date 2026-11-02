@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PACIN_BUNDLE_COUNT, PACIN_BUNDLES_SORTED, ALL_58_MODULES } from "../shared/pacinBundleCatalogue";
+import { PACIN_BUNDLE_COUNT, PACIN_BUNDLES_SORTED, ALL_59_MODULES } from "../shared/pacinBundleCatalogue";
 import { PACIN_MODULES } from "../shared/pacinOperatorCatalogue";
 import { readFileSync } from "node:fs";
 
@@ -14,9 +14,9 @@ describe("Pacin ten-bundle operator catalogue", () => {
   });
 
   it("covers every current operator module and sorts each bundle A-Z", () => {
-    expect(ALL_58_MODULES).toHaveLength(PACIN_MODULES.length);
+    expect(ALL_59_MODULES).toHaveLength(PACIN_MODULES.length);
     const bundled = new Set(Object.values(PACIN_BUNDLES_SORTED).flatMap((bundle) => bundle.modules));
-    expect(ALL_58_MODULES.every((module) => bundled.has(module))).toBe(true);
+    expect(ALL_59_MODULES.every((module) => bundled.has(module))).toBe(true);
     for (const bundle of Object.values(PACIN_BUNDLES_SORTED)) {
       expect(bundle.modules).toEqual([...bundle.modules].sort());
     }

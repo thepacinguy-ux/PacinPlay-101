@@ -1,7 +1,7 @@
-// PacinGame - 58 Modules - FINAL 5-CATEGORY FIX
+// PacinGame - 59 Modules - FINAL 5-CATEGORY FIX
 // User = Operator, Games = Modules. This presentation layer preserves the
 // existing 57-module mission registry while exposing the supplied 58-entry
-// operator catalogue, including PacinGari.
+// operator catalogue, including PacinGari and PacinPeople.
 export const PACIN_CATEGORIES = [
   "ARCADE",
   "BOARD ROOM",
@@ -82,6 +82,7 @@ export const PACIN_MODULES: readonly PacinOperatorModule[] = [
   { id: 56, key: "PacinPeace", name: "PacinPeace", category: "LIFE AND WELLNESS", type: "Module", operatorDesc: "Operator taps for jokes and Would-You-Rather" },
   { id: 57, key: "PacinChef", name: "PacinChef", category: "LIFE AND WELLNESS", type: "Module", operatorDesc: "Operator runs kitchen flow" },
   { id: 58, key: "PacinGari", name: "PacinGari", category: "LIFE AND WELLNESS", type: "Module", operatorDesc: "Operator's 9 world-clock wall, Rygan lives inside, 3 large + 6 small gharis", special: "Rygan pet, offline voice Mmm/Let's go, 5 themes skin PacinGame" },
+  { id: 59, key: "PacinPeople", name: "PacinPeople", category: "LIFE AND WELLNESS", type: "Module", operatorDesc: "Operator chooses an avatar identity and opens the PacinStyle creator for mannequin practice and trading cards", tags: ["avatar", "identity", "wellness"] },
 ] as const;
 
 export const PACIN_OPERATOR_MODULE_COUNT = PACIN_MODULES.length;
