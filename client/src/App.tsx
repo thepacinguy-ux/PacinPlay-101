@@ -103,8 +103,8 @@ function Router() {
   // make sure to consider if you need authentication for certain routes
   return (
     <>
-      <GlobalControlDock />
       <BottomMarquee />
+      <GlobalControlDock />
       <Switch>
       <Route path={"/"} component={PacinGameHub} />
       <Route path={"/chess"} component={PacinChess} />
