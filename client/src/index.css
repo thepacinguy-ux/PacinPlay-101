@@ -3117,3 +3117,29 @@ body:has(#thinBottomMarquee) { padding-top: 24px; padding-bottom: 0; }
 .pacindoll-check{display:flex;align-items:center;gap:.5rem;color:#cfe5f1;font-size:.72rem;padding:.45rem 0}
 .pacindoll-select{width:100%;background:#07152b;color:#fff;border:1px solid #426982;border-radius:7px;padding:.55rem;margin:.35rem 0;color-scheme:dark}
 @media(max-width:720px){.pacindoll-shell{overflow-y:auto;-webkit-overflow-scrolling:touch}.pacindoll-three-viewer,.pacindoll-three-viewer canvas{height:360px}.pacindoll-control{grid-template-columns:92px 1fr auto}.pacindoll-export-actions button{min-height:42px}}
+
+/* PacinDoll standalone wireframe workstation */
+.pacin-doll-shell { min-height: 100dvh; padding: 24px clamp(14px, 4vw, 48px) 56px; background: #06122a; color: #f8fafc; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.pacin-doll-header { max-width: 1180px; margin: 0 auto 18px; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 18px; padding: 14px 18px; border: 1px solid #ff8c42; border-radius: 16px; background: #0a1930; box-shadow: 0 10px 30px #0005; }
+.pacin-doll-header a { color: #ffd8b8; text-decoration: none; font-weight: 800; }
+.pacin-doll-header p, .pacin-doll-header small { margin: 0; color: #9fb2cc; font-size: 10px; letter-spacing: .13em; }
+.pacin-doll-header h1 { margin: 3px 0; color: #fff; font-size: clamp(24px, 5vw, 42px); letter-spacing: .04em; }
+.pacin-doll-header h1 span { color: #ff8c42; }
+.pacin-doll-header button, .pacin-doll-panel-body > button { border: 1px solid #ff8c42; border-radius: 9px; background: #ff8c42; color: #07111f; padding: 9px 13px; font-weight: 900; cursor: pointer; }
+.pacin-doll-logo { display: block; width: min(250px, 65vw); max-height: 250px; object-fit: contain; margin: 0 auto 20px; border: 2px solid #ff8c42; border-radius: 16px; background: #fff; }
+.pacin-doll-panel, .pacin-doll-workspace { max-width: 1180px; margin: 14px auto; border: 1px solid #244262; border-radius: 14px; background: #0a1930; overflow: hidden; }
+.pacin-doll-panel-title { width: 100%; display: flex; justify-content: space-between; border: 0; border-bottom: 1px solid #244262; padding: 13px 16px; background: #102342; color: #fff; text-align: left; font: inherit; font-weight: 900; letter-spacing: .08em; cursor: pointer; }
+.pacin-doll-panel-body { padding: 16px; display: grid; gap: 12px; }
+.pacin-doll-panel-body label { display: grid; gap: 5px; color: #b9c8dc; font-size: 12px; }
+.pacin-doll-panel-body input[type="text"], .pacin-doll-panel-body input:not([type]), .pacin-doll-panel-body select { width: 100%; border: 1px solid #476684; border-radius: 8px; background: #050d1d; color: #fff; padding: 9px; }
+.pacin-doll-workspace { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(260px, .8fr); gap: 14px; border: 0; background: transparent; overflow: visible; }
+.pacin-doll-workspace > div, .pacin-doll-workspace > aside { min-width: 0; }
+.pacin-doll-viewer { min-height: 460px; border: 1px solid #ff8c42; border-radius: 12px; overflow: hidden; background: #070e1f; }
+.pacin-doll-limb-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.pacin-doll-limb-grid fieldset { min-width: 0; border: 1px solid #294a68; border-radius: 9px; padding: 10px; }
+.pacin-doll-limb-grid legend { color: #ffb27c; font-size: 11px; }
+.pacin-doll-limb-grid fieldset label { font-size: 10px; }
+.pacin-doll-check { display: flex !important; grid-template-columns: auto 1fr !important; align-items: center; }
+.pacin-doll-swatches { display: flex; flex-wrap: wrap; gap: 7px; }
+.pacin-doll-swatches button { width: 25px; height: 25px; border: 1px solid #fff; border-radius: 50%; cursor: pointer; }
+@media (max-width: 760px) { .pacin-doll-header { grid-template-columns: 1fr auto; } .pacin-doll-header > div { grid-column: 1 / -1; grid-row: 1; } .pacin-doll-header > a { grid-row: 2; } .pacin-doll-header > button { grid-row: 2; } .pacin-doll-workspace { grid-template-columns: 1fr; } .pacin-doll-limb-grid { grid-template-columns: 1fr; } .pacin-doll-viewer { min-height: 360px; } }

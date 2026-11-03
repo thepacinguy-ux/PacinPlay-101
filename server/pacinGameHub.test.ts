@@ -184,3 +184,12 @@ describe("PacinGame Operator Hub canonical catalogue", () => {
     expect(cssSource).toContain("@media(prefers-reduced-motion:reduce){.operator-ark-hero-icon,.operator-ark-road{animation:none}}");
   });
 });
+
+
+describe("PacinDoll hub registration", () => {
+  it("places the standalone wireframe workstation inside Life & Wellness", () => {
+    expect(hubSource).toContain('name: "PacinDoll"');
+    expect(hubSource).toContain('route: "/doll"');
+    expect(hubSource).toContain("107231_dc86f6bc.jpg");
+  });
+});

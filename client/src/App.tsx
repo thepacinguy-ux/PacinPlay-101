@@ -73,6 +73,7 @@ import PacinPutt from "./pages/PacinPutt";
 import PacinSlam from "./pages/PacinSlam";
 import PacinFoot from "./pages/PacinFoot";
 import PacinPeople from "./pages/PacinPeople";
+import PacinDoll from "./pages/PacinDoll";
 import AboutUs from "./pages/AboutUs";
 import LoadoutPage from "./pages/LoadoutPage";
 import GlobalControlDock from "./components/GlobalControlDock";
@@ -91,7 +92,7 @@ const GUIDE_BY_ROUTE: Record<string, string> = {
   drone: "PacinDrone", truck: "PacinTruck", rc: "PacinRC", hopper: "PacinHopper", chef: "PacinChef",
   words: "PacinWords", shadow: "PacinShadow", chain: "PacinChain", garden: "PacinGarden", gear: "PacinGear", pets: "PacinPets",
   patch: "PacinPatch", perimeter: "PacinPerimeter", path: "PacinPath", riposte: "PacinRiposte", pummell: "PacinPummell", grounds: "PacinGrounds", gari: "PacinGari",
-  gy: "PacinGy", putt: "PacinPutt", slam: "PacinSlam", foot: "PacinFoot", people: "PacinPeople",
+  gy: "PacinGy", putt: "PacinPutt", slam: "PacinSlam", foot: "PacinFoot", people: "PacinPeople", doll: "PacinDoll",
   about: "About Us",
 };
 
@@ -178,6 +179,7 @@ function Router() {
       <Route path={"/slam"} component={PacinSlam} />
       <Route path={"/foot"} component={PacinFoot} />
       <Route path={"/people"} component={PacinPeople} />
+      <Route path={"/doll"} component={PacinDoll} />
       <Route path={"/about"} component={AboutUs} />
       <Route path={"/loadout"} component={LoadoutPage} />
       <Route path={"/404"} component={NotFound} />

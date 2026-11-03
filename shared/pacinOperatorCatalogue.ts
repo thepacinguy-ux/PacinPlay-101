@@ -83,6 +83,7 @@ export const PACIN_MODULES: readonly PacinOperatorModule[] = [
   { id: 57, key: "PacinChef", name: "PacinChef", category: "LIFE AND WELLNESS", type: "Module", operatorDesc: "Operator runs kitchen flow" },
   { id: 58, key: "PacinGari", name: "PacinGari", category: "LIFE AND WELLNESS", type: "Module", operatorDesc: "Operator's 9 world-clock wall, Rygan lives inside, 3 large + 6 small gharis", special: "Rygan pet, offline voice Mmm/Let's go, 5 themes skin PacinGame" },
   { id: 59, key: "PacinPeople", name: "PacinPeople", category: "LIFE AND WELLNESS", type: "Module", operatorDesc: "Operator chooses an avatar identity, views the live mannequin, and manages local trading cards", tags: ["avatar", "identity", "wellness"] },
+  { id: 60, key: "PacinDoll", name: "PacinDoll", category: "LIFE AND WELLNESS", type: "Module", operatorDesc: "Operator builds a wireframe doll with editable appendages, split colors, and a local 3D viewer", tags: ["avatar", "wireframe", "customize", "wellness"] },
 ] as const;
 
 export const PACIN_OPERATOR_MODULE_COUNT = PACIN_MODULES.length;
