@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { CalendarDays, ChevronDown, Clock3, FileText, LockKeyhole, Pencil, Play, Plus, Save, Settings, Square, Trash2, UnlockKeyhole } from "lucide-react";
-import { PACINTRACK_LOGO } from "@/const";
+import { PACINTRACK_LOGO, PACINWAVE_LOGO } from "@/const";
 
 export type TrackEntry = { id: string; date: string; bookingsClient: string; clientName: string; sessionType: string; status: string; mileage: number; travelTime: number; workHours: number; breakHours: number; notes: string; drawingDataUri?: string | null };
 export type TrackView = "locked" | "dashboard" | "calendar" | "entry" | "settings";
@@ -143,5 +143,5 @@ function VoiceMemoRecorder({ onSave, existing }: { onSave: (memo: VoiceMemo | nu
   };
   const remove = () => { if (url.startsWith("blob:")) URL.revokeObjectURL(url); setUrl(""); setDuration(0); setSeconds(0); onSave(null); };
 
-  return <section className="pacintrack-voice-memo" aria-label="PacinTrack voice memo recorder"><div className="pacintrack-voice-memo-head"><strong>VOICE MEMO · UP TO 90 SEC</strong><span>{seconds}s / {MAX_VOICE_MEMO_SECONDS}s</span></div><div className="pacintrack-voice-memo-actions"><button type="button" onClick={isRecording ? stop : start} className={isRecording ? "is-recording" : ""}>{isRecording ? `■ STOP · ${MAX_VOICE_MEMO_SECONDS - seconds}s LEFT` : "● REC MEMO"}</button>{url && <button type="button" onClick={remove} className="remove">DELETE</button>}</div>{url && <div className="pacintrack-voice-memo-playback"><small>PLAYBACK · {duration}s · STORED LOCALLY AS BASE64</small><audio controls src={url} /></div>}<small className="pacintrack-voice-memo-help">Auto-stops at 90 seconds. Microphone permission is required.</small></section>;
+  return <section className="pacintrack-voice-memo" aria-label="PacinTrack voice memo recorder"><div className="pacintrack-voice-memo-head"><img src={PACINWAVE_LOGO} alt="PacinGuy Productions- PcinGame Universe" /><div><strong>PACINWAVE · VOICE MEMO</strong><small>4-TRACK VOICE RECORDER</small></div><span>{seconds}s / {MAX_VOICE_MEMO_SECONDS}s</span></div><div className="pacintrack-voice-memo-actions"><button type="button" onClick={isRecording ? stop : start} className={isRecording ? "is-recording" : ""}>{isRecording ? `■ STOP · ${MAX_VOICE_MEMO_SECONDS - seconds}s LEFT` : "● REC MEMO"}</button>{url && <button type="button" onClick={remove} className="remove">DELETE</button>}</div>{url && <div className="pacintrack-voice-memo-playback"><small>PLAYBACK · {duration}s · STORED LOCALLY AS BASE64</small><audio controls src={url} /></div>}<small className="pacintrack-voice-memo-help">Auto-stops at 90 seconds. Microphone permission is required.</small></section>;
 }
