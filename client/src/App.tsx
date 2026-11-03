@@ -43,6 +43,7 @@ import PacinSpades from "./pages/PacinSpades";
 import PacinMemo from "./pages/PacinMemo";
 import PacinVault from "./pages/PacinVault";
 import PacinTrack from "./pages/PacinTrack";
+import PacinWave from "./pages/PacinWave";
 import PacinPortal from "./pages/PacinPortal";
 import PacinCantina from "./pages/PacinCantina";
 import PacinLog from "./pages/PacinLog";
@@ -87,7 +88,7 @@ const GUIDE_BY_ROUTE: Record<string, string> = {
   ark: "PacinARK", pacinArk: "PacinARK", drop: "PacinDrop", puzzle: "PacinPuzzle", pacin3: "Pacin3",
   pacingraph: "PacinGraph", conquest: "PacinConquest", pulse: "PacinPulse", flow: "PacinFlow", breathe: "PacinBreathe",
   solitaire: "PacinSolitaire", gin: "PacinGin", spades: "PacinSpades", trio: "PacinTrio", track: "PacinTrack",
-  portal: "PacinPortal", cantina: "PacinCantina", log: "PacinLog", pop: "PacinPop", doodle: "PacinDoodle",
+  portal: "PacinPortal", wave: "PacinWave", pacinWave: "PacinWave", cantina: "PacinCantina", log: "PacinLog", pop: "PacinPop", doodle: "PacinDoodle",
   sort: "PacinSort", bounce: "PacinBounce", car: "PacinCar", scribe: "PacinScribe", auction: "PacinAuction",
   drone: "PacinDrone", truck: "PacinTruck", rc: "PacinRC", hopper: "PacinHopper", chef: "PacinChef",
   words: "PacinWords", shadow: "PacinShadow", chain: "PacinChain", garden: "PacinGarden", gear: "PacinGear", pets: "PacinPets",
@@ -148,6 +149,8 @@ function Router() {
       <Route path={"/memo"} component={PacinMemo} />
       <Route path={"/vault"} component={PacinVault} />
       <Route path={"/track"} component={PacinTrack} />
+      <Route path={"/wave"} component={PacinWave} />
+      <Route path={"/pacinWave"} component={PacinWave} />
       <Route path={"/portal"} component={PacinPortal} />
       <Route path={"/cantina"} component={PacinCantina} />
       <Route path={"/log"} component={PacinLog} />
