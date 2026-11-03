@@ -82,7 +82,6 @@ const STATEMENTS = [
 
 export default function PacinGuyTicker() {
   const [index, setIndex] = useState(0);
-  const [animationKey, setAnimationKey] = useState(0);
 
   useEffect(() => {
     const interval = window.setInterval(() => {
@@ -91,7 +90,6 @@ export default function PacinGuyTicker() {
         while (STATEMENTS.length > 1 && next === current) next = Math.floor(Math.random() * STATEMENTS.length);
         return next;
       });
-      setAnimationKey((current) => current + 1);
     }, 12000);
     return () => window.clearInterval(interval);
   }, []);
@@ -99,10 +97,14 @@ export default function PacinGuyTicker() {
   return (
     <div className="pacin-guy-ticker" aria-label="PacinGuy Productions motivational ticker">
       <div className="pacin-guy-ticker-fade" aria-hidden="true" />
-      <div key={animationKey} className="pacin-guy-ticker-track">
-        <span className="pacin-guy-ticker-brand">● PACINGUY PRODUCTIONS ●</span>
-        <span className="pacin-guy-ticker-message">{STATEMENTS[index].toUpperCase()}</span>
-        <span className="pacin-guy-ticker-mode">✦ OPERATOR MODE: ACTIVE ✦</span>
+      <div className="pacin-guy-ticker-track">
+        {[0, 1].map((copy) => (
+          <span className="pacin-guy-ticker-segment" key={copy} aria-hidden={copy === 1}>
+            <span className="pacin-guy-ticker-brand">● PACINGUY PRODUCTIONS ●</span>
+            <span className="pacin-guy-ticker-message">{STATEMENTS[index].toUpperCase()}</span>
+            <span className="pacin-guy-ticker-mode">✦ OPERATOR MODE: ACTIVE ✦</span>
+          </span>
+        ))}
       </div>
     </div>
   );
