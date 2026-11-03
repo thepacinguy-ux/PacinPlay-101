@@ -180,6 +180,7 @@ function Router() {
       <Route path={"/foot"} component={PacinFoot} />
       <Route path={"/people"} component={PacinPeople} />
       <Route path={"/doll"} component={PacinDoll} />
+      <Route path={"/pacinDollWireframe"} component={PacinDoll} />
       <Route path={"/about"} component={AboutUs} />
       <Route path={"/loadout"} component={LoadoutPage} />
       <Route path={"/404"} component={NotFound} />
