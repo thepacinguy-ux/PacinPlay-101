@@ -1,18 +1,11 @@
 import { PACIN_BUNDLES_SORTED } from "@shared/pacinBundleCatalogue";
+import { FREE_BASE_15_NEW } from "@/data/bundleManager";
 
-export const FREE_BASE_MODULES = new Set([
-  "PacinTrack",
-  "PacinChess",
-  "PacinGrid",
-  "PacinPop",
-  "PacinScribe",
-  "PacinFlow",
-  "PacinGraph",
-]);
+export const FREE_BASE_MODULES = new Set<string>(FREE_BASE_15_NEW);
 
 export const PACIN_PRODUCTS = {
-  pacin_kids: { label: "PacinKids", price: "$1.99", bundle: "PacinKids" },
-  pacin_vanguard: { label: "PacinVanguard", price: "$5.99", bundle: "PacinVanguard" },
+  pacin_kids: { label: "PacinKids", price: "$2.99", bundle: "PacinKids" },
+  pacin_vanguard: { label: "PacinVanguard", price: "$3.99", bundle: "PacinVanguard" },
   pacin_prime: { label: "PacinPrime", price: "$4.99", bundle: "PacinPrime" },
   pacin_family: { label: "PacinFamily", price: "$3.99", bundle: "PacinFamily" },
   pacin_learn: { label: "PacinLearn", price: "$2.99", bundle: "PacinLearn" },
@@ -20,7 +13,8 @@ export const PACIN_PRODUCTS = {
   pacin_calm: { label: "PacinCalm", price: "$3.49", bundle: "PacinCalm" },
   pacin_create: { label: "PacinCreate", price: "$4.49", bundle: "PacinCreate" },
   pacin_sports: { label: "PacinSports", price: "$6.99", bundle: "PacinSports" },
-  pacin_universe_all: { label: "PacinUniverse All", price: "$24.99", bundle: "ALL" },
+  pacin_party: { label: "PacinParty", price: "$2.99", bundle: "PacinParty" },
+  pacin_universe_all: { label: "PacinUniverse", price: "$24.99", bundle: "ALL" },
 } as const;
 
 export type ProductId = keyof typeof PACIN_PRODUCTS;
