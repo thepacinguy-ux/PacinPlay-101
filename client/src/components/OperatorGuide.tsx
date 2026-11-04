@@ -27,6 +27,16 @@ export default function OperatorGuide({ moduleId }: Props) {
     par: "Clear simulated-play boundaries: no purchases, no money, no cash value, and no financial wagering.",
     impact: "Builds table awareness, decision control, number sense, and calm turn-taking.",
     use: "Use Home Mode for 3/5/7/9 seats and house rules, or Casino Mode for the standard seven-seat table."
+  } : moduleId === "PacinKing" ? {
+    n: 67,
+    cat: "CARD TABLE",
+    title: "PacinKing",
+    desc: "Texas Hold'em learning table with Casino Room, Home Game, and Filthy Garage environments. Separate rules, betting, and table-mode controls let the operator practice player-vs-player decisions without real money.",
+    op: "Choose your room, seat Virtual Opponents, and make clean decisions one street at a time. Play chips are points only.",
+    edu: "Teaches hand evaluation, probability, expected value, table position, turn order, bankroll discipline, and rules comparison across Hold'em, Omaha, and Pineapple.",
+    par: "Simulated play only. No cash value, no purchases, and no prizes. Built-in reminders encourage breaks and responsible play.",
+    impact: "Supports strategic thinking, decision confidence, emotional regulation, and social table awareness.",
+    use: "Short strategy lesson, family pass-and-play, Virtual Opponent practice, or a garage-style tournament with a trophy-only finish."
   } : undefined;
   const entry = moduleId ? (PACIN_MODULES_FULL[moduleId as keyof typeof PACIN_MODULES_FULL] ?? standaloneGuide) : undefined;
   const categories = useMemo(() => Array.from(new Set(Object.values(PACIN_MODULES_FULL).map((item) => item.cat))), []);
@@ -61,7 +71,7 @@ export default function OperatorGuide({ moduleId }: Props) {
             </article>
           )}
               <div className="operator-guide-actions">
-            {entry && (entry.title === "PacinJack" || entry.title === "PacinWave") && <button type="button" onClick={() => navigate(entry.title === "PacinJack" ? "/pacinjack" : "/wave")}>OPEN {entry.title.toUpperCase()}</button>}
+            {entry && (entry.title === "PacinJack" || entry.title === "PacinWave" || entry.title === "PacinKing") && <button type="button" onClick={() => navigate(entry.title === "PacinJack" ? "/pacinjack" : entry.title === "PacinWave" ? "/wave" : "/pacinking")}>OPEN {entry.title.toUpperCase()}</button>}
             <button type="button" onClick={() => navigate("/ark#missions")}>OPEN FULL MISSIONS CATALOGUE</button>
           </div>
           <details className="operator-guide-catalogue">
