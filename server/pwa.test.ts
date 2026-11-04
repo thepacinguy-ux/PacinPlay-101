@@ -12,12 +12,12 @@ describe("PacinPortal PWA and Offline Configuration", () => {
       short_name: "PacinGame",
       start_url: "/",
       display: "standalone",
-      background_color: "#0B4D2E",
-      theme_color: "#0B4D2E",
+      background_color: "#0A0F2A",
+      theme_color: "#0A0F2A",
     });
     expect(content.icons).toEqual([
-      expect.objectContaining({ src: "/manus-storage/102530_86db30f0.jpg", type: "image/jpeg", purpose: "any maskable" }),
-      expect.objectContaining({ src: "/manus-storage/102530_86db30f0.jpg", type: "image/jpeg", purpose: "any maskable" }),
+      expect.objectContaining({ src: "/manus-storage/107493_7cec6f8b.jpg", type: "image/jpeg", purpose: "any maskable" }),
+      expect.objectContaining({ src: "/manus-storage/107493_7cec6f8b.jpg", type: "image/jpeg", purpose: "any maskable" }),
     ]);
   });
 
@@ -26,18 +26,20 @@ describe("PacinPortal PWA and Offline Configuration", () => {
     expect(fs.existsSync(manifestPath)).toBe(true);
     const content = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
     expect(content.name).toBe("PacinGame");
-    expect(content.theme_color).toBe("#0B4D2E");
-    expect(content.icons.every((icon: { src: string; type: string }) => icon.src === "/manus-storage/102530_86db30f0.jpg" && icon.type === "image/jpeg")).toBe(true);
+    expect(content.theme_color).toBe("#0A0F2A");
+    expect(content.icons.every((icon: { src: string; type: string }) => icon.src === "/manus-storage/107493_7cec6f8b.jpg" && icon.type === "image/jpeg")).toBe(true);
   });
 
   it("includes the requested PacinPortal head metadata", () => {
     const indexPath = path.resolve(process.cwd(), "client/index.html");
     const html = fs.readFileSync(indexPath, "utf-8");
     expect(html).toContain("<title>PacinGame</title>");
-    expect(html).toContain('name="theme-color" content="#0B4D2E"');
-    expect(html).toContain('rel="icon" type="image/jpeg" href="/manus-storage/102530_86db30f0.jpg"');
+    expect(html).toContain('name="theme-color" content="#0A0F2A"');
+    expect(html).toContain('rel="icon" type="image/jpeg" href="/manus-storage/107493_7cec6f8b.jpg"');
     expect(html).toContain('rel="apple-touch-icon"');
     expect(html).toContain('rel="manifest" href="/manifest.json"');
+    expect(html).toContain('id="pacin-splash"');
+    expect(html).toContain('/manus-storage/107493_7cec6f8b.jpg');
   });
 
   it("includes sw.js service worker script in public directory", () => {

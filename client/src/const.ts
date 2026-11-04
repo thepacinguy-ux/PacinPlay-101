@@ -11,7 +11,8 @@ export const PACIN_PETS_ICON = "/manus-storage/102004_1ed39516.jpg";
 
 export const PACICHESS_LOGO = "/manus-storage/107388_eef1eefa.jpg";
 export const PACINGPOLY_LOGO = PACIN_POLY_ICON;
-export const PACINGAME_CANONICAL_LOGO = "/manus-storage/102530_86db30f0.jpg";
+// Final flat 2D Rygan + PacinGame artwork; do not replace with retired or 3D marks.
+export const PACINGAME_CANONICAL_LOGO = "/manus-storage/107493_7cec6f8b.jpg";
 export const PACINGAME_LOGO = PACINGAME_CANONICAL_LOGO;
 export const PACINGAME_HUB_ART = PACINGAME_CANONICAL_LOGO;
 export const PACINPOLY_HUB_ART = "/manus-storage/89888_145a7d3b.jpg";
@@ -96,7 +97,7 @@ export const PACINPATCH_LOGO = "/manus-storage/102008_bb06ebce.jpg";
 export const PACINPATCH_TRUTH_FOCUS_ART = "/manus-storage/pacinpatch-truth-focus_4bf8cb15.jpg";
 
 export const PACINPETS_PIXEL_ROSTER = [
-  { id: "gh0st-01", name: "Blinky", system: "GH0ST-01 // BLINKY.BIN", role: "Original PacinCore", image: "/manus-storage/93229_f18e24fe.jpg", fallback: "👻", tips: ["Tap edges for a secret Blinky dance.", "Feed power-dots to evolve eye color."] },
+  { id: "core-01", name: "Blinky", system: "CORE-01 // BLINKY.BIN", role: "Original PacinCore", image: "/manus-storage/93229_f18e24fe.jpg", fallback: "🪐", tips: ["Tap edges for a secret Blinky dance.", "Feed power-dots to evolve eye color."] },
   { id: "fel1n-02", name: "Marmalade OS", system: "FEL1N-02 // MARM.OS", role: "Sunbeam seeker", image: "/manus-storage/93234_ceb5d394.jpg", fallback: "🐱", tips: ["Play often to avoid knock-over mode.", "Sunbeam routines improve purr stability."] },
   { id: "k9-03", name: "Fetch.exe", system: "K9-03 // FETCH.EXE", role: "Good boi protocol", image: "/manus-storage/93233_39a49166.jpg", fallback: "🐶", tips: ["Play increases tail-wag bandwidth.", "Check the mail icon for bonus barks."] },
   { id: "chick-04", name: "Chirp OS", system: "CHIRP-04 // CHIRP.OS", role: "Signal scout", image: "/manus-storage/93228_64725f4e.jpg", fallback: "🐥", tips: ["Use calm care to stabilize chirp frequency."] },

@@ -205,6 +205,11 @@ function Router() {
 function App() {
   useEffect(() => {
     initApp();
+    const splash = document.getElementById("pacin-splash");
+    if (splash) {
+      splash.classList.add("is-ready");
+      window.setTimeout(() => splash.remove(), 220);
+    }
   }, []);
   return (
     <ErrorBoundary>

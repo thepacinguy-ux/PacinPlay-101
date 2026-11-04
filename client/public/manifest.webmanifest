@@ -1,21 +1,21 @@
 {
   "name": "PacinGame",
   "short_name": "PacinGame",
-  "description": "PacinPulse • PacinFlow • PacinPatch • PacinBreathe - 670nm Operator",
+  "description": "PacinGuy Universe operator modules",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0B4D2E",
-  "theme_color": "#0B4D2E",
+  "background_color": "#0A0F2A",
+  "theme_color": "#0A0F2A",
   "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "/manus-storage/102530_86db30f0.jpg",
+      "src": "/manus-storage/107493_7cec6f8b.jpg",
       "sizes": "192x192",
       "type": "image/jpeg",
       "purpose": "any maskable"
     },
     {
-      "src": "/manus-storage/102530_86db30f0.jpg",
+      "src": "/manus-storage/107493_7cec6f8b.jpg",
       "sizes": "512x512",
       "type": "image/jpeg",
       "purpose": "any maskable"
