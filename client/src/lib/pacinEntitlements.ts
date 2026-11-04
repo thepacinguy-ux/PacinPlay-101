@@ -1,5 +1,6 @@
 import { PACIN_BUNDLES_SORTED } from "@shared/pacinBundleCatalogue";
 import { FREE_BASE_15_NEW } from "@/data/bundleManager";
+import { MONETIZATION_CONFIG } from "@/config/monetization";
 
 export const FREE_BASE_MODULES = new Set<string>(FREE_BASE_15_NEW);
 
@@ -66,6 +67,7 @@ export function moduleBelongsToProduct(moduleKey: string, productId: ProductId) 
 }
 
 export function isModuleUnlocked(moduleKey: string, state: EntitlementState, now = Date.now()) {
+  if (MONETIZATION_CONFIG.FREE_LAUNCH_MODE) return true;
   if (FREE_BASE_MODULES.has(moduleKey)) return true;
   if (state.isMaster || state.isLifetime || hasActiveEvaluation(state, now)) return true;
   return state.owned.some((productId) => productId in PACIN_PRODUCTS && moduleBelongsToProduct(moduleKey, productId as ProductId));

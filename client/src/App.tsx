@@ -1,8 +1,10 @@
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { useEffect } from "react";
 import NotFound from "@/pages/NotFound";
 import { Route, Switch, useLocation } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
+import { initApp } from "./lib/purchaseCheck";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Game from "./pages/Game";
 import AIGame from "./pages/AIGame";
@@ -201,6 +203,9 @@ function Router() {
 // - If you want to make theme switchable, pass `switchable` ThemeProvider and use `useTheme` hook
 
 function App() {
+  useEffect(() => {
+    initApp();
+  }, []);
   return (
     <ErrorBoundary>
       <ThemeProvider

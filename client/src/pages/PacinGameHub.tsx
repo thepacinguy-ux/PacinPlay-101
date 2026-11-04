@@ -16,6 +16,7 @@ import { PACIN_CATEGORIES, PACIN_OPERATOR_MODULE_COUNT, getOperatorModulesByCate
 import type { PacingOsModule } from "@shared/pacingOsModuleMap";
 import { EMPTY_ENTITLEMENTS, PACIN_PRODUCTS, isMasterUnlockCommand, nativeBilling, readNativeEntitlements, type EntitlementState } from "@/lib/pacinEntitlements";
 import { BUNDLES_DISPLAY_65, ensureBundleVersion, QUICK_LAUNCH_FREE_BASE } from "@/data/bundleManager";
+import { MONETIZATION_CONFIG } from "@/config/monetization";
 
 type SectorId = "arcade" | "boardroom" | "brain" | "cards" | "life";
 type ModuleItem = { number?: number; name: string; route: string; note: string; icon: LucideIcon; image: string };
@@ -511,6 +512,7 @@ export default function PacinGameHub() {
           <span className="operator-entitlement-vault-count">{vaultOpen ? "−" : "+"} {Object.keys(PACIN_PRODUCTS).length}</span><span className="operator-entitlement-caret" aria-hidden="true">{vaultOpen ? "▲" : "▼"}</span>
         </button>
         {vaultOpen && <div id="operator-vault-content" className="operator-entitlement-vault-content">
+        {MONETIZATION_CONFIG.FREE_LAUNCH_MODE && <div className="operator-free-launch-banner" role="status">🚀 FREE LAUNCH · ALL 65 MODULES FREE · EARLY ADOPTER = LIFETIME UNIVERSE FREE</div>}
         <div className="operator-entitlement-list">
           {Object.entries(PACIN_PRODUCTS).map(([productId, product]) => {
             const bundle = operatorBundles.find((candidate) => candidate.name === product.bundle);
@@ -527,12 +529,12 @@ export default function PacinGameHub() {
               <button type="button" className="operator-entitlement-header" onClick={() => toggleOperatorBundle(bundleId)} aria-expanded={isOpen} aria-controls={`vault-${productId}`}>
                 <span className="operator-entitlement-icon">{firstModule?.image ? <img src={firstModule.image} alt="PacinGuy Productions- PcinGame Universe" /> : "✦"}</span>
                 <span className="operator-entitlement-name"><b>{product.label}</b><small>{display?.count ?? moduleRows.length} modules</small></span>
-                <b className="operator-entitlement-price">{product.price}</b><span className="operator-entitlement-lock" aria-hidden="true">🔒</span><span className="operator-entitlement-caret" aria-hidden="true">{isOpen ? "▲" : "▼"}</span>
+                <b className="operator-entitlement-price">{MONETIZATION_CONFIG.FREE_LAUNCH_MODE ? "$0 FREE LAUNCH" : product.price}</b><span className="operator-entitlement-lock" aria-hidden="true">🔒</span><span className="operator-entitlement-caret" aria-hidden="true">{isOpen ? "▲" : "▼"}</span>
               </button>
               <div id={`vault-${productId}`} className="operator-entitlement-content" aria-hidden={!isOpen}>
                 <p>{bundle?.description ?? "Unlock the complete PacinGuy Universe catalogue, including future modules."}</p>
                 <div className="operator-entitlement-module-list">{moduleRows.map((module) => <button type="button" key={`${productId}-${module.name}`} onClick={() => { const routed = allModules.find((candidate) => candidate.route === module.route || candidate.name === module.name); if (routed) launchModule(routed); }}><span className="operator-entitlement-module-icon">{module.image ? <img src={module.image} alt="PacinGuy Productions- PcinGame Universe" /> : "◎"}</span><span>{module.name}</span><span>›</span></button>)}</div>
-                <button type="button" className="operator-entitlement-unlock" onClick={() => { const started = nativeBilling()?.launchPurchase?.(productId) ?? false; setUnlockMessage(started ? `Opening ${product.label} lifetime checkout…` : "Open the Android build to purchase lifetime access"); }}>UNLOCK {product.label} LIFETIME · {product.price}</button>
+                <button type="button" className="operator-entitlement-unlock" onClick={() => { const started = nativeBilling()?.launchPurchase?.(productId) ?? false; setUnlockMessage(started ? `Opening ${product.label} lifetime checkout…` : "Open the Android build to purchase lifetime access"); }}>{MONETIZATION_CONFIG.FREE_LAUNCH_MODE ? `FREE LAUNCH · ${product.label}` : `UNLOCK ${product.label} LIFETIME · ${product.price}`}</button>
               </div>
             </article>;
           })}
