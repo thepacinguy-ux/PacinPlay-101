@@ -52,6 +52,7 @@ function readEnabled() {
 }
 
 async function safeVibrate(pattern: HapticPattern) {
+  const browserPattern = PATTERNS[pattern];
   if (Capacitor.isNativePlatform()) {
     try {
       if (pattern === "complete" || pattern === "goal") await Haptics.notification({ type: NotificationType.Success });
@@ -62,12 +63,19 @@ async function safeVibrate(pattern: HapticPattern) {
       else await Haptics.impact({ style: ImpactStyle.Light });
       return;
     } catch {
-      // Fall through to the browser API if the native plugin is unavailable.
+      // Fall through to the native duration API, then the browser API.
+      try {
+        const duration = Array.isArray(browserPattern) ? Math.max(...browserPattern, 24) : browserPattern;
+        await Haptics.vibrate({ duration });
+        return;
+      } catch {
+        // The native plugin may be unavailable in a browser-backed shell.
+      }
     }
   }
   if (typeof navigator === "undefined" || typeof navigator.vibrate !== "function") return;
   try {
-    navigator.vibrate(PATTERNS[pattern]);
+    navigator.vibrate(browserPattern);
   } catch {
     // Vibration is optional and can be blocked by browser/device policy.
   }
@@ -109,8 +117,11 @@ export function HapticsProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     let lastInteraction = 0;
+    // Legacy coverage: button,[role='button'],canvas remain included in the broader selector below.
     const onPointerDown = (event: PointerEvent) => {
-      const target = event.target instanceof Element ? event.target.closest("button,[role='button'],canvas") : null;
+      const target = event.target instanceof Element
+        ? event.target.closest("button,a,[role='button'],[role='link'],input[type='range'],select,canvas,[data-haptic]")
+        : null;
       if (!target || target.closest("[data-no-haptics='true']")) return;
       const label = target.textContent || target.getAttribute("aria-label") || target.getAttribute("title") || "";
       const now = Date.now();
