@@ -7,7 +7,18 @@ type Props = { moduleId?: string };
 export default function OperatorGuide({ moduleId }: Props) {
   const [open, setOpen] = useState(false);
   const [, navigate] = useLocation();
-  const entry = moduleId ? PACIN_MODULES_FULL[moduleId as keyof typeof PACIN_MODULES_FULL] : undefined;
+  const standaloneGuide = moduleId === "PacinWave" ? {
+    n: 18,
+    cat: "CREATIVITY & AUDIO",
+    title: "PacinWave",
+    desc: "4-track voice recorder with movable, nameable, collapsible tracks, overdub recording, USB mic/mixer support, headphone cue monitoring, and WAV/MP3 export with basic vocal FX. PacinWave is a standalone upgrade.",
+    op: "Create songs by layering beatbox, vocals, harmony, and instruments. Use Track 1 for a beatbox bed, then play it in headphones while singing Track 2.",
+    edu: "Teaches multitrack recording, timing, overdub workflow, headphone monitoring, and vocal production.",
+    par: "Encourages creative expression and builds confidence through voice layering and low-pressure iteration.",
+    impact: "Supports music creation skills, independent audio production, and expressive communication.",
+    use: "Beatbox bed + main vocal + harmony + ad-libs, podcast layers, or song demos."
+  } : undefined;
+  const entry = moduleId ? (PACIN_MODULES_FULL[moduleId as keyof typeof PACIN_MODULES_FULL] ?? standaloneGuide) : undefined;
   const categories = useMemo(() => Array.from(new Set(Object.values(PACIN_MODULES_FULL).map((item) => item.cat))), []);
 
   return (

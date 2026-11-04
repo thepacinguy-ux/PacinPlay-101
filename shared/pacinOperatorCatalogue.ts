@@ -73,7 +73,7 @@ export const PACIN_MODULES: readonly PacinOperatorModule[] = [
   { id: 47, key: "PacinFlow", name: "PacinFlow", category: "LIFE AND WELLNESS", type: "Module", operatorDesc: "Operator follows visual breathing pace" },
   { id: 48, key: "PacinPulse", name: "PacinPulse", category: "LIFE AND WELLNESS", type: "Module", operatorDesc: "Operator chooses mode: Ground, Arrow, Unwind, Clear" },
   { id: 49, key: "PacinMemo", name: "PacinMemo", category: "LIFE AND WELLNESS", type: "Module", operatorDesc: "Operator's limitless private jot pad" },
-  { id: 50, key: "PacinTrack", name: "PacinTrack", category: "LIFE AND WELLNESS", type: "Module", operatorDesc: "Operator clocks in/out for jobs and hobbies" },
+  { id: 50, key: "PacinTrack", name: "PacinTrack", category: "LIFE AND WELLNESS", type: "Module", operatorDesc: "Free time, mileage, vocational and portion-based shift database with employer explorer, travel time, sticky-note session popup, 90-second voice memo, and CSV/TXT/RTF/JSON export" },
   { id: 51, key: "PacinLog", name: "PacinLog", category: "LIFE AND WELLNESS", type: "Module", operatorDesc: "Operator's secure searchable story" },
   { id: 52, key: "PacinBreathe", name: "PacinBreathe", category: "LIFE AND WELLNESS", type: "Module", operatorDesc: "Operator chooses cycle: Calm, Build, Strong, Clarity" },
   { id: 53, key: "PacinGarden", name: "PacinGarden", category: "LIFE AND WELLNESS", type: "Module", operatorDesc: "Operator plans exterior space" },
