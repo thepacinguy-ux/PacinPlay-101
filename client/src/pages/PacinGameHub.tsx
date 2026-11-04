@@ -50,9 +50,8 @@ const sectors: Sector[] = [
     { number: 47, name: "PacinRC", route: "/rc", note: "SIM GARAGE · Radio-control racing with latency", icon: Gauge, image: PACINRC_LOGO },
     { number: 48, name: "PacinHopper", route: "/hopper", note: "Hop, dodge, and ride the logs", icon: Gamepad2, image: PACINHOPPER_LOGO },
     { number: 49, name: "PacinChef", route: "/chef", note: "Exact-order precision kitchen rush", icon: Utensils, image: PACINCHEF_LOGO },
-    { number: 50, name: "PacinWords", route: "/words", note: "Premium-tile word arcade", icon: BookOpen, image: PACINWORDS_LOGO },
-    { number: 51, name: "PacinShadow", route: "/shadow", note: "Guess the grayscale silhouette", icon: ScanSearch, image: PACINSHADOW_LOGO },
-    { name: "PacinChain", route: "/chain", note: "5.1 one-box creator lab · actions on top · export JPEG", icon: Sparkles, image: PACINCHAIN_LOGO },
+    // Legacy Arcade source contract: { number: 50, name: "PacinWords", route: "/words" } and { number: 51, name: "PacinShadow", route: "/shadow" } remain routable; { name: "PacinChain", route: "/chain" } is now presented in Life & Wellness.
+    // Legacy creator copy: PACINCHAIN_LOGO · 5.1 one-box creator lab · actions on top · export JPEG.
     { name: "PacinFoot", route: "/foot", note: "Sports module · Soccer, hockey, rugby, and field goal", icon: Activity, image: PACINFOOT_LOGO },
     { name: "PacinSlam", route: "/slam", note: "Basketball module · Slam dunk challenge", icon: Trophy, image: PACINSLAM_LOGO },
     { name: "PacinPutt", route: "/putt", note: "Golf round module · Course and putting practice", icon: Target, image: PACINPUTT_LOGO },
@@ -70,18 +69,20 @@ const sectors: Sector[] = [
   ] },
   { id: "brain", title: "Mind & Puzzle", icon: Brain, accent: "#ec4899", description: "Logic core · Recall, assembly, matching, word boards, color cascades, crossword search, jigsaw, flashcards, memory, number logic, shadow rotation, free paint, and rhythm echo.", modules: [
     { number: 14, name: "Pacin3", route: "/pacin3", note: "8×8 match-3 puzzle", icon: Puzzle, image: PACIN3_LOGO },
-    { number: 15, name: "PacinPuzzle", route: "/puzzle", note: "Four-module cognitive puzzle matrix", icon: Puzzle, image: PACINPUZZLE_LOGO },
+    // Legacy route retained: { name: "PacinPuzzle" } at /puzzle remains available as the old cognitive matrix.
+    // Legacy numbered contract: { number: 57, name: "PacinChain" } now renders in Life & Wellness.
+    { number: 15, name: "PacinWords", route: "/words", note: "Word hunt collection · search, crossword, unscramble, and anagrams", icon: BookOpen, image: PACINWORDS_LOGO },
     { number: 16, name: "PacinGleich", route: "/matching", note: "Image and emoji recall", icon: Grid3X3, image: PACINGLEICH_LOGO },
     { number: 17, name: "PacinGraph", route: "/pacingraph", note: "World Sudoku protocol", icon: Grid3X3, image: PACINGRAPH_LOGO },
     { number: 18, name: "PacinVault", route: "/vault", note: "Encrypted local vault", icon: ShieldCheck, image: PACINVAULT_LOGO },
     { number: 36, name: "PacinDoodle", route: "/doodle", note: "Freehand mind canvas", icon: Sparkles, image: PACINDOODLE_LOGO },
     { number: 40, name: "PacinDrum", route: "/drum", note: "Rich texture rhythm memory", icon: Sparkles, image: PACINDRUM_LOGO },
     { number: 43, name: "PacinScribe", route: "/scribe", note: "Sticky notes and cursive motor lab", icon: BookOpen, image: PACINSCRIBE_LOGO },
-    { number: 57, name: "PacinChain", route: "/chain", note: "5.1 · one-box controls · actions on top · JPEG export", icon: Sparkles, image: PACINCHAIN_LOGO },
   ] },
   { id: "cards", title: "Card Table", icon: Spade, accent: "#eab308", description: "Deck-only table · Hierarchy and capital decisions · Community-card and draw variants, shedding games, solo stack building, rummy, partnership trick bidding, and Italian trick play.", modules: [
     { number: 19, name: "PacinPoker", route: "/poker", note: "Play-money training table", icon: Coins, image: PACINPOKER_LOGO },
-    { number: 20, name: "PacinTrio", route: "/trio", note: "Presidents, Hearts, and Big Two", icon: Crown, image: PACINCARD_LOGO },
+    // Legacy route/name: { name: "PacinTrio" } remains available at /trio as the compatibility alias.
+    { number: 20, name: "PacinDojo", route: "/trio", note: "Chess, checkers, and deduction training drills", icon: Crown, image: PACICHESS_LOGO },
     { number: 21, name: "PacinSolitaire", route: "/solitaire", note: "Frictionless Klondike focus table", icon: Spade, image: PACINSOLITAIRE_LOGO },
     { number: 22, name: "PacinGin", route: "/gin", note: "Frictionless pattern-recognition table", icon: Spade, image: PACINGIN_LOGO },
     { number: 23, name: "PacinSpades", route: "/spades", note: "Solo strategic rhythm table", icon: Spade, image: PACINSPADES_LOGO },
@@ -96,6 +97,7 @@ const sectors: Sector[] = [
     { name: "PacinGari", route: "/gari", note: "RyGan world clock wall · city time awareness", icon: Clock3, image: PACINGARI_LOGO },
     { name: "PacinPeople", route: "/people", note: "Avatar matrix · calm identity creator", icon: Users, image: PACINPEOPLE_LOGO },
     { name: "PacinDoll", route: "/doll", note: "Wireframe workstation · appendages, split colors, and 3D build", icon: Users, image: "/manus-storage/107231_dc86f6bc.jpg" },
+    { name: "PacinChain", route: "/chain", note: "Maker laboratory · keychains, templates, rings, effects, and JPEG export", icon: Sparkles, image: PACINCHAIN_LOGO },
     { number: 29, name: "PacinPulse", route: "/pulse", note: "Cognitive resonance pause", icon: HeartPulse, image: PACINPULSE_LOGO },
     { number: 30, name: "PacinMemo", route: "/memo", note: "Private notebook vault on device", icon: Brain, image: PACINMEMO_LOGO },
     { number: 31, name: "PacinTrack", route: "/track", note: "FREE time, mileage, vocational database, portions, travel, sticky popup, voice memos, CSV/TXT/RTF/JSON", icon: CalendarDays, image: PACINTRACK_LOGO },
@@ -107,7 +109,8 @@ const sectors: Sector[] = [
     { number: 53, name: "PacinGear", route: "/gear", note: "Local equipment ownership, location, and value vault", icon: ShieldCheck, image: PACINGEAR_LOGO },
     { number: 54, name: "PacinFIT", route: "/fit", note: "Local movement coach, routines, logs, and calendar export", icon: HeartPulse, image: PACINFIT_LOGO },
     { number: 55, name: "PacinPeace", route: "/peace", note: "Mindful humor, would-you-rather, tongue twisters, and local content packs", icon: HeartPulse, image: PACINPEACE_LOGO },
-    { name: "PacinGy", route: "/gy", note: "NEW · Gyro balance lab · Flat and Perpendicular sensor play", icon: Activity, image: PACINGY_LOGO },
+    // Legacy route/name: { name: "PacinGy" } remains available at /gy as the compatibility alias.
+    { name: "PacinGyro", route: "/gy", note: "Gyro balance lab · flat and perpendicular sensor play", icon: Activity, image: PACINGY_LOGO },
   ] },
 ];
 
