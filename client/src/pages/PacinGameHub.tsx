@@ -157,8 +157,10 @@ export default function PacinGameHub() {
   });
   const [vaultOpen, setVaultOpen] = useState<boolean>(() => localStorage.getItem("pacingame:operator-vault-visible") === "true");
   const [openBundleId, setOpenBundleId] = useState<string | null>(() => localStorage.getItem("pacingame:operator-vault-open") || null);
-  const [selectedBundle, setSelectedBundle] = useState("all");
-  const [ageBand, setAgeBand] = useState("All");
+  // Bundle and age filters remain compatibility values only; the home screen
+  // always presents the complete module map.
+  const selectedBundle = "all";
+  const ageBand = "All";
   const [activity, setActivity] = useState<Record<string, number>>(() => {
     try {
       const saved = JSON.parse(localStorage.getItem("pacingame:hub-activity") || "null");
@@ -296,10 +298,6 @@ export default function PacinGameHub() {
   }, [favorites, moduleSearch, showFavsOnly]);
   const favoriteModules = favorites.map((route) => allModules.find((module) => module.route === route)).filter((module): module is ModuleItem => Boolean(module));
   const recentModules = [...allModules].filter((module) => activity[module.route]).sort((a, b) => (activity[b.route] ?? 0) - (activity[a.route] ?? 0)).slice(0, 3);
-  const activeBundle = operatorBundles.find((bundle) => bundle.id === selectedBundle);
-  const activeBundleNames = activeBundle ? new Set(activeBundle.modules.map((module) => module.label.split(" · ")[0])) : null;
-  const ageBundleIds = ageBand === "All" ? null : new Set(ageBand === "Kids" ? ["kids", "learn", "create"] : ageBand === "Teen" ? ["vanguard", "learn", "arcade", "calm", "sports", "create"] : ageBand === "Adult" ? ["prime", "calm"] : ["family"]);
-  const ageBandNames = ageBundleIds ? new Set(operatorBundles.filter((bundle) => ageBundleIds.has(bundle.id)).flatMap((bundle) => bundle.modules.map((module) => module.label.split(" · ")[0]))) : null;
 
   const tap = (kind: "click" | "success" = "click") => {
     if (soundOn) playEcosystemSound(kind);
@@ -452,11 +450,6 @@ export default function PacinGameHub() {
         {moduleSearch && <div className="operator-search-results" role="status">Found {filteredModules.length} module{filteredModules.length === 1 ? "" : "s"}<div className="operator-search-result-list">{filteredModules.map((module) => <div key={module.route} className="operator-search-result"><button type="button" onClick={() => launchModule(module)}><b className="module-name">{module.name}</b><small className="module-desc">{module.note}</small></button><button type="button" className={favorites.includes(module.route) ? "is-favorite" : ""} onClick={() => toggleFavorite(module)} aria-label={`${favorites.includes(module.route) ? "Remove" : "Add"} ${module.name} favorite`}>{favorites.includes(module.route) ? "★" : "☆"}</button></div>)}</div></div>}
         {unlockMessage && <div className="operator-unlock-status" role="status">{unlockMessage}</div>}
       </section>
-      <section className="operator-bundle-selector" aria-label="Bundle and age filters">
-        <div className="operator-bundle-selector-heading"><b>BUNDLE SELECTOR</b><small>{selectedBundle === "all" ? "ALL MODULES" : activeBundle?.name} · {ageBand} AGE BAND</small></div>
-        <div className="operator-bundle-selector-controls"><label>Bundle<select value={selectedBundle} onChange={(event) => setSelectedBundle(event.target.value)}><option value="all">All bundles</option>{operatorBundles.map((bundle) => <option key={bundle.id} value={bundle.id}>{bundle.name}</option>)}</select></label><label>Age band<select value={ageBand} onChange={(event) => setAgeBand(event.target.value)}><option>All</option><option>Kids</option><option>Teen</option><option>Adult</option><option>Family</option></select></label><button type="button" onClick={() => { setSelectedBundle("all"); setAgeBand("All"); }}>Reset</button></div>
-        <div className="operator-bundle-selector-pills">{operatorBundles.slice(0, 10).map((bundle) => <button type="button" key={bundle.id} className={selectedBundle === bundle.id ? "active" : ""} onClick={() => setSelectedBundle(bundle.id)}>{bundle.name}</button>)}</div>
-      </section>
       {showFavsOnly && <div className="operator-favorites-mode" role="status">⭐ FAVORITES FILTER ACTIVE · {favoriteModules.length} saved shortcuts shown below</div>}
       {recentModules.length > 0 && <section className="operator-activity-strip" aria-label="Recent operator activity"><div><b>RECENT OPERATOR ACTIVITY</b><small>Local usage history · never uploaded</small></div>{recentModules.map((module) => <button key={module.route} type="button" onClick={() => launchModule(module)}><b>{module.name}</b><small>{activity[module.route]} launch{activity[module.route] === 1 ? "" : "es"}</small></button>)}</section>}
       <section className="operator-core operator-core-hero" aria-label={`Operator core with ${allModules.length} active modules`}><div className="operator-core-orbit"><div className="operator-core-avatar"><img src={PACINGAME_HUB_ART} alt="PacinGuy Productions- PcinGame Universe" /></div></div><strong>SYSTEM ACTIVE</strong><span>OPERATOR CORE · {allModules.length} MODULES ONLINE</span><small>Select a sector to explore</small></section>
@@ -467,7 +460,7 @@ export default function PacinGameHub() {
         {sectors.map((sector) => {
           const SectorIcon = sector.icon;
           const isCollapsed = Boolean(collapsedSectors[sector.id]);
-          const visibleModules = sector.modules.filter((module) => (!showFavsOnly || favorites.includes(module.route)) && (!activeBundleNames || activeBundleNames.has(module.name)) && (!ageBandNames || ageBandNames.has(module.name)));
+          const visibleModules = sector.modules.filter((module) => !showFavsOnly || favorites.includes(module.route));
           if (showFavsOnly && visibleModules.length === 0) return null;
           return <article key={sector.id} className={`operator-sector operator-sector-${sector.id} ${isCollapsed ? "is-collapsed" : ""}`} style={{ "--sector-accent": sector.accent } as React.CSSProperties}>
             <button type="button" className="operator-sector-heading" onClick={() => toggleSector(sector.id)} aria-expanded={!isCollapsed} aria-controls={`sector-list-${sector.id}`}>
