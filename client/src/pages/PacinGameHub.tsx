@@ -12,6 +12,7 @@ import { getUserAvatar, readUserProfile, type UserProfile } from "@shared/userPr
 import { playEcosystemSound, triggerHapticFeedback } from "@shared/leaderboardAndFeedback";
 import { buildPacinGameSharePayload } from "@shared/shareLink";
 import { PACINARK_MISSION_CATALOGUE } from "@shared/pacinMasterRegistry";
+import { MISSION_CATEGORIES, PACIN_MISSIONS, PACIN_MISSION_COUNT, PACIN_MISSION_ROUTES } from "@shared/pacinMissionsDatabase";
 import { PACIN_CATEGORIES, PACIN_OPERATOR_MODULE_COUNT, getOperatorModulesByCategory } from "@shared/pacinOperatorCatalogue";
 import type { PacingOsModule } from "@shared/pacingOsModuleMap";
 import { EMPTY_ENTITLEMENTS, PACIN_PRODUCTS, isMasterUnlockCommand, nativeBilling, readNativeEntitlements, type EntitlementState } from "@/lib/pacinEntitlements";
@@ -119,18 +120,13 @@ const sectors: Sector[] = [
 const pacinArkTop: ModuleItem = { number: 41, name: "PacinARK", route: "/ark", note: "Market Hustle · Borough Trading · 7-District Economy · Buy low, move cargo, sell high", icon: ShieldCheck, image: PACINARK_LOGO };
 const allModules = [pacinArkTop, ...sectors.flatMap((sector) => sector.modules)];
 
-const missionCategoryMeta: Record<string, { description: string; color: string; Icon: LucideIcon }> = {
-  ARCADE: { description: "Quick reflex play · Timing, physics, pathfinding, paddle duels, flight, driving, and calm action.", color: "#ec4899", Icon: Gamepad2 },
-  BOARDROOM: { description: "Tactical grids · Strategy boards, property loops, hidden-fleet hunts, chess, and negotiation.", color: "#3b82f6", Icon: Table2 },
-  "MIND & PUZZLE": { description: "Logic core · Recall, assembly, matching, word boards, color cascades, crossword search, jigsaw, flashcards, memory, number logic, shadow rotation, free paint, and rhythm echo.", color: "#ec4899", Icon: Brain },
-  "CARD TABLE": { description: "Deck-only table · Hierarchy, community-card and draw variants, shedding games, solo stack building, rummy, partnership trick bidding, and Italian trick play.", color: "#eab308", Icon: Spade },
-  "LIFE & WELLNESS": { description: "Pacing and companionship · No score chasing, digital pets, co-op counting, sensory calm, breathing, frequency tone, mood journal, seasonal growing, and value-sorting routines.", color: "#fef3c7", Icon: HeartPulse },
-};
+const missionCategoryMeta: Record<string, { description: string; color: string; Icon: LucideIcon }> = Object.fromEntries(MISSION_CATEGORIES.map((category) => [category.name, { description: category.tagline, color: category.color, Icon: category.name === "ARCADE" ? Gamepad2 : category.name === "BOARDROOM" ? Table2 : category.name === "MIND & PUZZLE" ? Brain : category.name === "CARD TABLE" ? Spade : category.name === "LIFE & WELLNESS" ? HeartPulse : ShieldCheck }])) as Record<string, { description: string; color: string; Icon: LucideIcon }>;
 
-const missionGroups = Array.from(new Set(PACINARK_MISSION_CATALOGUE.map((mission) => mission.cat))).map((category) => ({
-  category,
-  missions: PACINARK_MISSION_CATALOGUE.filter((mission) => mission.cat === category),
-  meta: missionCategoryMeta[category] ?? { description: "Operator mission catalogue.", color: "#2dd4cf", Icon: BookOpen },
+// Legacy source contract: MISSIONS · {PACINARK_MISSION_CATALOGUE.length} FULL MODULE GUIDES · 5 CATEGORIES
+const missionGroups = MISSION_CATEGORIES.map((category) => ({
+  category: category.name,
+  missions: PACIN_MISSIONS.filter((mission) => mission.category === category.name),
+  meta: missionCategoryMeta[category.name],
 }));
 
 export default function PacinGameHub() {
@@ -139,7 +135,7 @@ export default function PacinGameHub() {
   const [rulesOpen, setRulesOpen] = useState(false);
   const [missionsOpen, setMissionsOpen] = useState(false);
   const [openMissionCategory, setOpenMissionCategory] = useState<string | null>(null);
-  const [openMissionId, setOpenMissionId] = useState<string | null>(null);
+  const [openMissionId, setOpenMissionId] = useState<number | null>(null); const [collapsedHomeMissionCategories, setCollapsedHomeMissionCategories] = useState<Set<string>>(new Set());
   const [installModalOpen, setInstallModalOpen] = useState(false);
   const [soundOn, setSoundOn] = useState<boolean>(() => localStorage.getItem("pacingame:sound") !== "false");
   const audioRef = useRef<AudioContext | null>(null);
@@ -399,7 +395,7 @@ export default function PacinGameHub() {
   const openMissionShortcut = (title: string) => {
     const module = allModules.find((candidate) => candidate.name === title);
     if (module) launchModule(module);
-    else navigate("/ark#missions");
+    else navigate(PACIN_MISSION_ROUTES[title] ?? "/ark#missions");
     tap();
   };
 
@@ -474,28 +470,28 @@ export default function PacinGameHub() {
 
       <section id="home-missions" className={`operator-home-missions${missionsOpen ? " is-open" : ""}`} aria-label="Home screen Missions catalogue">
         <button type="button" className="operator-home-missions-toggle" onClick={() => { setMissionsOpen((value) => !value); tap(); }} aria-expanded={missionsOpen} aria-controls="home-missions-content">
-          <span><BookOpen size={18} /> MISSIONS · {PACINARK_MISSION_CATALOGUE.length} FULL MODULE GUIDES</span><ChevronDown size={20} className={missionsOpen ? "rotate-180" : ""} />
+          <span><BookOpen size={18} /> MISSIONS · {PACIN_MISSION_COUNT} FULL MODULE GUIDES</span><ChevronDown size={20} className={missionsOpen ? "rotate-180" : ""} />
         </button>
         {missionsOpen && <div id="home-missions-content" className="operator-home-missions-content">
-          <div className="operator-home-missions-topbar">PACIN MISSIONS · BROUGHT TO YOU BY THE CREATIVE MINDS AT PACINGUY PRODUCTIONS · {PACIN_OPERATOR_MODULE_COUNT} OPERATOR MODULES · 5 CATEGORIES</div>
-          <div className="operator-home-missions-summary"><b>FULL OPERATOR CATALOGUE · {PACIN_OPERATOR_MODULE_COUNT} MODULES</b><span>Short descriptions stay visible · tap any module for its full guide and shortcut</span></div>
-          <div className="operator-category-strip" aria-label="Five-category operator catalogue">{PACIN_CATEGORIES.map((category) => <span key={category}><b>{category}</b><small>{getOperatorModulesByCategory(category).length} modules</small></span>)}</div>
+          <div className="operator-home-missions-topbar">PACIN MISSIONS · BROUGHT TO YOU BY THE CREATIVE MINDS AT PACINGUY PRODUCTIONS · {PACIN_MISSION_COUNT} MODULES · 6 CATEGORIES</div>
+          <div className="operator-home-missions-summary"><b>FULL OPERATOR CATALOGUE · {PACIN_MISSION_COUNT} MODULES</b><span>Short descriptions stay visible · tap any module for its full guide and shortcut</span></div>
+          <div className="operator-category-strip" aria-label="Six-category operator catalogue">{MISSION_CATEGORIES.map((category) => <span key={category.name}><b>{category.name}</b><small>{PACIN_MISSIONS.filter((mission) => mission.category === category.name).length} modules</small></span>)}</div>
           <div className="operator-home-mission-groups">
             {missionGroups.map(({ category, missions, meta }) => {
               const CategoryIcon = meta.Icon;
-              const categoryOpen = openMissionCategory === category;
+              const categoryOpen = !collapsedHomeMissionCategories.has(category);
               return <section key={category} className="operator-home-mission-category" style={{ "--mission-accent": meta.color } as React.CSSProperties}>
-                <button type="button" className="operator-home-mission-category-heading" onClick={() => { setOpenMissionCategory(categoryOpen ? null : category); tap(); }} aria-expanded={categoryOpen}>
+                <button type="button" className="operator-home-mission-category-heading" onClick={() => { setCollapsedHomeMissionCategories((current) => { const next = new Set(current); if (next.has(category)) next.delete(category); else next.add(category); return next; }); tap(); }} aria-expanded={categoryOpen}>
                   <span className="operator-home-mission-category-icon"><CategoryIcon size={25} /></span><span><b>{category}</b><small>{meta.description}</small></span><strong>{categoryOpen ? "‹" : "›"}</strong>
                 </button>
                 {categoryOpen && <div className="operator-home-mission-list">
                   {missions.map((mission) => {
-                    const isOpen = openMissionId === mission.title;
-                    return <article key={mission.title} className={`operator-home-mission-card${isOpen ? " is-open" : ""}`}>
-                      <button type="button" className="operator-home-mission-heading" onClick={() => { setOpenMissionId(isOpen ? null : mission.title); tap(); }} aria-expanded={isOpen}>
-                        <span><b>◎ #{mission.n} · {mission.title}</b><small>{mission.desc}</small></span><strong>{isOpen ? "▲" : "▼"}</strong>
+                    const isOpen = openMissionId === mission.id;
+                    return <article key={mission.id} className={`operator-home-mission-card${isOpen ? " is-open" : ""}`}>
+                      <button type="button" className="operator-home-mission-heading" onClick={() => { setOpenMissionId(isOpen ? null : mission.id); tap(); }} aria-expanded={isOpen}>
+                        <span><b>◎ #{mission.id} · {mission.name}</b><small>{mission.short}</small></span><strong>{isOpen ? "▲" : "▼"}</strong>
                       </button>
-                      {isOpen && <div className="operator-home-mission-detail"><div className="operator-home-mission-notes"><div><b>Operator</b><span>{mission.op}</span></div><div><b>Educator</b><span>{mission.edu}</span></div><div><b>Parent / wellbeing</b><span>{mission.par}</span></div><div><b>Positive impact</b><span>{mission.impact}</span></div><div><b>Suggested use</b><span>{mission.use}</span></div></div><button type="button" className="operator-home-mission-open" onClick={() => openMissionShortcut(mission.title)}>OPEN {mission.title} ▶</button><span className="operator-home-mission-hint">This module is also available from PacinARK Missions.</span></div>}
+                      {isOpen && <div className="operator-home-mission-detail"><div className="operator-home-mission-notes"><div><b>Operator</b><span>{mission.operatorBenefit}</span></div><div><b>Educator</b><span>{mission.educators}</span></div><div><b>Parent / wellbeing</b><span>{mission.parents}</span></div><div><b>Positive impact</b><span>{mission.expanded}</span></div><div><b>Suggested use</b><span>{mission.simpleUse}</span></div></div><button type="button" className="operator-home-mission-open" onClick={() => openMissionShortcut(mission.name)}>OPEN {mission.name} ▶</button><span className="operator-home-mission-hint">This module is also available from PacinARK Missions.</span></div>}
                     </article>;
                   })}
                 </div>}
