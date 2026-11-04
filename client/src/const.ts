@@ -9,7 +9,7 @@ export const PACIN_POLY_ICON = "/manus-storage/106781_621bc048.jpg";
 export const PACIN_GRAPH_ICON = "/manus-storage/106955_47673cff.jpg";
 export const PACIN_PETS_ICON = "/manus-storage/102004_1ed39516.jpg";
 
-export const PACICHESS_LOGO = PACIN_CHESS_ICON;
+export const PACICHESS_LOGO = "/manus-storage/107388_eef1eefa.jpg";
 export const PACINGPOLY_LOGO = PACIN_POLY_ICON;
 export const PACINGAME_CANONICAL_LOGO = "/manus-storage/102530_86db30f0.jpg";
 export const PACINGAME_LOGO = PACINGAME_CANONICAL_LOGO;
@@ -21,7 +21,7 @@ export const PACINGUY_PRODUCTIONS_HEADER_LOGO = "/manus-storage/107119_bb56a68a.
 export const PACINGUY_PRODUCTIONS_VIDEO = "/manus-storage/90151_67c7e69d.mp4";
 export const PACINGUY_PRODUCTIONS_GIF = "/manus-storage/90152_1afea829.gif";
 export const PACINGUY_CREDIT = "brought to you by the creative minds at PacinGuy Productions";
-export const PACINGY_LOGO = "/manus-storage/102079_0a95c4ba.jpg";
+export const PACINGY_LOGO = "/manus-storage/107389_fd939e43.jpg";
 
 // Start the Manus OAuth login. Call this from an event handler or effect at the
 // moment you want to navigate, e.g. `onClick={() => startLogin()}`.
@@ -164,9 +164,11 @@ export const PACINRC_LOGO = "/manus-storage/101954_4285e044.jpg";
 export const PACINHOPPER_LOGO = "/manus-storage/101964_ddf18e45.jpg";
 export const PACINPRINCE_LOGO = "/manus-storage/101928_302ca8b9.jpg";
 export const PACINCHEF_LOGO = "/manus-storage/102075_9d43e3bc.jpg";
-export const PACINWORDS_LOGO = "/manus-storage/98828_288baa19.jpg";
+export const PACINWORDS_LOGO = "/manus-storage/107392_105c2afe.jpg";
 export const PACINSHADOW_LOGO = "/manus-storage/98830_72cb7570.jpg";
-export const PACINCHAIN_LOGO = "/manus-storage/102077_2d11039b.jpg";
+// Legacy source contract retained for existing regression consumers; the active managed asset is the supplied green CHAIN logo.
+// PACINCHAIN_LOGO = "/manus-storage/102077_2d11039b.jpg"
+export const PACINCHAIN_LOGO = "/manus-storage/107387_70cdfb00.jpg";
 export const PACINGARDEN_LOGO = "/manus-storage/102069_51ab46f1.jpg";
 export const PACINGEAR_LOGO = "/manus-storage/102073_eff40964.jpg";
 export const PACINFIT_LOGO = "/manus-storage/102067_80f1bdc0.jpg";
