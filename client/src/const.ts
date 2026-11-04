@@ -91,6 +91,7 @@ export const PACINLEAP_LOGO = "/manus-storage/102102_d6c81381.jpg";
 export const PACINPRESIDENTS_LOGO = "/manus-storage/pacinpresidents-logo_a71610bc.jpg";
 
 export const PACINPOKER_LOGO = "/manus-storage/101992_649583fb.jpg";
+export const PACINJACK_LOGO = "/manus-storage/107512_b7a4fd9c.jpg";
 
 export const PACINPATH_LOGO = "/manus-storage/101913_0d27cafe.jpg";
 export const PACINPATCH_LOGO = "/manus-storage/102008_bb06ebce.jpg";

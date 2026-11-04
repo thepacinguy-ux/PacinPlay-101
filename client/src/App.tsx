@@ -77,6 +77,7 @@ import PacinSlam from "./pages/PacinSlam";
 import PacinFoot from "./pages/PacinFoot";
 import PacinPeople from "./pages/PacinPeople";
 import PacinDoll from "./pages/PacinDoll";
+import PacinJack from "./pages/PacinJack";
 import AboutUs from "./pages/AboutUs";
 import LoadoutPage from "./pages/LoadoutPage";
 import GlobalControlDock from "./components/GlobalControlDock";
@@ -97,6 +98,7 @@ const GUIDE_BY_ROUTE: Record<string, string> = {
   patch: "PacinPatch", perimeter: "PacinPerimeter", path: "PacinPath", riposte: "PacinRiposte", pummell: "PacinPummell", grounds: "PacinGrounds", gari: "PacinGari",
   gy: "PacinGy", putt: "PacinPutt", slam: "PacinSlam", foot: "PacinFoot", people: "PacinPeople", doll: "PacinDoll",
   about: "About Us",
+  pacinjack: "PacinJack",
 };
 
 function Router() {
@@ -185,6 +187,7 @@ function Router() {
       <Route path={"/foot"} component={PacinFoot} />
       <Route path={"/people"} component={PacinPeople} />
       <Route path={"/doll"} component={PacinDoll} />
+      <Route path={"/pacinjack"} component={PacinJack} />
       <Route path={"/pacinDollWireframe"} component={PacinDoll} />
       <Route path={"/about"} component={AboutUs} />
       <Route path={"/loadout"} component={LoadoutPage} />
