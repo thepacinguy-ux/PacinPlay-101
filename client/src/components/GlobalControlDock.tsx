@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { ChevronDown, ChevronUp, Grip, House, LockKeyhole, Menu, Moon, Sparkles, Star, Sun, UnlockKeyhole, Vibrate, Volume2, VolumeX, X } from "lucide-react";
+import { ChevronDown, ChevronUp, Grip, House, LockKeyhole, Menu, Moon, RefreshCw, Sparkles, Star, Sun, UnlockKeyhole, Vibrate, Volume2, VolumeX, X } from "lucide-react";
 import { useLocation } from "wouter";
 import { useSound } from "@/contexts/SoundContext";
 import { useHaptics } from "@/contexts/HapticsContext";
@@ -127,6 +127,9 @@ export default function GlobalControlDock() {
     <aside className={`p-global-dock${open ? " is-open" : ""}`} style={style} aria-label="Global PacinGame controls">
       {open && <div id="pGlobalMenu" className="p-global-menu" role="menu">
         <div className="p-global-menu-title"><Grip size={12} aria-hidden="true" /> MASTER SYSTEM</div>
+        <button type="button" className="p-global-refresh" role="menuitem" data-no-haptics="true" onClick={() => { setOpen(false); window.location.reload(); }}>
+          <RefreshCw size={18} aria-hidden="true" /><span>REFRESH APP</span>
+        </button>
         <button type="button" className="p-global-item" role="menuitem" data-no-haptics="true" onClick={toggleSound} aria-pressed={soundEnabled}>
           {soundEnabled ? <Volume2 size={15} aria-hidden="true" /> : <VolumeX size={15} aria-hidden="true" />}<span>Sound</span><b>{soundEnabled ? "ON" : "OFF"}</b>
         </button>
