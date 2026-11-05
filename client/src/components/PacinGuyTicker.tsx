@@ -1,5 +1,3 @@
-import { useEffect, useState } from "react";
-
 const STATEMENTS = [
   "BROUGHT TO YOU BY THE CREATIVE MINDS AT PACINGUY PRODUCTIONS",
   "Your focus is your superpower; wield it with intention.",
@@ -81,28 +79,19 @@ const STATEMENTS = [
 ];
 
 export default function PacinGuyTicker() {
-  const [index, setIndex] = useState(0);
-
-  useEffect(() => {
-    const interval = window.setInterval(() => {
-      setIndex((current) => {
-        let next = Math.floor(Math.random() * STATEMENTS.length);
-        while (STATEMENTS.length > 1 && next === current) next = Math.floor(Math.random() * STATEMENTS.length);
-        return next;
-      });
-    }, 12000);
-    return () => window.clearInterval(interval);
-  }, []);
-
   return (
     <div className="pacin-guy-ticker" aria-label="PacinGuy Productions motivational ticker">
       <div className="pacin-guy-ticker-fade" aria-hidden="true" />
       <div className="pacin-guy-ticker-track">
         {[0, 1].map((copy) => (
           <span className="pacin-guy-ticker-segment" key={copy} aria-hidden={copy === 1}>
-            <span className="pacin-guy-ticker-brand">● PACINGUY PRODUCTIONS ●</span>
-            <span className="pacin-guy-ticker-message">{STATEMENTS[index].toUpperCase()}</span>
-            <span className="pacin-guy-ticker-mode">✦ OPERATOR MODE: ACTIVE ✦</span>
+            {STATEMENTS.map((statement, index) => (
+              <span className="pacin-guy-ticker-item" key={`${copy}-${index}`}>
+                <span className="pacin-guy-ticker-brand">● PACINGUY PRODUCTIONS ●</span>
+                <span className="pacin-guy-ticker-message">{statement.toUpperCase()}</span>
+                <span className="pacin-guy-ticker-mode">✦ OPERATOR MODE: ACTIVE ✦</span>
+              </span>
+            ))}
           </span>
         ))}
       </div>

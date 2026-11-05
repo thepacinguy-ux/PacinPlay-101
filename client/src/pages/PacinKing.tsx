@@ -7,7 +7,7 @@ import { BaseTableLayout } from "@/components/BaseTableLayout";
 import { ChipFiddlePile } from "@/components/ChipFiddlePile";
 import { SeatSelect } from "@/components/SeatSelect";
 import { WireframeFace } from "@/components/WireframeFace";
-import { actKing, advanceKingStreet, claimKingSeat, dealKing, evaluateKingHand, removeKingSeat, startNextKingHand, startPacinKing, type KingAction, type KingEnvironment, type KingState, type KingSuit } from "@shared/pacinKing";
+import { actKing, advanceKingStreet, claimKingSeat, dealKing, evaluateKingHand, handsUntilBlindIncrease, removeKingSeat, startNextKingHand, startPacinKing, type KingAction, type KingEnvironment, type KingState, type KingSuit } from "@shared/pacinKing";
 import { KING_BETTING, KING_RULES, KING_TABLE_MODES, PACINKING_ENVIRONMENTS } from "@shared/pacinKingConfig";
 
 const opponentNames = ["MyMy", "Rygan", "Pip", "Momo", "Kiki", "Zed", "Lulu", "Max"];
@@ -25,6 +25,7 @@ export default function PacinKing() {
   const [examining, setExamining] = useState<number | null>(null);
   const [pinned, setPinned] = useState<number | null>(null);
   const [betAmount, setBetAmount] = useState(40);
+  const [gameBanner, setGameBanner] = useState<string | null>(null);
   const skin = PACINKING_ENVIRONMENTS[environment];
   const you = state.seats.find((seat) => seat.operator);
   const callAmount = Math.max(0, (you ? state.currentBet - you.bet : 0));
@@ -42,6 +43,12 @@ export default function PacinKing() {
   const activeLabel = state.street === "showdown" ? "SHOWDOWN" : state.street.toUpperCase();
 
   useEffect(() => {
+    if (state.street === "showdown" && !state.handInProgress && state.seats.some((seat) => seat.claimed)) {
+      const next = state.seats.find((seat) => seat.claimed && seat.id !== state.puckSeat) || state.seats[state.puckSeat];
+      setGameBanner(`Puck moves → Seat ${(next?.id ?? state.puckSeat) + 1} · ${next ? safeName(next) : "next occupied player"} is now Dealer`);
+      const timer = window.setTimeout(() => setState((current) => startNextKingHand(current)), 2000);
+      return () => window.clearTimeout(timer);
+    }
     if (!state.handInProgress) return;
     const active = state.seats[state.activeSeat];
     if (active && active.claimed && !active.operator && !active.folded && state.street !== "showdown") {
@@ -66,9 +73,10 @@ export default function PacinKing() {
     <div className="pacinking-shell">
       <header className="pacinking-header"><button className="pacinking-icon" onClick={() => navigate("/")} aria-label="Back to PacinGame hub"><ArrowLeft size={17} /></button><img src={PACINKING_LOGO} alt="PacinGuy Productions- PcinGame Universe" /><div><h1>PacinKing</h1><p>TEXAS HOLD'EM · PLAY CHIPS ONLY</p></div><div className="pacinking-points">⭐ PLAY CHIPS <b>{you?.chips.toLocaleString() || "1,000"}</b></div><select value={environment} onChange={(event) => { const next = event.target.value as KingEnvironment; setEnvironment(next); configure({ environment: next }); }} aria-label="PacinKing environment"><option value="casino">CASINO ROOM</option><option value="home">HOME GAME</option><option value="garage">FILTHY GARAGE</option></select><button className="pacinking-seat-button" onClick={() => setSeatPickerOpen(true)}>{you ? "CHANGE SEAT" : "CHOOSE SEAT"}</button><button className="pacinking-icon" onClick={() => setSettingsOpen((value) => !value)} aria-label="Open PacinKing settings"><Settings2 size={17} /></button></header>
       <div className="pacinking-warning">SIMULATED PLAY ONLY · PLAY CHIPS HAVE NO CASH VALUE · NO REAL MONEY · NO PRIZES</div>
+      {gameBanner && <div className="pacin-v5-toast" role="status">{gameBanner}</div>}
       <BaseTableLayout
         opponents={<>{visibleOpponents.map((seat) => <OpponentCard key={seat.id} seat={seat} pinned={pinned === seat.id} onPin={() => setPinned((current) => current === seat.id ? null : seat.id)} onExamine={() => setExamining(seat.id)} onRemove={() => setState((current) => removeKingSeat(current, seat.id))} onOpen={() => setSeatMenu(seat.id)} menuOpen={seatMenu === seat.id} onChoose={(name) => chooseOpponent(seat.id, name)} />)}</>}
-        table={<div className="base-felt"><div className="base-felt-watermark">PacinKing · PLAY CHIPS</div><div className="pacinking-board-label">{skin.label} · {activeLabel} · HAND #{state.round} · DEALER D{state.puckSeat + 1}</div><div className="pacin-v5-puck">D · PUCK / DEALER · SEAT {state.puckSeat + 1}</div><div className="base-board-cards">{[0, 1, 2, 3, 4].map((index) => <Card key={state.board[index]?.id || index} card={state.board[index]} compact />)}</div><div className="pacin-v5-pot"><div className="pacin-v5-pot-stack">{Array.from({ length: Math.min(7, Math.max(1, Math.ceil(state.pot / 80))) }, (_, index) => <span key={index} />)}</div><b>POT {state.pot} ⭐</b><small>BLINDS {state.smallBlind}/{state.bigBlind} · LEVEL {state.blindLevel}</small></div><div className="base-felt-status">{skin.note} {helper ? `· ${helper.label}` : ""}</div>{state.puckHistory.length > 0 && <div className="pacin-v5-history">{state.puckHistory[state.puckHistory.length - 1]} · NEXT HAND PUCK CLOCKWISE</div>}{state.winner && <strong className="pacinking-winner">🏆 {state.winner} WINS · {state.seats.find((seat) => seat.name === state.winner)?.handLabel}</strong>}<div className="base-your-hole">{you ? <><span>YOUR HOLE CARDS · {you.handLabel}</span><div>{you.hole.map((card) => <Card key={card.id} card={card} compact />)}</div></> : <span>CHOOSE YOUR SEAT TO JOIN THE TABLE</span>}</div></div>}
+        table={<div className="base-felt"><div className="base-felt-watermark">PacinKing · PLAY CHIPS</div><div className="pacinking-board-label">{skin.label} · {activeLabel} · HAND #{state.round} · DEALER D{state.puckSeat + 1}</div><div className="pacin-v5-puck">D · PUCK / DEALER · SEAT {state.puckSeat + 1}</div><div className="base-board-cards">{[0, 1, 2, 3, 4].map((index) => <Card key={state.board[index]?.id || index} card={state.board[index]} compact />)}</div><div className="pacin-v5-pot"><div className="pacin-v5-pot-stack">{Array.from({ length: Math.min(7, Math.max(1, Math.ceil(state.pot / 80))) }, (_, index) => <span key={index} />)}</div><b>POT {state.pot} ⭐</b><small>BLINDS {state.smallBlind}/{state.bigBlind} · LEVEL {state.blindLevel} · {handsUntilBlindIncrease(state) ? `UP IN ${handsUntilBlindIncrease(state)} HANDS` : "FIXED BLINDS"}</small></div><div className="base-felt-status">{state.seats.filter((seat) => seat.claimed).length === 2 ? "Heads-Up: Puck = Small Blind · " : ""}{skin.note} {helper ? `· ${helper.label}` : ""}</div>{state.puckHistory.length > 0 && <div className="pacin-v5-history">{state.puckHistory[state.puckHistory.length - 1]} · NEXT HAND PUCK CLOCKWISE</div>}{state.winner && <strong className="pacinking-winner">🏆 {state.winner} WINS · {state.seats.find((seat) => seat.name === state.winner)?.handLabel}</strong>}<div className="base-your-hole">{you ? <><span>YOUR HOLE CARDS · {you.handLabel}</span><div>{you.hole.map((card) => <Card key={card.id} card={card} compact />)}</div></> : <span>CHOOSE YOUR SEAT TO JOIN THE TABLE</span>}</div></div>}
         actions={<><ActionButtons canAct={canAct} callAmount={callAmount} betAmount={betAmount} onAction={action} onBetChange={setBetAmount} onDeal={dealOrAdvance} canDeal={state.seats.some((seat) => seat.claimed)} dealLabel={state.street === "preflop" && state.board.length === 0 ? "DEAL / NEXT HAND" : state.street === "river" ? "SHOWDOWN" : "DEAL NEXT"} onClear={() => setBetAmount(40)} /><ChipFiddlePile chips={you?.chips || 1000} mode={environment} onBet={(amount) => setBetAmount((value) => value + amount)} /></>}
       />
       <section className="pacinking-drawer"><button onClick={() => setRulesOpen((value) => !value)}><span>♠ RULES · {KING_RULES[state.rules].label} · {KING_BETTING[state.betting].label}</span><ChevronDown className={rulesOpen ? "rotate" : ""} size={17} /></button>{rulesOpen && <div><b>{KING_RULES[state.rules].label}</b><p>{KING_RULES[state.rules].diff} Best learning result: <strong>{helper?.label || "deal a flop to evaluate"}</strong>.</p><p>Player versus player Hold'em practice. Virtual Opponents are simulated profiles; play chips are points only.</p></div>}</section>

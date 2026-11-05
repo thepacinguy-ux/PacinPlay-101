@@ -3238,3 +3238,12 @@ body:has(#thinBottomMarquee) { padding-top: 24px; padding-bottom: 0; }
 
 /* PacinKing V5 deterministic gameplay surfaces */
 .pacin-v5-puck{display:inline-flex;align-items:center;gap:5px;background:#f8fafc;color:#111827;border:2px solid #d4af37;border-radius:999px;padding:4px 9px;font-size:8px;font-weight:950;letter-spacing:.06em;box-shadow:0 2px 8px rgba(0,0,0,.35);animation:pacinPuckGlow 1.8s ease-in-out infinite}.pacin-v5-pot{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;color:#fef3c7;font-size:12px;font-weight:950;margin:2px 0}.pacin-v5-pot small{width:100%;text-align:center;color:#dcfce7;font-size:8px;letter-spacing:.08em}.pacin-v5-pot-stack{height:34px;display:flex;align-items:flex-end;gap:2px}.pacin-v5-pot-stack span{display:block;width:11px;height:20px;border-radius:4px 4px 2px 2px;border:1px dashed rgba(255,255,255,.9);background:#dc2626;box-shadow:0 -3px 0 #f8fafc,0 2px 4px rgba(0,0,0,.4)}.pacin-v5-pot-stack span:nth-child(2n){height:25px;background:#2563eb}.pacin-v5-pot-stack span:nth-child(3n){height:30px;background:#7c3aed}.pacin-v5-history{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fde68a;font-size:8px;letter-spacing:.04em;margin-top:3px}@keyframes pacinPuckGlow{0%,100%{transform:translateY(0);box-shadow:0 2px 8px rgba(0,0,0,.35)}50%{transform:translateY(-2px);box-shadow:0 0 15px rgba(251,191,36,.65)}}
+
+/* PacinKing V5 natural-loop status */
+.pacin-v5-toast{position:fixed;left:50%;bottom:92px;z-index:75;transform:translateX(-50%);max-width:min(92vw,460px);padding:9px 14px;border:2px solid #fbbf24;border-radius:999px;background:#071426;color:#fef3c7;box-shadow:0 6px 22px rgba(0,0,0,.35);font-size:10px;font-weight:950;letter-spacing:.05em;text-align:center;animation:pacinToastIn .24s ease-out,pacinToastOut .4s ease-in 1.6s forwards;pointer-events:none}.pacin-v5-pot small{letter-spacing:.06em}@keyframes pacinToastIn{from{opacity:0;transform:translate(-50%,8px) scale(.96)}to{opacity:1;transform:translate(-50%,0) scale(1)}}@keyframes pacinToastOut{to{opacity:0;transform:translate(-50%,-4px)}}
+@media(prefers-reduced-motion:reduce){.pacin-v5-toast{animation:none}.pacin-v5-puck{animation:none}}
+
+/* Continuous ticker: two equal long copies, no timed text replacement or loop gap. */
+.pacin-guy-ticker-track{gap:0;width:max-content}
+.pacin-guy-ticker-segment{flex:0 0 auto;display:flex;align-items:center;gap:2rem}
+.pacin-guy-ticker-item{display:inline-flex;align-items:center;gap:2rem;flex:0 0 auto}
