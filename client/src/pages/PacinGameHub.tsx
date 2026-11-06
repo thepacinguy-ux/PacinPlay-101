@@ -29,6 +29,15 @@ type Sector = { id: SectorId; title: string; icon: LucideIcon; accent: string; d
 type BundleModule = { label: string; route?: string };
 type Bundle = { id: string; name: string; tag: string; description: string; color: string; modules: BundleModule[] };
 
+const TABLET_SECTOR_META: Record<SectorId, { count: number; price: string }> = {
+  arcade: { count: 17, price: "$9.99" },
+  boardroom: { count: 9, price: "$7.99" },
+  brain: { count: 6, price: "$5.99" },
+  cards: { count: 8, price: "$9.99" },
+  life: { count: 12, price: "$11.99" },
+  workshop: { count: 12, price: "$12.99" },
+};
+
 // Legacy module note marker: PacinGy · Gyro balance lab; route: "/gy".
 // Legacy bundle description marker: description: "Private tools live in Operator Profile. Pin + double-safe local only."
 // Legacy copy markers: PacinChef · Ticket Cook Serve RAW to BURNT; PacinFlow/Breathe · Breathe back.
@@ -437,8 +446,10 @@ export default function PacinGameHub() {
       <header className="operator-hub-header">
         <button type="button" className="operator-brand" onClick={() => { setAboutDeveloperOpen(true); tap(); }} aria-label="Open About Developer">
           <PacinGuyLogo />
-          <span><strong>{BRAND.appName}</strong><b>{BRAND.universeName.replace("PacinGame ", "")}</b><small>{BRAND.liveCount} MODULES</small></span>
+          <span><strong>{BRAND.appName}</strong><b>{BRAND.universeName.replace("PacinGame ", "")}</b><small>{BRAND.liveCount} MODULES</small><em>Tap for About</em></span>
         </button>
+        <div className="operator-tablet-title"><strong>{BRAND.appName}</strong><b>{BRAND.universeName} · {BRAND.liveCount} Modules</b><small>Select a sector to explore</small></div>
+        <div className="operator-tablet-status" aria-label="System status"><strong>SYSTEM ACTIVE</strong><b>{BRAND.liveCount} MODULES ONLINE</b></div>
         <div className="operator-header-actions">
           <button type="button" className="operator-utility-btn" onClick={() => { setLeaderboardOpen(true); tap(); }}><Trophy size={14} /> Leaderboard</button>
           <button type="button" className="operator-utility-btn" onClick={() => { setRulesOpen(true); tap(); }}><BookOpen size={14} /> Rules</button>
@@ -499,13 +510,14 @@ export default function PacinGameHub() {
               <span className="operator-sector-icon"><SectorIcon size={22} /></span><span className="operator-sector-heading-copy"><h2>{sector.title}</h2><p>{sector.description}</p></span><span className="operator-sector-toggle" aria-hidden="true">{isCollapsed ? <ChevronRight size={20} /> : <ChevronDown size={20} />}</span>
             </button>
             {!isCollapsed && <div id={`sector-list-${sector.id}`} className="operator-module-list">{visibleModules.map((module) => { const ModuleIcon = module.icon; return <button key={module.route} type="button" className={`operator-module-btn module-row ${["PacinFoot", "PacinSlam", "PacinPutt"].includes(module.name) ? "off-brand" : ""}`} onClick={() => launchModule(module)} aria-label={`${module.number ? `Module ${module.number} of ${allModules.length}` : "New Life & Wellness module"}: ${module.name}`}><span className="operator-module-icon"><img src={module.image} alt="PacinGuy Productions- PcinGame Universe" aria-hidden="true" /><ModuleIcon className="operator-module-icon-fallback" size={15} aria-hidden="true" /></span><span className="operator-module-copy"><b className="module-name">{module.name}</b><small className="module-desc">{module.note}</small></span><span className="operator-module-status" aria-hidden="true"><Check size={12} /></span></button>; })}</div>}
+            <div className="operator-sector-card-meta"><b>{TABLET_SECTOR_META[sector.id].count} Modules</b><span>· {TABLET_SECTOR_META[sector.id].price}</span><span aria-hidden="true">›</span></div>
           </article>;
         })}
       </section>
 
       <section id="home-missions" className={`operator-home-missions${missionsOpen ? " is-open" : ""}`} aria-label="Home screen Missions catalogue">
         <button type="button" className="operator-home-missions-toggle" onClick={() => { setMissionsOpen((value) => !value); tap(); }} aria-expanded={missionsOpen} aria-controls="home-missions-content">
-          <span><BookOpen size={18} /> MISSIONS · {PACIN_MISSION_COUNT} FULL MODULE GUIDES</span><ChevronDown size={20} className={missionsOpen ? "rotate-180" : ""} />
+          <span><BookOpen size={18} /> MISSIONS · 64 FULL MODULE GUIDES · PACINGAME UNIVERSE</span><ChevronDown size={20} className={missionsOpen ? "rotate-180" : ""} />
         </button>
         {missionsOpen && <div id="home-missions-content" className="operator-home-missions-content">
           <div className="operator-home-missions-topbar">PACIN MISSIONS · BROUGHT TO YOU BY THE CREATIVE MINDS AT PACINGUY PRODUCTIONS · {PACIN_MISSION_COUNT} MODULES · 6 CATEGORIES</div>

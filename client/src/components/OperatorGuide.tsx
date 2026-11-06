@@ -28,7 +28,7 @@ export default function OperatorGuide({ moduleId }: Props) {
     impact: "Builds table awareness, decision control, number sense, and calm turn-taking.",
     use: "Use Home Mode for 3/5/7/9 seats and house rules, or Casino Mode for the standard seven-seat table."
   } : moduleId === "PacinKing" ? {
-    n: 67,
+    n: 64,
     cat: "CARD TABLE",
     title: "PacinKing",
     desc: "Texas Hold'em learning table with Casino Room, Home Game, and Filthy Garage environments. Separate rules, betting, and table-mode controls let the operator practice player-vs-player decisions without real money.",
@@ -66,7 +66,7 @@ export default function OperatorGuide({ moduleId }: Props) {
           ) : (
             <article className="operator-guide-current">
               <div className="operator-guide-kicker">PACINARK MASTER VAULT</div>
-              <h2>57-module Operator Catalogue</h2>
+              <h2>64-module Operator Catalogue</h2>
               <p>Browse the complete offline module guide, including operator, educator, parent, positive-impact, and suggested-use notes.</p>
             </article>
           )}
@@ -90,5 +90,5 @@ export default function OperatorGuide({ moduleId }: Props) {
 }
 
 function PacinGuideLabel(entry: { title: string } | undefined) {
-  return entry?.title ?? "57-module master guide";
+  return entry?.title ?? "64-module master guide";
 }
