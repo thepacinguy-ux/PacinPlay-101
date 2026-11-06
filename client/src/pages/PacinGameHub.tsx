@@ -465,10 +465,10 @@ export default function PacinGameHub() {
       {installModalOpen && <OfflineInstallModal onClose={() => setInstallModalOpen(false)} />}
       <AboutDeveloper open={aboutDeveloperOpen} onClose={() => setAboutDeveloperOpen(false)} />
 
-      <section className="operator-hub-top-hero" aria-label="PacinARK top sector">
-        <button id="pacinArk-hero" type="button" className="operator-ark-hero" onClick={() => launchModule(pacinArkTop)} aria-label="Open PacinARK Market Hustle">
+      <section className="operator-hub-top-hero" aria-label="PacinGame Market Hustle">
+        <button id="pacinArk-hero" type="button" className="operator-ark-hero" onClick={() => launchModule(pacinArkTop)} aria-label="Open PacinGame Market Hustle">
           <span className="operator-ark-hero-icon"><img src={PACINGAME_HUB_ART} alt="PacinGuy Productions- PcinGame Universe" /></span>
-          <span className="operator-ark-hero-copy"><b>PACINARK</b><small>Market Hustle · Driving Car · 7 Boroughs</small><em>Buy low in Scarborough → Sell high in Mississauga</em></span>
+          <span className="operator-ark-hero-copy"><b>PACINGAME</b><small>Market Hustle · Driving Car · 7 Boroughs</small><em>Buy low in Scarborough → Sell high in Mississauga</em></span>
           <span className="operator-ark-hero-arrow" aria-hidden="true">›</span>
           <span className="operator-ark-live">LIVE</span>
           <span className="operator-ark-road" aria-hidden="true" />
