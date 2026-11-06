@@ -3264,3 +3264,18 @@ body:has(#thinBottomMarquee) { padding-top: 24px; padding-bottom: 0; }
 .pacintrack-retrieve-card{width:min(100%,560px);margin:0 auto;padding:1rem;border:2px solid #6eea9e;border-radius:18px 18px 10px 10px;background:#07142a;color:#fff;box-shadow:0 -8px 30px rgba(0,0,0,.35)}
 .pacintrack-retrieve-head{display:flex;align-items:center;justify-content:space-between;color:#ffe066;font:900 .8rem monospace;letter-spacing:.08em}.pacintrack-retrieve-head button{border:0;background:transparent;color:#fff;font-size:1.5rem;cursor:pointer}.pacintrack-retrieve-card p{margin:.8rem 0 .25rem;font-size:1.05rem;font-weight:900}.pacintrack-retrieve-card>small{display:block;color:rgba(255,255,255,.7);line-height:1.5}.pacintrack-retrieve-actions{display:grid;gap:.5rem;margin-top:1rem}.pacintrack-retrieve-actions button{min-height:56px}
 @media (max-width:560px){.pacintrack-session-row{align-items:flex-start;flex-direction:column}.pacintrack-session-row>span{align-self:flex-end}.pacintrack-quick-retrieve{align-items:stretch;flex-direction:column}.pacintrack-quick-retrieve button{width:100%}.pacintrack-retrieve-sheet{padding:.65rem}}
+
+/* PacinDoodle brush thickness workstation */
+.pacin-doodle-thickness{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}
+/* PacinWave simultaneous four-track mixer */
+.pacinwave-global-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:.4rem;margin-left:auto}
+.pacinwave-global-controls button,.pacinwave-global-controls label{border:1px solid rgba(255,255,255,.24);border-radius:8px;background:#000;color:#fff;padding:.55rem .65rem;font:900 .56rem monospace}
+.pacinwave-global-controls button.active{background:#ffe066;color:#111}
+.pacinwave-global-controls label{display:grid;gap:.2rem;color:#ffe066}
+.pacinwave-global-controls input{accent-color:#ff8c42;max-width:100px}
+.pacinwave-sync{width:min(100%,860px);margin:0 auto .75rem;display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:.65rem;border:2px solid #00e5ff;border-radius:12px;background:#07182a;color:#fff;padding:.65rem .8rem;font:900 .62rem monospace}
+.pacinwave-sync b{color:#00ff88}.pacinwave-sync progress{width:100%;accent-color:#ff8c42}
+.pacinwave-track-actions{grid-template-columns:repeat(6,1fr)!important}
+.pacinwave-track-actions button.active{background:#ffe066!important;color:#111!important;border-color:#ffe066!important}
+@media(max-width:760px){.pacinwave-header{align-items:flex-start;flex-wrap:wrap}.pacinwave-header>button{margin-left:0}.pacinwave-global-controls{width:100%;justify-content:flex-start;margin-left:0}.pacinwave-sync{grid-template-columns:1fr auto}.pacinwave-sync progress{grid-column:1/-1}.pacinwave-track-actions{grid-template-columns:repeat(3,1fr)!important}}
+@media(max-width:460px){.pacinwave-track-actions{grid-template-columns:repeat(2,1fr)!important}.pacinwave-global-controls button,.pacinwave-global-controls label{flex:1}.pacinwave-global-controls input{max-width:none}.pacinwave-mixer{grid-template-columns:repeat(2,1fr)!important}}
