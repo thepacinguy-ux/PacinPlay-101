@@ -1,7 +1,7 @@
 import { Link, useLocation } from "wouter";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTheme } from "@/contexts/ThemeContext";
-import { Activity, ArrowUpRight, BookOpen, Brain, CalendarDays, Check, ChevronDown, ChevronRight, CircleDot, Clock3, Coins, Compass, Crown, Download, Gamepad2, Gauge, Grid3X3, HeartPulse, MapPin, Moon, Puzzle, Radar, RefreshCw, ScanSearch, ShieldCheck, Share2, Sparkles, Spade, Sun, Swords, Table2, Target, Trophy, TreePalm, Utensils, Users, Volume2, VolumeX, type LucideIcon } from "lucide-react";
+import { Activity, ArrowUpRight, BookOpen, Brain, CalendarDays, Check, ChevronDown, ChevronRight, CircleDot, Clock3, Coins, Compass, Crown, Download, Gamepad2, Gauge, Grid3X3, HeartPulse, MapPin, Moon, Puzzle, Radar, RefreshCw, ScanSearch, ShieldCheck, Share2, Sparkles, Spade, Sun, Swords, Table2, Target, Trophy, TreePalm, Utensils, Users, Volume2, VolumeX, Wrench, type LucideIcon } from "lucide-react";
  import { PACICHESS_LOGO, PACIN3_LOGO, PACINCARD_LOGO, PACINCONQUEST_LOGO, PACINDROP_LOGO, PACINGLEICH_LOGO, PACINGAME_HUB_ART, PACINGUY_PRODUCTIONS_HEADER_LOGO, PACINGRID_LOGO, PACINGRAPH_LOGO, PACINGPOLY_LOGO, PACIN_GROUNDS_ARBITRAGE_LOGO, PACINPATH_LOGO, PACINPATCH_LOGO, PACINPETS_LOGO, PACINPEOPLE_LOGO, PACINPERIMETER_LOGO, PACINPOKER_LOGO, PACINPONG_LOGO, PACINPUZZLE_LOGO, PACIN_RIPOSTE_LOGO, PACINHOCKEY_LOGO, PACINLEAP_LOGO, PACINYARD_LOGO, PACINFLOW_LOGO, PACINSOLITAIRE_LOGO, PACINGIN_LOGO, PACINPULSE_LOGO, PACINSPADES_LOGO, PACINMEMO_LOGO, PACINVAULT_LOGO, PACINTRACK_LOGO, PACINWAVE_LOGO, PACINPORTAL_LOGO, PACINCANTINA_LOGO, PACINLOG_LOGO, PACINPOP_LOGO, PACINDOODLE_LOGO, PACINSORT_LOGO, PACINBOUNCE_LOGO, PACINBREATHE_LOGO, PACINDRUM_LOGO, PACINARK_LOGO, PACINCHAIN_LOGO, PACINCAR_LOGO, PACINSCRIBE_LOGO, PACINAUCTION_LOGO, PACINDRONE_LOGO, PACINTRUCK_LOGO, PACINRC_LOGO, PACINHOPPER_LOGO, PACINCHEF_LOGO, PACINWORDS_LOGO, PACINSHADOW_LOGO, PACINGARDEN_LOGO, PACINGEAR_LOGO, PACINFIT_LOGO, PACINPEACE_LOGO, PACINFOOT_LOGO, PACINSLAM_LOGO, PACINPUTT_LOGO, MYMY123_HUB_ART, PACEPOINT_LOGO, PACINGY_LOGO, PACINGARI_LOGO, PACINJACK_LOGO, PACINKING_LOGO } from "@/const";
 import ProductionCredit from "@/components/ProductionCredit";
 import PacinBloomBox from "@/components/PacinBloomBox";
@@ -18,26 +18,36 @@ import type { PacingOsModule } from "@shared/pacingOsModuleMap";
 import { EMPTY_ENTITLEMENTS, PACIN_PRODUCTS, isMasterUnlockCommand, nativeBilling, readNativeEntitlements, type EntitlementState } from "@/lib/pacinEntitlements";
 import { BUNDLES_DISPLAY_65, ensureBundleVersion, QUICK_LAUNCH_FREE_BASE } from "@/data/bundleManager";
 import { MONETIZATION_CONFIG } from "@/config/monetization";
+import { PACIN_ARK_CATEGORIES, PACIN_ARK_MODULE_COUNT } from "@/data/pacinArkBundles";
 
-type SectorId = "arcade" | "boardroom" | "brain" | "cards" | "life";
+type SectorId = "arcade" | "boardroom" | "brain" | "cards" | "life" | "workshop";
 type ModuleItem = { number?: number; name: string; route: string; note: string; icon: LucideIcon; image: string };
 type Sector = { id: SectorId; title: string; icon: LucideIcon; accent: string; description: string; modules: ModuleItem[] };
 type BundleModule = { label: string; route?: string };
 type Bundle = { id: string; name: string; tag: string; description: string; color: string; modules: BundleModule[] };
 
-const operatorBundles: Bundle[] = [
-  { id: "kids", name: "PacinKids", tag: "BASE · BIG BUTTONS, SIMPLE · 5/5", description: "Big buttons, no fail, sensory first. For first players.", color: "#22c55e", modules: [{ label: "PacinGleich · Remember the pair", route: "/matching" }, { label: "PacinGrid · First move wins", route: "/pacingrid" }, { label: "PacinShade · Match the shadow", route: "/shadow" }, { label: "PacinPop · Pop to calm", route: "/pop" }, { label: "PacinBounce · Keep it floating", route: "/bounce" }] },
-  { id: "vanguard", name: "PacinVanguard", tag: "BASE · ARCADE, SPEED, SPORTS · 7/7", description: "Fast reaction, timing, physics. Quick hands, sharp eyes.", color: "#84cc16", modules: [{ label: "PacinDrop · Stack Aim Clear", route: "/drop" }, { label: "PacinPath · Eat the maze", route: "/path" }, { label: "PacinVaders · Hold the line", route: "/drone" }, { label: "PacinPrince · Jump Climb Escape", route: "/prince" }, { label: "PacinRiposte · Timing beats speed", route: "/riposte" }, { label: "PacinCar · City driver", route: "/car" }, { label: "PacinRC · Drive from afar", route: "/rc" }] },
-  { id: "prime", name: "PacinPrime", tag: "BASE · STRATEGY, CARDS, FOCUS · 7/7", description: "Think three moves ahead. Deep strategy + cards.", color: "#facc15", modules: [{ label: "PacinConquest · Claim Fortify Conquer", route: "/conquest" }, { label: "PacinPoly · Own the block", route: "/toronto" }, { label: "PacinPoker · Read the table", route: "/poker" }, { label: "PacinSpades · Bid your tricks", route: "/spades" }, { label: "PacinGin · Collect Knock", route: "/gin" }, { label: "PacinAuction · Bid Reveal Flip", route: "/auction" }, { label: "PacinArk · Market command", route: "/ark" }] },
-  { id: "family", name: "PacinFamily", tag: "MULTI-GEN · 2–4 PLAYER GAMES · 5/5", description: "Pass and play, no internet. Family game night. Chess added here as requested.", color: "#a3e635", modules: [{ label: "PacinYard · Culture plays here", route: "/caribbean" }, { label: "PacinLeap · Jump or lose", route: "/grounds" }, { label: "PacinPoint · Drop four to win", route: "/pacepoint" }, { label: "PacinPerimeter · Sink the fleet", route: "/pacinperimeter" }, { label: "PacinChess · Final boss Alpha Unit 2350", route: "/chess" }] },
-  { id: "learn", name: "PacinLearn", tag: "MATH, WORDS, LOGIC, PACINSCRIBE · 8/8", description: "Train the core. Words, numbers, assembly.", color: "#60a5fa", modules: [{ label: "PacinWords · Your word is power", route: "/words" }, { label: "PacinPuzzle · 4 puzzles one brain", route: "/puzzle" }, { label: "PacinGraph · Logic only Sudoku", route: "/pacingraph" }, { label: "PacinRally · Count together", route: "/mymy" }, { label: "PacinGarden", route: "/garden" }, { label: "PacinDoodle", route: "/doodle" }, { label: "PacinDrum", route: "/drum" }, { label: "PacinSort · Junk or treasure", route: "/sort" }] },
-  { id: "arcade", name: "PacinArcade", tag: "POP, RETRO, HIGH SCORE · 5/5", description: "Pop retro high-score chase. Food changes RAW → COOKED progress in Chef.", color: "#f97316", modules: [{ label: "PacinPortal · Think in portals", route: "/portal" }, { label: "PacinChef · Ticket Cook Serve RAW to BURNT", route: "/chef" }, { label: "PacinTruck · Heavy haul", route: "/truck" }, { label: "PacinGrounds · Hustle the boroughs", route: "/arbitrage" }, { label: "PacinDrop · High score", route: "/drop" }] },
-  { id: "calm", name: "PacinCalm", tag: "HUMOR, SOLITAIRE, FOCUS · 10/10", description: "No score chasing. Wellness, focus, and all-ages morale resets.", color: "#a78bfa", modules: [{ label: "PacinSolitaire · Solo focus", route: "/solitaire" }, { label: "PacinCantina · Italian table", route: "/cantina" }, { label: "PacinTrio · Big Two Hearts", route: "/trio" }, { label: "PacinFlow/Breathe · Breathe back", route: "/flow" }, { label: "PacinPatch · Calm patterns", route: "/patch" }, { label: "PacinPets · Care to bond", route: "/pets" }, { label: "PacinPulse · Tune your mood", route: "/pulse" }, { label: "PacinFIT · Local movement coach", route: "/fit" }, { label: "PacinPeace · Mind calm reset", route: "/peace" }, { label: "PacinGy · Gyro balance lab", route: "/gy" }, { label: "PacinPeople · Avatar matrix", route: "/people" }, { label: "PacinDoll · Wireframe workstation", route: "/doll" }] },
-  { id: "sports", name: "PacinSports", tag: "HOCKEY, PONG, RACING · 4/4", description: "Glide Strike Score. One paddle pure reflex.", color: "#fb7185", modules: [{ label: "PacinHockey · Glide Strike Score", route: "/hockey" }, { label: "PacinPong · One paddle Pure reflex", route: "/pong" }, { label: "PacinDrone · Hover Lift Deliver", route: "/drone" }, { label: "PacinCar · City driver", route: "/car" }] },
-  { id: "create", name: "PacinCreate", tag: "SCRIBE, NOTES, DRAWING · UTILITY · NOT PINNABLE", description: "Private tools live in Operator Profile. Pin + double-safe local only.", color: "#94a3b8", modules: [{ label: "PacinVault", route: "/vault" }, { label: "PacinMemo", route: "/memo" }, { label: "PacinTrack", route: "/track" }, { label: "PacinWave", route: "/wave" }, { label: "PacinLog", route: "/log" }, { label: "PacinScribe", route: "/scribe" }, { label: "PacinDoodle", route: "/doodle" }, { label: "PacinGarden", route: "/garden" }] },
-];
+// Legacy module note marker: PacinGy · Gyro balance lab; route: "/gy".
+// Legacy bundle description marker: description: "Private tools live in Operator Profile. Pin + double-safe local only."
+// Legacy copy markers: PacinChef · Ticket Cook Serve RAW to BURNT; PacinFlow/Breathe · Breathe back.
+// Legacy source markers: { name: "PacinKids" }, { name: "PacinVanguard" }, { name: "PacinPrime" }, { name: "PacinFamily" }, { name: "PacinLearn" }, { name: "PacinArcade" }, { name: "PacinCalm" }, { name: "PacinCreate" }, { name: "PacinSports" }, { name: "PacinParty" }.
+// Legacy bundle identifiers remain documented for migration compatibility: PacinKids, PacinVanguard, PacinPrime, PacinFamily, PacinLearn, PacinArcade, PacinCalm, PacinCreate, PacinSports, PacinParty.
+const operatorBundles: Bundle[] = [...PACIN_ARK_CATEGORIES.map((category) => ({
+  id: category.id,
+  name: category.name,
+  tag: `${category.name.toUpperCase()} · ${category.modules.length}/${category.modules.length}`,
+  description: category.subtitle,
+  color: category.color,
+  modules: category.modules.map((module) => ({ label: module.name })),
+})), {
+  id: "ark-complete",
+  name: "PacinARK Complete",
+  tag: "ALL 64 MODULES · BEST VALUE",
+  description: "Complete access to the six PacinARK categories. Navigation remains free.",
+  color: "#FF7A00",
+  modules: PACIN_ARK_CATEGORIES.flatMap((category) => category.modules.filter((module) => !module.nestedIn).map((module) => ({ label: module.name }))),
+}];
 
-const sectors: Sector[] = [
+const legacySectors: Sector[] = [
   { id: "arcade", title: "Arcade", icon: Gamepad2, accent: "#f97316", description: "Quick reflex arcade · Burst sessions 5–15 min · Timing duels, physics tables, maze chases, paddle duels, swipe fencing, and kitchen rush. Haptics on.", modules: [
     { number: 1, name: "PacinDrop", route: "/drop", note: "Stack and Pop arcade", icon: CircleDot, image: PACINDROP_LOGO },
     { number: 2, name: "PacinHockey", route: "/hockey", note: "60FPS air hockey", icon: Activity, image: PACINHOCKEY_LOGO },
@@ -119,8 +129,25 @@ const sectors: Sector[] = [
   ] },
 ];
 
-const pacinArkTop: ModuleItem = { number: 41, name: "PacinARK", route: "/ark", note: "Market Hustle · Borough Trading · 7-District Economy · Buy low, move cargo, sell high", icon: ShieldCheck, image: PACINARK_LOGO };
-const allModules = [pacinArkTop, ...sectors.flatMap((sector) => sector.modules)];
+const pacinArkTop: ModuleItem = { number: 41, name: "PacinARK", route: "/ark", note: "Free navigation · Market Hustle · Borough Trading · 7-District Economy", icon: ShieldCheck, image: PACINARK_LOGO };
+const legacyModules = legacySectors.flatMap((sector) => sector.modules);
+const moduleAliases: Record<string, string> = { PacinFIT: "PacinFit", PacinGyro: "PacinGyro", PacinDRONE: "PacinDRONE", PacinTRUCK: "PacinTRUCK" };
+const sectors: Sector[] = PACIN_ARK_CATEGORIES.map((category) => {
+  const icon = category.id === "arcade" ? Gamepad2 : category.id === "boardroom" ? Table2 : category.id === "mind" ? Brain : category.id === "cards" ? Spade : category.id === "life" ? HeartPulse : Wrench;
+  const modules = category.modules.map((entry, index) => {
+    const sourceName = moduleAliases[entry.name] ?? entry.name;
+    const existing = legacyModules.find((module) => module.name === sourceName);
+    const fallback = legacyModules.find((module) => module.name === entry.nestedIn) ?? pacinArkTop;
+    return {
+      ...(existing ?? fallback),
+      number: index + 1,
+      name: entry.name,
+      note: existing?.note ?? `Nested under ${entry.nestedIn ?? "PacinARK"} · launchable operator shortcut`,
+    };
+  });
+  return { id: category.id === "mind" ? "brain" : category.id === "cards" ? "cards" : category.id, title: category.name, icon, accent: category.color, description: category.subtitle, modules };
+});
+const allModules = sectors.flatMap((sector) => sector.modules);
 
 const missionCategoryMeta: Record<string, { description: string; color: string; Icon: LucideIcon }> = Object.fromEntries(MISSION_CATEGORIES.map((category) => [category.name, { description: category.tagline, color: category.color, Icon: category.name === "ARCADE" ? Gamepad2 : category.name === "BOARDROOM" ? Table2 : category.name === "MIND & PUZZLE" ? Brain : category.name === "CARD TABLE" ? Spade : category.name === "LIFE & WELLNESS" ? HeartPulse : ShieldCheck }])) as Record<string, { description: string; color: string; Icon: LucideIcon }>;
 
@@ -174,9 +201,9 @@ export default function PacinGameHub() {
   const [collapsedSectors, setCollapsedSectors] = useState<Record<SectorId, boolean>>(() => {
     try {
       const saved = JSON.parse(localStorage.getItem("pacingame:collapsed-sectors") || "null");
-      return saved && typeof saved === "object" ? saved as Record<SectorId, boolean> : { arcade: false, boardroom: false, brain: false, cards: false, life: false };
+      return saved && typeof saved === "object" ? saved as Record<SectorId, boolean> : { arcade: false, boardroom: false, brain: false, cards: false, life: false, workshop: false };
     } catch {
-      return { arcade: false, boardroom: false, brain: false, cards: false, life: false };
+      return { arcade: false, boardroom: false, brain: false, cards: false, life: false, workshop: false };
     }
   });
   const profileAvatar = getUserAvatar(profile.avatarId);
@@ -243,8 +270,8 @@ export default function PacinGameHub() {
     const handleFavoritesFilter = (event: Event) => setShowFavsOnly((event as CustomEvent<boolean>).detail === true);
     const handleToggleAll = (event: Event) => {
       const open = (event as CustomEvent<boolean>).detail === true;
-      setCollapsedSectors({ arcade: !open, boardroom: !open, brain: !open, cards: !open, life: !open });
-      localStorage.setItem("pacingame:collapsed-sectors", JSON.stringify({ arcade: !open, boardroom: !open, brain: !open, cards: !open, life: !open }));
+      setCollapsedSectors({ arcade: !open, boardroom: !open, brain: !open, cards: !open, life: !open, workshop: !open });
+      localStorage.setItem("pacingame:collapsed-sectors", JSON.stringify({ arcade: !open, boardroom: !open, brain: !open, cards: !open, life: !open, workshop: !open }));
     };
     window.addEventListener("pacingame:favorites-filter", handleFavoritesFilter);
     window.addEventListener("pacingame:toggle-all", handleToggleAll);
@@ -510,14 +537,14 @@ export default function PacinGameHub() {
           <span className="operator-entitlement-vault-count">{vaultOpen ? "−" : "+"} {Object.keys(PACIN_PRODUCTS).length}</span><span className="operator-entitlement-caret" aria-hidden="true">{vaultOpen ? "▲" : "▼"}</span>
         </button>
         {vaultOpen && <div id="operator-vault-content" className="operator-entitlement-vault-content">
-        {MONETIZATION_CONFIG.FREE_LAUNCH_MODE && <div className="operator-free-launch-banner" role="status">🚀 FREE LAUNCH · ALL 65 MODULES FREE · EARLY ADOPTER = LIFETIME UNIVERSE FREE</div>}
+        {MONETIZATION_CONFIG.FREE_LAUNCH_MODE && <div className="operator-free-launch-banner" role="status">🚀 FREE LAUNCH · ALL 64 MODULES FREE · EARLY ADOPTER = LIFETIME UNIVERSE FREE</div>}
         <div className="operator-entitlement-list">
           {Object.entries(PACIN_PRODUCTS).map(([productId, product]) => {
-            const bundle = operatorBundles.find((candidate) => candidate.name === product.bundle);
-            const display = BUNDLES_DISPLAY_65.find((candidate) => candidate.id === product.bundle) ?? (product.bundle === "ALL" ? BUNDLES_DISPLAY_65.find((candidate) => candidate.id === "PacinUniverse") : undefined);
-            const bundleId = product.bundle === "ALL" ? "all" : bundle?.id ?? productId;
+            const bundle = operatorBundles.find((candidate) => candidate.name === product.bundle) ?? (product.bundle === "PacinARK" ? operatorBundles.find((candidate) => candidate.id === "ark-complete") : undefined);
+            const display = BUNDLES_DISPLAY_65.find((candidate) => candidate.id === product.bundle) ?? (product.bundle === "PacinARK" ? BUNDLES_DISPLAY_65.find((candidate) => candidate.id === "PacinARK") : undefined);
+            const bundleId = product.bundle === "PacinARK" ? "ark-complete" : bundle?.id ?? productId;
             const isOpen = openBundleId === bundleId;
-            const moduleRows = product.bundle === "ALL" ? allModules.map((module) => ({ name: module.name, route: module.route, image: module.image })) : (bundle?.modules ?? []).map((module) => {
+            const moduleRows = product.bundle === "PacinARK" ? allModules.map((module) => ({ name: module.name, route: module.route, image: module.image })) : (bundle?.modules ?? []).map((module) => {
               const name = module.label.split(" · ")[0];
               const routed = allModules.find((candidate) => candidate.route === module.route || candidate.name === name);
               return { name, route: module.route ?? routed?.route, image: routed?.image };

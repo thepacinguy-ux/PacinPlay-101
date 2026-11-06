@@ -5,17 +5,13 @@ import { MONETIZATION_CONFIG } from "@/config/monetization";
 export const FREE_BASE_MODULES = new Set<string>(FREE_BASE_15_NEW);
 
 export const PACIN_PRODUCTS = {
-  pacin_kids: { label: "PacinKids", price: "$2.99", bundle: "PacinKids" },
-  pacin_vanguard: { label: "PacinVanguard", price: "$3.99", bundle: "PacinVanguard" },
-  pacin_prime: { label: "PacinPrime", price: "$4.99", bundle: "PacinPrime" },
-  pacin_family: { label: "PacinFamily", price: "$3.99", bundle: "PacinFamily" },
-  pacin_learn: { label: "PacinLearn", price: "$2.99", bundle: "PacinLearn" },
-  pacin_arcade: { label: "PacinArcade", price: "$2.49", bundle: "PacinArcade" },
-  pacin_calm: { label: "PacinCalm", price: "$3.49", bundle: "PacinCalm" },
-  pacin_create: { label: "PacinCreate", price: "$4.49", bundle: "PacinCreate" },
-  pacin_sports: { label: "PacinSports", price: "$6.99", bundle: "PacinSports" },
-  pacin_party: { label: "PacinParty", price: "$2.99", bundle: "PacinParty" },
-  pacin_universe_all: { label: "PacinUniverse", price: "$24.99", bundle: "ALL" },
+  pacin_ark_arcade: { label: "Arcade", price: "$9.99", bundle: "Arcade" },
+  pacin_ark_boardroom: { label: "Boardroom", price: "$7.99", bundle: "Boardroom" },
+  pacin_ark_mind: { label: "Mind & Puzzle", price: "$5.99", bundle: "Mind & Puzzle" },
+  pacin_ark_cards: { label: "Card Table", price: "$9.99", bundle: "Card Table" },
+  pacin_ark_life: { label: "Life & Wellness", price: "$11.99", bundle: "Life & Wellness" },
+  pacin_ark_workshop: { label: "Workshop", price: "$12.99", bundle: "Workshop" },
+  pacin_ark_complete: { label: "PacinARK Complete", price: "$34.99", bundle: "PacinARK" },
 } as const;
 
 export type ProductId = keyof typeof PACIN_PRODUCTS;
@@ -63,7 +59,8 @@ export function productForBundle(bundleName: string) {
 
 export function moduleBelongsToProduct(moduleKey: string, productId: ProductId) {
   const product = PACIN_PRODUCTS[productId];
-  return product.bundle === "ALL" || PACIN_BUNDLES_SORTED[product.bundle as keyof typeof PACIN_BUNDLES_SORTED]?.modules.includes(moduleKey as never) === true;
+  if (product.bundle === "PacinARK") return true;
+  return PACIN_BUNDLES_SORTED[product.bundle as keyof typeof PACIN_BUNDLES_SORTED]?.modules.includes(moduleKey as never) === true;
 }
 
 export function isModuleUnlocked(moduleKey: string, state: EntitlementState, now = Date.now()) {
