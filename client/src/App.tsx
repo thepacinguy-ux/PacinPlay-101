@@ -111,7 +111,7 @@ function Router() {
   return (
     <>
       <BottomMarquee />
-      <GlobalControlDock />
+      {routeKey !== "doodle" && <GlobalControlDock />}
       <Switch>
       <Route path={"/"} component={PacinGameHub} />
       <Route path={"/chess"} component={PacinChess} />
