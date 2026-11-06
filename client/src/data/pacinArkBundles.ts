@@ -73,7 +73,7 @@ export const PACIN_ARK_CATEGORIES: readonly PacinArkCategory[] = [
     id: "workshop",
     name: "Workshop",
     price: "$12.99",
-    color: "#2F3542",
+    color: "#94A3B8",
     icon: "🔧",
     subtitle: "Make it, track it, save it · Work tools + maker studio · Track sessions, record 4-track audio, save vault, write, draw, animate, build keychains, and garage.",
     modules: ["PacinTrack", "PacinWave", "PacinVault", "PacinLog", "PacinChain", "PacinGari", "PacinMemo", "PacinScribe", "PacinGear", "PacinDoll", "PacinDoodle", "PacinCar"].map((name) => ({ name })),
