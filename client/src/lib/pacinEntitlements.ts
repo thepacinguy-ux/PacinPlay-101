@@ -5,13 +5,13 @@ import { MONETIZATION_CONFIG } from "@/config/monetization";
 export const FREE_BASE_MODULES = new Set<string>(FREE_BASE_15_NEW);
 
 export const PACIN_PRODUCTS = {
-  pacin_ark_arcade: { label: "Arcade", price: "$9.99", bundle: "Arcade" },
-  pacin_ark_boardroom: { label: "Boardroom", price: "$7.99", bundle: "Boardroom" },
-  pacin_ark_mind: { label: "Mind & Puzzle", price: "$5.99", bundle: "Mind & Puzzle" },
-  pacin_ark_cards: { label: "Card Table", price: "$9.99", bundle: "Card Table" },
-  pacin_ark_life: { label: "Life & Wellness", price: "$11.99", bundle: "Life & Wellness" },
-  pacin_ark_workshop: { label: "Workshop", price: "$12.99", bundle: "Workshop" },
-  pacin_ark_complete: { label: "PacinARK Complete", price: "$34.99", bundle: "PacinARK" },
+  pacin_ark_arcade: { label: "PacinGame Arcade", price: "$9.99", bundle: "Arcade" },
+  pacin_ark_boardroom: { label: "PacinGame Boardroom", price: "$7.99", bundle: "Boardroom" },
+  pacin_ark_mind: { label: "PacinGame Mind & Puzzle", price: "$5.99", bundle: "Mind & Puzzle" },
+  pacin_ark_cards: { label: "PacinGame Card Table", price: "$9.99", bundle: "Card Table" },
+  pacin_ark_life: { label: "PacinGame Life & Wellness", price: "$11.99", bundle: "Life & Wellness" },
+  pacin_ark_workshop: { label: "PacinGame Workshop", price: "$12.99", bundle: "Workshop" },
+  pacin_ark_complete: { label: "PacinGame Complete", price: "$34.99", bundle: "PacinARK" },
 } as const;
 
 export type ProductId = keyof typeof PACIN_PRODUCTS;

@@ -5,6 +5,9 @@ import { Activity, ArrowUpRight, BookOpen, Brain, CalendarDays, Check, ChevronDo
  import { PACICHESS_LOGO, PACIN3_LOGO, PACINCARD_LOGO, PACINCONQUEST_LOGO, PACINDROP_LOGO, PACINGLEICH_LOGO, PACINGAME_HUB_ART, PACINGUY_PRODUCTIONS_HEADER_LOGO, PACINGRID_LOGO, PACINGRAPH_LOGO, PACINGPOLY_LOGO, PACIN_GROUNDS_ARBITRAGE_LOGO, PACINPATH_LOGO, PACINPATCH_LOGO, PACINPETS_LOGO, PACINPEOPLE_LOGO, PACINPERIMETER_LOGO, PACINPOKER_LOGO, PACINPONG_LOGO, PACINPUZZLE_LOGO, PACIN_RIPOSTE_LOGO, PACINHOCKEY_LOGO, PACINLEAP_LOGO, PACINYARD_LOGO, PACINFLOW_LOGO, PACINSOLITAIRE_LOGO, PACINGIN_LOGO, PACINPULSE_LOGO, PACINSPADES_LOGO, PACINMEMO_LOGO, PACINVAULT_LOGO, PACINTRACK_LOGO, PACINWAVE_LOGO, PACINPORTAL_LOGO, PACINCANTINA_LOGO, PACINLOG_LOGO, PACINPOP_LOGO, PACINDOODLE_LOGO, PACINSORT_LOGO, PACINBOUNCE_LOGO, PACINBREATHE_LOGO, PACINDRUM_LOGO, PACINARK_LOGO, PACINCHAIN_LOGO, PACINCAR_LOGO, PACINSCRIBE_LOGO, PACINAUCTION_LOGO, PACINDRONE_LOGO, PACINTRUCK_LOGO, PACINRC_LOGO, PACINHOPPER_LOGO, PACINCHEF_LOGO, PACINWORDS_LOGO, PACINSHADOW_LOGO, PACINGARDEN_LOGO, PACINGEAR_LOGO, PACINFIT_LOGO, PACINPEACE_LOGO, PACINFOOT_LOGO, PACINSLAM_LOGO, PACINPUTT_LOGO, MYMY123_HUB_ART, PACEPOINT_LOGO, PACINGY_LOGO, PACINGARI_LOGO, PACINJACK_LOGO, PACINKING_LOGO } from "@/const";
 import ProductionCredit from "@/components/ProductionCredit";
 import PacinBloomBox from "@/components/PacinBloomBox";
+import AboutDeveloper from "@/components/AboutDeveloper";
+import PacinGuyLogo from "@/components/PacinGuyLogo";
+import { BRAND } from "@/config/brand";
 import LeaderboardModal from "@/components/LeaderboardModal";
 import RulesManualModal from "@/components/RulesManualModal";
 import OfflineInstallModal from "@/components/OfflineInstallModal";
@@ -166,6 +169,7 @@ export default function PacinGameHub() {
   const [openMissionCategory, setOpenMissionCategory] = useState<string | null>(null);
   const [openMissionId, setOpenMissionId] = useState<number | null>(null); const [collapsedHomeMissionCategories, setCollapsedHomeMissionCategories] = useState<Set<string>>(new Set());
   const [installModalOpen, setInstallModalOpen] = useState(false);
+  const [aboutDeveloperOpen, setAboutDeveloperOpen] = useState(false);
   const [soundOn, setSoundOn] = useState<boolean>(() => localStorage.getItem("pacingame:sound") !== "false");
   const audioRef = useRef<AudioContext | null>(null);
   const [isMuted, setIsMuted] = useState(() => localStorage.getItem("pacin_mute") === "1");
@@ -431,10 +435,10 @@ export default function PacinGameHub() {
   return (
     <main className="operator-hub-shell">
       <header className="operator-hub-header">
-        <Link className="operator-brand" href="/" aria-label="Return to PacinGame Operator Hub">
-          <img src={PACINGAME_HUB_ART} alt="PacinGuy Productions- PcinGame Universe" />
-          <span><strong>PacinGuy</strong><b>UNIVERSE</b></span>
-        </Link>
+        <button type="button" className="operator-brand" onClick={() => { setAboutDeveloperOpen(true); tap(); }} aria-label="Open About Developer">
+          <PacinGuyLogo />
+          <span><strong>{BRAND.appName}</strong><b>{BRAND.universeName.replace("PacinGame ", "")}</b><small>{BRAND.liveCount} MODULES</small></span>
+        </button>
         <div className="operator-header-actions">
           <button type="button" className="operator-utility-btn" onClick={() => { setLeaderboardOpen(true); tap(); }}><Trophy size={14} /> Leaderboard</button>
           <button type="button" className="operator-utility-btn" onClick={() => { setRulesOpen(true); tap(); }}><BookOpen size={14} /> Rules</button>
@@ -448,6 +452,7 @@ export default function PacinGameHub() {
           <button type="button" className="operator-utility-btn" onClick={() => { navigate("/oracle"); tap(); }} title="Open The Kinetic Oracle"><Compass size={14} /> Kinetic Oracle</button>
           <button type="button" className="operator-utility-btn operator-share-btn" onClick={() => { void shareAppLink(); tap(); }}><Share2 size={14} /> Share App</button>
           <button type="button" className="operator-utility-btn operator-install-btn" onClick={() => { setInstallModalOpen(true); tap(); }}><Download size={14} /> Install</button>
+          <button type="button" className="operator-utility-btn" onClick={() => { setAboutDeveloperOpen(true); tap(); }} title="About Ry and PacinGame"><Users size={14} /> About</button>
           <button type="button" className="operator-sound-btn" onClick={() => { const next = !isMuted; setIsMuted(next); localStorage.setItem("pacin_mute", next ? "1" : "0"); void playTap(); }} aria-label={isMuted ? "Enable PacinGuy audio" : "Mute PacinGuy audio"}>{isMuted ? <VolumeX size={16} /> : <Volume2 size={16} />}</button>
           <button type="button" className="operator-sound-btn" onClick={() => { void playPacinGuyTheme(); }} aria-label="Play PacinGuy theme" title="Play PacinGuy theme">♫</button>
           <button type="button" className="operator-profile-btn" onClick={() => { navigate("/loadout"); tap(); }} aria-label="Open player loadout"><span style={{ borderColor: profile.badgeColor, backgroundColor: `${profile.badgeColor}28` }}>{profileAvatar.emoji}</span><b>{profile.name}</b></button>
@@ -458,6 +463,7 @@ export default function PacinGameHub() {
       {leaderboardOpen && <LeaderboardModal onClose={() => setLeaderboardOpen(false)} />}
       {rulesOpen && <RulesManualModal onClose={() => setRulesOpen(false)} />}
       {installModalOpen && <OfflineInstallModal onClose={() => setInstallModalOpen(false)} />}
+      <AboutDeveloper open={aboutDeveloperOpen} onClose={() => setAboutDeveloperOpen(false)} />
 
       <section className="operator-hub-top-hero" aria-label="PacinARK top sector">
         <button id="pacinArk-hero" type="button" className="operator-ark-hero" onClick={() => launchModule(pacinArkTop)} aria-label="Open PacinARK Market Hustle">
@@ -468,7 +474,7 @@ export default function PacinGameHub() {
           <span className="operator-ark-road" aria-hidden="true" />
         </button>
       </section>
-      <section className="operator-hub-intro"><div className="operator-kicker"><Sparkles size={14} /> Main page map · ecosystem overview</div><h1>PacinGuy <span>UNIVERSE</span></h1><p>Select a sector to explore the PacinGame module system.</p>{shareMessage && <div className="operator-share-feedback" role="status">{shareMessage}</div>}</section>
+      <section className="operator-hub-intro"><div className="operator-kicker"><Sparkles size={14} /> {BRAND.universeName} · {BRAND.liveCount} modules</div><h1>{BRAND.appName} <span>UNIVERSE</span></h1><p>Select a sector to explore the {BRAND.universeName} module system.</p>{shareMessage && <div className="operator-share-feedback" role="status">{shareMessage}</div>}</section>
       <section className="operator-command-strip" aria-label="Little Ops quick search and favorites">
         <div className="operator-command-title"><span>🟢 LITTLE OPS · QUICK SEARCH PILL</span><b>{showFavsOnly ? "FAVORITES ONLY · " : ""}{favorites.length}/10 FAVS</b></div>
         <div className="operator-command-search"><span aria-hidden="true">⌕</span><input value={moduleSearch} onChange={(event) => setModuleSearch(event.target.value)} placeholder="Search modules: car, portal, pop, logic…" aria-label="Search modules" />{moduleSearch && <button type="button" onClick={() => setModuleSearch("")} aria-label="Clear module search">×</button>}<button type="button" onClick={() => setModuleSearch("")}>CLEAR</button></div>
@@ -568,7 +574,7 @@ export default function PacinGameHub() {
         </div>}
       </section>
       <nav className="operator-bottom-nav" aria-label="Operator navigation"><button type="button" className={missionsOpen ? "active" : ""} onClick={() => { setMissionsOpen(true); setOpenMissionCategory(null); document.getElementById("home-missions")?.scrollIntoView({ behavior: "smooth", block: "start" }); tap(); }} aria-expanded={missionsOpen}><BookOpen size={17} /> <span>MISSIONS</span></button><button type="button" className={!missionsOpen ? "active" : ""} onClick={() => { setMissionsOpen(false); window.scrollTo({ top: 0, behavior: "smooth" }); tap(); }}><Crown size={17} /> <span>HOME</span></button><button type="button" onClick={() => { navigate("/loadout"); tap(); }}><Users size={17} /> <span>LOADOUT</span></button></nav>
-      <div className="operator-about-link"><Link href="/about">ABOUT PACINGUY PRODUCTIONS · DATA &amp; CREATIVE DISCLOSURE</Link></div>
+      <Link className="operator-about-link" href="/about">{BRAND.appName} · {BRAND.company} · ABOUT DEVELOPER</Link>
       <ProductionCredit />
 
       {booting && <div className="operator-boot-screen" role="status" aria-live="polite"><div className="operator-boot-panel"><span className="operator-boot-mark"><ArrowUpRight size={20} /></span><b>ESTABLISHING UPLINK</b><strong>[ {booting.name.toUpperCase()} ]</strong><div className="operator-boot-track"><span /></div><small>Operator protocol loading…</small></div></div>}
