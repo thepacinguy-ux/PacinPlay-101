@@ -19,6 +19,7 @@ import {
   PACINARK_MISSION_CATALOGUE,
 } from "@shared/pacinMasterRegistry";
 import { MISSION_CATEGORIES, PACIN_MISSIONS, PACIN_MISSION_COUNT, PACIN_MISSION_ROUTES } from "@shared/pacinMissionsDatabase";
+import { PACIN_BUNDLES } from "@shared/pacinBundleCatalogue";
 
 // Legacy source contracts retained: PACIN_MASTER_MODULE_COUNT} MODULES, PacinPoint: "/pacepoint", PacinChain: "/chain".
 export const PACIN_ARK = {
@@ -42,7 +43,7 @@ export const PACIN_ARK_PACKAGES: Package[] = [
   { id: "PacinVanguard", label: "PacinVanguard", ages: "11-17", color: "#88CCFF", desc: "Arcade, speed, sports", isBase: true },
   { id: "PacinPrime", label: "PacinPrime", ages: "Grown Folks", color: "#FFEB3B", desc: "Strategy, cards, focus", isBase: true },
   { id: "PacinFamily", label: "PacinFamily", ages: "All", color: "#FF8A9D", desc: "Multi-gen · 2-4 player games" },
-  { id: "PacinLearn", label: "PacinLearn", ages: "5 to Grown Folks", color: "#C9A6FF", desc: "Math, words, logic, PacinScribe" },
+  { id: "PacinLearn", label: "PacinLearn", ages: "5 to Grown Folks", color: "#C9A6FF", desc: "Math, words, logic, Doodle cross-listed" },
   { id: "PacinArcade", label: "PacinArcade", ages: "8 to Grown Folks", color: "#FF6B6B", desc: "Pop, retro, high score" },
   { id: "PacinCalm", label: "PacinCalm", ages: "10 to Grown Folks", color: "#A8E6CF", desc: "Sudoku, solitaire, focus" },
   { id: "PacinSports", label: "PacinSports", ages: "8 to Grown Folks", color: "#FFD93D", desc: "Hockey, pong, racing" },
@@ -77,11 +78,9 @@ export const PACIN_ARK_MODULES: Module[] = [
   { id: "perimeter", name: "PacinPerimeter", icon: PACINPERIMETER_LOGO, color: "#A8E6CF", package: "PacinCalm", ages: "10 to Grown Folks", route: "/pacinperimeter" },
 ];
 
-const bundleMembers: Partial<Record<PackageId, string[]>> = {
-  PacinFamily: ["chess", "cantina", "pong", "solitaire"], PacinLearn: ["pacin3", "graph", "memo", "scribe"], PacinArcade: ["pop", "sort", "bounce", "drop"], PacinCalm: ["solitaire", "spades", "perimeter", "breathe", "pulse"], PacinSports: ["hockey", "pong", "car", "path"], PacinCreate: ["scribe", "doodle", "log", "memo"], PacinParty: ["pop", "pong", "cantina", "drum"],
-};
-
-function packageModuleIds(pkg: PackageId) { return bundleMembers[pkg] ?? PACIN_ARK_MODULES.filter((module) => module.package === pkg).map((module) => module.id); }
+const routeForCanonicalModule: Record<string, string> = { PacinARK: "/ark", PacinGrounds: "/arbitrage", PacinAUCTION: "/auction", PacinJack: "/pacinjack", PacinKing: "/pacinking", PacinWords: "/words", PacinSort: "/sort", PacinConquest: "/conquest", PacinGrid: "/pacingrid", PacinLeap: "/grounds", PacinDojo: "/trio", PacinDoodle: "/doodle", PacinPortal: "/portal", PacinTRUCK: "/truck", PacinPerimeter: "/pacinperimeter", PacinPoint: "/pacepoint", PacinPoly: "/toronto", PacinGyro: "/gy", PacinFoot: "/foot", PacinSlam: "/slam", PacinPutt: "/putt", PacinHockey: "/hockey", PacinPong: "/pong", PacinTrack: "/track", PacinWave: "/wave", PacinVault: "/vault", PacinLog: "/log", PacinChain: "/chain", PacinGari: "/gari", PacinMemo: "/memo", PacinScribe: "/scribe", PacinGear: "/gear", PacinDoll: "/doll", PacinCar: "/car", PacinGin: "/gin", PacinSpades: "/spades", PacinCantina: "/cantina", PacinRally: "/mymy", PacinFIT: "/fit" };
+const packageModuleIds = (pkg: PackageId) => [...(PACIN_BUNDLES[pkg].modules as readonly string[])];
+const moduleFromCanonicalName = (name: string, pkg: PackageId): Module => ({ id: name, name, icon: PACINARK_LOGO, color: "#0F1F35", package: pkg, ages: PACIN_ARK_PACKAGES.find((item) => item.id === pkg)?.ages ?? "All Ages", route: routeForCanonicalModule[name] ?? "/ark" });
 
 export default function PacinARK() {
   const [, navigate] = useLocation(); const { vibrate } = useHaptics();
@@ -96,8 +95,8 @@ export default function PacinARK() {
   }, []);
   const toggle = (id: string) => { setEnabled((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]); vibrate("tap"); };
   const launch = (module: Module) => { if (!module.route || !enabled.includes(module.id)) return; vibrate("complete"); navigate(module.route); };
-  const activeCount = enabled.filter((id) => PACIN_ARK_MODULES.some((module) => module.id === id)).length;
-  const visiblePackages = useMemo(() => PACIN_ARK_PACKAGES.map((pkg) => ({ pkg, modules: packageModuleIds(pkg.id).map((id) => PACIN_ARK_MODULES.find((module) => module.id === id)).filter((module): module is Module => Boolean(module)) })), []);
+  const activeCount = new Set(Object.values(PACIN_BUNDLES).flatMap((bundle) => bundle.modules)).size;
+  const visiblePackages = useMemo(() => PACIN_ARK_PACKAGES.map((pkg) => ({ pkg, modules: packageModuleIds(pkg.id).map((name) => PACIN_ARK_MODULES.find((module) => module.name === name) ?? moduleFromCanonicalName(name, pkg.id)) })), []);
   const missionGroups = useMemo(() => MISSION_CATEGORIES.map((category) => ({ category, missions: PACIN_MISSIONS.filter((mission) => mission.category === category.name) })), []);
 
   return <main className="min-h-screen w-full bg-[#FFF8DC] p-3 font-sans text-black"><div className="mx-auto flex w-full max-w-5xl flex-col gap-3 pb-24"><header className="flex h-[52px] items-center justify-between rounded-[14px] border-[3px] border-black bg-black px-4 shadow-[4px_4px_0_black]"><span className="text-[13px] font-black tracking-widest text-white">🦖 PACINARK OS</span><button type="button" onClick={() => { setOpMode((value) => !value); vibrate("tap"); }} className={`rounded-full border-2 border-white px-3 py-1 text-[10px] font-black ${opMode ? "bg-[#FFEB3B] text-black" : "bg-white/20 text-white"}`}>{opMode ? "OPERATOR ✓" : "OPERATOR"}</button></header>
@@ -136,6 +135,6 @@ export default function PacinARK() {
         <button type="button" className="pacinark-missions-return" onClick={() => navigate("/")}>GOT IT · RETURN TO HUB</button>
       </div>}
     </section>
-    <div className="pacinark-security-status"><b>{PACINARK_MONETIZATION_ACTIVE ? "MONETIZATION ACTIVE" : "DEV MODE · ALL 57 OPEN"}</b><span>{PACINARK_MONETIZATION_ACTIVE ? `Free ${PACINARK_FREE_MODULES.length} · Master $${PACINARK_PRICING.MASTER}` : "Pricing vault paused · no payment flow enabled"}</span></div>
+    <div className="pacinark-security-status"><b>{PACINARK_MONETIZATION_ACTIVE ? "MONETIZATION ACTIVE" : "DEV MODE · ALL 64 OPEN"}</b><span>{PACINARK_MONETIZATION_ACTIVE ? `Free ${PACINARK_FREE_MODULES.length} · Master $${PACINARK_PRICING.MASTER}` : "Pricing vault paused · no payment flow enabled"}</span></div>
     <div className="flex flex-col gap-2">{visiblePackages.map(({ pkg, modules }) => { const isOpen = open === pkg.id; const countOn = modules.filter((module) => enabled.includes(module.id)).length; return <section key={pkg.id} className={`overflow-hidden rounded-[16px] border-[3px] border-black bg-white shadow-[4px_4px_0_black] ${pkg.isBase ? "ring-2 ring-black" : ""}`}><button type="button" onClick={() => { setOpen(isOpen ? null : pkg.id); vibrate("tap"); }} className="flex h-[58px] w-full items-center justify-between px-3" style={{ background: pkg.color }} aria-expanded={isOpen}><div className="flex items-center gap-2 text-left"><div className="flex h-8 w-8 items-center justify-center rounded-full bg-black text-[9px] font-black text-white">{pkg.ages}</div><div><div className="flex items-center gap-1 text-[13px] font-black leading-[12px]">{pkg.label}{pkg.isBase && <span className="ml-1 rounded bg-black px-1 text-[7px] text-white">BASE</span>}</div><div className="text-[8px] font-bold uppercase tracking-widest opacity-60">{pkg.desc} · {countOn}/{modules.length}</div></div></div><div className={`flex h-7 w-7 items-center justify-center rounded-full border-2 border-black bg-white text-[12px] font-black transition-transform ${isOpen ? "rotate-180" : ""}`}>▼</div></button>{isOpen && <div className="grid grid-cols-1 gap-2 bg-[#FFF8DC] p-2 sm:grid-cols-2">{modules.length ? modules.map((module) => { const on = enabled.includes(module.id); return <div key={module.id} className={`flex items-center justify-between rounded-[12px] border-2 border-black p-2 shadow-[2px_2px_0_black] ${on ? "bg-white" : "bg-black/10 opacity-50"}`}><button type="button" onClick={() => launch(module)} disabled={!on} className="flex min-w-0 flex-1 items-center gap-2 text-left"><img src={module.icon} alt="PacinGuy Productions- PcinGame Universe" className="h-10 w-10 shrink-0 rounded-[8px] border-2 border-black object-cover" /><span className="truncate text-[11px] font-black leading-[10px]">{module.name}</span></button>{opMode && <button type="button" onClick={() => toggle(module.id)} className={`h-7 w-7 shrink-0 rounded-full border-2 border-black text-[11px] font-black ${on ? "bg-[#7ED957]" : "bg-[#FF8A9D]"}`} aria-label={`${on ? "Disable" : "Enable"} ${module.name}`}>{on ? "✓" : "✕"}</button>}</div>; }) : <div className="col-span-2 py-3 text-center text-[10px] font-bold opacity-40">No modules assigned yet</div>}</div>}</section>; })}</div></div>{opMode && <div className="fixed bottom-0 left-0 right-0 z-40 flex items-center justify-between bg-black p-3"><span className="text-[9px] font-bold uppercase tracking-widest text-white">{activeCount} active modules</span><button type="button" onClick={() => setEnabled(PACIN_ARK_MODULES.map((module) => module.id))} className="rounded-full bg-white px-3 py-1 text-[10px] font-black text-black">ALL ON</button></div>}</main>;
 }
