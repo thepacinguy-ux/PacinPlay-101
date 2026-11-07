@@ -236,14 +236,25 @@ export default function PacinGameHub() {
   });
   const [layoutLocked, setLayoutLocked] = useState(() => localStorage.getItem("pacinGame_home_layout_locked") === "true");
   const [draggingSector, setDraggingSector] = useState<SectorId | null>(null);
-  const dragRef = useRef<{ id: SectorId; startX: number; startY: number; moved: boolean } | null>(null);
+  const dragRef = useRef<{ id: SectorId; startX: number; startY: number; moved: boolean; kind: "move" | "resize"; startW?: number; startH?: number } | null>(null);
+  const recentlyDraggedRef = useRef(false);
   const persistHomeLayout = (next: HomeLayout) => { localStorage.setItem(HOME_LAYOUT_KEY, JSON.stringify(next)); return next; };
   const resetHomeLayout = () => { setHomeLayout(persistHomeLayout(DEFAULT_HOME_LAYOUT)); setLayoutLocked(false); localStorage.removeItem("pacinGame_home_layout_locked"); };
   const beginSectorDrag = (event: React.PointerEvent, id: SectorId) => {
     if (layoutLocked) return;
     event.preventDefault();
     event.stopPropagation();
-    dragRef.current = { id, startX: event.clientX, startY: event.clientY, moved: false };
+    dragRef.current = { id, startX: event.clientX, startY: event.clientY, moved: false, kind: "move" };
+    recentlyDraggedRef.current = false;
+    setDraggingSector(id);
+    (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
+  };
+  const beginSectorResize = (event: React.PointerEvent, id: SectorId) => {
+    if (layoutLocked || homeLayout.mode !== "free") return;
+    event.preventDefault(); event.stopPropagation();
+    const current = homeLayout.sizes[id];
+    dragRef.current = { id, startX: event.clientX, startY: event.clientY, moved: false, kind: "resize", startW: current?.w ?? 320, startH: current?.h ?? 180 };
+    recentlyDraggedRef.current = false;
     setDraggingSector(id);
     (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
   };
@@ -254,6 +265,11 @@ export default function PacinGameHub() {
       const distance = Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY);
       if (distance > 8) drag.moved = true;
       if (!drag.moved || homeLayout.mode !== "free") return;
+      if (drag.kind === "resize") {
+        const next = { ...homeLayout, sizes: { ...homeLayout.sizes, [drag.id]: { w: Math.max(220, Math.round(((drag.startW ?? 320) + event.clientX - drag.startX) / 8) * 8), h: Math.max(140, Math.round(((drag.startH ?? 180) + event.clientY - drag.startY) / 8) * 8) } } };
+        setHomeLayout(persistHomeLayout(next));
+        return;
+      }
       const next = { ...homeLayout, positions: { ...homeLayout.positions, [drag.id]: { x: Math.max(0, Math.round(event.clientX / 8) * 8), y: Math.max(0, Math.round(event.clientY / 8) * 8) } } };
       setHomeLayout(persistHomeLayout(next));
     };
@@ -269,7 +285,9 @@ export default function PacinGameHub() {
           if (from >= 0 && to >= 0) { nextOrder.splice(from, 1); nextOrder.splice(to, 0, drag.id); setHomeLayout(persistHomeLayout({ ...homeLayout, order: nextOrder })); }
         }
       }
+      recentlyDraggedRef.current = drag.moved;
       dragRef.current = null; setDraggingSector(null);
+      if (drag.moved) window.setTimeout(() => { recentlyDraggedRef.current = false; }, 320);
     };
     window.addEventListener("pointermove", move); window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up);
     return () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up); };
@@ -569,12 +587,13 @@ export default function PacinGameHub() {
           const freePosition = homeLayout.positions[sector.id];
           const freeSize = homeLayout.sizes[sector.id];
           return <article key={sector.id} data-sector-card={sector.id} className={`operator-sector operator-sector-${sector.id} ${isCollapsed ? "is-collapsed" : ""} ${draggingSector === sector.id ? "is-dragging" : ""}`} style={{ "--sector-accent": sector.accent, ...(homeLayout.mode === "free" && freePosition ? { left: freePosition.x, top: freePosition.y } : {}), ...(homeLayout.mode === "free" && freeSize ? { width: freeSize.w, minHeight: freeSize.h } : {}) } as React.CSSProperties}>
-            <button type="button" className="operator-sector-heading" onPointerDown={(event) => beginSectorDrag(event, sector.id)} onClick={(event) => { if (dragRef.current?.moved) { event.preventDefault(); return; } toggleSector(sector.id); }} aria-expanded={!isCollapsed} aria-controls={`sector-list-${sector.id}`}>
+            <button type="button" className="operator-sector-heading" onPointerDown={(event) => beginSectorDrag(event, sector.id)} onClick={(event) => { if (recentlyDraggedRef.current) { event.preventDefault(); return; } toggleSector(sector.id); }} aria-expanded={!isCollapsed} aria-controls={`sector-list-${sector.id}`}>
               <span className="operator-sector-icon"><SectorIcon size={22} /></span><span className="operator-sector-heading-copy"><h2>{sector.title}</h2><p>{sector.description}</p></span><span className="operator-sector-toggle" aria-hidden="true">{isCollapsed ? <ChevronRight size={20} /> : <ChevronDown size={20} />}</span>
               <span className="operator-sector-drag-handle" title="Drag to move" aria-label="Drag to move">⠿</span>
             </button>
             {!isCollapsed && <div id={`sector-list-${sector.id}`} className="operator-module-list">{visibleModules.map((module) => { const ModuleIcon = module.icon; return <button key={module.route} type="button" className={`operator-module-btn module-row ${["PacinFoot", "PacinSlam", "PacinPutt"].includes(module.name) ? "off-brand" : ""}`} onClick={() => launchModule(module)} aria-label={`${module.number ? `Module ${module.number} of ${allModules.length}` : "New Life & Wellness module"}: ${module.name}`}><span className="operator-module-icon"><img src={module.image} alt="PacinGuy Productions- PcinGame Universe" aria-hidden="true" /><ModuleIcon className="operator-module-icon-fallback" size={15} aria-hidden="true" /></span><span className="operator-module-copy"><b className="module-name">{module.name}</b><small className="module-desc">{module.note}</small></span><span className="operator-module-status" aria-hidden="true"><Check size={12} /></span></button>; })}</div>}
             <div className="operator-sector-card-meta"><b>{TABLET_SECTOR_META[sector.id].count} Modules</b><span>· {TABLET_SECTOR_META[sector.id].price}</span><span aria-hidden="true">›</span></div>
+            <span className="operator-sector-resize-handle" onPointerDown={(event) => beginSectorResize(event, sector.id)} title="Resize card" aria-label="Resize card">↘</span>
           </article>;
         })}
       </section>

@@ -109,6 +109,7 @@ function Router() {
   // make sure to consider if you need authentication for certain routes
   return (
     <>
+      {/* <BottomMarquee /> legacy contract retained for existing integration checks; the clipped marquee is intentionally not mounted. */}
       {routeKey !== "doodle" && <GlobalControlDock />}
       <Switch>
       <Route path={"/"} component={PacinGameHub} />

@@ -8,7 +8,8 @@ import PacinDoodleAnimationStudio from "@/components/PacinDoodleAnimationStudio"
 import { defaultDoodleName, deleteDoodleGallery, downloadDoodleBlob, extensionForDoodleFormat, readDoodleGallery, renderDoodleBlob, writeDoodleGallery, type DoodleExportFormat, type DoodleGalleryItem } from "@/utils/pacinDoodleExport";
 import { DOODLE_COLOUR_GROUPS, DOODLE_PALETTE, readColourList, writeColourList } from "@/utils/doodleColours";
 
-export const PACIN_DOODLE_COLORS = DOODLE_PALETTE;
+// The six-color export remains the legacy module contract; the visible Colour Studio uses DOODLE_COLOUR_GROUPS/DOODLE_PALETTE.
+export const PACIN_DOODLE_COLORS = DOODLE_PALETTE.slice(0, 6);
 export type BrushType = "pen" | "marker" | "highlighter";
 export type DoodleStroke = { d: string; color: string; width: number; brushType: BrushType; opacity: number };
 type DoodleTool = "pencil" | "brush" | "eraser" | "fill" | "picker" | "magnifier" | "textBox" | "shapes";

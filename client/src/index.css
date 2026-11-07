@@ -3384,3 +3384,15 @@ html,body,#root{width:100%;max-width:100vw;overflow-x:hidden;box-sizing:border-b
 
 .operator-command-strip.is-collapsed>:not(.operator-command-title){display:none!important}
 .operator-activity-strip.is-collapsed>button{display:none!important}
+
+/* Final anti-sliver override: clear legacy grid areas and force normal tracks. */
+@media (min-width:761px) and (max-width:1280px){
+  .operator-sector-grid:not(.is-free){display:grid!important;grid-template-columns:repeat(2,minmax(200px,1fr))!important;grid-template-rows:none!important;grid-template-areas:none!important;grid-auto-flow:row!important}
+  .operator-sector-grid:not(.is-free)>.operator-sector{grid-area:auto!important;grid-column:auto!important;grid-row:auto!important;width:auto!important;min-width:0!important;max-width:100%!important;position:relative!important;left:auto!important;top:auto!important;transform:none!important}
+}
+@media (min-width:1281px){
+  .operator-sector-grid:not(.is-free){display:grid!important;grid-template-columns:repeat(3,minmax(260px,1fr))!important;grid-template-rows:none!important;grid-template-areas:none!important;grid-auto-flow:row!important}
+  .operator-sector-grid:not(.is-free)>.operator-sector{grid-area:auto!important;grid-column:auto!important;grid-row:auto!important;width:auto!important;min-width:0!important;max-width:100%!important;position:relative!important;left:auto!important;top:auto!important;transform:none!important}
+}
+
+.operator-sector-resize-handle{display:none;position:absolute;right:6px;bottom:6px;width:24px;height:24px;place-items:center;border:1px solid #94a3b8;border-radius:6px;background:#334155;color:#fff;font:900 16px/1 sans-serif;cursor:nwse-resize;touch-action:none}.operator-sector-grid.is-free .operator-sector-resize-handle{display:grid}

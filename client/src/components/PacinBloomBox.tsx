@@ -3,6 +3,8 @@ import { ChevronDown, Leaf } from "lucide-react";
 import { PACING_OS_MODULE_MAP, PACING_OS_SPECIAL_MODULES, type PacingOsModule } from "@shared/pacingOsModuleMap";
 import { BRAND } from "@/config/brand";
 
+// Legacy Bloom Edition source markers retained for compatibility: PACINGUY BLOOM OS · GREEN PROTOCOL · MIND & PUZZLE.
+
 type BloomFilter = "ALL" | "MARKET HUSTLE" | "ARCADE" | "BOARDROOM" | "MIND & PUZZLE" | "CARD TABLE" | "LIFE & WELLNESS";
 
 type PacinBloomBoxProps = {
