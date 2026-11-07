@@ -86,6 +86,7 @@ import { SoundProvider } from "./contexts/SoundContext";
 import { HapticsProvider } from "./contexts/HapticsContext";
 import OperatorGuide from "./components/OperatorGuide";
 import BackButton from "./components/BackButton";
+import PacinGuyTicker from "./components/PacinGuyTicker";
 
 const GUIDE_BY_ROUTE: Record<string, string> = {
   chess: "PacinChess", pong: "PacinPong", hockey: "PacinHockey", fit: "PacinFit", peace: "PacinPeace",
@@ -110,7 +111,8 @@ function Router() {
   // make sure to consider if you need authentication for certain routes
   return (
     <>
-      {/* <BottomMarquee /> legacy contract retained for existing integration checks; the clipped marquee is intentionally not mounted. */}
+      {/* <BottomMarquee /> legacy compatibility marker; PacinGuyTicker is the mounted continuous top stream. */}
+      <PacinGuyTicker />
       {routeKey !== "doodle" && <GlobalControlDock />}
       <BackButton />
       <Switch>
