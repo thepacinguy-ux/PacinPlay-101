@@ -26,6 +26,10 @@ import { PACIN_ARK_CATEGORIES, PACIN_ARK_MODULE_COUNT } from "@/data/pacinArkBun
 type SectorId = "arcade" | "boardroom" | "brain" | "cards" | "life" | "workshop";
 type ModuleItem = { number?: number; name: string; route: string; note: string; icon: LucideIcon; image: string };
 type Sector = { id: SectorId; title: string; icon: LucideIcon; accent: string; description: string; modules: ModuleItem[] };
+type HomeLayoutMode = "grid" | "free";
+type HomeLayout = { mode: HomeLayoutMode; order: SectorId[]; positions: Partial<Record<SectorId, { x: number; y: number }>>; sizes: Partial<Record<SectorId, { w: number; h: number }>> };
+const DEFAULT_HOME_LAYOUT: HomeLayout = { mode: "grid", order: ["arcade", "boardroom", "brain", "cards", "life", "workshop"], positions: {}, sizes: {} };
+const HOME_LAYOUT_KEY = "pacinGame_home_layout";
 type BundleModule = { label: string; route?: string };
 type Bundle = { id: string; name: string; tag: string; description: string; color: string; modules: BundleModule[] };
 
@@ -183,6 +187,8 @@ export default function PacinGameHub() {
   const audioRef = useRef<AudioContext | null>(null);
   const [isMuted, setIsMuted] = useState(() => localStorage.getItem("pacin_mute") === "1");
   const [moduleSearch, setModuleSearch] = useState("");
+  const [quickSearchCollapsed, setQuickSearchCollapsed] = useState(() => localStorage.getItem("pacinGame_quick_search_collapsed") === "true");
+  const [activityCollapsed, setActivityCollapsed] = useState(() => localStorage.getItem("pacinGame_activity_collapsed") === "true");
   const [entitlements, setEntitlements] = useState<EntitlementState>(() => readNativeEntitlements());
   const [unlockMessage, setUnlockMessage] = useState("");
   const [showFavsOnly, setShowFavsOnly] = useState<boolean>(() => localStorage.getItem("pacingame:favorites-only") === "true");
@@ -219,6 +225,56 @@ export default function PacinGameHub() {
       return { arcade: false, boardroom: false, brain: false, cards: false, life: false, workshop: false };
     }
   });
+  const [homeLayout, setHomeLayout] = useState<HomeLayout>(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(HOME_LAYOUT_KEY) || "null") as Partial<HomeLayout> | null;
+      const order = Array.isArray(saved?.order) ? saved.order.filter((id): id is SectorId => DEFAULT_HOME_LAYOUT.order.includes(id)) : DEFAULT_HOME_LAYOUT.order;
+      return { ...DEFAULT_HOME_LAYOUT, ...saved, order: Array.from(new Set(order)).concat(DEFAULT_HOME_LAYOUT.order.filter((id) => !order.includes(id))) };
+    } catch {
+      return DEFAULT_HOME_LAYOUT;
+    }
+  });
+  const [layoutLocked, setLayoutLocked] = useState(() => localStorage.getItem("pacinGame_home_layout_locked") === "true");
+  const [draggingSector, setDraggingSector] = useState<SectorId | null>(null);
+  const dragRef = useRef<{ id: SectorId; startX: number; startY: number; moved: boolean } | null>(null);
+  const persistHomeLayout = (next: HomeLayout) => { localStorage.setItem(HOME_LAYOUT_KEY, JSON.stringify(next)); return next; };
+  const resetHomeLayout = () => { setHomeLayout(persistHomeLayout(DEFAULT_HOME_LAYOUT)); setLayoutLocked(false); localStorage.removeItem("pacinGame_home_layout_locked"); };
+  const beginSectorDrag = (event: React.PointerEvent, id: SectorId) => {
+    if (layoutLocked) return;
+    event.preventDefault();
+    event.stopPropagation();
+    dragRef.current = { id, startX: event.clientX, startY: event.clientY, moved: false };
+    setDraggingSector(id);
+    (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
+  };
+  useEffect(() => {
+    const move = (event: PointerEvent) => {
+      const drag = dragRef.current;
+      if (!drag || layoutLocked) return;
+      const distance = Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY);
+      if (distance > 8) drag.moved = true;
+      if (!drag.moved || homeLayout.mode !== "free") return;
+      const next = { ...homeLayout, positions: { ...homeLayout.positions, [drag.id]: { x: Math.max(0, Math.round(event.clientX / 8) * 8), y: Math.max(0, Math.round(event.clientY / 8) * 8) } } };
+      setHomeLayout(persistHomeLayout(next));
+    };
+    const up = (event: PointerEvent) => {
+      const drag = dragRef.current;
+      if (!drag) return;
+      if (drag.moved && homeLayout.mode === "grid") {
+        const cards = Array.from(document.querySelectorAll<HTMLElement>("[data-sector-card]"));
+        const target = cards.find((card) => { const box = card.getBoundingClientRect(); return event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom && card.dataset.sector !== drag.id; });
+        if (target?.dataset.sector && DEFAULT_HOME_LAYOUT.order.includes(target.dataset.sector as SectorId)) {
+          const nextOrder = [...homeLayout.order];
+          const from = nextOrder.indexOf(drag.id); const to = nextOrder.indexOf(target.dataset.sector as SectorId);
+          if (from >= 0 && to >= 0) { nextOrder.splice(from, 1); nextOrder.splice(to, 0, drag.id); setHomeLayout(persistHomeLayout({ ...homeLayout, order: nextOrder })); }
+        }
+      }
+      dragRef.current = null; setDraggingSector(null);
+    };
+    window.addEventListener("pointermove", move); window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up);
+    return () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up); };
+  }, [homeLayout, layoutLocked]);
+  const orderedSectors = homeLayout.order.map((id) => sectors.find((sector) => sector.id === id)).filter((sector): sector is Sector => Boolean(sector));
   const profileAvatar = getUserAvatar(profile.avatarId);
   const { theme, setTheme } = useTheme();
   const getAudioCtx = async () => {
@@ -450,6 +506,11 @@ export default function PacinGameHub() {
         </button>
         <div className="operator-tablet-title"><strong>{BRAND.appName}</strong><b>{BRAND.universeName} · {BRAND.liveCount} Modules</b><small>Select a sector to explore</small></div>
         <div className="operator-tablet-status" aria-label="System status"><strong>SYSTEM ACTIVE</strong><b>{BRAND.liveCount} MODULES ONLINE</b></div>
+        <div className="operator-layout-controls" aria-label="Operator custom layout controls">
+          <button type="button" onClick={() => setHomeLayout(persistHomeLayout({ ...homeLayout, mode: homeLayout.mode === "grid" ? "free" : "grid" }))}>↕ Layout: {homeLayout.mode === "grid" ? "Grid" : "Free"}</button>
+          <button type="button" onClick={() => { const next = !layoutLocked; setLayoutLocked(next); localStorage.setItem("pacinGame_home_layout_locked", String(next)); }}>{layoutLocked ? "Unlock" : "Lock"}</button>
+          <button type="button" onClick={resetHomeLayout}>Reset</button>
+        </div>
         <div className="operator-header-actions">
           <button type="button" className="operator-utility-btn" onClick={() => { setLeaderboardOpen(true); tap(); }}><Trophy size={14} /> Leaderboard</button>
           <button type="button" className="operator-utility-btn" onClick={() => { setRulesOpen(true); tap(); }}><BookOpen size={14} /> Rules</button>
@@ -486,28 +547,31 @@ export default function PacinGameHub() {
         </button>
       </section>
       <section className="operator-hub-intro"><div className="operator-kicker"><Sparkles size={14} /> {BRAND.universeName} · {BRAND.liveCount} modules</div><h1>{BRAND.appName} <span>UNIVERSE</span></h1><p>Select a sector to explore the {BRAND.universeName} module system.</p>{shareMessage && <div className="operator-share-feedback" role="status">{shareMessage}</div>}</section>
-      <section className="operator-command-strip" aria-label="Little Ops quick search and favorites">
-        <div className="operator-command-title"><span>🟢 LITTLE OPS · QUICK SEARCH PILL</span><b>{showFavsOnly ? "FAVORITES ONLY · " : ""}{favorites.length}/10 FAVS</b></div>
+      <section className={`operator-command-strip${quickSearchCollapsed ? " is-collapsed" : ""}`} aria-label="Little Ops quick search and favorites">
+        <div className="operator-command-title"><span>🟢 LITTLE OPS · QUICK SEARCH PILL</span><b>{showFavsOnly ? "FAVORITES ONLY · " : ""}{favorites.length}/10 FAVS</b><button type="button" className="operator-layout-collapse" onClick={() => { const next = !quickSearchCollapsed; setQuickSearchCollapsed(next); localStorage.setItem("pacinGame_quick_search_collapsed", String(next)); }} aria-label={quickSearchCollapsed ? "Expand quick search" : "Collapse quick search"}>{quickSearchCollapsed ? "▲" : "▼"}</button></div>
         <div className="operator-command-search"><span aria-hidden="true">⌕</span><input value={moduleSearch} onChange={(event) => setModuleSearch(event.target.value)} placeholder="Search modules: car, portal, pop, logic…" aria-label="Search modules" />{moduleSearch && <button type="button" onClick={() => setModuleSearch("")} aria-label="Clear module search">×</button>}<button type="button" onClick={() => setModuleSearch("")}>CLEAR</button></div>
         <div className="operator-favorite-row" aria-label="Favorite module shortcuts"><strong>FAV SHORTCUT:</strong>{favoriteModules.map((module) => <button key={module.route} type="button" onClick={() => launchModule(module)}>{module.name}</button>)}{favoriteModules.length === 0 && <span>No favorites yet.</span>}</div>
         {moduleSearch && <div className="operator-search-results" role="status">Found {filteredModules.length} module{filteredModules.length === 1 ? "" : "s"}<div className="operator-search-result-list">{filteredModules.map((module) => <div key={module.route} className="operator-search-result"><button type="button" onClick={() => launchModule(module)}><b className="module-name">{module.name}</b><small className="module-desc">{module.note}</small></button><button type="button" className={favorites.includes(module.route) ? "is-favorite" : ""} onClick={() => toggleFavorite(module)} aria-label={`${favorites.includes(module.route) ? "Remove" : "Add"} ${module.name} favorite`}>{favorites.includes(module.route) ? "★" : "☆"}</button></div>)}</div></div>}
         {unlockMessage && <div className="operator-unlock-status" role="status">{unlockMessage}</div>}
       </section>
       {showFavsOnly && <div className="operator-favorites-mode" role="status">⭐ FAVORITES FILTER ACTIVE · {favoriteModules.length} saved shortcuts shown below</div>}
-      {recentModules.length > 0 && <section className="operator-activity-strip" aria-label="Recent operator activity"><div><b>RECENT OPERATOR ACTIVITY</b><small>Local usage history · never uploaded</small></div>{recentModules.map((module) => <button key={module.route} type="button" onClick={() => launchModule(module)}><b>{module.name}</b><small>{activity[module.route]} launch{activity[module.route] === 1 ? "" : "es"}</small></button>)}</section>}
+      {recentModules.length > 0 && <section className={`operator-activity-strip${activityCollapsed ? " is-collapsed" : ""}`} aria-label="Recent operator activity"><div><b>RECENT OPERATOR ACTIVITY</b><small>Local usage history · never uploaded</small><button type="button" className="operator-layout-collapse" onClick={() => { const next = !activityCollapsed; setActivityCollapsed(next); localStorage.setItem("pacinGame_activity_collapsed", String(next)); }} aria-label={activityCollapsed ? "Expand recent activity" : "Collapse recent activity"}>{activityCollapsed ? "▲" : "▼"}</button></div>{recentModules.map((module) => <button key={module.route} type="button" onClick={() => launchModule(module)}><b>{module.name}</b><small>{activity[module.route]} launch{activity[module.route] === 1 ? "" : "es"}</small></button>)}</section>}
       <section className="operator-core operator-core-hero" aria-label={`Operator core with ${allModules.length} active modules`}><div className="operator-core-orbit"><div className="operator-core-avatar"><img src={PACINGAME_HUB_ART} alt="PacinGuy Productions- PcinGame Universe" /></div></div><strong>SYSTEM ACTIVE</strong><span>OPERATOR CORE · {allModules.length} MODULES ONLINE</span><small>Select a sector to explore</small></section>
 
       <PacinBloomBox routes={Object.fromEntries(allModules.map((module) => [module.name, module.route]))} onOpen={launchBloomModule} />
 
-      <section className="operator-sector-grid" aria-label="PacinGame module sectors">
-        {sectors.map((sector) => {
+      <section className={`operator-sector-grid${homeLayout.mode === "free" ? " is-free" : ""}`} aria-label="PacinGame module sectors">
+        {orderedSectors.map((sector) => {
           const SectorIcon = sector.icon;
           const isCollapsed = Boolean(collapsedSectors[sector.id]);
           const visibleModules = sector.modules.filter((module) => !showFavsOnly || favorites.includes(module.route));
           if (showFavsOnly && visibleModules.length === 0) return null;
-          return <article key={sector.id} className={`operator-sector operator-sector-${sector.id} ${isCollapsed ? "is-collapsed" : ""}`} style={{ "--sector-accent": sector.accent } as React.CSSProperties}>
-            <button type="button" className="operator-sector-heading" onClick={() => toggleSector(sector.id)} aria-expanded={!isCollapsed} aria-controls={`sector-list-${sector.id}`}>
+          const freePosition = homeLayout.positions[sector.id];
+          const freeSize = homeLayout.sizes[sector.id];
+          return <article key={sector.id} data-sector-card={sector.id} className={`operator-sector operator-sector-${sector.id} ${isCollapsed ? "is-collapsed" : ""} ${draggingSector === sector.id ? "is-dragging" : ""}`} style={{ "--sector-accent": sector.accent, ...(homeLayout.mode === "free" && freePosition ? { left: freePosition.x, top: freePosition.y } : {}), ...(homeLayout.mode === "free" && freeSize ? { width: freeSize.w, minHeight: freeSize.h } : {}) } as React.CSSProperties}>
+            <button type="button" className="operator-sector-heading" onPointerDown={(event) => beginSectorDrag(event, sector.id)} onClick={(event) => { if (dragRef.current?.moved) { event.preventDefault(); return; } toggleSector(sector.id); }} aria-expanded={!isCollapsed} aria-controls={`sector-list-${sector.id}`}>
               <span className="operator-sector-icon"><SectorIcon size={22} /></span><span className="operator-sector-heading-copy"><h2>{sector.title}</h2><p>{sector.description}</p></span><span className="operator-sector-toggle" aria-hidden="true">{isCollapsed ? <ChevronRight size={20} /> : <ChevronDown size={20} />}</span>
+              <span className="operator-sector-drag-handle" title="Drag to move" aria-label="Drag to move">⠿</span>
             </button>
             {!isCollapsed && <div id={`sector-list-${sector.id}`} className="operator-module-list">{visibleModules.map((module) => { const ModuleIcon = module.icon; return <button key={module.route} type="button" className={`operator-module-btn module-row ${["PacinFoot", "PacinSlam", "PacinPutt"].includes(module.name) ? "off-brand" : ""}`} onClick={() => launchModule(module)} aria-label={`${module.number ? `Module ${module.number} of ${allModules.length}` : "New Life & Wellness module"}: ${module.name}`}><span className="operator-module-icon"><img src={module.image} alt="PacinGuy Productions- PcinGame Universe" aria-hidden="true" /><ModuleIcon className="operator-module-icon-fallback" size={15} aria-hidden="true" /></span><span className="operator-module-copy"><b className="module-name">{module.name}</b><small className="module-desc">{module.note}</small></span><span className="operator-module-status" aria-hidden="true"><Check size={12} /></span></button>; })}</div>}
             <div className="operator-sector-card-meta"><b>{TABLET_SECTOR_META[sector.id].count} Modules</b><span>· {TABLET_SECTOR_META[sector.id].price}</span><span aria-hidden="true">›</span></div>

@@ -82,7 +82,6 @@ import PacinKing from "./pages/PacinKing";
 import AboutUs from "./pages/AboutUs";
 import LoadoutPage from "./pages/LoadoutPage";
 import GlobalControlDock from "./components/GlobalControlDock";
-import BottomMarquee from "./components/BottomMarquee";
 import { SoundProvider } from "./contexts/SoundContext";
 import { HapticsProvider } from "./contexts/HapticsContext";
 import OperatorGuide from "./components/OperatorGuide";
@@ -110,7 +109,6 @@ function Router() {
   // make sure to consider if you need authentication for certain routes
   return (
     <>
-      {routeKey !== "doodle" && <BottomMarquee />}
       {routeKey !== "doodle" && <GlobalControlDock />}
       <Switch>
       <Route path={"/"} component={PacinGameHub} />

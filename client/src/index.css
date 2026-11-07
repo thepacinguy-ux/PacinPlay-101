@@ -3372,3 +3372,15 @@ html,body,#root{width:100%;max-width:100vw;overflow-x:hidden;box-sizing:border-b
   .p-global-dock{right:max(20px,env(safe-area-inset-right));left:auto;bottom:max(20px,env(safe-area-inset-bottom));transform:none!important}.p-global-menu{right:0;left:auto;max-width:calc(100vw - 32px)}
 }
 @media (max-width:760px){html,body,#root{max-width:100vw;overflow-x:hidden}.operator-hub-shell,.operator-sector,.operator-sector-grid,.operator-home-missions,.pacin-bloom-box{max-width:100%;min-width:0}}
+
+/* PacinGame operator custom layout: persistent Grid/Free modes and pointer-drag affordances. */
+.operator-layout-controls{display:flex;align-items:center;gap:5px;flex:0 0 auto;min-width:0}.operator-layout-controls button,.operator-layout-collapse{min-height:30px;padding:5px 8px;border:1px solid #64748b;border-radius:8px;background:#1e293b;color:#fff;font:900 9px ui-monospace,monospace;white-space:nowrap;cursor:pointer}.operator-layout-controls button:active,.operator-layout-collapse:active{transform:scale(.97)}.operator-layout-collapse{margin-left:auto;background:#0f172a;color:#ffe066;border-color:#ffe066}
+.operator-sector-heading{position:relative;touch-action:none}.operator-sector-drag-handle{display:grid;place-items:center;position:absolute;right:0;top:0;width:40px;height:30px;border:1px solid #64748b;border-radius:8px;background:#334155;color:#e2e8f0;font:900 15px/1 ui-monospace,monospace;cursor:grab;touch-action:none}.operator-sector-drag-handle:active{cursor:grabbing}.operator-sector.is-dragging{z-index:30;opacity:.9;transform:scale(1.03)!important;box-shadow:0 22px 40px #0009;border-style:dashed;transition:none}.operator-sector-grid.is-free{position:relative;display:block!important;min-height:720px}.operator-sector-grid.is-free .operator-sector{position:absolute!important;width:min(48%,620px);min-width:220px;height:auto;min-height:170px;transition:left .2s ease,top .2s ease,box-shadow .2s ease;cursor:default}.operator-command-strip.is-collapsed{min-height:56px;height:56px;overflow:hidden}.operator-command-strip.is-collapsed .operator-command-title{height:56px}.operator-activity-strip.is-collapsed{min-height:56px;height:56px;overflow:hidden}.operator-activity-strip>div{min-width:0;position:relative}.operator-activity-strip>div .operator-layout-collapse{position:absolute;right:0;top:0}
+@media (min-width:761px) and (max-width:1280px){
+  .operator-layout-controls{display:flex}.operator-layout-controls button{font-size:8px;padding:5px 6px}.operator-sector-grid.is-free{min-height:760px}.operator-sector-grid.is-free .operator-sector{max-width:calc(100% - 16px)}
+  .operator-sector-heading-copy{padding-right:42px}.operator-sector-drag-handle{right:0}.p-global-dock{right:16px!important;left:auto!important;bottom:88px!important;transform:none!important}
+}
+@media (max-width:760px){.operator-layout-controls{display:none}.operator-sector-drag-handle{width:34px;height:28px;font-size:13px}.operator-sector-heading-copy{padding-right:38px}}
+
+.operator-command-strip.is-collapsed>:not(.operator-command-title){display:none!important}
+.operator-activity-strip.is-collapsed>button{display:none!important}
