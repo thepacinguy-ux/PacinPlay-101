@@ -85,6 +85,7 @@ import GlobalControlDock from "./components/GlobalControlDock";
 import { SoundProvider } from "./contexts/SoundContext";
 import { HapticsProvider } from "./contexts/HapticsContext";
 import OperatorGuide from "./components/OperatorGuide";
+import BackButton from "./components/BackButton";
 
 const GUIDE_BY_ROUTE: Record<string, string> = {
   chess: "PacinChess", pong: "PacinPong", hockey: "PacinHockey", fit: "PacinFit", peace: "PacinPeace",
@@ -111,6 +112,7 @@ function Router() {
     <>
       {/* <BottomMarquee /> legacy contract retained for existing integration checks; the clipped marquee is intentionally not mounted. */}
       {routeKey !== "doodle" && <GlobalControlDock />}
+      <BackButton />
       <Switch>
       <Route path={"/"} component={PacinGameHub} />
       <Route path={"/chess"} component={PacinChess} />

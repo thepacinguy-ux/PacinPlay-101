@@ -4,6 +4,7 @@ import { useLocation } from "wouter";
 import { useSound } from "@/contexts/SoundContext";
 import { useHaptics } from "@/contexts/HapticsContext";
 import { useTheme, type Theme } from "@/contexts/ThemeContext";
+import BillingSheet from "@/components/BillingSheet";
 
 type DockPosition = { left: number; top: number };
 const POSITION_KEY = "pacin_global_control_position";
@@ -43,6 +44,7 @@ export default function GlobalControlDock() {
   const [open, setOpen] = useState(false);
   const [showFavsOnly, setShowFavsOnly] = useState<boolean>(() => window.localStorage.getItem("pacingame:favorites-only") === "true");
   const [favoritesOpen, setFavoritesOpen] = useState(false);
+  const [billingOpen, setBillingOpen] = useState(false);
   const [wakeLocked, setWakeLocked] = useState(false);
   const [wakeSupported] = useState(() => "wakeLock" in navigator);
   const wakeLockRef = useRef<WakeLockSentinel | null>(null);
@@ -130,6 +132,7 @@ export default function GlobalControlDock() {
         <button type="button" className="p-global-refresh" role="menuitem" data-no-haptics="true" onClick={() => { setOpen(false); window.location.reload(); }}>
           <RefreshCw size={18} aria-hidden="true" /><span>REFRESH APP</span>
         </button>
+        <button type="button" className="p-global-item p-global-billing" role="menuitem" data-no-haptics="true" onClick={() => setBillingOpen(true)}><span>👥</span><span>Billing / Pass-and-Play</span><b>LOCAL</b></button>
         <button type="button" className="p-global-item" role="menuitem" data-no-haptics="true" onClick={toggleSound} aria-pressed={soundEnabled}>
           {soundEnabled ? <Volume2 size={15} aria-hidden="true" /> : <VolumeX size={15} aria-hidden="true" />}<span>Sound</span><b>{soundEnabled ? "ON" : "OFF"}</b>
         </button>
@@ -163,6 +166,7 @@ export default function GlobalControlDock() {
       <button id="pGlobalFab" type="button" className="p-global-fab" onPointerDown={handlePointerDown} onPointerMove={handlePointerMove} onPointerUp={handlePointerUp} onPointerCancel={handlePointerUp} aria-label={open ? "Close global controls" : "Open global controls"} aria-expanded={open} data-no-haptics="true">
         {open ? <X size={21} aria-hidden="true" /> : <Menu size={21} aria-hidden="true" />}
       </button>
+      <BillingSheet open={billingOpen} onClose={() => setBillingOpen(false)} />
     </aside>
   );
 }

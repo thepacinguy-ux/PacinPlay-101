@@ -236,6 +236,8 @@ export default function PacinGameHub() {
   });
   const [layoutLocked, setLayoutLocked] = useState(() => localStorage.getItem("pacinGame_home_layout_locked") === "true");
   const [draggingSector, setDraggingSector] = useState<SectorId | null>(null);
+  const [homeScrollPercent, setHomeScrollPercent] = useState(0);
+  const homeScrollRef = useRef<HTMLElement>(null);
   const dragRef = useRef<{ id: SectorId; startX: number; startY: number; moved: boolean; kind: "move" | "resize"; startW?: number; startH?: number } | null>(null);
   const recentlyDraggedRef = useRef(false);
   const persistHomeLayout = (next: HomeLayout) => { localStorage.setItem(HOME_LAYOUT_KEY, JSON.stringify(next)); return next; };
@@ -516,7 +518,8 @@ export default function PacinGameHub() {
   };
 
   return (
-    <main className="operator-hub-shell">
+    <main id="pacin-home-scroll" ref={homeScrollRef} className="operator-hub-shell" onScroll={(event) => { const element = event.currentTarget; const max = element.scrollHeight - element.clientHeight; setHomeScrollPercent(max > 0 ? Math.round((element.scrollTop / max) * 100) : 100); }}>
+      <div className="pacin-home-scroll-progress" style={{ width: `${homeScrollPercent}%` }} aria-hidden="true" />
       <header className="operator-hub-header">
         <button type="button" className="operator-brand" onClick={() => { setAboutDeveloperOpen(true); tap(); }} aria-label="Open About Developer">
           <PacinGuyLogo />
@@ -587,9 +590,9 @@ export default function PacinGameHub() {
           const freePosition = homeLayout.positions[sector.id];
           const freeSize = homeLayout.sizes[sector.id];
           return <article key={sector.id} data-sector-card={sector.id} className={`operator-sector operator-sector-${sector.id} ${isCollapsed ? "is-collapsed" : ""} ${draggingSector === sector.id ? "is-dragging" : ""}`} style={{ "--sector-accent": sector.accent, ...(homeLayout.mode === "free" && freePosition ? { left: freePosition.x, top: freePosition.y } : {}), ...(homeLayout.mode === "free" && freeSize ? { width: freeSize.w, minHeight: freeSize.h } : {}) } as React.CSSProperties}>
-            <button type="button" className="operator-sector-heading" onPointerDown={(event) => beginSectorDrag(event, sector.id)} onClick={(event) => { if (recentlyDraggedRef.current) { event.preventDefault(); return; } toggleSector(sector.id); }} aria-expanded={!isCollapsed} aria-controls={`sector-list-${sector.id}`}>
+            <button type="button" className="operator-sector-heading" onClick={(event) => { if (recentlyDraggedRef.current) { event.preventDefault(); return; } toggleSector(sector.id); }} aria-expanded={!isCollapsed} aria-controls={`sector-list-${sector.id}`}>
               <span className="operator-sector-icon"><SectorIcon size={22} /></span><span className="operator-sector-heading-copy"><h2>{sector.title}</h2><p>{sector.description}</p></span><span className="operator-sector-toggle" aria-hidden="true">{isCollapsed ? <ChevronRight size={20} /> : <ChevronDown size={20} />}</span>
-              <span className="operator-sector-drag-handle" title="Drag to move" aria-label="Drag to move">⠿</span>
+              <span className="operator-sector-drag-handle" title="Drag to move" aria-label="Drag to move" onPointerDown={(event) => { event.stopPropagation(); beginSectorDrag(event, sector.id); }}>⠿</span>
             </button>
             {!isCollapsed && <div id={`sector-list-${sector.id}`} className="operator-module-list">{visibleModules.map((module) => { const ModuleIcon = module.icon; return <button key={module.route} type="button" className={`operator-module-btn module-row ${["PacinFoot", "PacinSlam", "PacinPutt"].includes(module.name) ? "off-brand" : ""}`} onClick={() => launchModule(module)} aria-label={`${module.number ? `Module ${module.number} of ${allModules.length}` : "New Life & Wellness module"}: ${module.name}`}><span className="operator-module-icon"><img src={module.image} alt="PacinGuy Productions- PcinGame Universe" aria-hidden="true" /><ModuleIcon className="operator-module-icon-fallback" size={15} aria-hidden="true" /></span><span className="operator-module-copy"><b className="module-name">{module.name}</b><small className="module-desc">{module.note}</small></span><span className="operator-module-status" aria-hidden="true"><Check size={12} /></span></button>; })}</div>}
             <div className="operator-sector-card-meta"><b>{TABLET_SECTOR_META[sector.id].count} Modules</b><span>· {TABLET_SECTOR_META[sector.id].price}</span><span aria-hidden="true">›</span></div>
@@ -597,6 +600,7 @@ export default function PacinGameHub() {
           </article>;
         })}
       </section>
+      {homeScrollPercent < 98 && <div className="pacin-home-scroll-hint" aria-live="polite">↓ Scroll for more</div>}
 
       <section id="home-missions" className={`operator-home-missions${missionsOpen ? " is-open" : ""}`} aria-label="Home screen Missions catalogue">
         <button type="button" className="operator-home-missions-toggle" onClick={() => { setMissionsOpen((value) => !value); tap(); }} aria-expanded={missionsOpen} aria-controls="home-missions-content">
