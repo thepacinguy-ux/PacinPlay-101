@@ -90,6 +90,7 @@ import { HapticsProvider } from "./contexts/HapticsContext";
 import OperatorGuide from "./components/OperatorGuide";
 import BackButton from "./components/BackButton";
 import PacinGuyTicker from "./components/PacinGuyTicker";
+import BottomMarquee from "./components/BottomMarquee";
 
 const GUIDE_BY_ROUTE: Record<string, string> = {
   chess: "PacinChess", pong: "PacinPong", hockey: "PacinHockey", fit: "PacinFit", peace: "PacinPeace",
@@ -115,8 +116,7 @@ function Router() {
   // make sure to consider if you need authentication for certain routes
   return (
     <>
-      {/* <BottomMarquee /> legacy compatibility marker; PacinGuyTicker is the mounted continuous top stream. */}
-      {routeKey !== "" && <PacinGuyTicker />}
+      <PacinGuyTicker />
       {routeKey !== "doodle" && routeKey !== "chess" && routeKey !== "roots" && routeKey !== "jong" && routeKey !== "orbit" && !routeKey.startsWith("family") && !routeKey.startsWith("party") && !routeKey.startsWith("arcade") && <GlobalControlDock />}
       <BackButton />
       <Switch>
@@ -222,6 +222,7 @@ function Router() {
       <Route component={NotFound} />
       </Switch>
       {guideModule && <OperatorGuide moduleId={guideModule} />}
+      <BottomMarquee />
     </>
   );
 }
