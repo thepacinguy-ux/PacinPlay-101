@@ -3493,3 +3493,23 @@ html:has(#pacin-home-scroll),body:has(#pacin-home-scroll){overflow:auto!importan
   .master-v3-top-launch-grid button strong { font-size: 13px; }
   .master-v3-top-launch-grid button em { display: none; }
 }
+/* PacinTrack keyboard-first workflow and device trash. */
+.pacintrack-keyboard-panel { margin: 16px 0; padding: 14px; border: 1px solid #3d6b68; border-radius: 14px; background: #0d2a35; }
+.pacintrack-panel-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; color: #9ff3b0; }
+.pacintrack-panel-title strong { font-size: 12px; letter-spacing: .08em; }
+.pacintrack-panel-title small { color: #b7c8d4; }
+.pacintrack-keyboard-panel textarea { min-height: 72px; width: 100%; resize: vertical; }
+.pacintrack-default-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.pacintrack-default-chips button { border: 1px solid #5aa58c; border-radius: 999px; padding: 4px 8px; background: #163e43; color: #d6ffe1; font-size: 10px; }
+.pacintrack-history-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.pacintrack-history-head input { min-width: min(100%, 320px); flex: 1; }
+.pacintrack-session-row-wrap { display: flex; align-items: stretch; gap: 6px; }
+.pacintrack-session-row-wrap .pacintrack-session-row { flex: 1; }
+.pacintrack-delete-button { width: 42px; border: 1px solid #c75b5b; border-radius: 8px; background: #381f2b; color: #ff9d9d; }
+.pacintrack-trash-panel { margin-top: 18px; padding: 12px; border: 1px solid #9b5962; border-radius: 12px; background: #281b2a; }
+.pacintrack-trash-panel h3 { margin: 0 0 8px; color: #ffb0a9; font-size: 12px; letter-spacing: .1em; }
+.pacintrack-trash-row { display: flex; align-items: center; gap: 8px; padding: 9px 0; border-top: 1px solid #57303d; }
+.pacintrack-trash-row span { display: grid; flex: 1; min-width: 0; }
+.pacintrack-trash-row small { color: #d8b8c1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pacintrack-trash-row button { min-height: 34px; border: 1px solid #b98b63; border-radius: 7px; background: #3b2b2a; color: #ffe3bb; font-size: 10px; font-weight: 800; }
+@media (max-width: 560px) { .pacintrack-panel-title { display: grid; gap: 3px; } .pacintrack-trash-row { align-items: flex-start; flex-wrap: wrap; } .pacintrack-trash-row span { flex-basis: 100%; } }
