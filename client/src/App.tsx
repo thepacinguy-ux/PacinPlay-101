@@ -10,6 +10,7 @@ import Game from "./pages/Game";
 import AIGame from "./pages/AIGame";
 import PacinChess from "./pages/PacinChess";
 import PacinGameHub from "./pages/PacinGameHub";
+import PacinGameMasterV3 from "./pages/PacinGameMasterV3";
 import OfflineGame from "./pages/OfflineGame";
 import PacinPoly from "./pages/PacinPoly";
 import PacinRally from "./pages/PacinRally";
@@ -114,11 +115,11 @@ function Router() {
   return (
     <>
       {/* <BottomMarquee /> legacy compatibility marker; PacinGuyTicker is the mounted continuous top stream. */}
-      <PacinGuyTicker />
+      {routeKey !== "" && <PacinGuyTicker />}
       {routeKey !== "doodle" && routeKey !== "chess" && <GlobalControlDock />}
       <BackButton />
       <Switch>
-      <Route path={"/"} component={PacinGameHub} />
+      <Route path={"/"} component={PacinGameMasterV3} />
       <Route path={"/chess"} component={PacinChess} />
       <Route path={"/g/:code"} component={Game} />
       <Route path={"/ai/:code"} component={AIGame} />
