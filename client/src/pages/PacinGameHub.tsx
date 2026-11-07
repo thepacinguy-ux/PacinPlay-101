@@ -22,6 +22,7 @@ import { EMPTY_ENTITLEMENTS, PACIN_PRODUCTS, isMasterUnlockCommand, nativeBillin
 import { BUNDLES_DISPLAY_65, ensureBundleVersion, QUICK_LAUNCH_FREE_BASE } from "@/data/bundleManager";
 import { MONETIZATION_CONFIG } from "@/config/monetization";
 import { PACIN_ARK_CATEGORIES, PACIN_ARK_MODULE_COUNT } from "@/data/pacinArkBundles";
+import { PACIN_BUNDLES_SORTED } from "@shared/pacinBundleCatalogue";
 
 type SectorId = "arcade" | "boardroom" | "brain" | "cards" | "life" | "workshop";
 type ModuleItem = { number?: number; name: string; route: string; note: string; icon: LucideIcon; image: string };
@@ -47,25 +48,25 @@ const TABLET_SECTOR_META: Record<SectorId, { count: number; price: string }> = {
 // Legacy copy markers: PacinChef · Ticket Cook Serve RAW to BURNT; PacinFlow/Breathe · Breathe back.
 // Legacy source markers: { name: "PacinKids" }, { name: "PacinVanguard" }, { name: "PacinPrime" }, { name: "PacinFamily" }, { name: "PacinLearn" }, { name: "PacinArcade" }, { name: "PacinCalm" }, { name: "PacinCreate" }, { name: "PacinSports" }, { name: "PacinParty" }.
 // Legacy bundle identifiers remain documented for migration compatibility: PacinKids, PacinVanguard, PacinPrime, PacinFamily, PacinLearn, PacinArcade, PacinCalm, PacinCreate, PacinSports, PacinParty.
-const operatorBundles: Bundle[] = [...PACIN_ARK_CATEGORIES.map((category) => ({
-  id: category.id,
-  name: category.name,
-  tag: `${category.name.toUpperCase()} · ${category.modules.length}/${category.modules.length}`,
-  description: category.subtitle,
-  color: category.color,
-  modules: category.modules.map((module) => ({ label: module.name })),
+const operatorBundles: Bundle[] = [...Object.entries(PACIN_BUNDLES_SORTED).map(([id, bundle]) => ({
+  id,
+  name: id,
+  tag: `${id.toUpperCase()} · ${bundle.modules.length}/${bundle.modules.length}`,
+  description: `${bundle.label} · ${bundle.age}`,
+  color: bundle.color,
+  modules: bundle.modules.map((module) => ({ label: module })),
 })), {
-  id: "ark-complete",
-  name: "PacinARK Complete",
+  id: "all-64",
+  name: "PacinUniverse",
   tag: "ALL 64 MODULES · BEST VALUE",
-  description: "Complete access to the six PacinARK categories. Navigation remains free.",
+  description: "Complete access to all 64 unique modules. Local Pass-and-Play is included.",
   color: "#FF7A00",
-  modules: PACIN_ARK_CATEGORIES.flatMap((category) => category.modules.filter((module) => !module.nestedIn).map((module) => ({ label: module.name }))),
+  modules: Array.from(new Set(Object.values(PACIN_BUNDLES_SORTED).flatMap((bundle) => bundle.modules))).map((module) => ({ label: module })),
 }];
 
 const legacySectors: Sector[] = [
   { id: "arcade", title: "Arcade", icon: Gamepad2, accent: "#f97316", description: "Quick reflex arcade · Burst sessions 5–15 min · Timing duels, physics tables, maze chases, paddle duels, swipe fencing, and kitchen rush. Haptics on.", modules: [
-    { number: 1, name: "PacinDrop", route: "/drop", note: "Stack and Pop arcade", icon: CircleDot, image: PACINDROP_LOGO },
+    { number: 1, name: "PacinDrop", route: "/drop", note: "Stack and Pop arcade · PacinPummell nested under PacinDrop · launchable", icon: CircleDot, image: PACINDROP_LOGO },
     { number: 2, name: "PacinHockey", route: "/hockey", note: "60FPS air hockey", icon: Activity, image: PACINHOCKEY_LOGO },
     { number: 3, name: "PacinPath", route: "/path", note: "Kinetic maze", icon: Compass, image: PACINPATH_LOGO },
     { number: 4, name: "PacinPong", route: "/pong", note: "Local two-player defense", icon: CircleDot, image: PACINPONG_LOGO },
@@ -104,7 +105,7 @@ const legacySectors: Sector[] = [
     { number: 16, name: "PacinGleich", route: "/matching", note: "Image and emoji recall", icon: Grid3X3, image: PACINGLEICH_LOGO },
     { number: 17, name: "PacinGraph", route: "/pacingraph", note: "World Sudoku protocol", icon: Grid3X3, image: PACINGRAPH_LOGO },
     { number: 18, name: "PacinVault", route: "/vault", note: "Encrypted local vault", icon: ShieldCheck, image: PACINVAULT_LOGO },
-    { number: 36, name: "PacinDoodle", route: "/doodle", note: "Freehand mind canvas", icon: Sparkles, image: PACINDOODLE_LOGO },
+    { number: 36, name: "PacinDoodle", route: "/doodle", note: "Freehand mind canvas · Also in Workshop", icon: Sparkles, image: PACINDOODLE_LOGO },
     { number: 40, name: "PacinDrum", route: "/drum", note: "Rich texture rhythm memory", icon: Sparkles, image: PACINDRUM_LOGO },
     { number: 43, name: "PacinScribe", route: "/scribe", note: "Sticky notes and cursive motor lab", icon: BookOpen, image: PACINSCRIBE_LOGO },
   ] },
@@ -561,7 +562,7 @@ export default function PacinGameHub() {
       <section className="operator-hub-top-hero" aria-label="PacinGame Market Hustle">
         <button id="pacinArk-hero" type="button" className="operator-ark-hero" onClick={() => launchModule(pacinArkTop)} aria-label="Open PacinGame Market Hustle">
           <span className="operator-ark-hero-icon"><img src={PACINGAME_HUB_ART} alt="PacinGuy Productions- PcinGame Universe" /></span>
-          <span className="operator-ark-hero-copy"><b>PACINGAME</b><small>Market Hustle · Driving Car · 7 Boroughs</small><em>Buy low in Scarborough → Sell high in Mississauga</em></span>
+          <span className="operator-ark-hero-copy"><b>PACINGAME</b><small>Market Hustle · Driving Car · 7 Boroughs · PacinFIT nested under PacinARK · launchable</small><em>Buy low in Scarborough → Sell high in Mississauga</em></span>
           <span className="operator-ark-hero-arrow" aria-hidden="true">›</span>
           <span className="operator-ark-live">LIVE</span>
           <span className="operator-ark-road" aria-hidden="true" />
@@ -645,11 +646,11 @@ export default function PacinGameHub() {
         {MONETIZATION_CONFIG.FREE_LAUNCH_MODE && <div className="operator-free-launch-banner" role="status">🚀 FREE LAUNCH · ALL 64 MODULES FREE · EARLY ADOPTER = LIFETIME UNIVERSE FREE</div>}
         <div className="operator-entitlement-list">
           {Object.entries(PACIN_PRODUCTS).map(([productId, product]) => {
-            const bundle = operatorBundles.find((candidate) => candidate.name === product.bundle) ?? (product.bundle === "PacinARK" ? operatorBundles.find((candidate) => candidate.id === "ark-complete") : undefined);
-            const display = BUNDLES_DISPLAY_65.find((candidate) => candidate.id === product.bundle) ?? (product.bundle === "PacinARK" ? BUNDLES_DISPLAY_65.find((candidate) => candidate.id === "PacinARK") : undefined);
-            const bundleId = product.bundle === "PacinARK" ? "ark-complete" : bundle?.id ?? productId;
+            const bundle = operatorBundles.find((candidate) => candidate.name === product.bundle) ?? (product.bundle === "PacinUniverse" ? operatorBundles.find((candidate) => candidate.id === "all-64") : undefined);
+            const display = BUNDLES_DISPLAY_65.find((candidate) => candidate.id === product.bundle) ?? (product.bundle === "PacinUniverse" ? BUNDLES_DISPLAY_65.find((candidate) => candidate.id === "PacinUniverse") : undefined);
+            const bundleId = product.bundle === "PacinUniverse" ? "all-64" : bundle?.id ?? productId;
             const isOpen = openBundleId === bundleId;
-            const moduleRows = product.bundle === "PacinARK" ? allModules.map((module) => ({ name: module.name, route: module.route, image: module.image })) : (bundle?.modules ?? []).map((module) => {
+            const moduleRows = product.bundle === "PacinUniverse" ? allModules.map((module) => ({ name: module.name, route: module.route, image: module.image })) : (bundle?.modules ?? []).map((module) => {
               const name = module.label.split(" · ")[0];
               const routed = allModules.find((candidate) => candidate.route === module.route || candidate.name === name);
               return { name, route: module.route ?? routed?.route, image: routed?.image };

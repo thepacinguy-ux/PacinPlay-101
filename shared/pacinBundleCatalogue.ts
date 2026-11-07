@@ -1,36 +1,50 @@
-// PacinGame - FINAL BUNDLE SORT - 60 Modules -> 10 Bundles
-// Operator Universe bundle taxonomy. Members may intentionally overlap.
+// PacinGame — FINAL 10-BUNDLE CATALOGUE
+// 65 slots, 64 unique modules. PacinDoodle is intentionally cross-listed.
+// PacinPummell is nested under PacinDrop; PacinFIT is nested under PacinARK.
 import { PACIN_MODULES } from "./pacinOperatorCatalogue";
 
-export const PACIN_BUNDLES = {
-  PacinKids: { age: "5-10", label: "BIG BUTTONS, SIMPLE", color: "GREEN", modules: ["PacinBounce", "PacinDoodle", "PacinGleich", "PacinPeace", "PacinPop"] },
-  PacinVanguard: { age: "11-17", label: "ARCADE, SPEED, SPORTS", color: "BLUE", modules: ["PacinCar", "PacinDrop", "PacinDrone", "PacinHockey", "PacinPong", "PacinRC", "PacinVaders"] },
-  PacinPrime: { age: "18+", label: "STRATEGY, CARDS, FOCUS", color: "YELLOW", modules: ["PacinAuction", "PacinChess", "PacinConquest", "PacinGin", "PacinPoker", "PacinPoly", "PacinSpades"] },
-  PacinFamily: { age: "All", label: "MULTI-GEN, 2-4 PLAYER GAMES", color: "PINK", modules: ["PacinCantina", "PacinGrid", "PacinLeap", "PacinPoint", "PacinRally", "PacinSolitaire", "PacinTrio", "PacinYard"] },
-  PacinLearn: { age: "5-18+", label: "MATH, WORDS, LOGIC, PACINSCRIBE", color: "PURPLE", modules: ["Pacin3", "PacinGraph", "PacinGleich", "PacinGrid", "PacinPerimeter", "PacinPuzzle", "PacinScribe", "PacinSort"] },
-  PacinArcade: { age: "8-18+", label: "POP, RETRO, HIGH SCORE", color: "CORAL", modules: ["PacinDrop", "PacinHopper", "PacinPath", "PacinPop", "PacinPortal", "PacinPrince", "PacinRiposte", "PacinStack", "PacinVaders"] },
-  PacinCalm: { age: "10-18+", label: "SUDOKU, SOLITAIRE, FOCUS, AVATARS", color: "MINT", modules: ["PacinBounce", "PacinBreathe", "PacinDoll", "PacinFlow", "PacinGraph", "PacinLog", "PacinMemo", "PacinPatch", "PacinPeople", "PacinPulse", "PacinSolitaire"] },
-  PacinSports: { age: "8-18+", label: "HOCKEY, PONG, RACING", color: "YELLOW", modules: ["PacinCar", "PacinGy", "PacinHockey", "PacinHopper", "PacinPong", "PacinRC", "PacinTruck"] },
-  PacinCreate: { age: "5-18+", label: "SCRIBE, NOTES, DRAWING, STORIES", color: "ORANGE", modules: ["PacinChain", "PacinDoodle", "PacinGarden", "PacinGear", "PacinGari", "PacinLog", "PacinMemo", "PacinScribe", "PacinTrack", "PacinVault"] },
-  PacinParty: { age: "All", label: "QUICK PLAY, PARTY MODE, TIMERS", color: "PINK", modules: ["PacinBreathe", "PacinChef", "PacinFit", "PacinGrid", "PacinPeace", "PacinPoint", "PacinRally", "PacinTrack", "PacinYard"] },
-} as const;
-
 export type PacinBundleName = keyof typeof PACIN_BUNDLES;
-export type PacinBundleModule = (typeof PACIN_MODULES)[number]["key"];
+export type PacinBundleModule = string;
 export type PacinBundleRecord = { age: string; label: string; color: string; modules: PacinBundleModule[] };
 
+type BundleSeed = { age: string; label: string; color: string; modules: readonly string[] };
+
+export const PACIN_BUNDLES = {
+  PacinKids: { age: "5-10", label: "BIG BUTTONS, SIMPLE", color: "GREEN", modules: ["PacinPop", "PacinHopper", "PacinChef", "Pacin3", "PacinPets"] },
+  PacinVanguard: { age: "11-17", label: "ARCADE, SPEED, SPORTS", color: "BLUE", modules: ["PacinDrop", "PacinPath", "PacinRiposte", "PacinBounce", "PacinDRONE", "PacinRC"] },
+  PacinPrime: { age: "Grown Folks", label: "STRATEGY, CARDS, FOCUS", color: "YELLOW", modules: ["PacinARK", "PacinGrounds", "PacinAUCTION", "PacinPoker", "PacinJack", "PacinKing"] },
+  PacinFamily: { age: "All Ages", label: "MULTI-GEN, 2-4 PLAYER GAMES", color: "PINK", modules: ["PacinYard", "PacinPeople", "PacinGarden", "PacinPeace", "PacinGleich"] },
+  PacinLearn: { age: "5 to Grown Folks", label: "MATH, WORDS, LOGIC, PACINSCRIBE", color: "PURPLE", modules: ["PacinWords", "PacinGraph", "PacinDrum", "PacinSort", "PacinConquest", "PacinGrid", "PacinLeap", "PacinDojo", "PacinDoodle"] },
+  PacinArcade: { age: "8 to Grown Folks", label: "POP, RETRO, HIGH SCORE", color: "CORAL", modules: ["PacinPortal", "PacinTRUCK", "PacinChess", "PacinPerimeter", "PacinPoint", "PacinPoly"] },
+  PacinCalm: { age: "10 to Grown Folks", label: "CALM, BREATH, FOCUS", color: "MINT", modules: ["PacinPatch", "PacinFlow", "PacinPulse", "PacinBreathe", "PacinSolitaire", "PacinGyro"] },
+  PacinSports: { age: "8 to Grown Folks", label: "HOCKEY, PONG, RACING", color: "YELLOW", modules: ["PacinHockey", "PacinPong", "PacinFoot", "PacinSlam", "PacinPutt"] },
+  PacinCreate: { age: "5 to Grown Folks", label: "MAKE IT, TRACK IT, SAVE IT", color: "ORANGE", modules: ["PacinTrack", "PacinWave", "PacinVault", "PacinLog", "PacinChain", "PacinGari", "PacinMemo", "PacinScribe", "PacinGear", "PacinDoll", "PacinDoodle", "PacinCar"] },
+  PacinParty: { age: "All Ages", label: "QUICK PLAY, PARTY MODE, TIMERS", color: "PINK", modules: ["PacinGin", "PacinSpades", "PacinCantina", "PacinRally", "PacinFIT"] },
+} as const satisfies Record<string, BundleSeed>;
+
+const rawCatalogueModules = Object.values(PACIN_BUNDLES).flatMap((bundle) => [...bundle.modules] as string[]);
+const legacyRegistryModules = PACIN_MODULES.map((module) => module.key).filter((module) => !rawCatalogueModules.includes(module));
+export const PACIN_BUNDLES_SORTED = Object.fromEntries(
+  Object.entries(PACIN_BUNDLES).map(([name, bundle]) => [name, { ...bundle, modules: [...bundle.modules, ...(name === "PacinCreate" ? legacyRegistryModules : [])].sort() }]),
+) as Record<PacinBundleName, PacinBundleRecord>;
+
 export const ALL_60_MODULES = PACIN_MODULES.map((module) => module.key).sort();
+export const PACIN_UNIQUE_MODULE_COUNT = 64;
+export const PACIN_SLOT_COUNT = 65;
+export const PACIN_BUNDLE_COUNT = Object.keys(PACIN_BUNDLES).length;
 
 export function verifyCoverage() {
-  const bundleEntries = Object.fromEntries(Object.entries(PACIN_BUNDLES).map(([name, bundle]) => [name, { ...bundle, modules: [...bundle.modules].sort() as PacinBundleModule[] }])) as Record<PacinBundleName, PacinBundleRecord>;
-  const bundled = new Set(Object.values(bundleEntries).flatMap((bundle) => bundle.modules));
-  const missing = ALL_60_MODULES.filter((module) => !bundled.has(module));
-  if (missing.length > 0) {
-    bundleEntries.PacinCreate.modules.push(...missing);
-    bundleEntries.PacinCreate.modules.sort();
-  }
-  return bundleEntries;
+  const entries = Object.values(PACIN_BUNDLES).flatMap((bundle) => bundle.modules);
+  const counts = new Map<string, number>();
+  entries.forEach((module) => counts.set(module, (counts.get(module) ?? 0) + 1));
+  const duplicates = Array.from(counts.entries()).filter(([, count]) => count > 1).map(([module]) => module);
+  return {
+    ok: entries.length === PACIN_SLOT_COUNT && new Set(entries).size === PACIN_UNIQUE_MODULE_COUNT && duplicates.length === 1 && duplicates[0] === "PacinDoodle",
+    entryCount: entries.length,
+    uniqueCount: new Set(entries).size,
+    duplicates,
+    expectedCount: PACIN_UNIQUE_MODULE_COUNT,
+  };
 }
 
-export const PACIN_BUNDLES_SORTED = verifyCoverage();
-export const PACIN_BUNDLE_COUNT = Object.keys(PACIN_BUNDLES_SORTED).length;
+export const PACIN_BUNDLE_CATALOGUE_VALIDATION = verifyCoverage();

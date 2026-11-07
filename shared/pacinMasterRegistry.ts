@@ -80,7 +80,7 @@ export const PACIN_BUNDLES_V4 = {
 export const PACIN_BUNDLE_META = {
   PacinKids: { age: "5-10", color: "#7ED321", sub: "12 MODULES - BIG BUTTONS SIMPLE" },
   PacinVanguard: { age: "11-17", color: "#8DD8F8", sub: "8 MODULES - ARCADE SPEED SPORTS" },
-  PacinPrime: { age: "18+", color: "#FFE135", sub: "26 MODULES - STRATEGY CARDS FOCUS" },
+  PacinPrime: { age: "Grown Folks", color: "#FFE135", sub: "26 MODULES - STRATEGY CARDS FOCUS" },
   PacinArcade: { age: "ALL", color: "#FF9F1C", sub: "13 MODULES - FAST ACTION" },
   PacinBoardroom: { age: "10+", color: "#A78BFA", sub: "9 MODULES - BOARD" },
   PacinBrain: { age: "BRAIN", color: "#F472B6", sub: "8 MODULES - PUZZLE" },

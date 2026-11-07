@@ -1,37 +1,36 @@
-// PacinGame — 65-module bundle manager
-// Pets is free, Sort is paid-only, and PacinTrack is always free.
+// PacinGame — FINAL 10-bundle manager
+// 65 slots · 64 unique modules · PacinDoodle cross-listed without double charge.
+import { PACIN_BUNDLES } from "@shared/pacinBundleCatalogue";
 
-export const BUNDLE_VERSION = "65-FINAL-PETS-FREE-SORT-PAID-2026-05-13";
-
-export const FREE_BASE_15_NEW = [
-  "PacinBounce", "PacinDoodle", "PacinDrum", "PacinGrid", "PacinHockey",
-  "PacinLeap", "PacinMemo", "PacinPatch", "PacinPeace", "PacinPong",
-  "PacinPop", "PacinScribe", "PacinSolitaire", "PacinPets", "PacinTrack",
-] as const;
-
+export const BUNDLE_VERSION = "64-UNIQUE-65-SLOTS-10-BUNDLES-2026-11-07";
+export const FREE_BASE_15_NEW = ["PacinBounce", "PacinDoodle", "PacinDrum", "PacinGrid", "PacinHockey", "PacinLeap", "PacinMemo", "PacinPatch", "PacinPeace", "PacinPong", "PacinPop", "PacinScribe", "PacinSolitaire", "PacinPets", "PacinTrack"] as const;
 export const QUICK_LAUNCH_FREE_BASE = ["Path", "Pets", "Track"] as const;
 
 export const BUNDLES_DISPLAY_65 = [
-  { id: "Arcade", name: "Arcade", price: "$9.99", count: 17 },
-  { id: "Boardroom", name: "Boardroom", price: "$7.99", count: 9 },
-  { id: "Mind & Puzzle", name: "Mind & Puzzle", price: "$5.99", count: 6 },
-  { id: "Card Table", name: "Card Table", price: "$9.99", count: 8 },
-  { id: "Life & Wellness", name: "Life & Wellness", price: "$11.99", count: 12 },
-  { id: "Workshop", name: "Workshop", price: "$12.99", count: 12, isNew: true },
-  { id: "PacinARK", name: "PacinARK Complete", price: "$34.99", count: 64, savings: "$23.95" },
+  { id: "PacinKids", name: "PacinKids", age: "5-10", price: "BASE", count: 5 },
+  { id: "PacinVanguard", name: "PacinVanguard", age: "11-17", price: "BASE", count: 6 },
+  { id: "PacinPrime", name: "PacinPrime", age: "Grown Folks", price: "BASE", count: 6 },
+  { id: "PacinFamily", name: "PacinFamily", age: "All Ages", price: "$6.99", count: 5 },
+  { id: "PacinLearn", name: "PacinLearn", age: "5 to Grown Folks", price: "$8.99", count: 9 },
+  { id: "PacinArcade", name: "PacinArcade", age: "8 to Grown Folks", price: "$6.99", count: 6 },
+  { id: "PacinCalm", name: "PacinCalm", age: "10 to Grown Folks", price: "$5.99", count: 6 },
+  { id: "PacinSports", name: "PacinSports", age: "8 to Grown Folks", price: "$6.99", count: 5 },
+  { id: "PacinCreate", name: "PacinCreate / Workshop", age: "5 to Grown Folks", price: "$7.99", count: 12, isNew: true },
+  { id: "PacinParty", name: "PacinParty", age: "All Ages", price: "$4.99", count: 5 },
+  { id: "PacinUniverse", name: "All 64 Bundle", price: "$31.99", count: 64, savings: "$16.94" },
 ] as const;
+
+export const BUNDLE_SEPARATE_TOTAL = "$48.93";
+export const BUNDLE_ALL_TOTAL = "$31.99";
+export const BUNDLE_PER_MODULE = "$0.50";
 
 export function forceVaultRefresh() {
   if (typeof window === "undefined") return;
   localStorage.removeItem("pacin_bundles");
   localStorage.removeItem("pacin_vault_cache");
   localStorage.setItem("pacin_bundle_version", BUNDLE_VERSION);
-  if ("indexedDB" in window) {
-    void window.indexedDB.deleteDatabase("pacin-vault");
-  }
-  if ("caches" in window) {
-    void window.caches.keys().then((keys) => Promise.all(keys.map((key) => window.caches.delete(key))));
-  }
+  if ("indexedDB" in window) void window.indexedDB.deleteDatabase("pacin-vault");
+  if ("caches" in window) void window.caches.keys().then((keys) => Promise.all(keys.map((key) => window.caches.delete(key))));
 }
 
 export function ensureBundleVersion() {
@@ -41,3 +40,5 @@ export function ensureBundleVersion() {
   forceVaultRefresh();
   return true;
 }
+
+export { PACIN_BUNDLES };
