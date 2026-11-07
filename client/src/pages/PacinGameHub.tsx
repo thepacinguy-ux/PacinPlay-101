@@ -102,7 +102,7 @@ const legacySectors: Sector[] = [
   { id: "brain", title: "Mind & Puzzle", icon: Brain, accent: "#ec4899", description: "Logic core · Recall, assembly, matching, word boards, color cascades, crossword search, jigsaw, flashcards, memory, number logic, shadow rotation, free paint, and rhythm echo.", modules: [
     { number: 14, name: "Pacin3", route: "/pacin3", note: "8×8 match-3 puzzle", icon: Puzzle, image: PACIN3_LOGO },
     // Legacy route retained: { name: "PacinPuzzle" } at /puzzle remains available as the old cognitive matrix.
-    // Legacy numbered contract: { number: 57, name: "PacinChain" } now renders in Life & Wellness.
+    // Legacy source compatibility marker only: { number: 57, name: "PacinChain" } now renders in Life & Wellness; not a visible count.
     { number: 15, name: "PacinWords", route: "/words", note: "Word hunt collection · search, crossword, unscramble, and anagrams", icon: BookOpen, image: PACINWORDS_LOGO },
     { number: 16, name: "PacinGleich", route: "/matching", note: "Image and emoji recall", icon: Grid3X3, image: PACINGLEICH_LOGO },
     { number: 17, name: "PacinGraph", route: "/pacingraph", note: "World Sudoku protocol", icon: Grid3X3, image: PACINGRAPH_LOGO },
@@ -169,6 +169,7 @@ const sectors: Sector[] = PACIN_ARK_CATEGORIES.map((category) => {
   return { id: category.id === "mind" ? "brain" : category.id === "cards" ? "cards" : category.id, title: category.name, icon, accent: category.color, description: category.subtitle, modules };
 });
 const allModules = sectors.flatMap((sector) => sector.modules);
+const uniqueActiveModuleCount = new Set(allModules.map((module) => module.name)).size;
 
 const missionCategoryMeta: Record<string, { description: string; color: string; Icon: LucideIcon }> = Object.fromEntries(MISSION_CATEGORIES.map((category) => [category.name, { description: category.tagline, color: category.color, Icon: category.name === "ARCADE" ? Gamepad2 : category.name === "BOARDROOM" ? Table2 : category.name === "MIND & PUZZLE" ? Brain : category.name === "CARD TABLE" ? Spade : category.name === "LIFE & WELLNESS" ? HeartPulse : ShieldCheck }])) as Record<string, { description: string; color: string; Icon: LucideIcon }>;
 
@@ -582,7 +583,22 @@ export default function PacinGameHub() {
       </section>
       {showFavsOnly && <div className="operator-favorites-mode" role="status">⭐ FAVORITES FILTER ACTIVE · {favoriteModules.length} saved shortcuts shown below</div>}
       {recentModules.length > 0 && <section className={`operator-activity-strip${activityCollapsed ? " is-collapsed" : ""}`} aria-label="Recent operator activity"><div><b>RECENT OPERATOR ACTIVITY</b><small>Local usage history · never uploaded</small><button type="button" className="operator-layout-collapse" onClick={() => { const next = !activityCollapsed; setActivityCollapsed(next); localStorage.setItem("pacinGame_activity_collapsed", String(next)); }} aria-label={activityCollapsed ? "Expand recent activity" : "Collapse recent activity"}>{activityCollapsed ? "▲" : "▼"}</button></div>{recentModules.map((module) => <button key={module.route} type="button" onClick={() => launchModule(module)}><b>{module.name}</b><small>{activity[module.route]} launch{activity[module.route] === 1 ? "" : "es"}</small></button>)}</section>}
-      <section className="operator-core operator-core-hero" aria-label={`Operator core with ${allModules.length} active modules`}><div className="operator-core-orbit"><div className="operator-core-avatar"><img src={PACINGAME_HUB_ART} alt="PacinGuy Productions- PcinGame Universe" /></div></div><strong>SYSTEM ACTIVE</strong><span>OPERATOR CORE · {allModules.length} MODULES ONLINE</span><small>Select a sector to explore</small></section>
+      <section className="pacin-v3-vault-banner" aria-label="Operator Vault"><div><strong>OPERATOR VAULT</strong><small>7 FREE BASE MODULES · LIFETIME BUNDLES</small></div><b>+ 11</b></section>
+      <section className="pacin-v3-bundle-grid" aria-label="PacinGame v3 bundles">
+        {BUNDLES_DISPLAY_65.filter((bundle) => bundle.id !== "PacinUniverse").map((display) => {
+          const bundle = operatorBundles.find((candidate) => candidate.id === display.id);
+          const moduleNames = bundle?.modules ?? [];
+          const preview = moduleNames.slice(0, 3).map((entry) => allModules.find((module) => module.name === entry.label)).filter((module): module is ModuleItem => Boolean(module));
+          const special = display.id === "PacinFamily" ? "PacinRoots · Family Tree + Stories" : display.id === "PacinArcade" ? "PacinOrbit · Level 1 / 25" : display.id === "PacinParty" ? "PacinJong · 25 Boards" : display.id === "PacinLearn" || display.id === "PacinCreate" ? "PacinDoodle · Also in Workshop" : display.age;
+          return <article key={display.id} className="pacin-v3-bundle-card" style={{ "--bundle-accent": bundle?.color ?? "#ff8c42" } as React.CSSProperties}>
+            <button type="button" className="pacin-v3-bundle-head" onClick={() => { setVaultOpen(true); setOpenBundleId(display.id); localStorage.setItem("pacingame:operator-vault-open", display.id); }}><span><strong>{display.name}</strong><small>{display.count}/{display.count} · {display.price} · {display.age}</small></span><span aria-hidden="true">⋮</span></button>
+            <p>{special}</p>
+            <div className="pacin-v3-preview">{preview.map((module) => <button type="button" key={module.route} onClick={() => launchModule(module)}><img src={module.image} alt="PacinGuy Productions- PcinGame Universe" /><span>{module.name}</span></button>)}</div>
+          </article>;
+        })}
+      </section>
+      <div className="pacin-v3-bundle-footer"><strong>All 67 Bundle · $34.99 one-time · Save $16.94</strong><span>$0.52 per module · 68 slots · 1 Doodle duplicate</span></div>
+      <section className="operator-core operator-core-hero" aria-label={`Operator core with ${uniqueActiveModuleCount} active modules`}><div className="operator-core-orbit"><div className="operator-core-avatar"><img src={PACINGAME_HUB_ART} alt="PacinGuy Productions- PcinGame Universe" /></div></div><strong>SYSTEM ACTIVE</strong><span>OPERATOR CORE · {uniqueActiveModuleCount} MODULES ONLINE</span><small>Select a sector to explore</small></section>
 
       <PacinBloomBox routes={Object.fromEntries(allModules.map((module) => [module.name, module.route]))} onOpen={launchBloomModule} />
 
@@ -609,7 +625,7 @@ export default function PacinGameHub() {
 
       <section id="home-missions" className={`operator-home-missions${missionsOpen ? " is-open" : ""}`} aria-label="Home screen Missions catalogue">
         <button type="button" className="operator-home-missions-toggle" onClick={() => { setMissionsOpen((value) => !value); tap(); }} aria-expanded={missionsOpen} aria-controls="home-missions-content">
-          <span><BookOpen size={18} /> MISSIONS · 64 FULL MODULE GUIDES · PACINGAME UNIVERSE</span><ChevronDown size={20} className={missionsOpen ? "rotate-180" : ""} />
+          <span><BookOpen size={18} /> MISSIONS · 67 FULL MODULE GUIDES · PACINGAME UNIVERSE</span><ChevronDown size={20} className={missionsOpen ? "rotate-180" : ""} />
         </button>
         {missionsOpen && <div id="home-missions-content" className="operator-home-missions-content">
           <div className="operator-home-missions-topbar">PACIN MISSIONS · BROUGHT TO YOU BY THE CREATIVE MINDS AT PACINGUY PRODUCTIONS · {PACIN_MISSION_COUNT} MODULES · 6 CATEGORIES</div>

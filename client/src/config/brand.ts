@@ -5,7 +5,7 @@ export const BRAND = {
   developerShort: "Ry, the PacinGuy",
   company: "PacinGuy Productions",
   tagline: "Made by Ry, the PacinGuy - PacinGuy Productions",
-  liveCount: 64,
+  liveCount: 67,
   version: "PacinGame V1",
   copyright: "© 2026 PacinGuy Productions - All Rights Reserved",
   supportEmail: "support@pacinguy.com",

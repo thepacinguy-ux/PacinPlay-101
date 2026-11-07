@@ -115,7 +115,7 @@ function Router() {
     <>
       {/* <BottomMarquee /> legacy compatibility marker; PacinGuyTicker is the mounted continuous top stream. */}
       <PacinGuyTicker />
-      {routeKey !== "doodle" && <GlobalControlDock />}
+      {routeKey !== "doodle" && routeKey !== "chess" && <GlobalControlDock />}
       <BackButton />
       <Switch>
       <Route path={"/"} component={PacinGameHub} />
