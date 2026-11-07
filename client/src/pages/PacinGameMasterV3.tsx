@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown, ChevronRight, GripVertical, Lock, RotateCcw, Search, Unlock, X } from "lucide-react";
 import { useLocation } from "wouter";
 import { BRAND } from "@/config/brand";
@@ -38,6 +38,8 @@ export default function PacinGameMasterV3() {
   const [search, setSearch] = useState("");
   const [dragId, setDragId] = useState<string | null>(null);
   const [warning, setWarning] = useState(false);
+  const [arkMenuOpen, setArkMenuOpen] = useState(false);
+  const arkPressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [favorites, setFavorites] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem("pacingame:favorites") || "[]"); } catch { return []; } });
   const allModules = useMemo(() => categories.flatMap((category) => category.bundles.flatMap((bundle) => bundle.modules)), []);
   const query = search.trim().toLowerCase();
@@ -48,11 +50,16 @@ export default function PacinGameMasterV3() {
   const move = (id: string, direction: -1 | 1) => { if (locked) return; const index = order.indexOf(id); const nextIndex = index + direction; if (nextIndex < 0 || nextIndex >= order.length) return; const next = [...order]; [next[index], next[nextIndex]] = [next[nextIndex], next[index]]; saveOrder(next); };
   const reset = () => { saveOrder(DEFAULT_ORDER); setLocked(false); localStorage.removeItem(LOCK_KEY); setOpenId(null); };
   const launch = (module: Module) => navigate(module.route);
+  const openArkMenu = () => setArkMenuOpen(true);
+  const beginArkPress = () => { arkPressTimer.current = setTimeout(openArkMenu, 550); };
+  const endArkPress = () => { if (arkPressTimer.current) { clearTimeout(arkPressTimer.current); arkPressTimer.current = null; } };
+  const openArk = () => { endArkPress(); setArkMenuOpen(false); navigate("/ark"); };
+  const arkFavorite = () => { toggleFavorite("PacinARK"); setArkMenuOpen(false); };
   const toggleFavorite = (name: string) => setFavorites(current => { const next = current.includes(name) ? current.filter(value => value !== name) : [...current, name]; localStorage.setItem("pacingame:favorites", JSON.stringify(next)); return next; });
   const ordered = order.map((id) => categories.find((category) => category.id === id)).filter((category): category is Category => Boolean(category));
   return <main className="master-v3-home photo-home">
     <header className="master-v3-header"><div className="master-v3-brand"><strong>PacinGame</strong><span>Universe · 67 MODULES ONLINE</span></div><div className="master-v3-layout"><button onClick={() => { setLocked((value) => { localStorage.setItem(LOCK_KEY, String(!value)); return !value; }); }}>{locked ? <Lock size={15} /> : <Unlock size={15} />} {locked ? "Unlock" : "Lock"}</button><button onClick={reset}><RotateCcw size={15} /> Reset</button></div></header>
-    <div className="master-v3-top-launch"><button onClick={() => navigate("/ark")}><span>▣</span><strong>PacinARK</strong><small>MASTER UNIVERSE · 67 MODULES · $34.99</small><ChevronRight size={20} /></button></div>
+    <div className="master-v3-top-launch"><div className="master-v3-top-launch-grid"><button className="master-v3-ark-button" onClick={openArk} onPointerDown={beginArkPress} onPointerUp={endArkPress} onPointerCancel={endArkPress} onContextMenu={(event) => { event.preventDefault(); openArkMenu(); }}><span>▣</span><strong>PacinARK <small>Open ARK</small></strong><em>12 launches · Your Vault</em><ChevronRight size={20} /></button><button className="master-v3-vault-button" onClick={() => navigate("/vault")}><span>▣</span><strong>PacinVault</strong></button></div>{arkMenuOpen && <div className="master-v3-ark-menu" role="menu"><b>PacinARK</b><button onClick={openArk}>Open</button><button onClick={arkFavorite}>{favorites.includes("PacinARK") ? "Remove from Favs" : "Add to Favs"}</button><button onClick={() => { localStorage.setItem("pacingame:ark-top", "true"); setArkMenuOpen(false); }}>Move to Top</button><button onClick={() => { localStorage.removeItem("pacingame:ark-top"); setArkMenuOpen(false); }}>Remove from Top</button></div>}</div>
     <div className="master-v3-scroll">
       <section className="photo-search master-v3-search"><div className="master-v3-section-title"><b>LITTLE OPS • QUICK SEARCH PILL</b><span>{favorites.length}/10 FAVS</span></div><div className="master-v3-searchbar"><Search size={18} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search modules: car, portal, pop, logic..." aria-label="Search modules" />{search && <button onClick={() => setSearch("")} aria-label="Clear search"><X size={16} /></button>}<button onClick={() => setSearch("")}>CLEAR</button></div><div className="photo-shortcuts"><b>FAV SHORTCUT:</b>{["PacinVault", "PacinFlow", "PacinMemo", "PacinPeople"].map((name) => <button key={name} onClick={() => { const module = allModules.find((entry) => entry.name === name); if (module) launch(module); }}>{name}</button>)}</div>{results.length > 0 && <div className="master-v3-results">{results.map((module) => <div className="master-v3-search-result" key={`${module.name}-${module.route}`}><button className="master-v3-search-result-launch" onClick={() => launch(module)}><img src={module.image} alt="PacinGuy Productions- PcinGame Universe" /><span><b>{module.name}</b><small>{module.note}</small></span><ChevronRight size={18} /></button><button className={`master-v3-search-result-favorite ${favorites.includes(module.name) ? "is-favorite" : ""}`} onClick={() => toggleFavorite(module.name)} aria-label={`${favorites.includes(module.name) ? "Remove" : "Add"} ${module.name} ${favorites.includes(module.name) ? "from" : "to"} favorites`}>✓</button></div>)}</div>}</section>
       <section className="photo-recent master-v3-recent"><div className="master-v3-section-title"><b>RECENT OPERATOR ACTIVITY</b><small>Local usage history • never uploaded</small></div><div className="master-v3-chips"><span>PacinFIT · 15 launches</span><span>PacinARK · 12 launches</span></div></section>

@@ -3474,3 +3474,22 @@ html:has(#pacin-home-scroll),body:has(#pacin-home-scroll){overflow:auto!importan
 .master-v3-search-result-favorite { display: grid; place-items: center; flex: none; width: 34px; height: 34px; margin-right: 8px; border: 1px solid #0b4e36; border-radius: 50%; background: #d8ffe8; color: #0b4e36; font-weight: 900; cursor: pointer; }
 .master-v3-search-result-favorite.is-favorite { background: #0b4e36; color: #d8ffe8; }
 .master-v3-search-result-favorite:focus-visible { outline: 3px solid #f97316; outline-offset: 2px; }
+/* Master v3 combined practice: two-button ARK/Vault top launch row. */
+.master-v3-top-launch-grid { display: grid; grid-template-columns: 3fr 2fr; gap: 12px; min-height: 64px; }
+.master-v3-top-launch-grid > button { display: flex; align-items: center; gap: 10px; min-width: 0; height: 48px; margin-top: 8px; padding: 8px 12px; border-radius: 11px; color: #071426; text-align: left; }
+.master-v3-ark-button { border: 2px solid #f97316; background: linear-gradient(100deg,#ff9a3d,#f97316); }
+.master-v3-vault-button { border: 2px solid #2dd4cf; background: #2dd4cf; }
+.master-v3-top-launch-grid button > span { display: grid; place-items: center; width: 30px; height: 30px; flex: none; border-radius: 8px; background: #071426; color: #ffb347; font-size: 17px; }
+.master-v3-top-launch-grid button strong { display: grid; min-width: 0; overflow: hidden; font-size: 16px; white-space: nowrap; text-overflow: ellipsis; }
+.master-v3-ark-button strong small { font-size: 9px; font-weight: 900; text-transform: uppercase; }
+.master-v3-top-launch-grid button em { flex: 1; min-width: 0; overflow: hidden; font: 800 9px ui-monospace,monospace; font-style: normal; text-overflow: ellipsis; white-space: nowrap; }
+.master-v3-top-launch-grid button svg { flex: none; }
+.master-v3-ark-menu { position: absolute; z-index: 160; display: grid; gap: 5px; width: min(220px, calc(100% - 24px)); margin-top: 4px; padding: 10px; border: 2px solid #f97316; border-radius: 12px; background: #102a48; box-shadow: 0 8px 24px #0008; }
+.master-v3-ark-menu b { color: #ff9a3d; font: 900 12px ui-monospace,monospace; }
+.master-v3-ark-menu button { min-height: 40px; border: 1px solid #55799b; border-radius: 8px; background: #173b5e; color: #fff; font: 800 10px ui-monospace,monospace; }
+@media (max-width: 520px) {
+  .master-v3-top-launch-grid { gap: 7px; }
+  .master-v3-top-launch-grid > button { gap: 6px; padding: 7px; }
+  .master-v3-top-launch-grid button strong { font-size: 13px; }
+  .master-v3-top-launch-grid button em { display: none; }
+}
