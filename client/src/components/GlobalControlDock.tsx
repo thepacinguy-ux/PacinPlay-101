@@ -142,6 +142,9 @@ export default function GlobalControlDock() {
         <button type="button" className="p-global-item" role="menuitem" data-no-haptics="true" onClick={toggleFavoritesFilter} aria-pressed={showFavsOnly}>
           <Star size={15} aria-hidden="true" /><span>Favorites</span><b>{showFavsOnly ? "ON" : "OFF"}</b>
         </button>
+        <button type="button" className="p-global-item" role="menuitem" data-no-haptics="true" onClick={() => { setOpen(false); window.dispatchEvent(new CustomEvent("pacingame:open-favorites")); }}>
+          <Star size={15} aria-hidden="true" /><span>Manage Favourites</span><b>10</b>
+        </button>
         <button type="button" className="p-global-item" role="menuitem" data-no-haptics="true" onClick={() => window.dispatchEvent(new CustomEvent("pacingame:toggle-all", { detail: true }))}>
           <ChevronDown size={15} aria-hidden="true" /><span>Expand all lists</span><b>ALL</b>
         </button>
