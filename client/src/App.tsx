@@ -81,6 +81,7 @@ import PacinDoll from "./pages/PacinDoll";
 import PacinJack from "./pages/PacinJack";
 import PacinKing from "./pages/PacinKing";
 import PacinNewModule from "./pages/PacinNewModule";
+import { RootsDetail, RootsAddPerson, RootsAddStory, RootsTree, RootsShare, JongDetail, JongSolitaire, JongTable, JongDesign, OrbitDetail, OrbitLevel, OrbitLevelSelect, OrbitColors } from "./pages/PacinModuleScreens";
 import AboutUs from "./pages/AboutUs";
 import LoadoutPage from "./pages/LoadoutPage";
 import GlobalControlDock from "./components/GlobalControlDock";
@@ -116,7 +117,7 @@ function Router() {
     <>
       {/* <BottomMarquee /> legacy compatibility marker; PacinGuyTicker is the mounted continuous top stream. */}
       {routeKey !== "" && <PacinGuyTicker />}
-      {routeKey !== "doodle" && routeKey !== "chess" && <GlobalControlDock />}
+      {routeKey !== "doodle" && routeKey !== "chess" && routeKey !== "roots" && routeKey !== "jong" && routeKey !== "orbit" && !routeKey.startsWith("family") && !routeKey.startsWith("party") && !routeKey.startsWith("arcade") && <GlobalControlDock />}
       <BackButton />
       <Switch>
       <Route path={"/"} component={PacinGameMasterV3} />
@@ -200,6 +201,19 @@ function Router() {
       <Route path={"/roots"} component={() => <PacinNewModule module="roots" />} />
       <Route path={"/jong"} component={() => <PacinNewModule module="jong" />} />
       <Route path={"/orbit"} component={() => <PacinNewModule module="orbit" />} />
+      <Route path={"/family/roots"} component={RootsDetail} />
+      <Route path={"/family/roots/add-person"} component={RootsAddPerson} />
+      <Route path={"/family/roots/add-story"} component={RootsAddStory} />
+      <Route path={"/family/roots/share"} component={RootsShare} />
+      <Route path={"/family/roots/tree"} component={RootsTree} />
+      <Route path={"/party/jong"} component={JongDetail} />
+      <Route path={"/party/jong/solitaire"} component={JongSolitaire} />
+      <Route path={"/party/jong/table"} component={JongTable} />
+      <Route path={"/party/jong/design"} component={JongDesign} />
+      <Route path={"/arcade/orbit"} component={OrbitDetail} />
+      <Route path={"/arcade/orbit/level"} component={OrbitLevel} />
+      <Route path={"/arcade/orbit/level-select"} component={OrbitLevelSelect} />
+      <Route path={"/arcade/orbit/colors"} component={OrbitColors} />
       <Route path={"/pacinDollWireframe"} component={PacinDoll} />
       <Route path={"/about"} component={AboutUs} />
       <Route path={"/loadout"} component={LoadoutPage} />
