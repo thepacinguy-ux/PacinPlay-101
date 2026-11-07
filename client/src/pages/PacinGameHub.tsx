@@ -23,6 +23,7 @@ import { BUNDLES_DISPLAY_65, ensureBundleVersion, QUICK_LAUNCH_FREE_BASE } from 
 import { MONETIZATION_CONFIG } from "@/config/monetization";
 import { PACIN_ARK_CATEGORIES, PACIN_ARK_MODULE_COUNT } from "@/data/pacinArkBundles";
 import { PACIN_BUNDLES_SORTED } from "@shared/pacinBundleCatalogue";
+import { PACINROOTS_LOGO, PACINJONG_LOGO, PACINORBIT_LOGO } from "@/const";
 
 type SectorId = "arcade" | "boardroom" | "brain" | "cards" | "life" | "workshop";
 type ModuleItem = { number?: number; name: string; route: string; note: string; icon: LucideIcon; image: string };
@@ -58,14 +59,15 @@ const operatorBundles: Bundle[] = [...Object.entries(PACIN_BUNDLES_SORTED).map((
 })), {
   id: "all-64",
   name: "PacinUniverse",
-  tag: "ALL 64 MODULES · BEST VALUE",
-  description: "Complete access to all 64 unique modules. Local Pass-and-Play is included.",
+  tag: "ALL 67 MODULES · BEST VALUE",
+  description: "Complete access to all 67 unique modules. Local Pass-and-Play is included.",
   color: "#FF7A00",
   modules: Array.from(new Set(Object.values(PACIN_BUNDLES_SORTED).flatMap((bundle) => bundle.modules))).map((module) => ({ label: module })),
 }];
 
 const legacySectors: Sector[] = [
   { id: "arcade", title: "Arcade", icon: Gamepad2, accent: "#f97316", description: "Quick reflex arcade · Burst sessions 5–15 min · Timing duels, physics tables, maze chases, paddle duels, swipe fencing, and kitchen rush. Haptics on.", modules: [
+    { name: "PacinOrbit", route: "/orbit", note: "25-level space arcade · cartoon RyGan logo", icon: Gamepad2, image: PACINORBIT_LOGO },
     { number: 1, name: "PacinDrop", route: "/drop", note: "Stack and Pop arcade · PacinPummell nested under PacinDrop · launchable", icon: CircleDot, image: PACINDROP_LOGO },
     { number: 2, name: "PacinHockey", route: "/hockey", note: "60FPS air hockey", icon: Activity, image: PACINHOCKEY_LOGO },
     { number: 3, name: "PacinPath", route: "/path", note: "Kinetic maze", icon: Compass, image: PACINPATH_LOGO },
@@ -110,6 +112,7 @@ const legacySectors: Sector[] = [
     { number: 43, name: "PacinScribe", route: "/scribe", note: "Sticky notes and cursive motor lab", icon: BookOpen, image: PACINSCRIBE_LOGO },
   ] },
   { id: "cards", title: "Card Table", icon: Spade, accent: "#eab308", description: "Deck-only table · Hierarchy and capital decisions · Community-card and draw variants, shedding games, solo stack building, rummy, partnership trick bidding, and Italian trick play.", modules: [
+    { name: "PacinJong", route: "/jong", note: "MahJong solitaire + 4-player table · glossy RyGan logo", icon: Spade, image: PACINJONG_LOGO },
     { number: 19, name: "PacinPoker", route: "/poker", note: "Play-money training table", icon: Coins, image: PACINPOKER_LOGO },
     // Legacy route/name: { name: "PacinTrio" } remains available at /trio as the compatibility alias.
     { number: 20, name: "PacinDojo", route: "/trio", note: "Chess, checkers, and deduction training drills", icon: Crown, image: PACICHESS_LOGO },
@@ -121,6 +124,7 @@ const legacySectors: Sector[] = [
     { number: (60 + 4), name: "PacinKing", route: "/pacinking", note: "Texas Hold'em · Casino/Home/Garage · play chips only · Virtual Opponents", icon: Crown, image: PACINKING_LOGO },
   ] },
   { id: "life", title: "Life & Wellness", icon: HeartPulse, accent: "#fef3c7", description: "Pacing & companionship · No score chasing · Digital pets, co-op counting, sensory calm, breathing, frequency tone, mood journal, seasonal growing, and value-sorting routines.", modules: [
+    { name: "PacinRoots", route: "/roots", note: "Family tree + story keeper · plush RyGan logo", icon: TreePalm, image: PACINROOTS_LOGO },
     { number: 24, name: "PacinPatch", route: "/patch", note: "Point Protocol · instant calm", icon: HeartPulse, image: PACINPATCH_LOGO },
     { number: 25, name: "PacinPets", route: "/pets", note: "Digital companionship", icon: HeartPulse, image: PACINPETS_LOGO },
     { number: 26, name: "PacinRally", route: "/mymy", note: "Cognitive pacing drill", icon: Activity, image: MYMY123_HUB_ART },
@@ -643,14 +647,14 @@ export default function PacinGameHub() {
           <span className="operator-entitlement-vault-count">{vaultOpen ? "−" : "+"} {Object.keys(PACIN_PRODUCTS).length}</span><span className="operator-entitlement-caret" aria-hidden="true">{vaultOpen ? "▲" : "▼"}</span>
         </button>
         {vaultOpen && <div id="operator-vault-content" className="operator-entitlement-vault-content">
-        {MONETIZATION_CONFIG.FREE_LAUNCH_MODE && <div className="operator-free-launch-banner" role="status">🚀 FREE LAUNCH · ALL 64 MODULES FREE · EARLY ADOPTER = LIFETIME UNIVERSE FREE</div>}
+        {MONETIZATION_CONFIG.FREE_LAUNCH_MODE && <div className="operator-free-launch-banner" role="status">🚀 FREE LAUNCH · ALL 67 MODULES FREE · EARLY ADOPTER = LIFETIME UNIVERSE FREE</div>}
         <div className="operator-entitlement-list">
           {Object.entries(PACIN_PRODUCTS).map(([productId, product]) => {
             const bundle = operatorBundles.find((candidate) => candidate.name === product.bundle) ?? (product.bundle === "PacinUniverse" ? operatorBundles.find((candidate) => candidate.id === "all-64") : undefined);
             const display = BUNDLES_DISPLAY_65.find((candidate) => candidate.id === product.bundle) ?? (product.bundle === "PacinUniverse" ? BUNDLES_DISPLAY_65.find((candidate) => candidate.id === "PacinUniverse") : undefined);
             const bundleId = product.bundle === "PacinUniverse" ? "all-64" : bundle?.id ?? productId;
             const isOpen = openBundleId === bundleId;
-            const moduleRows = product.bundle === "PacinUniverse" ? allModules.map((module) => ({ name: module.name, route: module.route, image: module.image })) : (bundle?.modules ?? []).map((module) => {
+            const moduleRows = product.bundle === "PacinUniverse" ? Array.from(new Map(allModules.map((module) => [module.name, module])).values()).map((module) => ({ name: module.name, route: module.route, image: module.image })) : (bundle?.modules ?? []).map((module) => {
               const name = module.label.split(" · ")[0];
               const routed = allModules.find((candidate) => candidate.route === module.route || candidate.name === name);
               return { name, route: module.route ?? routed?.route, image: routed?.image };

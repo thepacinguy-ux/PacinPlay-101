@@ -8,6 +8,9 @@ export const PACIN_POINT_ICON = "/manus-storage/106782_2eea0e39.jpg";
 export const PACIN_POLY_ICON = "/manus-storage/106781_621bc048.jpg";
 export const PACIN_GRAPH_ICON = "/manus-storage/106955_47673cff.jpg";
 export const PACIN_PETS_ICON = "/manus-storage/102004_1ed39516.jpg";
+export const PACINROOTS_LOGO = "/manus-storage/PacinRoots_PLUSH_FINAL_413a06d8.jpg";
+export const PACINJONG_LOGO = "/manus-storage/PacinJong_GLOSSY_FINAL_d0e1f846.jpg";
+export const PACINORBIT_LOGO = "/manus-storage/PacinOrbit_CARTOON_FINAL_eb118e5f.jpg";
 
 export const PACICHESS_LOGO = "/manus-storage/107388_eef1eefa.jpg";
 export const PACINGPOLY_LOGO = PACIN_POLY_ICON;

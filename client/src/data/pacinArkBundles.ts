@@ -31,7 +31,7 @@ export const PACIN_ARK_CATEGORIES: readonly PacinArkCategory[] = [
     color: "#FF7A00",
     icon: "🎮",
     subtitle: "Quick reflex arcade · Burst sessions 5–15 min · Timing duels, physics tables, maze chases, paddle duels, swipe fencing, and kitchen rush. Haptics on.",
-    modules: ["PacinDrop", { name: "PacinPummell", nestedIn: "PacinDrop" }, "PacinHockey", "PacinPath", "PacinPong", "PacinRiposte", "PacinPortal", "PacinPop", "PacinBounce", "PacinDRONE", "PacinTRUCK", "PacinRC", "PacinHopper", "PacinChef", "PacinFoot", "PacinSlam", "PacinPutt"].map((module) => typeof module === "string" ? { name: module } : module),
+    modules: ["PacinDrop", { name: "PacinPummell", nestedIn: "PacinDrop" }, "PacinHockey", "PacinPath", "PacinPong", "PacinRiposte", "PacinPortal", "PacinPop", "PacinBounce", "PacinDRONE", "PacinTRUCK", "PacinRC", "PacinHopper", "PacinChef", "PacinFoot", "PacinSlam", "PacinPutt", "PacinOrbit"].map((module) => typeof module === "string" ? { name: module } : module),
   },
   {
     id: "boardroom",
@@ -49,7 +49,7 @@ export const PACIN_ARK_CATEGORIES: readonly PacinArkCategory[] = [
     color: "#EC4899",
     icon: "🧠",
     subtitle: "Logic core · Recall, assembly, matching, word boards, color cascade, word search, jigsaw, flashcards, number logic, shadow rotation, free paint, and rhythm echo.",
-    modules: ["Pacin3", "PacinWords", "PacinGleich", "PacinGraph", "PacinDrum", "PacinSort"].map((name) => ({ name })),
+    modules: ["Pacin3", "PacinWords", "PacinGleich", "PacinGraph", "PacinDrum", "PacinSort", "PacinDoodle"].map((name) => ({ name })),
   },
   {
     id: "cards",
@@ -58,7 +58,7 @@ export const PACIN_ARK_CATEGORIES: readonly PacinArkCategory[] = [
     color: "#FFC107",
     icon: "♠️",
     subtitle: "Deck-only table · Hierarchy and capital decisions · Community-card and draw variants, shedding games, solo stack building, rummy, partnership trick bidding, and Italian trick play.",
-    modules: ["PacinPoker", "PacinDojo", "PacinSolitaire", "PacinGin", "PacinSpades", "PacinCantina", "PacinJack", "PacinKing"].map((name) => ({ name })),
+    modules: ["PacinPoker", "PacinDojo", "PacinSolitaire", "PacinGin", "PacinSpades", "PacinCantina", "PacinJack", "PacinKing", "PacinJong"].map((name) => ({ name })),
   },
   {
     id: "life",
@@ -67,7 +67,7 @@ export const PACIN_ARK_CATEGORIES: readonly PacinArkCategory[] = [
     color: "#00A651",
     icon: "💚",
     subtitle: "Pacing & companionship · No score chasing · Digital pets, co-op counting, calm, breathing, garden, fitness, peace, and gyro.",
-    modules: ["PacinPatch", "PacinPets", "PacinRally", "PacinYard", "PacinFlow", "PacinPeople", "PacinPulse", "PacinBreathe", "PacinGarden", "PacinFIT", "PacinPeace", "PacinGyro"].map((name) => ({ name })),
+    modules: ["PacinPatch", "PacinPets", "PacinRally", "PacinYard", "PacinFlow", "PacinPeople", "PacinPulse", "PacinBreathe", "PacinGarden", "PacinFIT", "PacinPeace", "PacinGyro", "PacinRoots"].map((name) => ({ name })),
   },
   {
     id: "workshop",
@@ -83,9 +83,9 @@ export const PACIN_ARK_CATEGORIES: readonly PacinArkCategory[] = [
 export const PACIN_ARK_COMPLETE = {
   id: "ARK-COMPLETE",
   name: "PacinARK Complete",
-  count: 64,
+  count: 67,
   price: "$34.99",
-  savings: "$23.95",
+  savings: "$16.94",
 } as const;
 
 export const PACIN_ARK_MODULE_COUNT = PACIN_ARK_CATEGORIES.reduce((total, category) => total + category.modules.length, 0);

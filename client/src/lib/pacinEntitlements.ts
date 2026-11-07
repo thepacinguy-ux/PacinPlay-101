@@ -8,14 +8,14 @@ export const PACIN_PRODUCTS = {
   pacin_kids: { label: "PacinKids", price: "BASE", bundle: "PacinKids" },
   pacin_vanguard: { label: "PacinVanguard", price: "BASE", bundle: "PacinVanguard" },
   pacin_prime: { label: "PacinPrime", price: "BASE", bundle: "PacinPrime" },
-  pacin_family: { label: "PacinFamily", price: "$6.99", bundle: "PacinFamily" },
+  pacin_family: { label: "PacinFamily", price: "$7.99", bundle: "PacinFamily" },
   pacin_learn: { label: "PacinLearn", price: "$8.99", bundle: "PacinLearn" },
-  pacin_arcade: { label: "PacinArcade", price: "$6.99", bundle: "PacinArcade" },
+  pacin_arcade: { label: "PacinArcade", price: "$7.99", bundle: "PacinArcade" },
   pacin_calm: { label: "PacinCalm", price: "$5.99", bundle: "PacinCalm" },
   pacin_sports: { label: "PacinSports", price: "$6.99", bundle: "PacinSports" },
   pacin_create: { label: "PacinCreate / Workshop", price: "$7.99", bundle: "PacinCreate" },
-  pacin_party: { label: "PacinParty", price: "$4.99", bundle: "PacinParty" },
-  pacin_complete: { label: "All 64 Bundle", price: "$31.99", bundle: "PacinUniverse" },
+  pacin_party: { label: "PacinParty", price: "$5.99", bundle: "PacinParty" },
+  pacin_complete: { label: "All 67 Bundle", price: "$34.99", bundle: "PacinUniverse" },
 } as const;
 
 export type ProductId = keyof typeof PACIN_PRODUCTS;
