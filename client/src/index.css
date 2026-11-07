@@ -3442,3 +3442,26 @@ html:has(#pacin-home-scroll),body:has(#pacin-home-scroll){overflow:auto!importan
 @media (max-width: 620px) {
   #thinBottomMarquee .production-credit { width: calc(100% - 16px); margin-bottom: 84px; }
 }
+/* Master v3 final tidy-top patch: keep the photo layout, remove overlap and duplicate controls. */
+.photo-home .master-v3-header { min-height: 64px; height: 64px; padding: 10px 12px; gap: 12px; overflow: hidden; }
+.photo-home .master-v3-brand { width: 55%; min-width: 0; flex: 0 1 55%; overflow: hidden; }
+.photo-home .master-v3-brand strong { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 28px; line-height: 1; }
+.photo-home .master-v3-brand span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 12px; }
+.photo-home .master-v3-layout { width: 45%; justify-content: flex-end; gap: 8px; min-width: 0; }
+.photo-home .master-v3-layout button { width: 80px; height: 44px; min-height: 44px; justify-content: center; padding: 7px 8px; white-space: nowrap; }
+.master-v3-top-launch { width: min(720px, calc(100% - 24px)); margin: 10px auto 0; }
+.master-v3-top-launch button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 9px 14px; border: 2px solid #f97316; border-radius: 13px; background: linear-gradient(90deg,#132a48,#0e2037); color: #fff; text-align: left; }
+.master-v3-top-launch button > span { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; background: #f97316; color: #071426; font-size: 20px; }
+.master-v3-top-launch button strong { color: #ff9a3d; font-size: 18px; }
+.master-v3-top-launch button small { flex: 1; min-width: 0; overflow: hidden; color: #b7d0e5; font: 800 10px ui-monospace,monospace; text-overflow: ellipsis; white-space: nowrap; }
+.master-v3-top-launch button svg { flex: none; color: #f97316; }
+.photo-home .master-v3-scroll { padding-top: 0; }
+.photo-home .photo-search { height: auto; min-height: 122px; overflow: visible; }
+.photo-home .photo-recent { height: auto; min-height: 84px; overflow: visible; }
+.photo-home .master-v3-fab { display: none; }
+@media (max-width: 600px) {
+  .photo-home .master-v3-brand strong { font-size: 22px; }
+  .photo-home .master-v3-brand span { font-size: 10px; }
+  .photo-home .master-v3-layout button { width: 76px; font-size: 9px; }
+  .master-v3-top-launch button strong { font-size: 16px; }
+}
