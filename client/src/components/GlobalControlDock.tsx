@@ -37,7 +37,7 @@ function clampPosition(position: DockPosition): DockPosition {
 }
 
 export default function GlobalControlDock() {
-  const [location, navigate] = useLocation();
+  const [, navigate] = useLocation();
   const { soundEnabled, toggleSound } = useSound();
   const { hapticsEnabled, toggleHaptics } = useHaptics();
   const { theme, setTheme } = useTheme();
@@ -86,8 +86,6 @@ export default function GlobalControlDock() {
   };
 
   const style = position ? { left: `${position.left}px`, top: `${position.top}px`, right: "auto", bottom: "auto" } : undefined;
-  const atHub = location === "/" || location === "";
-
   const toggleFavoritesFilter = () => {
     setShowFavsOnly((current) => {
       const next = !current;
@@ -164,7 +162,7 @@ export default function GlobalControlDock() {
         <div className="p-global-theme-row" role="group" aria-label="Display theme">
           {THEMES.map(({ id, label, icon: Icon }) => <button key={id} type="button" className={`p-global-theme ${theme === id ? "active" : ""}`} onClick={() => setTheme?.(id)} aria-pressed={theme === id} data-no-haptics="true"><Icon size={13} aria-hidden="true" /><span>{label}</span></button>)}
         </div>
-        {!atHub && <button type="button" className="p-global-item p-global-quit" role="menuitem" data-no-haptics="true" onClick={() => { setOpen(false); navigate("/"); }}><House size={15} aria-hidden="true" /><span>Quit to menu</span><b>⌂</b></button>}
+        <button type="button" className="p-global-item p-global-quit" role="menuitem" data-no-haptics="true" onClick={() => { setOpen(false); navigate("/"); }}><House size={15} aria-hidden="true" /><span>Quit to Menu</span><b>⌂</b></button>
       </div>}
       <button id="pGlobalFab" type="button" className="p-global-fab" onPointerDown={handlePointerDown} onPointerMove={handlePointerMove} onPointerUp={handlePointerUp} onPointerCancel={handlePointerUp} aria-label={open ? "Close global controls" : "Open global controls"} aria-expanded={open} data-no-haptics="true">
         {open ? <X size={21} aria-hidden="true" /> : <Menu size={21} aria-hidden="true" />}

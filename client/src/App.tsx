@@ -121,12 +121,11 @@ function Router() {
   const [location] = useLocation();
   const routeKey = location.replace(/^\//, "").split("/")[0];
   const guideModule = GUIDE_BY_ROUTE[routeKey];
-  const shellV4Home = routeKey === "" && window.localStorage.getItem("pacingame:shell-mode") !== "v3";
   // make sure to consider if you need authentication for certain routes
   return (
     <>
       <PacinGuyTicker />
-      {!shellV4Home && routeKey !== "doodle" && routeKey !== "chess" && routeKey !== "roots" && routeKey !== "jong" && routeKey !== "orbit" && !routeKey.startsWith("family") && !routeKey.startsWith("party") && !routeKey.startsWith("arcade") && <GlobalControlDock />}
+      <GlobalControlDock />
       <BackButton />
       <Switch>
       <Route path={"/"} component={RootHome} />
