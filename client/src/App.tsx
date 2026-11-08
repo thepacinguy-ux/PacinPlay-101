@@ -1,6 +1,6 @@
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import NotFound from "@/pages/NotFound";
 import { Route, Switch, useLocation } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
@@ -92,6 +92,7 @@ import OperatorGuide from "./components/OperatorGuide";
 import BackButton from "./components/BackButton";
 import PacinGuyTicker from "./components/PacinGuyTicker";
 import BottomMarquee from "./components/BottomMarquee";
+import PacinGameShellV4 from "./pages/PacinGameShellV4";
 
 const GUIDE_BY_ROUTE: Record<string, string> = {
   chess: "PacinChess", pong: "PacinPong", hockey: "PacinHockey", fit: "PacinFit", peace: "PacinPeace",
@@ -111,18 +112,24 @@ const GUIDE_BY_ROUTE: Record<string, string> = {
   roots: "PacinRoots", jong: "PacinJong", orbit: "PacinOrbit",
 };
 
+function RootHome() {
+  const [mode] = useState(() => window.localStorage.getItem("pacingame:shell-mode") || "v4");
+  return mode === "v3" ? <PacinGameMasterV3 /> : <PacinGameShellV4 />;
+}
+
 function Router() {
   const [location] = useLocation();
   const routeKey = location.replace(/^\//, "").split("/")[0];
   const guideModule = GUIDE_BY_ROUTE[routeKey];
+  const shellV4Home = routeKey === "" && window.localStorage.getItem("pacingame:shell-mode") !== "v3";
   // make sure to consider if you need authentication for certain routes
   return (
     <>
       <PacinGuyTicker />
-      {routeKey !== "doodle" && routeKey !== "chess" && routeKey !== "roots" && routeKey !== "jong" && routeKey !== "orbit" && !routeKey.startsWith("family") && !routeKey.startsWith("party") && !routeKey.startsWith("arcade") && <GlobalControlDock />}
+      {!shellV4Home && routeKey !== "doodle" && routeKey !== "chess" && routeKey !== "roots" && routeKey !== "jong" && routeKey !== "orbit" && !routeKey.startsWith("family") && !routeKey.startsWith("party") && !routeKey.startsWith("arcade") && <GlobalControlDock />}
       <BackButton />
       <Switch>
-      <Route path={"/"} component={PacinGameMasterV3} />
+      <Route path={"/"} component={RootHome} />
       <Route path={"/chess"} component={PacinChess} />
       <Route path={"/g/:code"} component={Game} />
       <Route path={"/ai/:code"} component={AIGame} />
