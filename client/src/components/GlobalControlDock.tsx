@@ -37,7 +37,7 @@ function clampPosition(position: DockPosition): DockPosition {
 }
 
 export default function GlobalControlDock() {
-  const [, navigate] = useLocation();
+  const [location, navigate] = useLocation();
   const { soundEnabled, toggleSound } = useSound();
   const { hapticsEnabled, toggleHaptics } = useHaptics();
   const { theme, setTheme } = useTheme();
@@ -45,6 +45,7 @@ export default function GlobalControlDock() {
   const [showFavsOnly, setShowFavsOnly] = useState<boolean>(() => window.localStorage.getItem("pacingame:favorites-only") === "true");
   const [favoritesOpen, setFavoritesOpen] = useState(false);
   const [billingOpen, setBillingOpen] = useState(false);
+  const [quitPrompt, setQuitPrompt] = useState(false);
   const [wakeLocked, setWakeLocked] = useState(false);
   const [wakeSupported] = useState(() => "wakeLock" in navigator);
   const wakeLockRef = useRef<WakeLockSentinel | null>(null);
@@ -95,6 +96,13 @@ export default function GlobalControlDock() {
     });
   };
 
+  const saveCurrent = () => window.dispatchEvent(new CustomEvent("pacingame:save-current"));
+  const requestQuit = () => {
+    const hasUnsavedProcessorWork = window.localStorage.getItem("pacin_processor_documents_v2:dirty") === "1";
+    if (hasUnsavedProcessorWork && location !== "/" && location !== "") setQuitPrompt(true);
+    else navigate("/");
+  };
+
   const favoriteRoutes = (() => {
     try {
       const saved = JSON.parse(window.localStorage.getItem("pacingame:favorites") || "[]");
@@ -130,6 +138,9 @@ export default function GlobalControlDock() {
         <button type="button" className="p-global-refresh" role="menuitem" data-no-haptics="true" onClick={() => { setOpen(false); window.location.reload(); }}>
           <RefreshCw size={18} aria-hidden="true" /><span>REFRESH APP</span>
         </button>
+        <button type="button" className="p-global-save" role="menuitem" data-no-haptics="true" onClick={() => { saveCurrent(); setOpen(false); }}>
+          <span aria-hidden="true">💾</span><span>SAVE TO DEVICE</span><b>OFFLINE</b>
+        </button>
         <button type="button" className="p-global-item p-global-billing" role="menuitem" data-no-haptics="true" onClick={() => setBillingOpen(true)}><span>👥</span><span>Billing / Pass-and-Play</span><b>LOCAL</b></button>
         <button type="button" className="p-global-item" role="menuitem" data-no-haptics="true" onClick={toggleSound} aria-pressed={soundEnabled}>
           {soundEnabled ? <Volume2 size={15} aria-hidden="true" /> : <VolumeX size={15} aria-hidden="true" />}<span>Sound</span><b>{soundEnabled ? "ON" : "OFF"}</b>
@@ -162,7 +173,16 @@ export default function GlobalControlDock() {
         <div className="p-global-theme-row" role="group" aria-label="Display theme">
           {THEMES.map(({ id, label, icon: Icon }) => <button key={id} type="button" className={`p-global-theme ${theme === id ? "active" : ""}`} onClick={() => setTheme?.(id)} aria-pressed={theme === id} data-no-haptics="true"><Icon size={13} aria-hidden="true" /><span>{label}</span></button>)}
         </div>
-        <button type="button" className="p-global-item p-global-quit" role="menuitem" data-no-haptics="true" onClick={() => { setOpen(false); navigate("/"); }}><House size={15} aria-hidden="true" /><span>Quit to Menu</span><b>⌂</b></button>
+        <button type="button" className="p-global-item p-global-quit" role="menuitem" data-no-haptics="true" onClick={() => { setOpen(false); requestQuit(); }}><House size={15} aria-hidden="true" /><span>Quit to Menu</span><b>⌂</b></button>
+      </div>}
+      {quitPrompt && <div className="p-global-quit-prompt" role="dialog" aria-modal="true" aria-labelledby="p-global-quit-title">
+        <div className="p-global-quit-card">
+          <h2 id="p-global-quit-title">You have unsaved work</h2>
+          <p>Save this PacinProcessor document to this device before leaving?</p>
+          <button type="button" onClick={() => { saveCurrent(); setQuitPrompt(false); navigate("/"); }}>💾 Save + Quit to Menu</button>
+          <button type="button" onClick={() => { window.localStorage.removeItem("pacin_processor_documents_v2:dirty"); setQuitPrompt(false); navigate("/"); }}>Quit Without Saving</button>
+          <button type="button" onClick={() => setQuitPrompt(false)}>Stay</button>
+        </div>
       </div>}
       <button id="pGlobalFab" type="button" className="p-global-fab" onPointerDown={handlePointerDown} onPointerMove={handlePointerMove} onPointerUp={handlePointerUp} onPointerCancel={handlePointerUp} aria-label={open ? "Close global controls" : "Open global controls"} aria-expanded={open} data-no-haptics="true">
         {open ? <X size={21} aria-hidden="true" /> : <Menu size={21} aria-hidden="true" />}

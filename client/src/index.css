@@ -3853,3 +3853,24 @@ html:has(#pacin-home-scroll),body:has(#pacin-home-scroll){overflow:auto!importan
   .shell-category-card { padding: 13px; }
   .shell-about { flex-direction: column; }
 }
+
+/* PacinProcessor offline device-save feedback and global menu save flow. */
+.pacin-processor-header .save-error { color: #fca5a5; font-size: 11px; font-weight: 900; }
+.pacin-processor-header .saving { color: #fb923c; font-size: 11px; font-weight: 900; animation: processor-save-pulse 1.15s ease-in-out infinite; }
+.pacin-processor-header .saved { color: #86efac; font-size: 11px; font-weight: 900; }
+.pacin-processor-save-header { border-color: #22c55e !important; background: #14532d !important; color: #dcfce7 !important; }
+.processor-save-retry { border-color: #ef4444 !important; background: #7f1d1d !important; color: #fee2e2 !important; }
+.pacin-processor-save-toast { position: fixed; left: 50%; bottom: 76px; z-index: 10001; transform: translateX(-50%); max-width: calc(100vw - 28px); padding: 11px 16px; border: 1px solid #86efac; border-radius: 999px; background: #14532d; color: #ecfdf5; box-shadow: 0 10px 30px #0008; font-size: 12px; font-weight: 900; text-align: center; }
+.p-global-save { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; border: 1px solid #7dffb3; border-radius: 9px; background: #00a651; color: #fff; padding: 0 12px; font: 900 11px ui-monospace, monospace; cursor: pointer; }
+.p-global-save b { margin-left: auto; color: #d1fae5; font-size: 9px; }
+.p-global-save:hover, .p-global-save:focus-visible { background: #08bd61; outline: 2px solid #d1fae5; outline-offset: 2px; }
+.p-global-quit-prompt { position: fixed; inset: 0; z-index: 10050; display: grid; place-items: center; padding: 18px; background: #020617b8; backdrop-filter: blur(6px); }
+.p-global-quit-card { width: min(390px, 100%); display: grid; gap: 10px; padding: 20px; border: 2px solid #00a651; border-radius: 18px; background: #071426; color: #fff; box-shadow: 8px 8px 0 #020617; }
+.p-global-quit-card h2 { margin: 0; color: #fbbf24; font-size: 18px; }
+.p-global-quit-card p { margin: 0 0 4px; color: #cbd5e1; font-size: 13px; line-height: 1.45; }
+.p-global-quit-card button { min-height: 46px; border: 1px solid #64748b; border-radius: 10px; background: #17243d; color: #fff; padding: 8px 12px; font: 900 11px ui-monospace, monospace; text-align: left; cursor: pointer; }
+.p-global-quit-card button:first-of-type { border-color: #7dffb3; background: #00a651; }
+.p-global-quit-card button:last-of-type { background: transparent; color: #cbd5e1; }
+.p-global-quit-card button:focus-visible { outline: 2px solid #fbbf24; outline-offset: 2px; }
+@keyframes processor-save-pulse { 50% { opacity: .48; } }
+@media (prefers-reduced-motion: reduce) { .pacin-processor-header .saving { animation: none; } }
