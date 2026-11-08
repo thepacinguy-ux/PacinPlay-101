@@ -3927,3 +3927,19 @@ html:has(#pacin-home-scroll),body:has(#pacin-home-scroll){overflow:auto!importan
 .p-global-quit-card button:first-of-type{background:#00a651;border-color:#72f0ae}
 .p-global-quit-card button:nth-of-type(2){background:#f97316;border-color:#ffb067;color:#17100a}
 @media(max-width:480px){.p-global-dock{right:max(10px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom))}.p-global-menu{max-height:78vh}.p-global-menu-body{padding:8px}.p-global-menu-header{min-height:52px}}
+/* PacinDoodle accessible action palette: each action has a stable, visible color. */
+.pacin-doodle-actions > button { border-width: 2px; font-weight: 950; text-shadow: 0 1px 0 rgba(0,0,0,.35); }
+.pacin-doodle-actions > button:nth-child(1), .pacin-doodle-actions > button:nth-child(2) { background: #2563eb; border-color: #93c5fd; color: #fff; }
+.pacin-doodle-actions > button:nth-child(3) { background: #dc2626; border-color: #fecaca; color: #fff; }
+.pacin-doodle-actions > button:nth-child(4) { background: #16a34a; border-color: #bbf7d0; color: #fff; }
+.pacin-doodle-actions > button:nth-child(5) { background: #f59e0b; border-color: #fde68a; color: #111827; }
+.pacin-doodle-actions > button:nth-child(6) { background: #7c3aed; border-color: #ddd6fe; color: #fff; }
+.pacin-doodle-actions > button:nth-child(7) { background: #0891b2; border-color: #a5f3fc; color: #fff; }
+.pacin-doodle-slimbar > button { border-width: 2px; }
+.pacin-doodle-slimbar > button:nth-of-type(1) { background: #2563eb; color: #fff; border-color: #93c5fd; }
+.pacin-doodle-slimbar > button:nth-of-type(2) { background: #16a34a; color: #fff; border-color: #bbf7d0; }
+.pacin-doodle-slimbar > button:nth-of-type(3) { background: #7c3aed; color: #fff; border-color: #ddd6fe; }
+.pacin-doodle-slimbar > button:nth-of-type(4) { background: #f59e0b; color: #111827; border-color: #fde68a; }
+.pacin-doodle-slimbar > button:nth-of-type(5) { background: #0891b2; color: #fff; border-color: #a5f3fc; }
+.pacin-doodle-tool-grid button { background: #243b63; color: #fff; border-color: #7dd3fc; }
+.pacin-doodle-tool-grid button.is-selected { background: #0ea5e9; color: #fff; border-color: #fff; }
