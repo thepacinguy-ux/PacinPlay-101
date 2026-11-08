@@ -148,6 +148,7 @@ export const PACINMEMO_LOGO = "/manus-storage/102041_3aa469d8.jpg";
 export const PACINVAULT_LOGO = "/manus-storage/106956_a2f68984.jpg";
 export const PACINTRACK_LOGO = "/manus-storage/102043_2ee90811.jpg";
 export const PACINWAVE_LOGO = "/manus-storage/107348_5a9251a9.jpg";
+export const PACINPROCESSOR_LOGO = "/manus-storage/108091_db9f3fbd.jpg";
 export const PACINPORTAL_LOGO = "/manus-storage/101926_abf125d5.jpg";
 export const PACINCANTINA_LOGO = "/manus-storage/102006_cf607d87.jpg";
 export const PACINLOG_LOGO = "/manus-storage/102045_21630b65.jpg";

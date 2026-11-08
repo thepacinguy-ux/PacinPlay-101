@@ -15,7 +15,7 @@ export const PACIN_PRODUCTS = {
   pacin_sports: { label: "PacinSports", price: "$6.99", bundle: "PacinSports" },
   pacin_create: { label: "PacinCreate / Workshop", price: "$7.99", bundle: "PacinCreate" },
   pacin_party: { label: "PacinParty", price: "$5.99", bundle: "PacinParty" },
-  pacin_complete: { label: "All 67 Bundle", price: "$34.99", bundle: "PacinUniverse" },
+  pacin_complete: { label: "All 68 Bundle", price: "$34.99", bundle: "PacinUniverse" },
 } as const;
 
 export type ProductId = keyof typeof PACIN_PRODUCTS;

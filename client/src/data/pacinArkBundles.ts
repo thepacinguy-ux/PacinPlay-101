@@ -76,14 +76,14 @@ export const PACIN_ARK_CATEGORIES: readonly PacinArkCategory[] = [
     color: "#94A3B8",
     icon: "🔧",
     subtitle: "Make it, track it, save it · Work tools + maker studio · Track sessions, record 4-track audio, save vault, write, draw, animate, build keychains, and garage.",
-    modules: ["PacinTrack", "PacinWave", "PacinVault", "PacinLog", "PacinChain", "PacinGari", "PacinMemo", "PacinScribe", "PacinGear", "PacinDoll", "PacinDoodle", "PacinCar"].map((name) => ({ name })),
+    modules: ["PacinTrack", "PacinWave", "PacinProcessor", "PacinVault", "PacinLog", "PacinChain", "PacinGari", "PacinMemo", "PacinScribe", "PacinGear", "PacinDoll", "PacinDoodle", "PacinCar"].map((name) => ({ name })),
   },
 ] as const;
 
 export const PACIN_ARK_COMPLETE = {
   id: "ARK-COMPLETE",
   name: "PacinARK Complete",
-  count: 67,
+  count: 68,
   price: "$34.99",
   savings: "$16.94",
 } as const;

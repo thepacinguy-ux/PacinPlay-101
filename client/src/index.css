@@ -3603,3 +3603,29 @@ html:has(#pacin-home-scroll),body:has(#pacin-home-scroll){overflow:auto!importan
 .pacin-doodle-project-row span { font-size: 24px; color: #ffb33d; }
 .pacin-doodle-project-row small { color: #b6c8d9; }
 @media (max-width: 560px) { .pacin-doodle-actions > button:not(.pacin-doodle-export-animate) { padding: 0 6px; font-size: 0; } .pacin-doodle-actions > button:not(.pacin-doodle-export-animate)::first-letter { font-size: 18px; } }
+
+
+/* PacinProcessor · Workshop word-processing workspace */
+.pacin-processor { min-height:100dvh; background:#0a1428; color:#e8eef8; padding-bottom:72px; }
+.pacin-processor-header { position:sticky; top:0; z-index:30; min-height:64px; display:flex; align-items:center; gap:14px; padding:10px 16px; background:#0a1428ee; border-bottom:1px solid #94a3b866; backdrop-filter:blur(12px); }
+.pacin-processor-back { color:#fbbf24; font-size:12px; font-weight:900; white-space:nowrap; text-decoration:none; }
+.pacin-processor-brand { display:flex; align-items:center; gap:10px; min-width:0; flex:1; }
+.pacin-processor-brand img { width:44px; height:44px; object-fit:cover; border-radius:10px; border:2px solid #00b8b0; }
+.pacin-processor-brand b { display:block; color:#00b8b0; font-size:20px; line-height:1; }
+.pacin-processor-brand small { display:block; margin-top:4px; color:#cbd5e1; font-size:9px; letter-spacing:.12em; }
+.pacin-processor-actions { display:flex; align-items:center; gap:6px; }
+.pacin-processor-actions button,.pacin-processor-footer button,.pacin-processor-toolbar button,.pacin-processor-find button { min-height:40px; border:1px solid #64748b; border-radius:8px; background:#17243d; color:#fff; padding:8px 10px; font-weight:800; display:inline-flex; align-items:center; gap:5px; cursor:pointer; }
+.pacin-processor-actions .saved { color:#86efac; font-size:11px; font-weight:800; } .pacin-processor-actions .saving { color:#fb923c; font-size:11px; font-weight:800; }
+.pacin-processor-document { width:min(800px,calc(100% - 32px)); margin:16px auto; background:#fff; color:#101827; border-radius:12px; padding:24px; box-shadow:0 20px 60px #0006; }
+.pacin-processor-title { width:100%; border:0; border-bottom:2px solid #e2e8f0; padding:4px 0 14px; font:700 28px/1.2 var(--processor-font); color:#0f172a; outline:none; }
+.pacin-processor-toolbar { display:flex; flex-wrap:wrap; gap:6px; padding:12px 0; border-bottom:1px solid #e2e8f0; }
+.pacin-processor-toolbar select { min-height:40px; border:1px solid #cbd5e1; border-radius:8px; padding:0 8px; background:#f8fafc; }
+.pacin-processor-find { display:flex; flex-wrap:wrap; gap:6px; padding:10px 0; border-bottom:1px solid #e2e8f0; }
+.pacin-processor-find input { min-height:40px; flex:1 1 180px; border:1px solid #cbd5e1; border-radius:8px; padding:8px; }
+.pacin-processor-body { display:block; width:100%; min-height:calc(100dvh - 250px); margin-top:18px; border:0; outline:0; resize:vertical; font:var(--processor-size)/1.6 var(--processor-font); color:#111827; background:#fff; white-space:pre-wrap; }
+.pacin-processor-footer { position:fixed; left:0; right:0; bottom:0; z-index:30; min-height:56px; padding:8px 16px; display:flex; justify-content:space-between; align-items:center; gap:10px; background:#0a1428f5; border-top:1px solid #94a3b866; color:#dbeafe; font-size:12px; }
+.pacin-processor-footer div { display:flex; gap:6px; } .pacin-processor-footer button:disabled { opacity:.4; cursor:not-allowed; }
+.pacin-processor-exit-focus { position:fixed; top:16px; right:16px; z-index:40; padding:10px 14px; border:1px solid #00b8b0; border-radius:999px; background:#0a1428; color:#fff; font-weight:900; }
+.pacin-processor.is-focus { background:#f8fafc; } .pacin-processor.is-focus .pacin-processor-document { margin:0 auto; min-height:100dvh; border-radius:0; box-shadow:none; }
+.pacin-processor-lesson { width:min(800px,calc(100% - 32px)); margin:0 auto; color:#94a3b8; text-align:center; font-size:11px; }
+@media (max-width:700px) { .pacin-processor-header { flex-wrap:wrap; } .pacin-processor-actions { width:100%; justify-content:flex-end; } .pacin-processor-document { padding:18px; } .pacin-processor-title { font-size:24px; } .pacin-processor-footer { align-items:flex-start; flex-direction:column; } }

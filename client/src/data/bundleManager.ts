@@ -1,5 +1,5 @@
 // PacinGame — FINAL 10-bundle manager
-// 68 slots · 67 unique modules · PacinDoodle cross-listed without double charge.
+// 69 slots · 68 unique modules · PacinDoodle cross-listed without double charge.
 import { PACIN_BUNDLES } from "@shared/pacinBundleCatalogue";
 
 export const BUNDLE_VERSION = "67-UNIQUE-68-SLOTS-10-BUNDLES-2026-11-07";
@@ -17,7 +17,7 @@ export const BUNDLES_DISPLAY_65 = [
   { id: "PacinSports", name: "PacinSports", age: "8 to Grown Folks", price: "$6.99", count: 5 },
   { id: "PacinCreate", name: "PacinCreate / Workshop", age: "5 to Grown Folks", price: "$7.99", count: 12, isNew: true },
   { id: "PacinParty", name: "PacinParty", age: "All Ages", price: "$5.99", count: 6 },
-  { id: "PacinUniverse", name: "All 67 Bundle", price: "$34.99", count: 67, savings: "$16.94" },
+  { id: "PacinUniverse", name: "All 68 Bundle", price: "$34.99", count: 68, savings: "$16.94" },
 ] as const;
 
 export const BUNDLE_SEPARATE_TOTAL = "$51.93";

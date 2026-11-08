@@ -80,6 +80,7 @@ import PacinPeople from "./pages/PacinPeople";
 import PacinDoll from "./pages/PacinDoll";
 import PacinJack from "./pages/PacinJack";
 import PacinKing from "./pages/PacinKing";
+import PacinProcessor from "./pages/PacinProcessor";
 import PacinNewModule from "./pages/PacinNewModule";
 import { RootsDetail, RootsAddPerson, RootsAddStory, RootsTree, RootsShare, JongDetail, JongSolitaire, JongTable, JongDesign, OrbitDetail, OrbitLevel, OrbitLevelSelect, OrbitColors } from "./pages/PacinModuleScreens";
 import AboutUs from "./pages/AboutUs";
@@ -106,6 +107,7 @@ const GUIDE_BY_ROUTE: Record<string, string> = {
   about: "About Us",
   pacinjack: "PacinJack",
   pacinking: "PacinKing",
+  processor: "PacinProcessor",
   roots: "PacinRoots", jong: "PacinJong", orbit: "PacinOrbit",
 };
 
@@ -198,6 +200,7 @@ function Router() {
       <Route path={"/doll"} component={PacinDoll} />
       <Route path={"/pacinjack"} component={PacinJack} />
       <Route path={"/pacinking"} component={PacinKing} />
+      <Route path={"/processor"} component={PacinProcessor} />
       <Route path={"/roots"} component={() => <PacinNewModule module="roots" />} />
       <Route path={"/jong"} component={() => <PacinNewModule module="jong" />} />
       <Route path={"/orbit"} component={() => <PacinNewModule module="orbit" />} />

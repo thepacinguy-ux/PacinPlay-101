@@ -1,5 +1,5 @@
 // PacinGame — FINAL 10-BUNDLE CATALOGUE
-// 68 slots, 67 unique modules. PacinDoodle is intentionally cross-listed.
+// 69 slots, 68 unique modules. PacinDoodle is intentionally cross-listed.
 // PacinPummell is nested under PacinDrop; PacinFIT is nested under PacinARK.
 import { PACIN_MODULES } from "./pacinOperatorCatalogue";
 
@@ -18,7 +18,7 @@ export const PACIN_BUNDLES = {
   PacinArcade: { age: "8 to Grown Folks", label: "POP, RETRO, HIGH SCORE", color: "CORAL", modules: ["PacinPortal", "PacinTRUCK", "PacinChess", "PacinPerimeter", "PacinPoint", "PacinPoly", "PacinOrbit"] },
   PacinCalm: { age: "10 to Grown Folks", label: "CALM, BREATH, FOCUS", color: "MINT", modules: ["PacinPatch", "PacinFlow", "PacinPulse", "PacinBreathe", "PacinSolitaire", "PacinGyro"] },
   PacinSports: { age: "8 to Grown Folks", label: "HOCKEY, PONG, RACING", color: "YELLOW", modules: ["PacinHockey", "PacinPong", "PacinFoot", "PacinSlam", "PacinPutt"] },
-  PacinCreate: { age: "5 to Grown Folks", label: "MAKE IT, TRACK IT, SAVE IT", color: "ORANGE", modules: ["PacinTrack", "PacinWave", "PacinVault", "PacinLog", "PacinChain", "PacinGari", "PacinMemo", "PacinScribe", "PacinGear", "PacinDoll", "PacinDoodle", "PacinCar"] },
+  PacinCreate: { age: "5 to Grown Folks", label: "MAKE IT, TRACK IT, SAVE IT", color: "ORANGE", modules: ["PacinTrack", "PacinWave", "PacinProcessor", "PacinVault", "PacinLog", "PacinChain", "PacinGari", "PacinMemo", "PacinScribe", "PacinGear", "PacinDoll", "PacinDoodle", "PacinCar"] },
   PacinParty: { age: "All Ages", label: "QUICK PLAY, PARTY MODE, TIMERS", color: "PINK", modules: ["PacinGin", "PacinSpades", "PacinCantina", "PacinRally", "PacinFIT", "PacinJong"] },
 } as const satisfies Record<string, BundleSeed>;
 
@@ -29,8 +29,8 @@ export const PACIN_BUNDLES_SORTED = Object.fromEntries(
 ) as Record<PacinBundleName, PacinBundleRecord>;
 
 export const ALL_60_MODULES = PACIN_MODULES.map((module) => module.key).sort();
-export const PACIN_UNIQUE_MODULE_COUNT = 67;
-export const PACIN_SLOT_COUNT = 68;
+export const PACIN_UNIQUE_MODULE_COUNT = 68;
+export const PACIN_SLOT_COUNT = 69;
 export const PACIN_BUNDLE_COUNT = Object.keys(PACIN_BUNDLES).length;
 
 export function verifyCoverage() {
