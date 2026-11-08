@@ -13,7 +13,7 @@ export const PACIN_RIPOSTE_PROTOCOL = { name: "PacinRiposte", type: "RyGan slici
 // respondFromJoystick · riposte-joystick-toggle · onCommit={respondFromJoystick} · onPointerDown={handlePointerDown}.
 export const RIPOSTE_LEVELS = Array.from({ length: 25 }, (_, index) => {
   const level = index + 1;
-  return { level, duration: level >= 24 ? 90 : 60, targetLimit: 30, required: level <= 5 ? 100 : level <= 10 ? 150 : level <= 15 ? 200 : level <= 20 ? 250 : 300, speed: Math.max(900, 2500 - index * 67), spawnGap: Math.max(600, 1200 - index * 25), maxTargets: level >= 20 ? 5 : level >= 10 ? 3 : level >= 6 ? 2 : 1 };
+  return { level, duration: level >= 24 ? 90 : 60, targetLimit: 30, required: level <= 5 ? 100 : level <= 10 ? 150 : level <= 15 ? 200 : level <= 20 ? 250 : 300, speed: Math.max(900, 2500 - index * 67), spawnGap: Math.max(600, 1200 - index * 25), maxTargets: level >= 20 ? 5 : level >= 6 ? 4 : 3 };
 });
 const ALT_TEXT = "PacinGuy Productions- PcinGame Universe";
 type TargetKind = "red" | "blue" | "green" | "yellow" | "big" | "small" | "bubble" | "gold" | "fake" | "shield" | "split" | "rainbow" | "giant";
