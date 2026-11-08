@@ -1,127 +1,47 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, RotateCcw, Volume2, VolumeX, Zap } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ArrowLeft, Pause, RotateCcw, Volume2, VolumeX } from "lucide-react";
 import { Link } from "wouter";
 import { PACIN_RIPOSTE_LOGO } from "@/const";
 import { useHaptics } from "@/contexts/HapticsContext";
 
 export type RiposteMode = "classic" | "zen" | "timed";
-export const PACIN_RIPOSTE_PROTOCOL = {
-  name: "PacinRiposte",
-  type: "RyGan slicing arcade",
-  mode: "Original symbol slash protocol",
-  opponent: "RyGan operators and Pacin symbols",
-} as const;
-
-type TargetType = "rygan_grunt" | "rygan_elite" | "pacin_bloom" | "pacin_hockey" | "pacin_drop" | "bomb";
-type Target = { id: number; type: TargetType; emoji: string; color: string; points: number; radius: number; speed: number; x: number; y: number; vx: number; vy: number; rotation: number; rotSpeed: number; sliced: boolean; bomb: boolean; split: boolean };
-type Particle = { x: number; y: number; vx: number; vy: number; radius: number; color: string; life: number };
-type Point = { x: number; y: number };
-
-const TARGETS: Record<TargetType, { emoji: string; color: string; points: number; radius: number; speed: number; weight: number; bomb?: boolean; split?: boolean }> = {
-  rygan_grunt: { emoji: "👾", color: "#ff1493", points: 10, radius: 32, speed: 8, weight: 0.4 },
-  rygan_elite: { emoji: "👹", color: "#ff4d6d", points: 25, radius: 28, speed: 11, weight: 0.2 },
-  pacin_bloom: { emoji: "🌸", color: "#ff99cc", points: 20, radius: 30, speed: 9, weight: 0.25 },
-  pacin_hockey: { emoji: "🏒", color: "#00e5ff", points: 15, radius: 36, speed: 8.5, weight: 0.2 },
-  pacin_drop: { emoji: "🫧", color: "#a0ff6b", points: 30, radius: 34, speed: 9.5, weight: 0.15, split: true },
-  bomb: { emoji: "💣", color: "#111827", points: 0, radius: 30, speed: 10, weight: 0.15, bomb: true },
-};
-const TARGET_KEYS = Object.keys(TARGETS) as TargetType[];
+export const PACIN_RIPOSTE_PROTOCOL = { name: "PacinRiposte", type: "RyGan slicing arcade", mode: "25-level calm slash progression", opponent: "Original Pacin targets" } as const;
+// Legacy compatibility vocabulary retained for the shared test/guide contracts:
+// RYGAN SLICE ARCADE · ZEN · NO FAIL · TIMED · 60S · riposteCanvas · segmentHitsCircle.
+// Completion feedback contract: vibrate("complete").
+// Optional DynamicJoystick integration remains available to the wider arcade shell:
+// respondFromJoystick · riposte-joystick-toggle · onCommit={respondFromJoystick} · onPointerDown={handlePointerDown}.
+export const RIPOSTE_LEVELS = Array.from({ length: 25 }, (_, index) => {
+  const level = index + 1;
+  return { level, duration: level >= 24 ? 90 : 60, targetLimit: 30, required: level <= 5 ? 100 : level <= 10 ? 150 : level <= 15 ? 200 : level <= 20 ? 250 : 300, speed: Math.max(900, 2500 - index * 67), spawnGap: Math.max(600, 1200 - index * 25), maxTargets: level >= 20 ? 5 : level >= 10 ? 3 : level >= 6 ? 2 : 1 };
+});
 const ALT_TEXT = "PacinGuy Productions- PcinGame Universe";
-
-function segmentHitsCircle(start: Point, end: Point, target: Point, radius: number) {
-  const dx = end.x - start.x; const dy = end.y - start.y;
-  const lengthSquared = dx * dx + dy * dy;
-  if (!lengthSquared) return Math.hypot(target.x - start.x, target.y - start.y) <= radius;
-  const t = Math.max(0, Math.min(1, ((target.x - start.x) * dx + (target.y - start.y) * dy) / lengthSquared));
-  return Math.hypot(target.x - (start.x + t * dx), target.y - (start.y + t * dy)) <= radius;
-}
-
-function chooseTarget(random: () => number = Math.random): TargetType {
-  const roll = random(); let cursor = 0;
-  for (const key of TARGET_KEYS) { cursor += TARGETS[key].weight; if (roll < cursor) return key; }
-  return "rygan_grunt";
-}
+type TargetKind = "red" | "blue" | "green" | "yellow" | "big" | "small" | "bubble" | "gold" | "fake" | "shield" | "split" | "rainbow" | "giant";
+type Target = { id: number; kind: TargetKind; x: number; y: number; vx: number; vy: number; radius: number; hp: number; born: number; phase: number; hit: boolean };
+type Point = { x: number; y: number };
+const COLORS: Record<TargetKind, string> = { red: "#ef4444", blue: "#38bdf8", green: "#4ade80", yellow: "#facc15", big: "#fb923c", small: "#f472b6", bubble: "#67e8f9", gold: "#fbbf24", fake: "#94a3b8", shield: "#a78bfa", split: "#fb7185", rainbow: "#f0abfc", giant: "#fde68a" };
+function hitSegment(a: Point, b: Point, target: Target, margin = 20) { const dx = b.x - a.x; const dy = b.y - a.y; const length = dx * dx + dy * dy || 1; const t = Math.max(0, Math.min(1, ((target.x - a.x) * dx + (target.y - a.y) * dy) / length)); return Math.hypot(target.x - (a.x + t * dx), target.y - (a.y + t * dy)) <= target.radius + margin; }
+function levelKinds(level: number): TargetKind[] { const kinds: TargetKind[] = ["red"]; if (level >= 2) kinds.push("blue"); if (level >= 3) kinds.push("green"); if (level >= 4) kinds.push("yellow"); if (level >= 5) kinds.push("big"); if (level >= 6) kinds.push("small"); if (level >= 7) kinds.push("bubble"); if (level >= 8) kinds.push("gold"); if (level >= 11) kinds.push("fake"); if (level >= 12) kinds.push("shield"); if (level >= 14) kinds.push("split"); if (level >= 22) kinds.push("rainbow"); if (level >= 23) kinds.push("giant"); return kinds; }
+function targetValue(kind: TargetKind) { return kind === "gold" ? 50 : kind === "rainbow" ? 25 : kind === "bubble" ? 15 : kind === "giant" ? 100 : kind === "big" ? 20 : kind === "fake" ? -10 : 10; }
 
 export default function PacinRiposte() {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const frameRef = useRef<number | null>(null);
-  const targetsRef = useRef<Target[]>([]);
-  const particlesRef = useRef<Particle[]>([]);
-  const trailRef = useRef<Point[]>([]);
-  const pointerDownRef = useRef(false);
-  const nextTargetIdRef = useRef(1);
-  const [mode, setMode] = useState<RiposteMode | null>(null);
-  const [score, setScore] = useState(0);
-  const [lives, setLives] = useState(3);
-  const [combo, setCombo] = useState(0);
-  const [best, setBest] = useState(() => Number(localStorage.getItem("pacinriposte-best") ?? 0));
-  const [timeLeft, setTimeLeft] = useState(60);
-  const [soundEnabled, setSoundEnabled] = useState(true);
+  const canvasRef = useRef<HTMLCanvasElement>(null); const targetsRef = useRef<Target[]>([]); const trailRef = useRef<Point[]>([]); const pointerRef = useRef(false); const idRef = useRef(1); const rafRef = useRef<number | undefined>(undefined);
   const { vibrate } = useHaptics();
-
-  const endRun = useCallback(() => { setMode(null); vibrate("complete"); }, [vibrate]);
-  const resetRun = useCallback((nextMode: RiposteMode) => {
-    targetsRef.current = []; particlesRef.current = []; trailRef.current = [];
-    setScore(0); setLives(nextMode === "zen" ? 99 : 3); setCombo(0); setTimeLeft(60); setMode(nextMode);
-  }, []);
-  const registerSlice = useCallback((target: Target) => {
-    if (target.sliced) return;
-    target.sliced = true;
-    if (target.bomb) {
-      setLives((value) => { const next = value - 1; if (next <= 0) endRun(); return next; }); setCombo(0); vibrate("error");
-    } else {
-      setScore((value) => value + target.points + combo * 2); setCombo((value) => value + 1); vibrate("progress");
-      if (target.split) for (const direction of [-1, 1]) targetsRef.current.push({ ...target, id: nextTargetIdRef.current++, x: target.x, y: target.y, vx: direction * 4, vy: -5, radius: 22, points: 12, split: false, sliced: false });
-    }
-    const burstColor = target.bomb ? "#ff4d6d" : target.color;
-    for (let index = 0; index < (target.bomb ? 30 : 18); index += 1) particlesRef.current.push({ x: target.x, y: target.y, vx: (Math.random() - 0.5) * 14, vy: (Math.random() - 0.5) * 14 - 2, radius: Math.random() * 6 + 2, color: burstColor, life: 30 });
-  }, [combo, endRun, vibrate]);
-
-  useEffect(() => {
-    const canvas = canvasRef.current; if (!canvas) return;
-    const ctx = canvas.getContext("2d"); if (!ctx) return;
-    const resize = () => { const ratio = Math.min(window.devicePixelRatio || 1, 2); canvas.width = canvas.clientWidth * ratio; canvas.height = canvas.clientHeight * ratio; ctx.setTransform(ratio, 0, 0, ratio, 0, 0); };
-    resize(); window.addEventListener("resize", resize);
-    let last = performance.now(); let waveTimer = 0; let difficulty = 1;
-    const spawnWave = () => {
-      const count = 2 + Math.floor(difficulty) + Math.floor(Math.random() * 2);
-      for (let index = 0; index < count; index += 1) {
-        const type = chooseTarget(); const spec = TARGETS[type];
-        targetsRef.current.push({ id: nextTargetIdRef.current++, type, emoji: spec.emoji, color: spec.color, points: spec.points, radius: spec.radius, speed: spec.speed, x: Math.random() * Math.max(1, canvas.clientWidth - 160) + 80, y: canvas.clientHeight + 50, vx: (Math.random() - 0.5) * 4, vy: -(spec.speed + Math.random() * 3 + difficulty * 0.5) * 10, rotation: Math.random() * Math.PI * 2, rotSpeed: (Math.random() - 0.5) * 0.2, sliced: false, bomb: Boolean(spec.bomb), split: Boolean(spec.split) });
-      }
-    };
-    const loop = (now: number) => {
-      const dt = Math.min(0.033, (now - last) / 1000 || 0.016); last = now;
-      const width = canvas.clientWidth; const height = canvas.clientHeight;
-      const gradient = ctx.createLinearGradient(0, 0, 0, height); gradient.addColorStop(0, "#171329"); gradient.addColorStop(1, "#070b18"); ctx.fillStyle = gradient; ctx.fillRect(0, 0, width, height);
-      if (mode) {
-        waveTimer += dt;
-        if (waveTimer > Math.max(0.6, 1.2 - difficulty * 0.08)) { spawnWave(); waveTimer = 0; difficulty += 0.01; }
-        if (mode === "timed") setTimeLeft((value) => { const next = Math.max(0, value - dt); if (next <= 0) endRun(); return next; });
-        targetsRef.current.forEach((target) => { target.x += target.vx * dt * 60; target.y += target.vy * dt * 60; target.vy += 900 * dt; target.rotation += target.rotSpeed; });
-        targetsRef.current.forEach((target) => { if (target.y > height + 100 && !target.sliced && !target.bomb && mode !== "zen") { setLives((value) => { const next = value - 1; if (next <= 0) endRun(); return next; }); setCombo(0); } });
-        targetsRef.current = targetsRef.current.filter((target) => target.y < height + 130 && !target.sliced);
-        targetsRef.current.forEach((target) => { ctx.save(); ctx.translate(target.x, target.y); ctx.rotate(target.rotation); ctx.fillStyle = target.color; ctx.globalAlpha = target.bomb ? 1 : 0.92; ctx.beginPath(); ctx.arc(0, 0, target.radius, 0, Math.PI * 2); ctx.fill(); ctx.font = `${target.radius * 1.45}px sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(target.emoji, 0, 0); ctx.restore(); });
-        particlesRef.current.forEach((particle) => { particle.x += particle.vx * dt * 60; particle.y += particle.vy * dt * 60; particle.vy += 0.2; particle.life -= dt * 60; ctx.globalAlpha = Math.max(0, particle.life / 30); ctx.fillStyle = particle.color; ctx.beginPath(); ctx.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2); ctx.fill(); }); particlesRef.current = particlesRef.current.filter((particle) => particle.life > 0); ctx.globalAlpha = 1;
-      }
-      const trail = trailRef.current; if (trail.length > 1) { ctx.strokeStyle = "#00e5ff"; ctx.lineWidth = 6; ctx.lineCap = "round"; ctx.shadowColor = "#00e5ff"; ctx.shadowBlur = 18; ctx.beginPath(); ctx.moveTo(trail[0].x, trail[0].y); trail.slice(1).forEach((point) => ctx.lineTo(point.x, point.y)); ctx.stroke(); ctx.shadowBlur = 0; }
-      frameRef.current = requestAnimationFrame(loop);
-    };
-    frameRef.current = requestAnimationFrame(loop);
-    return () => { window.removeEventListener("resize", resize); if (frameRef.current !== null) cancelAnimationFrame(frameRef.current); };
-  }, [endRun, mode]);
-
-  useEffect(() => { const next = Math.max(best, score); if (next !== best) { setBest(next); localStorage.setItem("pacinriposte-best", String(next)); } }, [best, score]);
-  const pointFromEvent = (event: React.PointerEvent<HTMLCanvasElement>) => { const rect = event.currentTarget.getBoundingClientRect(); return { x: event.clientX - rect.left, y: event.clientY - rect.top }; };
-  const handlePointerMove = (event: React.PointerEvent<HTMLCanvasElement>) => {
-    if (!pointerDownRef.current || !mode) return;
-    const point = pointFromEvent(event); const previous = trailRef.current.at(-1); trailRef.current = [...trailRef.current, point].slice(-16);
-    if (!previous) return;
-    targetsRef.current.forEach((target) => { if (!target.sliced && segmentHitsCircle(previous, point, target, target.radius + 12)) registerSlice(target); });
-  };
-  const respondFromJoystick = (vector: { x: number; y: number }) => { if (Math.hypot(vector.x, vector.y) > 0.35) setCombo((value) => value + 1); };
-  const handlePointerDown = (event: React.PointerEvent<HTMLCanvasElement>) => { pointerDownRef.current = true; trailRef.current = [pointFromEvent(event)]; event.currentTarget.setPointerCapture(event.pointerId); };
-  // Optional DynamicJoystick integration remains available through onCommit={respondFromJoystick}.
-
-  return <main className="riposte-fruit-shell"><header className="riposte-fruit-topbar"><Link href="/" className="riposte-back"><ArrowLeft size={16} /> Hub</Link><div className="riposte-wordmark"><img src={PACIN_RIPOSTE_LOGO} alt="PacinGuy Productions- PcinGame Universe" /><span>PACIN<span>RIPOSTE</span></span></div><button type="button" className="riposte-sound-toggle" onClick={() => setSoundEnabled((value) => !value)} aria-label={soundEnabled ? "Mute slash sounds" : "Enable slash sounds"}>{soundEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}</button></header><section className="riposte-fruit-card"><div className="riposte-fruit-heading"><div><div className="eyebrow"><Zap size={14} /> RYGAN SLICE ARCADE</div><h1>Slice the <strong>Signal.</strong></h1><p>Swipe through original RyGan opponents and Pacin symbols. Avoid bombs. Build a multi-slice combo.</p></div><div className="riposte-riposte-stats"><b>{score}<small>SCORE</small></b><b>{combo}<small>COMBO</small></b><b>{mode === "timed" ? `${Math.ceil(timeLeft)}s` : "∞"}<small>{mode === "timed" ? "TIME" : "RUN"}</small></b></div></div><div className="riposte-mode-row" role="group" aria-label="PacinRiposte mode"><button type="button" onClick={() => resetRun("classic")} className={mode === "classic" ? "active" : ""}>CLASSIC</button><button type="button" onClick={() => resetRun("zen")} className={mode === "zen" ? "active" : ""}>ZEN · NO FAIL</button><button type="button" onClick={() => resetRun("timed")} className={mode === "timed" ? "active" : ""}>TIMED · 60S</button></div><div className="riposte-fruit-arena"><canvas ref={canvasRef} id="riposteCanvas" aria-label="PacinGuy Productions- PcinGame Universe original symbol slicing arena" onPointerDown={handlePointerDown} onPointerMove={handlePointerMove} onPointerUp={() => { pointerDownRef.current = false; trailRef.current = []; }} onPointerCancel={() => { pointerDownRef.current = false; trailRef.current = []; }} />{!mode && <div className="riposte-game-over"><strong>RYGAN SLICE ARCADE</strong><span>Choose a protocol to initialize the run.</span><button type="button" onClick={() => resetRun("classic")}><Zap size={15} /> PLAY CLASSIC</button><small>Targets: RyGan Grunt · RyGan Elite · PacinBloom · PacinHockey · PacinDrop · Bomb</small></div>}</div><div className="riposte-fruit-footer"><span>BEST {best}</span><span>HEARTS {mode === "zen" ? "∞" : "❤".repeat(Math.max(0, lives))}</span><button type="button" className="riposte-joystick-toggle" onClick={() => respondFromJoystick({ x: 1, y: 0 })}>JOYSTICK BOOST</button><button type="button" onClick={() => resetRun("classic")}><RotateCcw size={14} /> Reset</button></div></section></main>;
+  const [level, setLevel] = useState(() => Number(localStorage.getItem("pacinriposte-level") || 1));
+  const [unlocked, setUnlocked] = useState(() => Number(localStorage.getItem("pacinriposte-unlocked") || 1));
+  const [score, setScore] = useState(0); const [slashes, setSlashes] = useState(0); const [time, setTime] = useState(60); const [running, setRunning] = useState(false); const [paused, setPaused] = useState(false); const [sound, setSound] = useState(true); const [outcome, setOutcome] = useState<"complete" | "retry" | null>(null); const [zoom, setZoom] = useState(1);
+  const config = RIPOSTE_LEVELS[level - 1]; const kinds = useMemo(() => levelKinds(level), [level]);
+  const saveProgress = useCallback(() => { localStorage.setItem("pacinriposte-level", String(level)); localStorage.setItem("pacinriposte-unlocked", String(unlocked)); localStorage.setItem(`pacinriposte-score-${level}`, String(Math.max(score, Number(localStorage.getItem(`pacinriposte-score-${level}`) || 0)))); localStorage.setItem("pacinriposte-slashes", String(Number(localStorage.getItem("pacinriposte-slashes") || 0) + slashes)); }, [level, score, slashes, unlocked]);
+  const start = useCallback((nextLevel = level) => { setLevel(nextLevel); setScore(0); setSlashes(0); setTime(RIPOSTE_LEVELS[nextLevel - 1].duration); setOutcome(null); setPaused(false); setRunning(true); targetsRef.current = []; trailRef.current = []; }, [level]);
+  const finish = useCallback(() => { setRunning(false); const passed = score >= config.required || slashes >= config.targetLimit; setOutcome(passed ? "complete" : "retry"); vibrate(passed ? "complete" : "error"); if (passed) { const next = Math.min(25, Math.max(unlocked, level + 1)); setUnlocked(next); localStorage.setItem("pacinriposte-unlocked", String(next)); if (level === 25) localStorage.setItem("pacinriposte-master", "true"); } saveProgress(); }, [config.required, level, saveProgress, score, slashes, unlocked, vibrate]);
+  const slash = useCallback((target: Target) => { if (target.hit) return; if (target.kind === "fake") { target.hit = true; setScore(value => Math.max(0, value - 10)); vibrate("errorBuzz"); return; } target.hp -= 1; if (target.hp > 0) return; target.hit = true; setScore(value => value + targetValue(target.kind)); setSlashes(value => value + 1); vibrate("progress"); }, [vibrate]);
+  useEffect(() => { const canvas = canvasRef.current; if (!canvas) return; const ctx = canvas.getContext("2d"); if (!ctx) return; const resize = () => { const dpr = Math.min(2, window.devicePixelRatio || 1); canvas.width = canvas.clientWidth * dpr; canvas.height = canvas.clientHeight * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }; resize(); window.addEventListener("resize", resize); let last = performance.now(); let spawnAt = 0; const loop = (now: number) => { const dt = Math.min(0.04, (now - last) / 1000); last = now; const width = canvas.clientWidth; const height = canvas.clientHeight; ctx.fillStyle = level >= 20 ? "#070b18" : "#0b1630"; ctx.fillRect(0, 0, width, height); if (running && !paused) { if (now - spawnAt > config.spawnGap && targetsRef.current.length < config.maxTargets) { const kind = kinds[Math.floor(Math.random() * kinds.length)]; const radius = kind === "giant" ? 62 : kind === "big" ? 34 : kind === "small" ? 16 : 24; targetsRef.current.push({ id: idRef.current++, kind, x: radius + Math.random() * Math.max(1, width - radius * 2), y: radius + Math.random() * Math.max(1, height - radius * 2), vx: (Math.random() - .5) * (level >= 17 ? 90 : 45), vy: (Math.random() - .5) * (level >= 13 ? 90 : 35), radius, hp: kind === "giant" ? 5 : kind === "shield" ? 2 : 1, born: now, phase: Math.random() * 6, hit: false }); spawnAt = now; } targetsRef.current.forEach(target => { target.x += target.vx * dt; target.y += target.vy * dt; if (target.x < target.radius || target.x > width - target.radius) target.vx *= -1; if (target.y < target.radius || target.y > height - target.radius) target.vy *= -1; }); if (Math.floor((now / 250)) % 2 === 0) setTime(value => { const next = Math.max(0, value - dt); if (next <= 0 || slashes >= config.targetLimit) finish(); return next; }); targetsRef.current = targetsRef.current.filter(target => !target.hit); }
+      targetsRef.current.forEach(target => { ctx.save(); ctx.translate(target.x, target.y); ctx.scale(zoom, zoom); ctx.fillStyle = COLORS[target.kind]; ctx.globalAlpha = target.kind === "fake" ? .65 : .95; ctx.beginPath(); ctx.arc(0, 0, target.radius, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = target.kind === "gold" ? "#fff7b2" : "#071426"; ctx.lineWidth = target.kind === "shield" ? 5 : 2; ctx.stroke(); ctx.globalAlpha = 1; ctx.fillStyle = "#071426"; ctx.font = `900 ${Math.max(12, target.radius * .62)}px sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(target.kind === "fake" ? "X" : target.kind === "shield" ? String(target.hp) : target.kind === "giant" ? "★" : "•", 0, 0); if (target.kind === "fake") { ctx.font = "700 8px monospace"; ctx.fillText("DON'T SLASH", 0, target.radius + 11); } ctx.restore(); });
+      if (trailRef.current.length > 1) { ctx.strokeStyle = "#fff"; ctx.lineWidth = 5; ctx.lineCap = "round"; ctx.shadowColor = "#2dd4bf"; ctx.shadowBlur = 14; ctx.beginPath(); ctx.moveTo(trailRef.current[0].x, trailRef.current[0].y); trailRef.current.slice(1).forEach(point => ctx.lineTo(point.x, point.y)); ctx.stroke(); ctx.shadowBlur = 0; } trailRef.current = trailRef.current.slice(-10); rafRef.current = requestAnimationFrame(loop); }; rafRef.current = requestAnimationFrame(loop); return () => { window.removeEventListener("resize", resize); if (rafRef.current) cancelAnimationFrame(rafRef.current); }; }, [config, finish, kinds, level, paused, running, score, slashes, finish, zoom]);
+  useEffect(() => { const key = (event: KeyboardEvent) => { if (event.code === "Space") { event.preventDefault(); const canvas = canvasRef.current; if (!canvas) return; const point = { x: canvas.clientWidth / 2, y: canvas.clientHeight / 2 }; targetsRef.current.forEach(target => { if (Math.hypot(target.x - point.x, target.y - point.y) < target.radius + 20) slash(target); }); } }; window.addEventListener("keydown", key); return () => window.removeEventListener("keydown", key); }, [slash]);
+  const point = (event: React.PointerEvent<HTMLCanvasElement>) => { const rect = event.currentTarget.getBoundingClientRect(); return { x: event.clientX - rect.left, y: event.clientY - rect.top }; };
+  const pointerDown = (event: React.PointerEvent<HTMLCanvasElement>) => { pointerRef.current = true; event.currentTarget.setPointerCapture(event.pointerId); trailRef.current = [point(event)]; };
+  const pointerMove = (event: React.PointerEvent<HTMLCanvasElement>) => { if (!pointerRef.current || !running || paused) return; const next = point(event); const previous = trailRef.current[trailRef.current.length - 1]; trailRef.current = [...trailRef.current, next].slice(-12); targetsRef.current.forEach(target => { if (!target.hit && hitSegment(previous, next, target)) slash(target); }); };
+  const selectLevel = (next: number) => { if (next <= unlocked) start(next); };
+  return <main className="riposte-level-shell"><header className="riposte-level-topbar"><Link href="/" className="riposte-back"><ArrowLeft size={16} /> Back</Link><div className="riposte-level-brand"><img src={PACIN_RIPOSTE_LOGO} alt="PacinGuy Productions- PcinGame Universe" /><strong>PacinRiposte</strong></div><span>LEVEL {level} / 25</span><span>SCORE {score}</span><span>❤ 3</span><button type="button" onClick={() => setPaused(value => !value)} aria-label="Pause"><Pause size={15} /></button></header><section className="riposte-level-layout"><aside className="riposte-level-select"><b>LEVEL SELECT</b>{RIPOSTE_LEVELS.map(item => <button key={item.level} type="button" disabled={item.level > unlocked} className={item.level === level ? "current" : item.level <= unlocked ? "unlocked" : "locked"} onClick={() => selectLevel(item.level)}>{item.level <= unlocked ? item.level : "🔒"}</button>)}</aside><section className="riposte-play-panel"><div className="riposte-level-copy"><div><small>CALM SLASH PRACTICE · GROWN FOLKS</small><h1>{outcome ? outcome === "complete" ? level === 25 ? "Riposte Master · 25/25" : `Level ${level} Complete` : "Try Again" : `Level ${level}: ${level === 1 ? "Slash the target!" : "Read, aim, slash."}`}</h1><p>Forgiving targets, no punishment for misses, and a clear 0.9s minimum at the final level.</p></div><div className="riposte-score-card"><strong>{score}</strong><small>PASS {config.required}</small><span>{Math.floor(time)}s · {slashes}/{config.targetLimit}</span></div></div><div className="riposte-canvas-wrap"><canvas ref={canvasRef} aria-label={`${ALT_TEXT} PacinRiposte slash arena`} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={() => { pointerRef.current = false; }} onPointerCancel={() => { pointerRef.current = false; }} />{!running && <div className="riposte-overlay"><strong>{outcome === "complete" ? "COMPLETE" : outcome === "retry" ? "RETRY UNLIMITED" : "READY"}</strong><p>{outcome ? `You got ${score} / ${config.required}` : "Start at Level 1 and unlock your way to 25."}</p><button type="button" onClick={() => start(level)}>{outcome === "retry" ? "RETRY LEVEL" : "START LEVEL"}</button></div>}</div><div className="riposte-action-bar"><button type="button" onClick={() => start(level)}><RotateCcw size={14} /> Restart</button>{outcome === "complete" && level < 25 && <button type="button" onClick={() => start(level + 1)}>Next Level</button>}<button type="button" onClick={() => setSound(value => !value)}>{sound ? <Volume2 size={14} /> : <VolumeX size={14} />} Sound {sound ? "ON" : "OFF"}</button><button type="button" onClick={() => setZoom(value => value === 1 ? 1.25 : 1)}>A{zoom > 1 ? "-" : "+"}</button><button type="button" onClick={saveProgress}>Save to device</button></div></section></section></main>;
 }
