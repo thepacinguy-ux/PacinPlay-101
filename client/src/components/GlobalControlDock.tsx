@@ -1,18 +1,16 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { ChevronDown, ChevronUp, Grip, House, LockKeyhole, Menu, Moon, RefreshCw, Sparkles, Star, Sun, UnlockKeyhole, Vibrate, Volume2, VolumeX, X } from "lucide-react";
+import { ChevronDown, ChevronRight, Grip, House, LockKeyhole, Menu, Moon, Pause, Play, RefreshCw, Search, Settings, Sparkles, Sun, UnlockKeyhole, Vibrate, Volume2, VolumeX, X } from "lucide-react";
 import { useLocation } from "wouter";
 import { useSound } from "@/contexts/SoundContext";
 import { useHaptics } from "@/contexts/HapticsContext";
 import { useTheme, type Theme } from "@/contexts/ThemeContext";
-import BillingSheet from "@/components/BillingSheet";
+import { PACINGAME_LOGO } from "@/const";
 
 type DockPosition = { left: number; top: number };
 const POSITION_KEY = "pacin_global_control_position";
+const PLAYING_KEY = "pacingame:global-playing";
 const FAB_SIZE = 52;
-// The operator requested full-device movement. Keep the entire FAB visible,
-// but permit its bounds to reach all four viewport edges.
 const EDGE = 0;
-const FAVORITE_THUMBS: Record<string, string> = { "/pop": "🫧", "/car": "🚗", "/portal": "🌀", "/pong": "🏓", "/fit": "💪", "/words": "📝", "/gear": "⚙️", "/prince": "🤴" };
 const THEMES: ReadonlyArray<{ id: Theme; label: string; icon: typeof Sun }> = [
   { id: "light", label: "Bright", icon: Sun },
   { id: "dark", label: "Dark", icon: Moon },
@@ -36,26 +34,40 @@ function clampPosition(position: DockPosition): DockPosition {
   return { left: Math.min(maxLeft, Math.max(EDGE, position.left)), top: Math.min(maxTop, Math.max(EDGE, position.top)) };
 }
 
+function emitShellNavigation(target: "home" | "library" | "search" | "settings" | "classics") {
+  window.dispatchEvent(new CustomEvent("pacingame:shell-nav", { detail: target }));
+}
+
 export default function GlobalControlDock() {
   const [location, navigate] = useLocation();
   const { soundEnabled, toggleSound } = useSound();
   const { hapticsEnabled, toggleHaptics } = useHaptics();
   const { theme, setTheme } = useTheme();
   const [open, setOpen] = useState(false);
-  const [showFavsOnly, setShowFavsOnly] = useState<boolean>(() => window.localStorage.getItem("pacingame:favorites-only") === "true");
-  const [favoritesOpen, setFavoritesOpen] = useState(false);
-  const [billingOpen, setBillingOpen] = useState(false);
+  const [playing, setPlaying] = useState<boolean>(() => window.localStorage.getItem(PLAYING_KEY) !== "false");
+  const [playingOpen, setPlayingOpen] = useState(() => location === "/" || location === "" ? false : true);
+  const [displayOpen, setDisplayOpen] = useState(false);
+  const [goToOpen, setGoToOpen] = useState(() => location === "/" || location === "");
   const [quitPrompt, setQuitPrompt] = useState(false);
   const [wakeLocked, setWakeLocked] = useState(false);
   const [wakeSupported] = useState(() => "wakeLock" in navigator);
   const wakeLockRef = useRef<WakeLockSentinel | null>(null);
-  const [position, setPosition] = useState<DockPosition | null>(() => readPosition());
   const dragRef = useRef<{ pointerId: number; startX: number; startY: number; origin: DockPosition; moved: boolean } | null>(null);
+  const isHome = location === "/" || location === "";
 
   useEffect(() => {
-    if (position) window.localStorage.setItem(POSITION_KEY, JSON.stringify(position));
-  }, [position]);
+    if (location === "/" || location === "") {
+      setPlayingOpen(false);
+      setGoToOpen(true);
+    } else {
+      setPlayingOpen(true);
+      setGoToOpen(false);
+    }
+    setDisplayOpen(false);
+  }, [location]);
 
+  const [position, setPosition] = useState<DockPosition | null>(() => readPosition());
+  useEffect(() => { if (position) window.localStorage.setItem(POSITION_KEY, JSON.stringify(position)); }, [position]);
   useEffect(() => {
     const onResize = () => setPosition((current) => current ? clampPosition(current) : current);
     window.addEventListener("resize", onResize);
@@ -68,7 +80,6 @@ export default function GlobalControlDock() {
     dragRef.current = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, origin, moved: false };
     event.currentTarget.setPointerCapture?.(event.pointerId);
   };
-
   const handlePointerMove = (event: ReactPointerEvent<HTMLButtonElement>) => {
     const drag = dragRef.current;
     if (!drag || drag.pointerId !== event.pointerId) return;
@@ -77,7 +88,6 @@ export default function GlobalControlDock() {
     if (Math.hypot(dx, dy) > 5) drag.moved = true;
     if (drag.moved) setPosition(clampPosition({ left: drag.origin.left + dx, top: drag.origin.top + dy }));
   };
-
   const handlePointerUp = (event: ReactPointerEvent<HTMLButtonElement>) => {
     const drag = dragRef.current;
     if (!drag || drag.pointerId !== event.pointerId) return;
@@ -87,29 +97,31 @@ export default function GlobalControlDock() {
   };
 
   const style = position ? { left: `${position.left}px`, top: `${position.top}px`, right: "auto", bottom: "auto" } : undefined;
-  const toggleFavoritesFilter = () => {
-    setShowFavsOnly((current) => {
-      const next = !current;
-      window.localStorage.setItem("pacingame:favorites-only", String(next));
-      window.dispatchEvent(new CustomEvent("pacingame:favorites-filter", { detail: next }));
-      return next;
-    });
-  };
-
   const saveCurrent = () => window.dispatchEvent(new CustomEvent("pacingame:save-current"));
   const requestQuit = () => {
     const hasUnsavedProcessorWork = window.localStorage.getItem("pacin_processor_documents_v2:dirty") === "1";
-    if (hasUnsavedProcessorWork && location !== "/" && location !== "") setQuitPrompt(true);
+    if (hasUnsavedProcessorWork && !isHome) setQuitPrompt(true);
     else navigate("/");
   };
-
-  const favoriteRoutes = (() => {
-    try {
-      const saved = JSON.parse(window.localStorage.getItem("pacingame:favorites") || "[]");
-      return Array.isArray(saved) ? saved.filter((route): route is string => typeof route === "string").slice(0, 10) : [];
-    } catch { return []; }
-  })();
-
+  const togglePlaying = () => {
+    setPlaying((current) => {
+      const next = !current;
+      window.localStorage.setItem(PLAYING_KEY, String(next));
+      window.dispatchEvent(new CustomEvent("pacingame:toggle-play", { detail: next }));
+      return next;
+    });
+  };
+  const goTo = (target: "home" | "library" | "search" | "settings" | "classics") => {
+    setOpen(false);
+    if (target === "home") { navigate("/"); return; }
+    if (target === "classics") {
+      if (!isHome) { navigate("/"); window.setTimeout(() => emitShellNavigation("classics"), 0); }
+      else emitShellNavigation("classics");
+      return;
+    }
+    if (!isHome) { navigate("/"); window.setTimeout(() => emitShellNavigation(target), 0); }
+    else emitShellNavigation(target);
+  };
   const toggleWakeLock = async () => {
     if (!wakeSupported) return;
     if (wakeLockRef.current) {
@@ -124,7 +136,6 @@ export default function GlobalControlDock() {
       wakeLockRef.current.addEventListener("release", () => { wakeLockRef.current = null; setWakeLocked(false); });
     } catch { setWakeLocked(false); }
   };
-
   useEffect(() => {
     const restore = () => { if (document.visibilityState === "visible" && wakeLocked && !wakeLockRef.current) void toggleWakeLock(); };
     document.addEventListener("visibilitychange", restore);
@@ -134,46 +145,49 @@ export default function GlobalControlDock() {
   return (
     <aside className={`p-global-dock${open ? " is-open" : ""}`} style={style} aria-label="Global PacinGame controls">
       {open && <div id="pGlobalMenu" className="p-global-menu" role="menu">
-        <div className="p-global-menu-title"><Grip size={12} aria-hidden="true" /> MASTER SYSTEM</div>
-        <button type="button" className="p-global-refresh" role="menuitem" data-no-haptics="true" onClick={() => { setOpen(false); window.location.reload(); }}>
-          <RefreshCw size={18} aria-hidden="true" /><span>REFRESH APP</span>
-        </button>
-        <button type="button" className="p-global-save" role="menuitem" data-no-haptics="true" onClick={() => { saveCurrent(); setOpen(false); }}>
-          <span aria-hidden="true">💾</span><span>SAVE TO DEVICE</span><b>OFFLINE</b>
-        </button>
-        <button type="button" className="p-global-item p-global-billing" role="menuitem" data-no-haptics="true" onClick={() => setBillingOpen(true)}><span>👥</span><span>Billing / Pass-and-Play</span><b>LOCAL</b></button>
-        <button type="button" className="p-global-item" role="menuitem" data-no-haptics="true" onClick={toggleSound} aria-pressed={soundEnabled}>
-          {soundEnabled ? <Volume2 size={15} aria-hidden="true" /> : <VolumeX size={15} aria-hidden="true" />}<span>Sound</span><b>{soundEnabled ? "ON" : "OFF"}</b>
-        </button>
-        <button type="button" className="p-global-item" role="menuitem" data-no-haptics="true" onClick={toggleHaptics} aria-pressed={hapticsEnabled}>
-          <Vibrate size={15} aria-hidden="true" /><span>Vibration</span><b>{hapticsEnabled ? "ON" : "OFF"}</b>
-        </button>
-        <button type="button" className="p-global-item" role="menuitem" data-no-haptics="true" onClick={toggleFavoritesFilter} aria-pressed={showFavsOnly}>
-          <Star size={15} aria-hidden="true" /><span>Favorites</span><b>{showFavsOnly ? "ON" : "OFF"}</b>
-        </button>
-        <button type="button" className="p-global-item" role="menuitem" data-no-haptics="true" onClick={() => { setOpen(false); window.dispatchEvent(new CustomEvent("pacingame:open-favorites")); }}>
-          <Star size={15} aria-hidden="true" /><span>Manage Favourites</span><b>10</b>
-        </button>
-        <button type="button" className="p-global-item" role="menuitem" data-no-haptics="true" onClick={() => window.dispatchEvent(new CustomEvent("pacingame:toggle-all", { detail: true }))}>
-          <ChevronDown size={15} aria-hidden="true" /><span>Expand all lists</span><b>ALL</b>
-        </button>
-        <button type="button" className="p-global-item" role="menuitem" data-no-haptics="true" onClick={() => window.dispatchEvent(new CustomEvent("pacingame:toggle-all", { detail: false }))}>
-          <ChevronUp size={15} aria-hidden="true" /><span>Collapse all lists</span><b>ALL</b>
-        </button>
-        <button type="button" className="p-global-item" role="menuitem" data-no-haptics="true" onClick={() => void toggleWakeLock()} aria-pressed={wakeLocked}>
-          {wakeLocked ? <LockKeyhole size={15} aria-hidden="true" /> : <UnlockKeyhole size={15} aria-hidden="true" />}<span>Screen lock blocker</span><b>{wakeSupported ? (wakeLocked ? "ON" : "OFF") : "N/A"}</b>
-        </button>
-        <button type="button" className="p-global-item" role="menuitem" data-no-haptics="true" onClick={() => setFavoritesOpen((value) => !value)} aria-expanded={favoritesOpen}>
-          <Star size={15} aria-hidden="true" /><span>Favorite thumbnails</span><b>{favoriteRoutes.length}</b>
-        </button>
-        {favoritesOpen && <div className="p-global-favorites" role="group" aria-label="Favorite module thumbnails">
-          {favoriteRoutes.length === 0 ? <small>No favorites yet.</small> : favoriteRoutes.map((route) => <button key={route} type="button" className="p-global-favorite-thumb" onClick={() => { setOpen(false); navigate(route); }}><span aria-hidden="true">{FAVORITE_THUMBS[route] ?? "★"}</span><small>{route.replace("/", "") || "hub"}</small></button>)}
-        </div>}
-        <div className="p-global-theme-label">DISPLAY</div>
-        <div className="p-global-theme-row" role="group" aria-label="Display theme">
-          {THEMES.map(({ id, label, icon: Icon }) => <button key={id} type="button" className={`p-global-theme ${theme === id ? "active" : ""}`} onClick={() => setTheme?.(id)} aria-pressed={theme === id} data-no-haptics="true"><Icon size={13} aria-hidden="true" /><span>{label}</span></button>)}
+        <header className="p-global-menu-header">
+          <img src={PACINGAME_LOGO} alt="PacinGuy Productions- PcinGame Universe" />
+          <strong>PacinGame</strong>
+          <button type="button" className="p-global-close" onClick={() => setOpen(false)} aria-label="Close menu"><X size={18} /></button>
+        </header>
+
+        <div className="p-global-menu-body">
+          <button type="button" className="p-global-primary p-global-quit" role="menuitem" data-no-haptics="true" onClick={requestQuit}><House size={16} aria-hidden="true" /><span>Quit to Menu</span><b>HOME</b></button>
+          <button type="button" className="p-global-primary p-global-save" role="menuitem" data-no-haptics="true" onClick={saveCurrent}><span aria-hidden="true">💾</span><span>Save</span><b>DEVICE</b></button>
+
+          <section className={`p-global-group${playingOpen ? " is-open" : ""}`}>
+            <button type="button" className="p-global-group-toggle" onClick={() => setPlayingOpen((value) => !value)} aria-expanded={playingOpen}><span>▶ Playing</span>{playingOpen ? <ChevronDown size={16} /> : <ChevronRight size={16} />}</button>
+            {playingOpen && <div className="p-global-group-content">
+              <button type="button" className="p-global-item" role="menuitem" onClick={togglePlaying}><span>{playing ? <Pause size={15} /> : <Play size={15} />}</span><span>Play / Pause</span><b>{playing ? "PLAYING" : "PAUSED"}</b></button>
+              <button type="button" className="p-global-item" role="menuitem" onClick={toggleSound}><span>{soundEnabled ? <Volume2 size={15} /> : <VolumeX size={15} />}</span><span>Sound</span><b>{soundEnabled ? "ON" : "OFF"}</b></button>
+              <button type="button" className="p-global-item" role="menuitem" onClick={toggleHaptics}><Vibrate size={15} /><span>Vibration</span><b>{hapticsEnabled ? "ON" : "OFF"}</b></button>
+            </div>}
+          </section>
+
+          <section className={`p-global-group${displayOpen ? " is-open" : ""}`}>
+            <button type="button" className="p-global-group-toggle" onClick={() => setDisplayOpen((value) => !value)} aria-expanded={displayOpen}><span>☀ Display + Lock</span>{displayOpen ? <ChevronDown size={16} /> : <ChevronRight size={16} />}</button>
+            {displayOpen && <div className="p-global-group-content">
+              <button type="button" className="p-global-item" role="menuitem" onClick={() => void toggleWakeLock()}><span>{wakeLocked ? <LockKeyhole size={15} /> : <UnlockKeyhole size={15} />}</span><span>Screen lock blocker</span><b>{wakeSupported ? (wakeLocked ? "ON" : "OFF") : "N/A"}</b></button>
+              <div className="p-global-theme-row" role="group" aria-label="Display theme">{THEMES.map(({ id, label, icon: Icon }) => <button key={id} type="button" className={`p-global-theme ${theme === id ? "active" : ""}`} onClick={() => setTheme?.(id)} aria-pressed={theme === id}><Icon size={13} aria-hidden="true" /><span>{label}</span></button>)}</div>
+            </div>}
+          </section>
+
+          <section className={`p-global-group${goToOpen ? " is-open" : ""}`}>
+            <button type="button" className="p-global-group-toggle" onClick={() => setGoToOpen((value) => !value)} aria-expanded={goToOpen}><span>🏠 Go To</span>{goToOpen ? <ChevronDown size={16} /> : <ChevronRight size={16} />}</button>
+            {goToOpen && <div className="p-global-group-content">
+              <button type="button" className="p-global-item" role="menuitem" onClick={() => goTo("home")}><House size={15} /><span>Home</span></button>
+              <button type="button" className="p-global-item" role="menuitem" onClick={() => goTo("library")}><span>▥</span><span>Library</span></button>
+              <button type="button" className="p-global-item" role="menuitem" onClick={() => goTo("search")}><Search size={15} /><span>Search</span></button>
+              <button type="button" className="p-global-item" role="menuitem" onClick={() => goTo("settings")}><Settings size={15} /><span>Settings</span></button>
+              <button type="button" className="p-global-item" role="menuitem" onClick={() => goTo("classics")}><Grip size={15} /><span>Classics</span></button>
+              <button type="button" className="p-global-item" role="menuitem" onClick={() => { setOpen(false); navigate("/loadout"); }}><span>?</span><span>Help / Guides</span></button>
+            </div>}
+          </section>
         </div>
-        <button type="button" className="p-global-item p-global-quit" role="menuitem" data-no-haptics="true" onClick={() => { setOpen(false); requestQuit(); }}><House size={15} aria-hidden="true" /><span>Quit to Menu</span><b>⌂</b></button>
+
+        <footer className="p-global-menu-footer">
+          <button type="button" className="p-global-refresh" role="menuitem" data-no-haptics="true" onClick={() => window.location.reload()}><RefreshCw size={17} aria-hidden="true" /><span>REFRESH APP</span></button>
+        </footer>
       </div>}
       {quitPrompt && <div className="p-global-quit-prompt" role="dialog" aria-modal="true" aria-labelledby="p-global-quit-title">
         <div className="p-global-quit-card">
@@ -187,7 +201,6 @@ export default function GlobalControlDock() {
       <button id="pGlobalFab" type="button" className="p-global-fab" onPointerDown={handlePointerDown} onPointerMove={handlePointerMove} onPointerUp={handlePointerUp} onPointerCancel={handlePointerUp} aria-label={open ? "Close global controls" : "Open global controls"} aria-expanded={open} data-no-haptics="true">
         {open ? <X size={21} aria-hidden="true" /> : <Menu size={21} aria-hidden="true" />}
       </button>
-      <BillingSheet open={billingOpen} onClose={() => setBillingOpen(false)} />
     </aside>
   );
 }

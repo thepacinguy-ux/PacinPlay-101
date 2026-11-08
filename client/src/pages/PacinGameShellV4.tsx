@@ -191,6 +191,15 @@ export default function PacinGameShellV4() {
     try { if (navigator.share) await navigator.share({ title: module.name, text: module.description, url }); else await navigator.clipboard.writeText(url); announce(`Shared ${module.name}.`); } catch { announce("Share cancelled."); }
   };
   const setShellTab = (next: ShellTab) => { setTab(next); setSearch(""); window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" }); };
+  useEffect(() => {
+    const onShellNavigation = (event: Event) => {
+      const target = (event as CustomEvent<"home" | "library" | "search" | "settings" | "classics">).detail;
+      if (target === "classics") { setClassicsOpen(true); return; }
+      if (target === "home" || target === "library" || target === "search" || target === "settings") setShellTab(target);
+    };
+    window.addEventListener("pacingame:shell-nav", onShellNavigation);
+    return () => window.removeEventListener("pacingame:shell-nav", onShellNavigation);
+  }, [reduceMotion]);
   const openClassic = (id: ClassicId) => {
     setClassicsOpen(false); setClassicExpanded(null); setClassicAction(null);
     if (id === "return") { setShellTab("home"); return; }
