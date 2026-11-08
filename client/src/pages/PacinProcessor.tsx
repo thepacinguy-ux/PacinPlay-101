@@ -1,66 +1,60 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "wouter";
-import { Download, FileText, Focus, Save, Search, Undo2, Redo2 } from "lucide-react";
+import { Download, FileText, Focus, MoreHorizontal, Redo2, Save, Search, Undo2 } from "lucide-react";
 import { PACINPROCESSOR_LOGO } from "@/const";
 
-type DocumentRecord = { title: string; body: string; fontName: string; fontSize: number; modifiedAt: string };
-const STORAGE_KEY = "pacin_processor_documents";
-const DEFAULT_DOC: DocumentRecord = { title: "Untitled Piece", body: "", fontName: "system-ui", fontSize: 16, modifiedAt: new Date().toISOString() };
+type Mark = "bold" | "italic" | "underline";
+type Run = { text: string; marks?: Mark[] };
+type Paragraph = { type: "paragraph" | "heading" | "list" | "quote"; level?: 1 | 2 | 3; runs: Run[] };
+type RichBody = { paragraphs: Paragraph[] };
+type DocumentRecord = {
+  documentId: string; title: string; body: RichBody; format: "rich_text"; createdAt: string; modifiedAt: string;
+  tags: string[]; folderId: string | null; isPinned: boolean; isArchived: boolean; fontName: string; fontSize: number; lineSpacing: number;
+};
 
-function countWords(value: string) { return value.trim() ? value.trim().split(/\s+/).length : 0; }
-function safeFileName(value: string) { return (value.trim() || "Untitled_Piece").replace(/[^a-z0-9]+/gi, "_").replace(/^_|_$/g, ""); }
+const STORAGE_KEY = "pacin_processor_documents_v2";
+const DEFAULT_BODY: RichBody = { paragraphs: [{ type: "paragraph", runs: [] }] };
+const MARKS: Mark[] = ["bold", "italic", "underline"];
+const newDocument = (): DocumentRecord => { const now = new Date().toISOString(); return { documentId: crypto.randomUUID?.() || `doc-${Date.now()}`, title: "A New Piece", body: DEFAULT_BODY, format: "rich_text", createdAt: now, modifiedAt: now, tags: [], folderId: null, isPinned: false, isArchived: false, fontName: "system-ui", fontSize: 16, lineSpacing: 1.6 }; };
+const initialDocument = (): DocumentRecord => { try { const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"); return saved?.body?.paragraphs ? saved : newDocument(); } catch { return newDocument(); } };
+const escapeHtml = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br />");
+const marksFromElement = (node: Node): Mark[] => { const marks: Mark[] = []; let current: Node | null = node; while (current && current.nodeType === Node.ELEMENT_NODE) { const tag = (current as Element).tagName.toLowerCase(); if ((tag === "strong" || tag === "b") && !marks.includes("bold")) marks.push("bold"); if ((tag === "em" || tag === "i") && !marks.includes("italic")) marks.push("italic"); if ((tag === "u" || tag === "ins") && !marks.includes("underline")) marks.push("underline"); current = current.parentNode; } return marks.sort(); };
+const sameMarks = (a: Mark[] = [], b: Mark[] = []) => a.length === b.length && a.every((mark) => b.includes(mark));
+const mergeRun = (runs: Run[], next: Run) => { const previous = runs.at(-1); if (previous && sameMarks(previous.marks, next.marks)) previous.text += next.text; else runs.push(next); };
+const htmlToBody = (root: HTMLElement): RichBody => { const blocks = Array.from(root.querySelectorAll(":scope > p, :scope > div, :scope > h1, :scope > h2, :scope > h3, :scope > blockquote, :scope > li")); const elements = blocks.length ? blocks : [root]; return { paragraphs: elements.map((element) => { const tag = element.tagName.toLowerCase(); const paragraph: Paragraph = { type: tag === "blockquote" ? "quote" : tag === "li" ? "list" : tag.startsWith("h") ? "heading" : "paragraph", level: tag.startsWith("h") ? (Number(tag.slice(1)) as 1 | 2 | 3) : undefined, runs: [] }; const walk = (node: Node) => { if (node.nodeType === Node.TEXT_NODE) { if (node.textContent) mergeRun(paragraph.runs, { text: node.textContent, marks: marksFromElement(node) }); return; } node.childNodes.forEach(walk); }; walk(element); return paragraph.runs.length ? paragraph : { ...paragraph, runs: [{ text: "" }] }; }) }; };
+const bodyToHtml = (body: RichBody) => body.paragraphs.map((paragraph) => { const tag = paragraph.type === "heading" ? `h${paragraph.level || 1}` : paragraph.type === "quote" ? "blockquote" : paragraph.type === "list" ? "li" : "p"; const content = paragraph.runs.map((run) => { let value = escapeHtml(run.text); for (const mark of run.marks || []) value = mark === "bold" ? `<strong>${value}</strong>` : mark === "italic" ? `<em>${value}</em>` : `<u>${value}</u>`; return value; }).join("") || "<br />"; return `<${tag}>${content}</${tag}>`; }).join("");
+const plainText = (body: RichBody) => body.paragraphs.map((paragraph) => paragraph.runs.map((run) => run.text).join("")).join("\n");
+const countWords = (value: string) => value.trim() ? value.trim().split(/\s+/).length : 0;
+const safeFileName = (value: string) => (value.trim() || "Untitled_Piece").replace(/[^a-z0-9]+/gi, "_").replace(/^_|_$/g, "");
 
 export default function PacinProcessor() {
-  const [doc, setDoc] = useState<DocumentRecord>(() => {
-    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || DEFAULT_DOC; } catch { return DEFAULT_DOC; }
-  });
-  const [saved, setSaved] = useState(true);
-  const [focus, setFocus] = useState(false);
-  const [findOpen, setFindOpen] = useState(false);
-  const [query, setQuery] = useState("");
-  const [replace, setReplace] = useState("");
-  const [history, setHistory] = useState<DocumentRecord[]>([]);
-  const [future, setFuture] = useState<DocumentRecord[]>([]);
-  const bodyRef = useRef<HTMLTextAreaElement>(null);
-  const words = useMemo(() => countWords(doc.body), [doc.body]);
-  const chars = doc.body.length;
-  const pages = Math.max(1, Math.ceil(words / 250));
-  const readingMinutes = Math.max(1, Math.ceil(words / 200));
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(doc));
-      setSaved(true);
-    }, 700);
-    return () => window.clearTimeout(timer);
-  }, [doc]);
-
-  const update = (patch: Partial<DocumentRecord>) => {
-    setHistory((current) => [...current.slice(-99), doc]);
-    setFuture([]);
-    setSaved(false);
-    setDoc((current) => ({ ...current, ...patch, modifiedAt: new Date().toISOString() }));
-  };
-  const undo = () => { const previous = history.at(-1); if (!previous) return; setFuture((current) => [doc, ...current]); setHistory((current) => current.slice(0, -1)); setDoc(previous); };
-  const redo = () => { const next = future[0]; if (!next) return; setHistory((current) => [...current, doc]); setFuture((current) => current.slice(1)); setDoc(next); };
-  const exportText = () => {
-    const blob = new Blob([`${doc.title}\n\n${doc.body}`], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob); const link = document.createElement("a");
-    link.href = url; link.download = `${safeFileName(doc.title)}_${new Date().toISOString().slice(0, 10)}.txt`; link.click(); URL.revokeObjectURL(url);
-  };
-  const replaceAll = () => { if (query) update({ body: doc.body.split(query).join(replace) }); };
-  const highlightedCount = query ? doc.body.split(query).length - 1 : 0;
-
-  return <main className={`pacin-processor ${focus ? "is-focus" : ""}`} style={{ "--processor-font": doc.fontName, "--processor-size": `${doc.fontSize}px` } as React.CSSProperties}>
-    {!focus && <header className="pacin-processor-header"><Link href="/" className="pacin-processor-back">← WORKSHOP</Link><div className="pacin-processor-brand"><img src={PACINPROCESSOR_LOGO} alt="PacinGuy Productions- PcinGame Universe" /><div><b>PacinProcessor</b><small>WORD PROCESSING · GROWN FOLKS</small></div></div><div className="pacin-processor-actions"><span className={saved ? "saved" : "saving"}>{saved ? "● SAVED" : "● SAVING"}</span><button type="button" onClick={() => setFocus(true)}><Focus size={15} /> FOCUS</button><button type="button" onClick={exportText}><Download size={15} /> EXPORT</button></div></header>}
-    <section className="pacin-processor-document">
-      <input className="pacin-processor-title" value={doc.title} onChange={(event) => update({ title: event.target.value })} placeholder="Untitled Piece - Tap to name" aria-label="Document title" />
-      {!focus && <div className="pacin-processor-toolbar"><button onClick={() => update({ body: `${doc.body}\n# ` })}>H1</button><button onClick={() => update({ body: `${doc.body}\n## ` })}>H2</button><button onClick={() => update({ body: `${doc.body}**bold**` })}><b>B</b></button><button onClick={() => update({ body: `${doc.body}_italic_` })}><i>I</i></button><button onClick={() => update({ body: `${doc.body}\n• ` })}>• LIST</button><select value={doc.fontName} onChange={(event) => update({ fontName: event.target.value })} aria-label="Device font"><option value="system-ui">Device Sans</option><option value="Georgia">Georgia</option><option value="Arial">Arial</option><option value="Courier New">Courier</option><option value="Times New Roman">Times New Roman</option></select><select value={doc.fontSize} onChange={(event) => update({ fontSize: Number(event.target.value) })} aria-label="Font size"><option value={14}>14px</option><option value={16}>16px</option><option value={18}>18px</option><option value={20}>20px</option></select><button onClick={() => setFindOpen((value) => !value)}><Search size={15} /> FIND</button></div>}
-      {findOpen && !focus && <div className="pacin-processor-find"><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Find in document" /><input value={replace} onChange={(event) => setReplace(event.target.value)} placeholder="Replace with" /><button onClick={replaceAll}>REPLACE ALL</button><span>{highlightedCount} matches</span></div>}
-      <textarea ref={bodyRef} className="pacin-processor-body" value={doc.body} onChange={(event) => update({ body: event.target.value })} placeholder="Start writing..." spellCheck autoFocus={!doc.body} />
+  const [doc, setDoc] = useState<DocumentRecord>(initialDocument);
+  const [saved, setSaved] = useState(true); const [focus, setFocus] = useState(false); const [formatOpen, setFormatOpen] = useState(true); const [findOpen, setFindOpen] = useState(false); const [query, setQuery] = useState(""); const [replace, setReplace] = useState(""); const [history, setHistory] = useState<DocumentRecord[]>([]); const [future, setFuture] = useState<DocumentRecord[]>([]); const [moreOpen, setMoreOpen] = useState(false); const [selectionVersion, setSelectionVersion] = useState(0); const editorRef = useRef<HTMLDivElement>(null); const titleRef = useRef<HTMLInputElement>(null); const savedSelection = useRef<Range | null>(null);
+  const text = useMemo(() => plainText(doc.body), [doc.body]); const words = countWords(text); const chars = text.length; const pages = Math.max(1, Math.ceil(words / 250)); const readingMinutes = Math.max(1, Math.ceil(words / 200));
+  useEffect(() => { const timer = window.setTimeout(() => { localStorage.setItem(STORAGE_KEY, JSON.stringify(doc)); setSaved(true); }, 700); return () => window.clearTimeout(timer); }, [doc]);
+  useEffect(() => { if (editorRef.current && document.activeElement !== editorRef.current) editorRef.current.innerHTML = bodyToHtml(doc.body); }, []);
+  const commit = (next: DocumentRecord) => { setHistory((current) => [...current.slice(-99), doc]); setFuture([]); setSaved(false); setDoc(next); };
+  const update = (patch: Partial<DocumentRecord>) => commit({ ...doc, ...patch, modifiedAt: new Date().toISOString() });
+  const syncEditor = () => { if (!editorRef.current) return; update({ body: htmlToBody(editorRef.current) }); };
+  const rememberSelection = () => { const selection = window.getSelection(); if (selection?.rangeCount) { savedSelection.current = selection.getRangeAt(0).cloneRange(); setSelectionVersion((value) => value + 1); } };
+  const restoreSelection = () => { const selection = window.getSelection(); if (selection && savedSelection.current) { selection.removeAllRanges(); selection.addRange(savedSelection.current); } };
+  const format = (command: "bold" | "italic" | "underline" | "insertUnorderedList" | "insertOrderedList" | "justifyLeft" | "justifyCenter" | "justifyRight" | "formatBlock" | "removeFormat", value?: string) => { rememberSelection(); editorRef.current?.focus(); restoreSelection(); document.execCommand(command, false, value); syncEditor(); rememberSelection(); };
+  const active = (command: string) => { try { return document.queryCommandState(command); } catch { return false; } };
+  const undo = () => { const previous = history.at(-1); if (!previous) return; setFuture((current) => [doc, ...current]); setHistory((current) => current.slice(0, -1)); setDoc(previous); setSaved(false); };
+  const redo = () => { const next = future[0]; if (!next) return; setHistory((current) => [...current, doc]); setFuture((current) => current.slice(1)); setDoc(next); setSaved(false); };
+  const exportFile = () => { const blob = new Blob([`${doc.title}\n\n${text}`], { type: "text/plain;charset=utf-8" }); const url = URL.createObjectURL(blob); const link = document.createElement("a"); link.href = url; link.download = `${safeFileName(doc.title)}_${new Date().toISOString().slice(0, 10)}.txt`; link.click(); URL.revokeObjectURL(url); };
+  const replaceAll = () => { if (!query || !editorRef.current) return; const next = text.split(query).join(replace); editorRef.current.innerText = next; syncEditor(); };
+  const keyboard = (event: React.KeyboardEvent<HTMLDivElement>) => { if ((event.ctrlKey || event.metaKey) && ["b", "i", "u"].includes(event.key.toLowerCase())) { event.preventDefault(); format(event.key.toLowerCase() === "b" ? "bold" : event.key.toLowerCase() === "i" ? "italic" : "underline"); } };
+  const button = (label: string, command: Parameters<typeof format>[0], shortcut: string) => { void selectionVersion; return <button type="button" className={`processor-format-button ${active(command) ? "is-active" : ""}`} aria-label={`${label}, ${active(command) ? "active" : "not active"}`} aria-pressed={active(command)} title={`${label} (${shortcut})`} onMouseDown={(event) => { event.preventDefault(); format(command); }}><b className={command === "bold" ? "" : "processor-italic"}>{label[0]}</b><span>{label}</span></button>; };
+  return <main className={`pacin-processor ${focus ? "is-focus" : ""}`} style={{ "--processor-font": doc.fontName, "--processor-size": `${doc.fontSize}px`, "--processor-leading": doc.lineSpacing } as React.CSSProperties}>
+    <header className="pacin-processor-header"><Link href="/" className="pacin-processor-back">← WORKSHOP</Link><div className="pacin-processor-brand"><img src={PACINPROCESSOR_LOGO} alt="PacinGuy Productions- PcinGame Universe" /><div><b>PacinProcessor</b><small>WORD PROCESSING · GROWN FOLKS</small></div></div><span className={saved ? "saved" : "saving"}>{saved ? "● SAVED" : "● SAVING"}</span><button type="button" onClick={() => setFocus((value) => !value)} title="Focus mode"><Focus size={15} /> {focus ? "EXIT FOCUS" : "FOCUS"}</button><button type="button" onClick={exportFile}><Download size={15} /> EXPORT</button><button type="button" onClick={() => setMoreOpen((value) => !value)} aria-label="More document actions"><MoreHorizontal size={18} /></button>{moreOpen && <div className="pacin-processor-more"><button onClick={() => update({ isPinned: !doc.isPinned })}>{doc.isPinned ? "Unpin document" : "Pin document"}</button><button onClick={() => { localStorage.removeItem(STORAGE_KEY); setDoc(newDocument()); }}>New document</button></div>}</header>
+    <section className="pacin-processor-document"><input ref={titleRef} className="pacin-processor-title" value={doc.title} onChange={(event) => update({ title: event.target.value })} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); editorRef.current?.focus(); } }} placeholder="Untitled Piece - Tap to name" aria-label="Document title" />
+      {(!focus || formatOpen) && <div className="pacin-processor-toolbar"><button type="button" className="processor-format-toggle" onClick={() => setFormatOpen((value) => !value)}>✏️ {formatOpen ? "Format ·" : "Format ·"}⌄</button><div className="processor-format-core">{button("Bold", "bold", "Ctrl+B")} {button("Italic", "italic", "Ctrl+I")} {button("Underline", "underline", "Ctrl+U")}<button onMouseDown={(event) => { event.preventDefault(); format("formatBlock", "<h1>"); }}>H1</button><button onMouseDown={(event) => { event.preventDefault(); format("formatBlock", "<h2>"); }}>H2</button><button onMouseDown={(event) => { event.preventDefault(); format("formatBlock", "<h3>"); }}>H3</button><button onMouseDown={(event) => { event.preventDefault(); format("insertUnorderedList"); }}>• LIST</button><button onMouseDown={(event) => { event.preventDefault(); format("insertOrderedList"); }}>1. LIST</button><button onMouseDown={(event) => { event.preventDefault(); format("justifyLeft"); }}>←</button><button onMouseDown={(event) => { event.preventDefault(); format("justifyCenter"); }}>↔</button><button onMouseDown={(event) => { event.preventDefault(); format("justifyRight"); }}>→</button><button onMouseDown={(event) => { event.preventDefault(); format("formatBlock", "<blockquote>"); }}>QUOTE</button><button onMouseDown={(event) => { event.preventDefault(); format("removeFormat"); }}>CLEAR</button><select value={doc.fontName} onChange={(event) => update({ fontName: event.target.value })} aria-label="Device font"><option value="system-ui">Device Sans</option><option value="Georgia">Georgia</option><option value="Arial">Arial</option><option value="Courier New">Courier</option><option value="Times New Roman">Times New Roman</option></select><select value={doc.fontSize} onChange={(event) => update({ fontSize: Number(event.target.value) })} aria-label="Font size"><option value={12}>12px</option><option value={14}>14px</option><option value={16}>16px</option><option value={18}>18px</option><option value={20}>20px</option></select><select value={doc.lineSpacing} onChange={(event) => update({ lineSpacing: Number(event.target.value) })} aria-label="Line spacing"><option value={1}>1.0</option><option value={1.5}>1.5</option><option value={1.6}>1.6</option><option value={2}>2.0</option></select><button onClick={() => setFindOpen((value) => !value)}><Search size={15} /> FIND</button></div></div>}
+      {findOpen && <div className="pacin-processor-find"><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Find in document" /><input value={replace} onChange={(event) => setReplace(event.target.value)} placeholder="Replace with" /><button onClick={replaceAll}>REPLACE ALL</button><span>{query ? text.split(query).length - 1 : 0} matches</span></div>}
+      <div ref={editorRef} className="pacin-processor-body" contentEditable suppressContentEditableWarning onInput={syncEditor} onKeyDown={keyboard} onKeyUp={rememberSelection} onMouseUp={rememberSelection} role="textbox" aria-multiline="true" aria-label="Document body" data-placeholder="Start writing..." />
     </section>
-    {focus && <button className="pacin-processor-exit-focus" onClick={() => setFocus(false)}>EXIT FOCUS</button>}
-    {!focus && <footer className="pacin-processor-footer"><span>Words: <b>{words.toLocaleString()}</b> · Characters: <b>{chars.toLocaleString()}</b> · Pages: <b>~{pages}</b> · {readingMinutes} min read</span><div><button onClick={undo} disabled={!history.length}><Undo2 size={15} /> UNDO</button><button onClick={redo} disabled={!future.length}><Redo2 size={15} /> REDO</button><button onClick={() => { localStorage.setItem(STORAGE_KEY, JSON.stringify(doc)); setSaved(true); }}><Save size={15} /> SAVE</button></div></footer>}
-    <div className="pacin-processor-lesson"><FileText size={15} /> Fast keyboard editing · precise formatting · reliable documents · local-first privacy</div>
+    {focus && <button className="pacin-processor-focus-format" onClick={() => setFormatOpen((value) => !value)}>＋ Format</button>}
+    <footer className="pacin-processor-footer"><span>Words: <b>{words.toLocaleString()}</b> · Characters: <b>{chars.toLocaleString()}</b> · Pages: <b>~{pages}</b> · {readingMinutes} min read</span><div><button onClick={undo} disabled={!history.length}><Undo2 size={15} /> UNDO</button><button onClick={redo} disabled={!future.length}><Redo2 size={15} /> REDO</button><button onClick={() => setFindOpen((value) => !value)}><Search size={15} /> FIND</button><button onClick={() => { localStorage.setItem(STORAGE_KEY, JSON.stringify(doc)); setSaved(true); }}><Save size={15} /> SAVE</button></div></footer>
+    <div className="pacin-processor-lesson"><FileText size={15} /> WordStar fast editing · WordPerfect precise formatting · Microsoft Word familiar documents</div>
   </main>;
 }
