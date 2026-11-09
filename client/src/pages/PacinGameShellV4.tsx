@@ -24,6 +24,32 @@ type ClassicId = "guides" | "ark" | "missions" | "favorites" | "vault" | "help" 
 
 type RecentRecord = { id: string; openedAt: string };
 
+function FavoritesBar({
+  modules,
+  favorites,
+  onOpen,
+  onToggleFavorite,
+  onManage,
+  onAdd,
+}: {
+  modules: ShellModule[];
+  favorites: string[];
+  onOpen: (module: ShellModule) => void;
+  onToggleFavorite: (module: ShellModule) => void;
+  onManage: () => void;
+  onAdd: () => void;
+}) {
+  const favoriteModules = favorites.map((id) => modules.find((module) => module.id === id)).filter((module): module is ShellModule => Boolean(module));
+  const visible = favoriteModules.slice(0, 10);
+  return <section className="shell-favs-bar" aria-label="My Favorites">
+    <div className="shell-favs-heading"><div><strong>⭐ My Favorites</strong><span>{favoriteModules.length}/10</span></div><div className="shell-favs-actions"><button type="button" onClick={onManage}>MANAGE</button><button type="button" className="shell-favs-add" onClick={onAdd}>ADD +</button></div></div>
+    {visible.length === 0 ? <div className="shell-favs-empty"><span>No Favorites yet — add your first five shortcuts.</span><button type="button" onClick={onAdd}>BROWSE MODULES</button></div> : <>
+      <div className="shell-favs-scroller" tabIndex={0} aria-label="Favorite modules, swipe to see more">{visible.map((module) => <button type="button" className="shell-fav-thumb" key={module.id} onClick={() => onOpen(module)} onContextMenu={(event) => { event.preventDefault(); onToggleFavorite(module); }} aria-label={`Open favorite ${module.name}`}><span className="shell-fav-image">{module.image ? <img src={module.image} alt="PacinGuy Productions- PcinGame Universe" /> : module.icon}</span><b>{module.name}</b>{module.status !== "active" && <small>🔒</small>}</button>)}{visible.length < 10 && <button type="button" className="shell-fav-thumb shell-fav-add-tile" onClick={onAdd}><span>＋</span><b>Add</b></button>}</div>
+      <div className="shell-favs-footer"><span aria-hidden="true">{visible.map((_, index) => <i key={index} className={index < 5 ? "is-visible" : ""} />)}</span><small>Swipe for more →</small><button type="button" onClick={() => document.querySelector<HTMLElement>(".shell-favs-scroller")?.scrollBy({ left: 300, behavior: "smooth" })} aria-label="Show more favorites">›</button></div>
+    </>}
+  </section>;
+}
+
 const FAVORITES_KEY = "pacingame:shell-v4-favorites";
 const RECENTS_KEY = "pacingame:shell-v4-recents";
 const TAB_KEY = "pacingame:shell-v4-tab";
@@ -146,6 +172,7 @@ export default function PacinGameShellV4() {
   const [classicOrder, setClassicOrder] = useState<ClassicId[]>(() => readJson(CLASSICS_KEY, DEFAULT_CLASSICS));
   const [classicHidden, setClassicHidden] = useState<ClassicId[]>([]);
   const [moduleMenu, setModuleMenu] = useState<ShellModule | null>(null);
+  const [favoritePickerOpen, setFavoritePickerOpen] = useState(false);
   const [notice, setNotice] = useState("Backup created: SHELL-v3-BEFORE-v4");
   const [largeScreen, setLargeScreen] = useState(() => typeof window !== "undefined" && window.innerWidth >= 900);
   const [scale, setScale] = useState(() => Number(window.localStorage.getItem("pacingame:shell-scale") || "1"));
@@ -232,6 +259,7 @@ export default function PacinGameShellV4() {
       <main className="shell-main">
         {tab === "home" && <>
           <section className="shell-welcome"><div><span className="shell-eyebrow">WELCOME BACK, RY</span><h2>Make space to play, build, write, and grow.</h2><p>One app shell for every PacinGame module. Your favorites and recent modules stay together.</p></div><button type="button" onClick={() => setShellTab("search")} className="shell-search-cta"><Search size={18} /> Search modules</button></section>
+          <FavoritesBar modules={PACIN_SHELL_MODULES} favorites={favorites} onOpen={openModule} onToggleFavorite={toggleFavorite} onManage={() => setShellTab("settings")} onAdd={() => setFavoritePickerOpen(true)} />
           {recentModules.length > 0 && <section className="shell-section"><div className="shell-section-heading"><div><span className="shell-eyebrow">CONTINUE</span><h2>Recently used</h2></div><button type="button" onClick={() => setShellTab("library")}>VIEW LIBRARY <ChevronRight size={15} /></button></div><div className="shell-horizontal-cards">{recentModules.map(({ module, recent }) => <ShellModuleCard key={module.id} module={module} recent={recent} favorite={favorites.includes(module.id)} onOpen={openModule} onToggleFavorite={toggleFavorite} onShare={shareModule} onMenu={setModuleMenu} compact />)}</div></section>}
           <section className="shell-section"><div className="shell-section-heading"><div><span className="shell-eyebrow">FAVORITES</span><h2>Your shortcuts</h2></div><button type="button" onClick={() => setShellTab("settings")}>MANAGE FAVS <Star size={15} /></button></div>{favoriteModules.length === 0 ? <div className="shell-empty"><Star size={20} /> Favorite modules from any card to keep them here.</div> : <div className="shell-card-grid shell-favorites-grid">{favoriteModules.map((module) => <ShellModuleCard key={module.id} module={module} favorite onOpen={openModule} onToggleFavorite={toggleFavorite} onShare={shareModule} onMenu={setModuleMenu} compact />)}</div>}</section>
           <section className="shell-section"><div className="shell-section-heading"><div><span className="shell-eyebrow">FEATURED CATEGORIES</span><h2>Explore the universe</h2></div></div><div className="shell-category-grid">{PACIN_SHELL_CATEGORIES.map((item) => <button type="button" key={item.id} className="shell-category-card" style={{ "--category-accent": item.accent } as CSSProperties} onClick={() => { setCategory(item.id); setLibraryView("category"); setShellTab("library"); }}><span className="shell-category-icon">{item.icon}</span><span><b>{item.label}</b><small>{PACIN_SHELL_MODULES.filter((module) => module.categoryPlacements.includes(item.id)).length} placements · {item.description}</small></span><ChevronRight size={20} /></button>)}</div></section>
@@ -244,6 +272,7 @@ export default function PacinGameShellV4() {
     </div>
     {!largeScreen && shellNav}
     {classicsOpen && <div className="shell-overlay" role="presentation" onClick={() => setClassicsOpen(false)}><aside className="shell-classics-drawer" role="dialog" aria-modal="true" aria-label="Classics Box" onClick={(event) => event.stopPropagation()}><header><div><span className="shell-eyebrow">CLASSICS</span><h2>Your Old Menus</h2></div><button type="button" onClick={() => setClassicsOpen(false)} aria-label="Close Classics Box"><X size={20} /></button></header><p className="shell-classics-intro">The new shell is primary. These saved menus remain available without duplicating your module data.</p><div className="shell-classics-list">{classicOrder.map((id) => <div key={id} className="shell-classic-wrap"><ClassicPill id={id} expanded={classicExpanded === id} hidden={classicHidden.includes(id)} onToggle={() => setClassicExpanded(classicExpanded === id ? null : id)} onAction={() => setClassicAction(classicAction === id ? null : id)} onOpen={() => openClassic(id)} />{classicAction === id && <div className="shell-classic-actions"><button type="button" onClick={() => moveClassic(id, -1)}>Move Up</button><button type="button" onClick={() => moveClassic(id, 1)}>Move Down</button><button type="button" onClick={() => { setClassicHidden((current) => [...current, id]); setClassicAction(null); }}>Hide</button><button type="button" onClick={() => setClassicAction(null)}>Close</button></div>}</div>)}</div><button type="button" className="shell-show-hidden" onClick={() => { setClassicHidden([]); announce("Hidden Classics pills restored."); }}><EyeOff size={15} /> SHOW HIDDEN / RESET</button><button type="button" className="shell-permanent-return" onClick={() => openClassic("return")}><Home size={16} /> Return to Menu</button><button type="button" className="shell-revert-classics" onClick={revertToV3}>Revert to Old Menu</button><button type="button" className="shell-reset-classics" onClick={resetClassics}>Reset Classics order</button></aside></div>}
+    {favoritePickerOpen && <div className="shell-overlay" role="presentation" onClick={() => setFavoritePickerOpen(false)}><div className="shell-favorite-picker" role="dialog" aria-modal="true" aria-label="Add a favorite" onClick={(event) => event.stopPropagation()}><header><div><span className="shell-eyebrow">FAVORITES</span><h2>Add a shortcut</h2></div><button type="button" onClick={() => setFavoritePickerOpen(false)} aria-label="Close favorite picker"><X size={18} /></button></header><p>Choose up to 10 modules. Your order is saved on this device.</p><div className="shell-favorite-picker-grid">{PACIN_SHELL_MODULES.map((module) => <button type="button" key={module.id} disabled={favorites.length >= 10 && !favorites.includes(module.id)} onClick={() => { toggleFavorite(module); announce(favorites.includes(module.id) ? `Removed ${module.name}.` : `Added ${module.name} to Favorites.`); }} className={favorites.includes(module.id) ? "is-selected" : ""}><span>{module.image ? <img src={module.image} alt="PacinGuy Productions- PcinGame Universe" /> : module.icon}</span><b>{module.name}</b><small>{favorites.includes(module.id) ? "ADDED" : "ADD"}</small></button>)}</div><button type="button" className="shell-picker-done" onClick={() => setFavoritePickerOpen(false)}>DONE</button></div></div>}
     {moduleMenu && <div className="shell-overlay" role="presentation" onClick={() => setModuleMenu(null)}><div className="shell-module-menu" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}><header><h2>{moduleMenu.name}</h2><button type="button" onClick={() => setModuleMenu(null)} aria-label="Close module menu"><X size={18} /></button></header><button type="button" onClick={() => { setModuleMenu(null); openModule(moduleMenu); }}>OPEN</button><button type="button" onClick={() => { toggleFavorite(moduleMenu); setModuleMenu(null); }}>{favorites.includes(moduleMenu.id) ? "REMOVE FAVORITE" : "FAVORITE"}</button><button type="button" onClick={() => void shareModule(moduleMenu)}>SHARE</button><button type="button" onClick={() => { setModuleMenu(null); announce("Hide is available for shell-level catalogue records in a future settings update."); }}>HIDE</button></div></div>}
   </div>;
 }
