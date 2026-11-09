@@ -188,6 +188,10 @@ export default function PacinGameShellV4() {
     return value === "last" || value === "ask" ? value : "top";
   });
   const [showJumpTop, setShowJumpTop] = useState(false);
+  const [returnPromptOpen, setReturnPromptOpen] = useState(false);
+  const [rememberReturnChoice, setRememberReturnChoice] = useState(false);
+  const homeHoldRef = useRef<number | null>(null);
+  const homeHeldRef = useRef(false);
   const shellHeadingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => { saveJson(TAB_KEY, tab); }, [tab]);
@@ -249,24 +253,45 @@ export default function PacinGameShellV4() {
     setNotice(message);
     const lastModuleId = window.sessionStorage.getItem("pacingame:last-module");
     if (behavior === "last" && lastModuleId) {
-      window.requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-module-id="${lastModuleId}"]`)?.scrollIntoView({ behavior: "auto", block: "center" }));
+      window.requestAnimationFrame(() => {
+        const card = document.querySelector<HTMLElement>(`[data-module-id="${lastModuleId}"]`);
+        card?.scrollIntoView({ behavior: "auto", block: "center" });
+        if (card) {
+          card.classList.add("is-return-highlighted");
+          window.setTimeout(() => card.classList.remove("is-return-highlighted"), 3000);
+        }
+      });
     } else {
       window.requestAnimationFrame(() => shellHeadingRef.current?.focus({ preventScroll: true }));
     }
   };
   const setShellTab = (next: ShellTab) => { setTab(next); setSearch(""); jumpToTop(); };
+  const startHomeHold = () => { homeHeldRef.current = false; homeHoldRef.current = window.setTimeout(() => { homeHeldRef.current = true; setTab("home"); setSearch(""); jumpToTop(); }, 600); };
+  const endHomeHold = () => { if (homeHoldRef.current) window.clearTimeout(homeHoldRef.current); homeHoldRef.current = null; if (!homeHeldRef.current) setShellTab("home"); };
   useEffect(() => {
     if (window.sessionStorage.getItem(RETURN_TRANSACTION_KEY) !== "1") return;
     window.sessionStorage.removeItem(RETURN_TRANSACTION_KEY);
-    let behavior = returnBehavior;
-    if (behavior === "ask") {
-      const topChoice = window.confirm("Where do you want to go?\nOK = Top of Main Screen\nCancel = Last Module Card");
-      behavior = topChoice ? "top" : "last";
-    }
-    completeReturnToMain("Back to Main Menu ✓", behavior);
+    if (returnBehavior === "ask") setReturnPromptOpen(true);
+    else completeReturnToMain();
     // Return behavior is intentionally consumed only when a module has just closed.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  const chooseReturnDestination = (choice: "top" | "last" | "library") => {
+    setReturnPromptOpen(false);
+    if (rememberReturnChoice && choice !== "library") {
+      setReturnBehavior(choice);
+      window.localStorage.setItem(RETURN_BEHAVIOR_KEY, choice);
+    }
+    if (choice === "library") {
+      setTab("library");
+      setSearch("");
+      setLibrarySearch("");
+      window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+      setNotice("Back to Library ✓");
+      return;
+    }
+    completeReturnToMain("Back to Main Menu ✓", choice);
+  };
   useEffect(() => {
     const onShellNavigation = (event: Event) => {
       const target = (event as CustomEvent<"home" | "library" | "search" | "settings" | "classics">).detail;
@@ -296,7 +321,7 @@ export default function PacinGameShellV4() {
   const settingsStyle = { "--shell-scale": scale } as CSSProperties;
 
   const shellNav = <nav className="shell-nav" aria-label="Main navigation">
-    <button type="button" className={tab === "home" ? "is-active" : ""} onClick={() => setShellTab("home")}><Home size={19} /><span>Home</span></button>
+    <button type="button" className={tab === "home" ? "is-active" : ""} onPointerDown={startHomeHold} onPointerUp={endHomeHold} onPointerCancel={endHomeHold} onClick={(event) => event.preventDefault()}><Home size={19} /><span>Home</span></button>
     <button type="button" className={tab === "library" ? "is-active" : ""} onClick={() => setShellTab("library")}><LibraryBig size={19} /><span>Library</span></button>
     <button type="button" className={tab === "search" ? "is-active" : ""} onClick={() => setShellTab("search")}><Search size={19} /><span>Search</span></button>
     <button type="button" className={tab === "settings" ? "is-active" : ""} onClick={() => setShellTab("settings")}><Settings size={19} /><span>Settings</span></button>
@@ -322,6 +347,7 @@ export default function PacinGameShellV4() {
     </div>
     {showJumpTop && <button type="button" className="shell-jump-top" onClick={jumpToTop} aria-label="Jump to top">⬆ <span>Top</span></button>}
     {!largeScreen && shellNav}
+    {returnPromptOpen && <div className="shell-overlay" role="presentation"><div className="shell-return-dialog" role="dialog" aria-modal="true" aria-labelledby="shell-return-title"><span className="shell-eyebrow">RETURN TO MAIN SCREEN</span><h2 id="shell-return-title">Where do you want to go?</h2><p>Your module is closed. Choose the next screen.</p><button type="button" onClick={() => chooseReturnDestination("top")}>Top of Main Screen</button><button type="button" onClick={() => chooseReturnDestination("last")}>Last Module Card</button><button type="button" onClick={() => chooseReturnDestination("library")}>Stay in Library</button><label><input type="checkbox" checked={rememberReturnChoice} onChange={(event) => setRememberReturnChoice(event.target.checked)} /> Remember my choice</label></div></div>}
     {classicsOpen && <div className="shell-overlay" role="presentation" onClick={() => setClassicsOpen(false)}><aside className="shell-classics-drawer" role="dialog" aria-modal="true" aria-label="Classics Box" onClick={(event) => event.stopPropagation()}><header><div><span className="shell-eyebrow">CLASSICS</span><h2>Your Old Menus</h2></div><button type="button" onClick={() => setClassicsOpen(false)} aria-label="Close Classics Box"><X size={20} /></button></header><p className="shell-classics-intro">The new shell is primary. These saved menus remain available without duplicating your module data.</p><div className="shell-classics-list">{classicOrder.map((id) => <div key={id} className="shell-classic-wrap"><ClassicPill id={id} expanded={classicExpanded === id} hidden={classicHidden.includes(id)} onToggle={() => setClassicExpanded(classicExpanded === id ? null : id)} onAction={() => setClassicAction(classicAction === id ? null : id)} onOpen={() => openClassic(id)} />{classicAction === id && <div className="shell-classic-actions"><button type="button" onClick={() => moveClassic(id, -1)}>Move Up</button><button type="button" onClick={() => moveClassic(id, 1)}>Move Down</button><button type="button" onClick={() => { setClassicHidden((current) => [...current, id]); setClassicAction(null); }}>Hide</button><button type="button" onClick={() => setClassicAction(null)}>Close</button></div>}</div>)}</div><button type="button" className="shell-show-hidden" onClick={() => { setClassicHidden([]); announce("Hidden Classics pills restored."); }}><EyeOff size={15} /> SHOW HIDDEN / RESET</button><button type="button" className="shell-permanent-return" onClick={() => openClassic("return")}><Home size={16} /> Return to Menu</button><button type="button" className="shell-revert-classics" onClick={revertToV3}>Revert to Old Menu</button><button type="button" className="shell-reset-classics" onClick={resetClassics}>Reset Classics order</button></aside></div>}
     {favoritePickerOpen && <div className="shell-overlay" role="presentation" onClick={() => setFavoritePickerOpen(false)}><div className="shell-favorite-picker" role="dialog" aria-modal="true" aria-label="Add a favorite" onClick={(event) => event.stopPropagation()}><header><div><span className="shell-eyebrow">FAVORITES</span><h2>Add a shortcut</h2></div><button type="button" onClick={() => setFavoritePickerOpen(false)} aria-label="Close favorite picker"><X size={18} /></button></header><p>Choose up to 10 modules. Your order is saved on this device.</p><div className="shell-favorite-picker-grid">{PACIN_SHELL_MODULES.map((module) => <button type="button" key={module.id} disabled={favorites.length >= 10 && !favorites.includes(module.id)} onClick={() => { toggleFavorite(module); announce(favorites.includes(module.id) ? `Removed ${module.name}.` : `Added ${module.name} to Favorites.`); }} className={favorites.includes(module.id) ? "is-selected" : ""}><span>{module.image ? <img src={module.image} alt="PacinGuy Productions- PcinGame Universe" /> : module.icon}</span><b>{module.name}</b><small>{favorites.includes(module.id) ? "ADDED" : "ADD"}</small></button>)}</div><button type="button" className="shell-picker-done" onClick={() => setFavoritePickerOpen(false)}>DONE</button></div></div>}
     {moduleMenu && <div className="shell-overlay" role="presentation" onClick={() => setModuleMenu(null)}><div className="shell-module-menu" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}><header><h2>{moduleMenu.name}</h2><button type="button" onClick={() => setModuleMenu(null)} aria-label="Close module menu"><X size={18} /></button></header><button type="button" onClick={() => { setModuleMenu(null); openModule(moduleMenu); }}>OPEN</button><button type="button" onClick={() => { toggleFavorite(moduleMenu); setModuleMenu(null); }}>{favorites.includes(moduleMenu.id) ? "REMOVE FAVORITE" : "FAVORITE"}</button><button type="button" onClick={() => void shareModule(moduleMenu)}>SHARE</button><button type="button" onClick={() => { setModuleMenu(null); announce("Hide is available for shell-level catalogue records in a future settings update."); }}>HIDE</button></div></div>}

@@ -13,12 +13,12 @@ export default function BackButton({ unsaved = false, onSave }: BackButtonProps)
   const goBack = () => {
     if (isHome) { setConfirmOpen(true); return; }
     if (unsaved) setConfirmOpen(true);
-    else window.history.length > 1 ? window.history.back() : navigate("/");
+    else navigate("/");
   };
   const goHome = () => { setConfirmOpen(false); navigate("/"); };
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => { if (event.key === "Escape" && !isHome) { event.preventDefault(); goBack(); } };
-    const onPop = () => undefined;
+    const onPop = () => { if (!isHome) navigate("/"); };
     window.addEventListener("keydown", onKey); window.addEventListener("popstate", onPop);
     return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("popstate", onPop); };
   });

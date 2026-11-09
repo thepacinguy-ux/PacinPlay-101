@@ -3987,3 +3987,14 @@ html:has(#pacin-home-scroll),body:has(#pacin-home-scroll){overflow:auto!importan
 .shell-return-behavior > div { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
 .shell-setting-action.is-active { color: #061426; background: #20cbb7; border-color: #82fff0; }
 @media (max-width: 899px) { .shell-favs-bar { top: 64px; } }
+
+.shell-return-dialog { width: min(92vw, 430px); display: grid; gap: 12px; padding: 22px; border: 2px solid #20cbb7; border-radius: 22px; background: #0a1930; color: #fff; box-shadow: 0 12px 36px #0008; }
+.shell-return-dialog h2 { margin: 0; color: #fff; font-size: 24px; }
+.shell-return-dialog p { margin: 0; color: #b9c7d9; }
+.shell-return-dialog button { min-height: 48px; padding: 10px 14px; border: 1px solid #2d527e; border-radius: 12px; background: #10294b; color: #fff; font-weight: 800; text-align: left; }
+.shell-return-dialog button:first-of-type { background: #ff8c1a; color: #101828; border-color: #ffb44a; }
+.shell-return-dialog button:hover, .shell-return-dialog button:focus-visible { border-color: #20cbb7; }
+.shell-return-dialog label { display: flex; align-items: center; gap: 8px; color: #d8e2ef; font-size: 13px; }
+.shell-return-dialog input { width: 18px; height: 18px; accent-color: #20cbb7; }
+.shell-module-card.is-return-highlighted { outline: 4px solid #ff8c1a; outline-offset: 4px; box-shadow: 0 0 0 8px #ff8c1a33, 0 10px 24px #ff8c1a55; position: relative; }
+.shell-module-card.is-return-highlighted::before { content: "You just played"; position: absolute; top: -14px; left: 14px; z-index: 3; padding: 4px 9px; border-radius: 999px; background: #ff8c1a; color: #101828; font-size: 10px; font-weight: 950; letter-spacing: .04em; }
