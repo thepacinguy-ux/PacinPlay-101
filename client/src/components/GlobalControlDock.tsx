@@ -57,6 +57,7 @@ export default function GlobalControlDock() {
 
   useEffect(() => {
     if (location === "/" || location === "") {
+      setOpen(false);
       setPlayingOpen(false);
       setGoToOpen(true);
     } else {
@@ -113,7 +114,12 @@ export default function GlobalControlDock() {
   };
   const goTo = (target: "home" | "library" | "search" | "settings" | "classics") => {
     setOpen(false);
-    if (target === "home") { navigate("/"); return; }
+    if (target === "home") {
+      setOpen(false);
+      if (isHome) emitShellNavigation("home");
+      else navigate("/");
+      return;
+    }
     if (target === "classics") {
       if (!isHome) { navigate("/"); window.setTimeout(() => emitShellNavigation("classics"), 0); }
       else emitShellNavigation("classics");

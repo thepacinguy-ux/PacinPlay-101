@@ -1,6 +1,6 @@
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import NotFound from "@/pages/NotFound";
 import { Route, Switch, useLocation } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
@@ -119,6 +119,13 @@ function RootHome() {
 
 function Router() {
   const [location] = useLocation();
+  const previousLocation = useRef(location);
+  useLayoutEffect(() => {
+    const wasModule = previousLocation.current !== "/" && previousLocation.current !== "";
+    const isMain = location === "/" || location === "";
+    if (wasModule && isMain) window.sessionStorage.setItem("pacingame:return-to-main", "1");
+    previousLocation.current = location;
+  }, [location]);
   const routeKey = location.replace(/^\//, "").split("/")[0];
   const guideModule = GUIDE_BY_ROUTE[routeKey];
   // make sure to consider if you need authentication for certain routes
