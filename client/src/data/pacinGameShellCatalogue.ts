@@ -3,14 +3,15 @@ import { PACIN3_LOGO, PACINAUCTION_LOGO, PACINBREATHE_LOGO, PACINBOUNCE_LOGO, PA
 export type ShellCategoryId = "arcade" | "boardroom" | "mind-puzzle" | "card-table" | "life-wellness" | "workshop-create";
 export type ShellStatus = "active" | "coming-soon" | "hidden";
 export type ShellModule = { id: string; name: string; description: string; primaryCategory: ShellCategoryId; categoryPlacements: ShellCategoryId[]; tags: string[]; launchTarget: string; route: string; status: ShellStatus; parentModuleId: string | null; icon: string; image?: string };
+export type ShellCategory = { id: ShellCategoryId; label: string; accent: string; icon: string; description: string; logo: string };
 
-export const SHELL_CATEGORIES: ReadonlyArray<{ id: ShellCategoryId; label: string; accent: string; icon: string; description: string }> = [
-  { id: "arcade", label: "Arcade", accent: "#fb923c", icon: "◉", description: "Reflex, physics, maze, paddle, and burst-session play." },
-  { id: "boardroom", label: "Boardroom", accent: "#60a5fa", icon: "⌘", description: "Strategy boards, property loops, grids, chess, and tactical decisions." },
-  { id: "mind-puzzle", label: "Mind & Puzzle", accent: "#f472b6", icon: "✦", description: "Recall, words, matching, number logic, paint, and rhythm." },
-  { id: "card-table", label: "Card Table", accent: "#facc15", icon: "♠", description: "Deck-only tables, rummy, trick play, blackjack, and Hold'em." },
-  { id: "life-wellness", label: "Life & Wellness", accent: "#4ade80", icon: "♡", description: "Pacing, companionship, breathing, fitness, peace, and garden." },
-  { id: "workshop-create", label: "Workshop / Create", accent: "#94a3b8", icon: "⚒", description: "Make it, track it, save it, write it, record it, and build." },
+export const SHELL_CATEGORIES: ReadonlyArray<ShellCategory> = [
+  { id: "arcade", label: "Arcade", accent: "#00b8b0", icon: "◉", logo: "/manus-storage/108389_2ed6a540.jpg", description: "Reflex, physics, maze, paddle, and burst-session play." },
+  { id: "boardroom", label: "Boardroom", accent: "#ff8a00", icon: "⌘", logo: "/manus-storage/108385_4e75f0d2.jpg", description: "Strategy boards, property loops, grids, chess, and tactical decisions." },
+  { id: "mind-puzzle", label: "Mind & Puzzle", accent: "#7b61ff", icon: "✦", logo: "/manus-storage/108387_0f92dc36.jpg", description: "Recall, words, matching, number logic, paint, and rhythm." },
+  { id: "card-table", label: "Card Table", accent: "#e9b949", icon: "♠", logo: "/manus-storage/108386_0c0efb82.jpg", description: "Deck-only tables, rummy, trick play, blackjack, and Hold'em." },
+  { id: "life-wellness", label: "Life & Wellness", accent: "#4caf50", icon: "♡", logo: "/manus-storage/108384_3eda1abb.jpg", description: "Pacing, companionship, breathing, fitness, peace, and garden." },
+  { id: "workshop-create", label: "Workshop", accent: "#ff8a00", icon: "⚒", logo: "/manus-storage/108388_22d453e5.jpg", description: "Make it, track it, save it, write it, record it, and build." },
 ];
 export const PACIN_SHELL_CATEGORIES = SHELL_CATEGORIES;
 

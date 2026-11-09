@@ -4028,3 +4028,7 @@ html:has(#pacin-home-scroll),body:has(#pacin-home-scroll){overflow:auto!importan
 .scribe-reset-row button:active { transform: scale(.97); }
 .scribe-reset-toast { position: fixed; top: max(14px, env(safe-area-inset-top)); left: 50%; z-index: 220; transform: translateX(-50%); padding: 10px 16px; border: 1px solid #ffb347; border-radius: 999px; background: #0a1930; color: #fff; box-shadow: 0 6px 20px #0008; font-weight: 900; pointer-events: none; }
 @media (max-width: 560px) { .scribe-reset-row { justify-content: stretch; } .scribe-reset-row button { width: 100%; } }
+
+.shell-home-category-image img { background: #fff; }
+.shell-category-heading { display: flex; align-items: center; gap: 10px; }
+.shell-category-heading img { width: 42px; height: 42px; flex: none; object-fit: cover; border: 2px solid var(--category-accent); border-radius: 10px; background: #fff; }
