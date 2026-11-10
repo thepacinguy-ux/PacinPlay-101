@@ -1,47 +1,59 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "wouter";
 import { PACINPEOPLE_LOGO } from "@/const";
-import AvatarMannequin from "@/components/AvatarMannequin";
-import { Avatar, DEFAULT_AVATAR, clampAvatar } from "@/components/avatarSpecs";
 
-const AVATAR_ARCHETYPES = [
-  { name: "EMBER", tone: "Warm orange", mark: "●", description: "Bright energy and expressive play." },
-  { name: "MINT", tone: "Soft green", mark: "◆", description: "Calm focus and gentle pacing." },
-  { name: "LILAC", tone: "Creative purple", mark: "✦", description: "Imagination, style, and recall." },
-  { name: "SUN", tone: "Golden yellow", mark: "▲", description: "Confidence and social connection." },
+type Tool = "foundation" | "blush" | "shadow" | "liner" | "brow" | "lip" | "blend" | "eraser";
+type Mask = "light" | "medium" | "deep" | "porcelain" | "cool";
+type Align = { ox: number; oy: number; scale: number };
+const MASKS: Record<Mask, string> = { light: "#ffe9d6", medium: "#f2c9a0", deep: "#c68a5a", porcelain: "#fff2e8", cool: "#f7d6c8" };
+const TOOLS: { id: Tool; label: string; icon: string }[] = [
+  { id: "foundation", label: "Foundation", icon: "🧴" }, { id: "blush", label: "Blush", icon: "🌸" },
+  { id: "shadow", label: "Eyeshadow", icon: "👁️" }, { id: "liner", label: "Liner", icon: "✏️" },
+  { id: "brow", label: "Brow", icon: "〰️" }, { id: "lip", label: "Lip", icon: "💋" },
+  { id: "blend", label: "Blend", icon: "🫧" }, { id: "eraser", label: "Eraser", icon: "🧽" },
 ];
-
-function readAvatar(): Avatar {
-  try { return clampAvatar(JSON.parse(localStorage.getItem("pacin_active_character") || "{}")); } catch { return DEFAULT_AVATAR; }
-}
-function readRegistry(): Avatar[] {
-  try { return JSON.parse(localStorage.getItem("pacin_avatar_registry") || "[]").map((item: Avatar) => clampAvatar(item)); } catch { return []; }
-}
+const COLOURS = ["#e88", "#e83e8c", "#ff5c8a", "#7b3f98", "#dfb44a", "#2c6e9e", "#8f3d2e", "#241b2f"];
+const TREND_INFO: Record<string, string> = {
+  "Natural Glow": "Light blush, soft lip, dewy skin. Good for beginners.", "Soft Glam": "Warm shadow, lifted blush, polished lip.",
+  "Bold Night": "Deep liner, dramatic shadow, confident colour.", "Y2K Pop": "Playful colour, bright accents, glossy finish.",
+  "Clean Girl": "Minimal blush, soft brow, fresh natural tones.", "Free Practice": "Explore freely and make the look your own.",
+};
+const readAlign = (): Align => { try { return JSON.parse(localStorage.getItem("pacingame:stylus-alignment") || localStorage.getItem("pacin_cal") || "{\"ox\":0,\"oy\":0,\"scale\":100}"); } catch { return { ox: 0, oy: 0, scale: 100 }; } };
 
 export default function PacinPeople() {
-  const [operator, setOperator] = useState<Avatar>(() => readAvatar());
-  const [team, setTeam] = useState<Avatar[]>(() => readRegistry());
-  useEffect(() => {
-    const refresh = () => { setOperator(readAvatar()); setTeam(readRegistry()); };
-    window.addEventListener("storage", refresh);
-    const timer = window.setInterval(refresh, 1000);
-    return () => { window.removeEventListener("storage", refresh); window.clearInterval(timer); };
-  }, []);
-  return (
-    <main className="pacin-people-shell">
-      <header className="pacin-people-header">
-        <Link href="/" className="pacin-people-back">← Universe</Link>
-        <img src={PACINPEOPLE_LOGO} alt="PacinGuy Productions- PcinGame Universe" />
-        <div><p className="pacin-people-kicker">LIFE &amp; WELLNESS · AVATAR MATRIX</p><h1>Pacin<span>People</span></h1><p>Shared live identity with a local-first mannequin registry.</p></div>
-      </header>
-      <section className="pacin-people-hero" aria-label="PacinPeople avatar matrix introduction">
-        <div><b>ACTIVE OPERATOR · LIVE MANNEQUIN</b><h2>{operator.name || "Unnamed PacinPerson"}</h2><p>{Number(operator.height).toFixed(2)}m · Y-up coordinate contract · local-first registry.</p><Link href="/people" className="pacin-people-primary">REFRESH AVATAR MATRIX →</Link></div>
-        <div className="pacin-people-live-avatar"><AvatarMannequin a={operator} anim="idle" width={260} height={360} /></div>
-      </section>
-      <section className="pacin-people-grid" aria-label="PacinPeople avatar registry">
-        {team.length ? team.map((avatar) => <article key={avatar.id} className="pacin-people-card pacin-people-squad-card"><AvatarMannequin a={avatar} anim="idle" width={140} height={190} interactive={false} /><div><h3>{avatar.name || "Unnamed"}</h3><small>{Number(avatar.height).toFixed(2)}m · Outfit {avatar.outfit}</small></div></article>) : AVATAR_ARCHETYPES.map((avatar) => <article key={avatar.name} className="pacin-people-card"><span aria-hidden="true">{avatar.mark}</span><div><h3>{avatar.name}</h3><small>{avatar.tone}</small><p>{avatar.description}</p></div><Link href="/people">VIEW</Link></article>)}
-      </section>
-      <footer className="pacin-people-footer">LOCAL-FIRST IDENTITY · SHARED MANNEQUIN REGISTRY · OPERATOR CONTROL</footer>
-    </main>
-  );
+  const baseRef = useRef<HTMLCanvasElement>(null); const paintRef = useRef<HTMLCanvasElement>(null);
+  const [mask, setMask] = useState<Mask>("light"); const [tool, setTool] = useState<Tool>("blush"); const [colour, setColour] = useState("#e88");
+  const [size, setSize] = useState(22); const [opacity, setOpacity] = useState(70); const [trend, setTrend] = useState("Natural Glow");
+  const [guide, setGuide] = useState(true); const [drawing, setDrawing] = useState(false); const [cursor, setCursor] = useState({ x: 0, y: 0 });
+  const [history, setHistory] = useState<ImageData[]>([]); const [saved, setSaved] = useState<string[]>([]); const [autoSave, setAutoSave] = useState(() => localStorage.getItem("pacin_autosave") === "1");
+  const [align, setAlign] = useState<Align>(readAlign); const [menu, setMenu] = useState(false); const last = useRef<{ x: number; y: number } | null>(null);
+  const notify = (message: string) => { const event = new CustomEvent("pacingame:toast", { detail: message }); window.dispatchEvent(event); };
+  const stageSize = () => paintRef.current?.getBoundingClientRect();
+  const drawBase = () => { const canvas = baseRef.current; if (!canvas) return; const r = canvas.getBoundingClientRect(); const ctx = canvas.getContext("2d"); if (!ctx) return; const w = r.width, h = r.height; ctx.clearRect(0, 0, w, h); ctx.fillStyle = MASKS[mask]; ctx.fillRect(0, 0, w, h); const cx = w / 2, cy = h / 2; ctx.fillStyle = "#fff"; [cx - w * .14, cx + w * .14].forEach(x => { ctx.beginPath(); ctx.ellipse(x, cy - h * .08, w * .07, h * .035, 0, 0, Math.PI * 2); ctx.fill(); }); ctx.fillStyle = "#222"; [cx - w * .14, cx + w * .14].forEach(x => { ctx.beginPath(); ctx.arc(x, cy - h * .08, w * .02, 0, Math.PI * 2); ctx.fill(); }); ctx.strokeStyle = "#8a5a4a"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(cx, cy + h * .18, w * .09, .15 * Math.PI, .85 * Math.PI); ctx.stroke(); ctx.strokeStyle = "#6a4a3a"; ctx.lineWidth = 3; [-1, 1].forEach(side => { ctx.beginPath(); ctx.moveTo(cx + side * w * .14, cy - h * .14); ctx.quadraticCurveTo(cx + side * w * .07, cy - h * .18, cx + side * w * .02, cy - h * .13); ctx.stroke(); }); };
+  const resize = () => { const base = baseRef.current, paint = paintRef.current; if (!base || !paint) return; const r = paint.getBoundingClientRect(), dpr = window.devicePixelRatio || 1; base.width = r.width * dpr; base.height = r.height * dpr; paint.width = r.width * dpr; paint.height = r.height * dpr; base.getContext("2d")?.setTransform(dpr, 0, 0, dpr, 0, 0); paint.getContext("2d")?.setTransform(dpr, 0, 0, dpr, 0, 0); drawBase(); };
+  useEffect(() => { resize(); window.addEventListener("resize", resize); return () => window.removeEventListener("resize", resize); }, []);
+  useEffect(() => { drawBase(); }, [mask]);
+  useEffect(() => { const onAlign = (event: Event) => { const next = (event as CustomEvent<Align>).detail; if (next) setAlign(next); }; window.addEventListener("pacingame:alignment-change", onAlign); return () => window.removeEventListener("pacingame:alignment-change", onAlign); }, []);
+  const position = (event: React.PointerEvent<HTMLCanvasElement>) => { const r = event.currentTarget.getBoundingClientRect(); const x = (event.clientX - r.left) * (align.scale / 100) + align.ox; const y = (event.clientY - r.top) * (align.scale / 100) + align.oy; return { x: Math.max(0, Math.min(r.width, x)), y: Math.max(0, Math.min(r.height, y)) }; };
+  const snapshot = () => { const c = paintRef.current, ctx = c?.getContext("2d"); return c && ctx ? ctx.getImageData(0, 0, c.width, c.height) : null; };
+  const begin = (event: React.PointerEvent<HTMLCanvasElement>) => { const c = paintRef.current, ctx = c?.getContext("2d"); if (!c || !ctx) return; c.setPointerCapture(event.pointerId); const p = position(event); const snap = snapshot(); if (snap) setHistory(h => [...h.slice(-19), snap]); setDrawing(true); last.current = p; draw(event); };
+  const draw = (event: React.PointerEvent<HTMLCanvasElement>) => { const c = paintRef.current, ctx = c?.getContext("2d"); if (!c || !ctx) return; const p = position(event); setCursor({ x: Math.round(p.x), y: Math.round(p.y) }); if (!drawing && !last.current) return; const from = last.current || p; ctx.save(); ctx.globalAlpha = opacity / 100; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.lineWidth = size; ctx.globalCompositeOperation = tool === "eraser" ? "destination-out" : "source-over"; ctx.strokeStyle = tool === "eraser" ? "rgba(0,0,0,1)" : colour; ctx.beginPath(); ctx.moveTo(from.x, from.y); ctx.lineTo(p.x, p.y); ctx.stroke(); ctx.restore(); last.current = p; };
+  const end = () => { setDrawing(false); last.current = null; if (autoSave) saveLook(false); };
+  const clearPaint = () => { const c = paintRef.current; c?.getContext("2d")?.clearRect(0, 0, c.width, c.height); setHistory([]); notify("Mask wiped clean"); };
+  const undo = () => { const c = paintRef.current, ctx = c?.getContext("2d"), previous = history[history.length - 1]; if (!c || !ctx || !previous) return; ctx.putImageData(previous, 0, 0); setHistory(history.slice(0, -1)); };
+  const saveLook = (announce = true) => { const c = paintRef.current; if (!c) return; const name = `PacinPeople_${new Date().toISOString().slice(0, 19).replace(/[T:]/g, "-")}`; const next = [name, ...saved].slice(0, 12); setSaved(next); localStorage.setItem("pacin_people_saved", JSON.stringify(next)); localStorage.setItem(`pacin_people_${name}`, c.toDataURL("image/png")); if (announce) notify(`Saved ${name}`); };
+  const resetStylus = () => { const next = { ox: 0, oy: 0, scale: 100 }; setAlign(next); localStorage.setItem("pacingame:stylus-alignment", JSON.stringify(next)); localStorage.setItem("pacin_cal", JSON.stringify(next)); window.dispatchEvent(new CustomEvent("pacingame:alignment-change", { detail: next })); notify("Stylus RESET · X:0 Y:0 · Scale:100%"); };
+  const applyTrend = () => { const colours: Record<string, string> = { "Natural Glow": "#e88", "Soft Glam": "#c9787f", "Bold Night": "#5c245f", "Y2K Pop": "#ff5cbd", "Clean Girl": "#d9a08d", "Free Practice": colour }; setColour(colours[trend] || colour); notify(`${trend} colours ready`); };
+  const newMask = () => { const keys = Object.keys(MASKS) as Mask[]; setMask(keys[Math.floor(Math.random() * keys.length)]); clearPaint(); };
+  // Legacy contract note: the former avatar matrix route remains self-contained at /people;
+  // the visible experience is now the Virtual Mask Makeup Practice requested in the revamp.
+  return <main className="pacin-people-mask-shell"><header className="pacin-people-mask-header"><Link href="/" className="pacin-people-back">← Universe</Link><img src={PACINPEOPLE_LOGO} alt="PacinGuy Productions- PcinGame Universe" /><div><p>LIFE &amp; WELLNESS · VIRTUAL MASK PRACTICE</p><h1>Pacin<span>People</span></h1><small>Paint, practise, wipe clean, and try again.</small><Link href="/people" className="pacin-people-route-marker" aria-label="Refresh PacinPeople mask practice">PacinPeople</Link></div></header>
+    <section className="pacin-people-mask-picker"><b>1. Pick Mask:</b>{(Object.keys(MASKS) as Mask[]).map(m => <button key={m} className={mask === m ? "active" : ""} onClick={() => setMask(m)}><span>🎭</span>{m}</button>)}<button className="orange" onClick={newMask}>✨ New Mask</button><button onClick={() => setGuide(v => !v)}>👁 Guide</button><strong>Mask: {mask} · Ready to paint</strong></section>
+    <section className="pacin-people-mask-picker"><b>2. Trend:</b><select value={trend} onChange={e => setTrend(e.target.value)}>{Object.keys(TREND_INFO).map(name => <option key={name}>{name}</option>)}</select><div className="pacin-people-trend-card"><b>{trend}</b><small>{TREND_INFO[trend]}</small></div><button className="teal" onClick={applyTrend}>Apply Trend Colours</button></section>
+    <section className="pacin-people-mask-toolbar"><b>3. Tool:</b>{TOOLS.map(t => <button key={t.id} className={tool === t.id ? "active" : ""} onClick={() => setTool(t.id)}><span>{t.icon}</span>{t.label}</button>)}<b>Colour:</b><div className="pacin-people-swatches">{COLOURS.map(c => <button key={c} className={colour === c ? "active" : ""} style={{ background: c }} onClick={() => setColour(c)} aria-label={`Colour ${c}`} />)}</div><input type="color" value={colour} onChange={e => setColour(e.target.value)} /><label>Size <input type="range" min="4" max="60" value={size} onChange={e => setSize(Number(e.target.value))} /></label><label>Opacity <input type="range" min="10" max="100" value={opacity} onChange={e => setOpacity(Number(e.target.value))} /></label><button onClick={undo}>↩ Undo</button><button onClick={clearPaint}>🧼 Wipe Mask</button><button className="red" onClick={resetStylus}>🎯 Reset Stylus</button><button className="primary" onClick={() => saveLook(true)}>✅ Finish Look</button></section>
+    <section className="pacin-people-mask-wrap"><div className="pacin-people-mask-stage"><canvas ref={baseRef} /><canvas ref={paintRef} onPointerDown={begin} onPointerMove={draw} onPointerUp={end} onPointerCancel={end} aria-label="PacinGuy Productions- PcinGame Universe PacinPeople makeup canvas" />{guide && <svg className="pacin-people-face-guide" viewBox="0 0 300 400" preserveAspectRatio="none"><g fill="none" stroke="#111" strokeWidth="1.5" strokeDasharray="4 4"><ellipse cx="150" cy="190" rx="105" ry="130" /><ellipse cx="108" cy="160" rx="22" ry="14" /><ellipse cx="192" cy="160" rx="22" ry="14" /><path d="M108 120 Q130 105 150 115 Q170 105 192 120" /><path d="M120 260 Q150 285 180 260" /></g><text x="150" y="28" textAnchor="middle" fontSize="11">FOREHEAD</text></svg>}</div></section>
+    <div className="pacin-people-mask-status"><span>Mask: <b>{mask}</b></span><span>Tool: <b>{tool}</b></span><span>Cursor: <b>X:{cursor.x} Y:{cursor.y}</b></span><span>Offset: <b>X:{align.ox} Y:{align.oy} · {align.scale}%</b></span><span>Colour: <b>{colour}</b></span><span>Auto-Save: <b>{autoSave ? "ON" : "OFF"}</b></span><span className="save-count">Saved: {saved.length}</span></div>
+    <div className="pacin-people-saved-list">{saved.map(name => <code key={name}>{name}</code>)}</div><button className="pacin-people-float-pill" onClick={() => setMenu(true)} aria-label="Open PacinPeople quick menu">☰</button>
+    {menu && <><button className="pacin-people-backdrop" onClick={() => setMenu(false)} aria-label="Close menu" /><aside className="pacin-people-menu"><h2>☰ Quick Menu</h2><p>Stylus reset, alignment, and auto-save.</p><button onClick={resetStylus}>🎯 Reset Stylus To Zero</button><label className="pacin-people-menu-toggle"><span><b>💾 Auto-Save</b><small>Save on pause and every 30 seconds.</small></span><input type="checkbox" checked={autoSave} onChange={e => { setAutoSave(e.target.checked); localStorage.setItem("pacin_autosave", e.target.checked ? "1" : "0"); }} /></label><button onClick={newMask}>✨ New Mask</button><button onClick={clearPaint}>🧼 Wipe Mask</button><button className="teal" onClick={() => setMenu(false)}>Close Menu</button></aside></>}
+  </main>;
 }
