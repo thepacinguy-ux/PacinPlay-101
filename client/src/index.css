@@ -4074,3 +4074,20 @@ html:has(#pacin-home-scroll),body:has(#pacin-home-scroll){overflow:auto!importan
   .pacingame-shell-v4 .shell-about { flex-wrap: wrap; }
   .pacingame-shell-v4 .shell-about button { border: 1px solid #42cdb1; background: #0c3b43; color: #fff; border-radius: 8px; padding: .45rem .65rem; font-weight: 900; }
 }
+/* Attached Quick Menu additions: persistent stylus alignment and auto-save controls. */
+.p-global-calibration-overlay { position: fixed; inset: 0; z-index: 120; background: rgba(3, 7, 20, .86); display: grid; place-items: center; padding: 1rem; }
+.p-global-calibration-card { position: relative; width: min(92vw, 460px); min-height: 430px; padding: 1.2rem; border: 2px solid #42cdb1; border-radius: 18px; background: #11182f; color: #fff; box-shadow: 0 16px 50px rgba(0,0,0,.55); }
+.p-global-calibration-card h2 { margin: 0 0 .45rem; font-size: 1.2rem; }
+.p-global-calibration-card p { margin: 0 0 1rem; color: #b8c3d8; font-size: .78rem; line-height: 1.45; }
+.p-global-calibration-close { position: absolute; top: .55rem; right: .65rem; border: 0; background: transparent; color: #fff; font-size: 1.5rem; }
+.p-global-calibration-target { position: absolute; transform: translate(-50%, -50%); width: 58px; height: 58px; border: 3px solid #ff2d78; border-radius: 50%; background: #fff; font-size: 1.5rem; }
+.p-global-calibration-card label { display: block; margin-top: .75rem; font-size: .75rem; font-weight: 800; }
+.p-global-calibration-card label b { float: right; color: #42cdb1; }
+.p-global-calibration-card input { display: block; width: 100%; margin-top: .3rem; accent-color: #1db954; }
+.p-global-calibration-actions { display: flex; justify-content: flex-end; gap: .5rem; margin-top: 1rem; }
+.p-global-calibration-actions button { border: 1px solid #42cdb1; border-radius: 9px; padding: .55rem .7rem; background: #0c3b43; color: #fff; font-weight: 900; }
+.shell-quick-open { margin: 1rem 0; padding: .85rem; border: 1px solid rgba(66,205,177,.35); border-radius: 16px; background: rgba(10,20,40,.82); }
+.shell-quick-open .shell-free-heading span { color: #8a90a8; font-size: .72rem; }
+.shell-quick-open > div:last-child { display: flex; flex-wrap: wrap; gap: .5rem; }
+.shell-quick-open > div:last-child button { border: 1px solid rgba(255,255,255,.2); border-radius: 999px; padding: .55rem .7rem; background: #162542; color: #fff; font-size: .72rem; font-weight: 800; }
+@media (max-width: 899px) { .pacingame-shell-v4 .shell-nav { grid-template-columns: repeat(5, minmax(0, 1fr)); } .pacingame-shell-v4 .shell-nav button { min-width: 0; font-size: .62rem; } .pacingame-shell-v4 .shell-nav svg { width: 17px; } }

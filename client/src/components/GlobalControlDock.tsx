@@ -7,8 +7,11 @@ import { useTheme, type Theme } from "@/contexts/ThemeContext";
 import { PACINGAME_LOGO } from "@/const";
 
 type DockPosition = { left: number; top: number };
+type Alignment = { ox: number; oy: number; scale: number };
 const POSITION_KEY = "pacin_global_control_position";
 const PLAYING_KEY = "pacingame:global-playing";
+const ALIGNMENT_KEY = "pacingame:stylus-alignment";
+const AUTOSAVE_KEY = "pacingame:global-autosave";
 const FAB_SIZE = 52;
 const EDGE = 0;
 const THEMES: ReadonlyArray<{ id: Theme; label: string; icon: typeof Sun }> = [
@@ -16,6 +19,13 @@ const THEMES: ReadonlyArray<{ id: Theme; label: string; icon: typeof Sun }> = [
   { id: "dark", label: "Dark", icon: Moon },
   { id: "optimal", label: "Optimal", icon: Sparkles },
 ];
+
+function readAlignment(): Alignment {
+  try {
+    const value = JSON.parse(window.localStorage.getItem(ALIGNMENT_KEY) || "null") as Partial<Alignment> | null;
+    return { ox: Number(value?.ox ?? 0), oy: Number(value?.oy ?? 0), scale: Number(value?.scale ?? 100) };
+  } catch { return { ox: 0, oy: 0, scale: 100 }; }
+}
 
 function readPosition(): DockPosition | null {
   try {
@@ -50,6 +60,10 @@ export default function GlobalControlDock() {
   const [goToOpen, setGoToOpen] = useState(() => location === "/" || location === "");
   const [quitPrompt, setQuitPrompt] = useState(false);
   const [wakeLocked, setWakeLocked] = useState(false);
+  const [alignment, setAlignment] = useState<Alignment>(() => readAlignment());
+  const [autoSave, setAutoSave] = useState(() => window.localStorage.getItem(AUTOSAVE_KEY) === "true");
+  const [calibrationOpen, setCalibrationOpen] = useState(false);
+  const [calibrationStep, setCalibrationStep] = useState(0);
   const [wakeSupported] = useState(() => "wakeLock" in navigator);
   const wakeLockRef = useRef<WakeLockSentinel | null>(null);
   const dragRef = useRef<{ pointerId: number; startX: number; startY: number; origin: DockPosition; moved: boolean } | null>(null);
@@ -69,6 +83,9 @@ export default function GlobalControlDock() {
 
   const [position, setPosition] = useState<DockPosition | null>(() => readPosition());
   useEffect(() => { if (position) window.localStorage.setItem(POSITION_KEY, JSON.stringify(position)); }, [position]);
+  useEffect(() => { window.localStorage.setItem(ALIGNMENT_KEY, JSON.stringify(alignment)); window.dispatchEvent(new CustomEvent("pacingame:alignment-change", { detail: alignment })); }, [alignment]);
+  useEffect(() => { window.localStorage.setItem(AUTOSAVE_KEY, String(autoSave)); window.dispatchEvent(new CustomEvent("pacingame:autosave-change", { detail: autoSave })); }, [autoSave]);
+  useEffect(() => { if (!autoSave) return; const timer = window.setInterval(() => window.dispatchEvent(new CustomEvent("pacingame:save-current", { detail: { reason: "global-autosave" } })), 30000); return () => window.clearInterval(timer); }, [autoSave]);
   useEffect(() => {
     const onResize = () => setPosition((current) => current ? clampPosition(current) : current);
     window.addEventListener("resize", onResize);
@@ -99,6 +116,9 @@ export default function GlobalControlDock() {
 
   const style = position ? { left: `${position.left}px`, top: `${position.top}px`, right: "auto", bottom: "auto" } : undefined;
   const saveCurrent = () => window.dispatchEvent(new CustomEvent("pacingame:save-current"));
+  const updateAlignment = (key: keyof Alignment, value: number) => setAlignment((current) => ({ ...current, [key]: value }));
+  const resetAlignment = () => setAlignment({ ox: 0, oy: 0, scale: 100 });
+  const advanceCalibration = () => { if (calibrationStep >= 3) { setCalibrationOpen(false); setCalibrationStep(0); setAlignment((current) => ({ ...current, ox: 0, oy: 0 })); } else setCalibrationStep((current) => current + 1); };
   const requestQuit = () => {
     const hasUnsavedProcessorWork = window.localStorage.getItem("pacin_processor_documents_v2:dirty") === "1";
     if (hasUnsavedProcessorWork && !isHome) setQuitPrompt(true);
@@ -167,6 +187,8 @@ export default function GlobalControlDock() {
               <button type="button" className="p-global-item" role="menuitem" onClick={togglePlaying}><span>{playing ? <Pause size={15} /> : <Play size={15} />}</span><span>Play / Pause</span><b>{playing ? "PLAYING" : "PAUSED"}</b></button>
               <button type="button" className="p-global-item" role="menuitem" onClick={toggleSound}><span>{soundEnabled ? <Volume2 size={15} /> : <VolumeX size={15} />}</span><span>Sound</span><b>{soundEnabled ? "ON" : "OFF"}</b></button>
               <button type="button" className="p-global-item" role="menuitem" onClick={toggleHaptics}><Vibrate size={15} /><span>Vibration</span><b>{hapticsEnabled ? "ON" : "OFF"}</b></button>
+              <button type="button" className="p-global-item" role="menuitem" onClick={() => setCalibrationOpen(true)}><span>🎯</span><span>Screen Realignment</span><b>OPEN</b></button>
+              <button type="button" className="p-global-item" role="menuitem" onClick={() => setAutoSave((value) => !value)}><span>💾</span><span>Auto-Save</span><b>{autoSave ? "ON" : "OFF"}</b></button>
             </div>}
           </section>
 
@@ -195,6 +217,7 @@ export default function GlobalControlDock() {
           <button type="button" className="p-global-refresh" role="menuitem" data-no-haptics="true" onClick={() => window.location.reload()}><RefreshCw size={17} aria-hidden="true" /><span>REFRESH APP</span></button>
         </footer>
       </div>}
+      {calibrationOpen && <div className="p-global-calibration-overlay" role="dialog" aria-modal="true" aria-labelledby="p-global-calibration-title"><div className="p-global-calibration-card"><button type="button" className="p-global-calibration-close" onClick={() => setCalibrationOpen(false)} aria-label="Close calibration">×</button><h2 id="p-global-calibration-title">Screen Realignment</h2><p>Step {calibrationStep + 1} of 4 · Tap each target with the stylus. Alignment is shared by drawing modules.</p><button type="button" className="p-global-calibration-target" style={{ left: calibrationStep === 0 || calibrationStep === 3 ? "14%" : "86%", top: calibrationStep < 2 ? "22%" : "78%" }} onClick={advanceCalibration} aria-label="Tap calibration target">🎯</button><label>X Shift <b>{alignment.ox}px</b><input type="range" min="-40" max="40" value={alignment.ox} onChange={(event) => updateAlignment("ox", Number(event.target.value))} /></label><label>Y Shift <b>{alignment.oy}px</b><input type="range" min="-40" max="40" value={alignment.oy} onChange={(event) => updateAlignment("oy", Number(event.target.value))} /></label><label>Scale <b>{alignment.scale}%</b><input type="range" min="90" max="110" value={alignment.scale} onChange={(event) => updateAlignment("scale", Number(event.target.value))} /></label><div className="p-global-calibration-actions"><button type="button" onClick={resetAlignment}>Reset to 0</button><button type="button" onClick={() => setCalibrationOpen(false)}>Done</button></div></div></div>}
       {quitPrompt && <div className="p-global-quit-prompt" role="dialog" aria-modal="true" aria-labelledby="p-global-quit-title">
         <div className="p-global-quit-card">
           <h2 id="p-global-quit-title">You have unsaved work</h2>
