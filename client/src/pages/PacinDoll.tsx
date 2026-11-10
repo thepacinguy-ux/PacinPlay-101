@@ -15,7 +15,7 @@ type Pose = {
 };
 type Doll = {
   name:string; split:boolean; cA:string; cB:string; wire:string; wf:boolean;
-  head:number; hair:'locs'|'split'|'shag'|'afro'|'braids'|'buzz'|'mohawk'|'twists'|'cornrows'|'none'; hA:string; hB:string;
+  head:number; hair:'long-wavy'|'locs'|'split'|'shag'|'afro'|'braids'|'buzz'|'mohawk'|'twists'|'cornrows'|'none'; hA:string; hB:string;
   eye:string; eyeS:number; brow:number;
   tattoo:'none'|'heart'|'star'|'tribal'|'dragon'|'lightning'; tattooPlace:'face'|'chest'|'arm'|'leg'; tattooColor:string;
   piercing:'none'|'ear'|'nose'|'lip'|'brow'|'both';
@@ -25,12 +25,13 @@ type Doll = {
 };
 
 const COLS=['#FF8C42','#8D9EFF','#B18DFF','#7CFF7C','#FF7BAC','#FFE066','#F5D5B8','#8D5524','#00FFFF','#FFFFFF','#09090B','#FF0000'];
-const HAIR_TYPES=['locs','split','shag','afro','braids','buzz','mohawk','twists','cornrows','none'] as const;
+const HAIR_TYPES=['long-wavy','locs','split','shag','afro','braids','buzz','mohawk','twists','cornrows','none'] as const;
+export const LILY_BASE_DOLL_SPEC = { name:'PacinDoll - Lily - Base', hair:'long-wavy', hairColor:'#F9E27A', bow:'#FF8FB8', eyes:'#4A90D9', skin:'#F6D2B5', dress:'#FFC0D8', sleeves:'#FF8FB8', tights:'#FFFFFF', shoes:'#FF8FB8' } as const;
 const rand=(a:any[])=>a[Math.floor(Math.random()*a.length)]; const rNum=(min:number,max:number)=>Math.floor(Math.random()*(max-min+1))+min;
 
 export default function PacinDollWireframeModule(){
   const [d,setD]=useState<Doll>({
-    name:'Unnamed Doll',split:true,cA:'#FF8C42',cB:'#8D9EFF',wire:'#FF8C42',wf:false,head:4,hair:'split',hA:'#09090B',hB:'#C0C0FF',eye:'#00FFFF',eyeS:4,brow:2,
+    name:LILY_BASE_DOLL_SPEC.name,split:false,cA:LILY_BASE_DOLL_SPEC.skin,cB:LILY_BASE_DOLL_SPEC.skin,wire:'#FF8C42',wf:false,head:4,hair:LILY_BASE_DOLL_SPEC.hair,hA:LILY_BASE_DOLL_SPEC.hairColor,hB:LILY_BASE_DOLL_SPEC.hairColor,eye:LILY_BASE_DOLL_SPEC.eyes,eyeS:5,brow:2,
     tattoo:'none',tattooPlace:'arm',tattooColor:'#000000',piercing:'none',
     stats:{power:5,speed:5,style:5,cool:5},torsoL:4,torsoW:3,
     LArm:{l:4,t:3,on:true},RArm:{l:4,t:3,on:true},LFarm:{l:4,t:2,on:true},RFarm:{l:4,t:2,on:true},LLeg:{l:5,t:3,on:true},RLeg:{l:5,t:3,on:true},LShin:{l:4,t:2,on:true},RShin:{l:4,t:2,on:true},
@@ -43,6 +44,7 @@ export default function PacinDollWireframeModule(){
   useEffect(()=>{const s=localStorage.getItem('wireDoll_v4'); if(s){try{setD(JSON.parse(s))}catch{}}},[]);
   useEffect(()=>{localStorage.setItem('wireDoll_v4',JSON.stringify(d))},[d]);
   const up=(p:Partial<Doll>)=>setD(v=>({...v,...p})); const upL=(k:keyof Doll,f:keyof Limb,val:any)=>{const c=d[k] as Limb; up({[k]:{...c,[f]:val}} as any)}; const upPose=(k:keyof Pose,v:number)=>up({pose:{...d.pose,[k]:v}}); const upStat=(k:keyof Doll['stats'],v:number)=>up({stats:{...d.stats,[k]:v}});
+  const resetToLily=()=>setD(v=>({...v,name:LILY_BASE_DOLL_SPEC.name,split:false,cA:LILY_BASE_DOLL_SPEC.skin,cB:LILY_BASE_DOLL_SPEC.skin,hair:'long-wavy',hA:LILY_BASE_DOLL_SPEC.hairColor,hB:LILY_BASE_DOLL_SPEC.hairColor,eye:LILY_BASE_DOLL_SPEC.eyes,eyeS:5,tattoo:'none',piercing:'none',wire:'#FF8C42',wf:false}));
 
   const randomBuild=()=>{
     setD({
@@ -84,7 +86,8 @@ export default function PacinDollWireframeModule(){
     const eyeG=new THREE.SphereGeometry(0.04+d.eyeS*0.006,12,12); const eyeM=new THREE.MeshStandardMaterial({color:d.eye}); const le=new THREE.Mesh(eyeG,eyeM); le.position.set(-0.11,0.02,0.22); headG.add(le); const re=new THREE.Mesh(eyeG,eyeM); re.position.set(0.11,0.02,0.22); headG.add(re);
     // HAIR - ALWAYS VISIBLE
     if(d.hair!=='none'){
-      if(d.hair==='split'){for(let i=0;i<6;i++){const loc=new THREE.Mesh(new THREE.CapsuleGeometry(0.045,0.36,4,6),hairA); loc.position.set(-0.22-i*0.02,0.05,0.12); headG.add(loc);} const rH=new THREE.Mesh(new THREE.SphereGeometry(0.34,14,14,0,Math.PI),hairB); rH.rotation.y=Math.PI/2; rH.position.y=0.12; headG.add(rH);}
+      if(d.hair==='long-wavy'){const crown=new THREE.Mesh(new THREE.SphereGeometry(hs*1.08,18,18,0,Math.PI*2,0,Math.PI*0.62),hairA); crown.position.y=0.12; headG.add(crown); for(let i=0;i<9;i++){const wave=new THREE.Mesh(new THREE.CapsuleGeometry(0.045,0.5+(i%3)*0.06,5,7),hairA); wave.position.set(-0.31+i*0.078,-0.16+(i%2)*0.03,0.02); wave.rotation.z=(i%2?0.14:-0.14); headG.add(wave);}}
+      else if(d.hair==='split'){for(let i=0;i<6;i++){const loc=new THREE.Mesh(new THREE.CapsuleGeometry(0.045,0.36,4,6),hairA); loc.position.set(-0.22-i*0.02,0.05,0.12); headG.add(loc);} const rH=new THREE.Mesh(new THREE.SphereGeometry(0.34,14,14,0,Math.PI),hairB); rH.rotation.y=Math.PI/2; rH.position.y=0.12; headG.add(rH);}
       else if(d.hair==='locs'){for(let i=0;i<14;i++){const a=(i/14)*Math.PI*2; const loc=new THREE.Mesh(new THREE.CapsuleGeometry(0.05,0.42,4,6),hairA); loc.position.set(Math.cos(a)*0.31,-0.02,Math.sin(a)*0.31); headG.add(loc);}}
       else if(d.hair==='braids'){for(let i=0;i<9;i++){const br=new THREE.Mesh(new THREE.CapsuleGeometry(0.035,0.45,4,6),hairA); br.position.set(-0.2+i*0.05,0.08,0.18); headG.add(br);}}
       else if(d.hair==='cornrows'){for(let i=0;i<7;i++){const cr=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.45,0.1),hairA); cr.position.set(-0.18+i*0.06,0.12,0.12); headG.add(cr);}}
@@ -173,6 +176,10 @@ export default function PacinDollWireframeModule(){
     <div className="bg-[#06122A] min-h-screen font-mono text-white overflow-y-auto">
       <div className="bg-[#0B1020] border-b-4 border-[#FF8C42] px-2 py-1 text-[9px] flex justify-between"><span>V4 HUMAN PHYSIOLOGY • HANDS/FEET • HAIR FIXED • JPEG/GIF CARD</span><button onClick={randomBuild} className="bg-[#FF8C42] text-black px-2 py-0.5 font-black rounded">🎲 RANDOM</button></div>
       <img src="/manus-storage/107231_dc86f6bc.jpg" alt="PacinGuy Productions- PcinGame Universe" className="mx-auto mt-3 w-40 rounded-xl border-2 border-[#FF8C42] bg-white object-contain" />
+      <div className="m-3 rounded-[18px] border-2 border-[#FF8FB8] bg-[#FFF7FB] p-3 text-[#35142C] shadow-[0_8px_0_#FF8FB8]">
+        <div className="flex flex-wrap items-center justify-between gap-2"><div><h2 className="font-black text-[#D94F8A]">PacinDoll - Create Your Doll!</h2><p className="text-[10px] font-bold">BASE: LILY · LONG WAVY BLONDE · BLUE EYES · PINK PRINCESS</p></div><button onClick={resetToLily} className="rounded-lg bg-[#FF8FB8] px-3 py-2 text-[11px] font-black text-[#35142C]">↩ RESET TO LILY</button></div>
+        <div className="mt-3 flex items-center gap-3 rounded-xl border border-[#FFC0D8] bg-white p-2"><svg viewBox="0 0 120 170" className="h-40 w-28" role="img" aria-label="PacinGuy Productions- PcinGame Universe PacinDoll Lily base"><path d="M34 65Q18 90 29 128M86 65q16 25 5 63" fill="none" stroke="#F9E27A" strokeWidth="13" strokeLinecap="round"/><circle cx="60" cy="45" r="27" fill="#F6D2B5" stroke="#54253E" strokeWidth="3"/><path d="M35 37Q60 6 85 37Q77 20 60 18Q43 20 35 37" fill="#F9E27A" stroke="#54253E" strokeWidth="3"/><path d="M53 12l7-8 7 8-7 6z" fill="#FF8FB8" stroke="#54253E" strokeWidth="2"/><circle cx="50" cy="46" r="6" fill="#4A90D9"/><circle cx="70" cy="46" r="6" fill="#4A90D9"/><circle cx="49" cy="44" r="2" fill="white"/><circle cx="69" cy="44" r="2" fill="white"/><circle cx="42" cy="58" r="4" fill="#F08EA8" opacity=".7"/><circle cx="78" cy="58" r="4" fill="#F08EA8" opacity=".7"/><path d="M42 75Q60 63 78 75L88 137H32z" fill="#FFC0D8" stroke="#54253E" strokeWidth="3"/><path d="M39 78Q29 79 27 91M81 78q10 1 12 13" fill="none" stroke="#FF8FB8" strokeWidth="12" strokeLinecap="round"/><path d="M42 137h36l8 25H34z" fill="white" stroke="#54253E" strokeWidth="3"/><path d="M32 162h20M68 162h20" stroke="#FF8FB8" strokeWidth="7" strokeLinecap="round"/></svg><div className="text-[11px] leading-5"><b>Base Doll #1: Lily</b><br/>Long wavy blonde hair with pink bow, blue eyes, rosy cheeks, pink princess dress, white tights, and pink bow shoes.<br/><span className="text-[#D94F8A] font-black">Use the controls below to customise Lily. Save and export remain available.</span></div></div>
+      </div>
       <div className="bg-[#0A1931] border-2 border-[#FF8C42] rounded-[18px] m-3 p-3"><h2 className="font-black">WORKSTATION V4</h2><div className="flex gap-2 mt-2"><input value={d.name} onChange={e=>up({name:e.target.value})} className="flex-1 bg-black border-2 border-white/20 rounded-lg px-3 py-2 text-[#FFE066] font-bold" placeholder="Name Doll"/><button onClick={randomBuild} className="bg-white text-black px-4 py-2 rounded-lg font-black text-[11px]">🎲 RANDOM BUILD</button></div><p className="text-[11px] text-white/60 mt-2">Human physiology: posable neck, spine, shoulders (X/Y/Z), elbows, wrists, fingers, hips, knees, ankles. Hands+feet always shown. Hair always visible.</p></div>
 
       <div className="m-3 space-y-3 pb-36">
@@ -196,6 +203,7 @@ export default function PacinDollWireframeModule(){
                   {d.split&&<path d={`M50 2 A${18+d.head} ${20+d.head} 0 0 1 50 42`} fill={d.cB}/>}
                   {/* HAIR SHOWS */}
                   {d.hair==='locs'&&[...Array(6)].map((_,i)=><rect key={i} x={20+i*10} y="2" width="4" height="18" fill={d.hA}/>)}
+                  {d.hair==='long-wavy'&&<><path d="M27 20 Q18 56 28 75 Q36 58 38 20" fill={d.hA}/><path d="M73 20 Q82 56 72 75 Q64 58 62 20" fill={d.hA}/><path d="M28 8 Q50 -8 72 8 Q68 27 50 24 Q32 27 28 8" fill={d.hA}/><path d="M25 7 Q30 0 36 4 L31 12Z" fill="#FF8FB8"/></>}
                   {d.hair==='split'&&<><rect x="20" y="2" width="20" height="15" fill={d.hA}/><rect x="50" y="2" width="20" height="18" fill={d.hB}/></>}
                   {d.hair!=='none'&&d.hair!=='locs'&&d.hair!=='split'&&<ellipse cx="50" cy="10" rx="22" ry="12" fill={d.hA}/>}
                   <circle cx="40" cy="24" r={3+d.eyeS/2} fill={d.eye}/><circle cx="60" cy="24" r={3+d.eyeS/2} fill={d.eye}/>

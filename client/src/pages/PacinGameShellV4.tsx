@@ -52,12 +52,10 @@ function FavoritesBar({
   </section>;
 }
 
-const FREE_TOOLBAR_IDS = ["pacin-pop", "pacin-doodle", "pacin-scribe", "pacin-wave", "pacin-words", "pacin-sort", "pacin-drum", "pacin-grid", "pacin-leap"];
+const FREE_TOOLBAR_IDS = ["pacin-chess", "pacin-pop", "pacin-doodle", "pacin-track", "pacin-grid", "pacin-scribe", "pacin-solitaire", "pacin-roots", "pacin-leap", "pacin-riposte"];
 
 function FreeToolbar({ modules, onOpen, recents, onSeeAll }: { modules: ShellModule[]; onOpen: (module: ShellModule) => void; recents: RecentRecord[]; onSeeAll: () => void }) {
-  const learnSource = modules.find((module) => module.id === "pacin-graph");
-  const learnModule: ShellModule | undefined = learnSource ? { ...learnSource, id: "pacin-learn", name: "PacinLearn", route: "/loadout", launchTarget: "learn", description: "PacinLearn: recall, words, rhythm, sorting, and guided practice." } : undefined;
-  const freeModules = [...FREE_TOOLBAR_IDS.map((id) => modules.find((module) => module.id === id)), learnModule].filter((module): module is ShellModule => Boolean(module));
+  const freeModules = FREE_TOOLBAR_IDS.map((id) => modules.find((module) => module.id === id)).filter((module): module is ShellModule => Boolean(module));
   const played = new Set(recents.map((item) => item.id));
   return <section className="shell-free-toolbar" aria-label="Free to Play modules"><div className="shell-free-heading"><strong>🆓 Free to Play · 10 Free Modules</strong><button type="button" onClick={onSeeAll}>SEE ALL FREE</button></div><div className="shell-free-grid">{freeModules.map((module) => <button type="button" className="shell-free-tile" key={module.id} onClick={() => onOpen(module)} aria-label={`Open free module ${module.name}`}><span>{module.image ? <img src={module.image} alt="PacinGuy Productions- PcinGame Universe" /> : module.icon}</span><b>{module.name}</b><small>{played.has(module.id) ? "Played ✓" : "FREE"}</small></button>)}</div></section>;
 }

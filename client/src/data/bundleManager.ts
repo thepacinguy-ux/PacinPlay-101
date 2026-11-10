@@ -4,6 +4,8 @@ import { PACIN_BUNDLES } from "@shared/pacinBundleCatalogue";
 
 export const BUNDLE_VERSION = "67-UNIQUE-68-SLOTS-10-BUNDLES-2026-11-07";
 export const FREE_BASE_15_NEW = ["PacinBounce", "PacinDoodle", "PacinDrum", "PacinGrid", "PacinHockey", "PacinLeap", "PacinMemo", "PacinPatch", "PacinPeace", "PacinPong", "PacinPop", "PacinScribe", "PacinSolitaire", "PacinPets", "PacinTrack"] as const;
+/** Shell v8 Free toolbar order. PacinSolitaire is Free #7; PacinDoll remains Workshop-only. */
+export const FREE_TEN_FINAL_V9 = ["PacinChess", "PacinPop", "PacinDoodle", "PacinTrack", "PacinGrid", "PacinScribe", "PacinSolitaire", "PacinRoots", "PacinLeap", "PacinRiposte"] as const;
 export const QUICK_LAUNCH_FREE_BASE = ["Path", "Pets", "Track"] as const;
 
 export const BUNDLES_DISPLAY_65 = [
