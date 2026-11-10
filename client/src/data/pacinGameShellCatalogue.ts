@@ -1,8 +1,9 @@
 import { PACIN3_LOGO, PACINAUCTION_LOGO, PACINBREATHE_LOGO, PACINBOUNCE_LOGO, PACINCANTINA_LOGO, PACINCAR_LOGO, PACINCHAIN_LOGO, PACINCHEF_LOGO, PACINCONQUEST_LOGO, PACINDOODLE_LOGO, PACINDRONE_LOGO, PACINDROP_LOGO, PACINDRUM_LOGO, PACINFIT_LOGO, PACINFOOT_LOGO, PACINFLOW_LOGO, PACINGAME_LOGO, PACINGARDEN_LOGO, PACINGARI_LOGO, PACINGEAR_LOGO, PACINGLEICH_LOGO, PACINGRAPH_LOGO, PACINGRID_LOGO, PACINGY_LOGO, PACIN_GROUNDS_ARBITRAGE_LOGO, PACINHOCKEY_LOGO, PACINHOPPER_LOGO, PACINJACK_LOGO, PACINJONG_LOGO, PACINKING_LOGO, PACINLEAP_LOGO, PACINLOG_LOGO, PACINMEMO_LOGO, PACINORBIT_LOGO, PACINPATH_LOGO, PACINPATCH_LOGO, PACINPEACE_LOGO, PACINPEOPLE_LOGO, PACINPERIMETER_LOGO, PACINPETS_LOGO, PACINPOKER_LOGO, PACINPOP_LOGO, PACINPORTAL_LOGO, PACINPROCESSOR_LOGO, PACINPULSE_LOGO, PACINRC_LOGO, PACIN_RALLY_ICON, PACIN_RIPOSTE_LOGO, PACINROOTS_LOGO, PACINSCRIBE_LOGO, PACINSLAM_LOGO, PACINSOLITAIRE_LOGO, PACINSORT_LOGO, PACINSPADES_LOGO, PACINSTACK_LOGO, PACINTRACK_LOGO, PACINTRUCK_LOGO, PACINVAULT_LOGO, PACINWAVE_LOGO, PACINWORDS_LOGO, PACINPUTT_LOGO, PACINGIN_LOGO, PACINYARD_LOGO, PACIN_CHESS_ICON, PACIN_POINT_ICON, PACIN_POLY_ICON, PACINPONG_LOGO } from "@/const";
+import { PACIN_MODULE_COPY } from "@/data/pacinModuleCopy";
 
 export type ShellCategoryId = "arcade" | "boardroom" | "mind-puzzle" | "card-table" | "life-wellness" | "workshop-create";
 export type ShellStatus = "active" | "coming-soon" | "hidden";
-export type ShellModule = { id: string; name: string; description: string; primaryCategory: ShellCategoryId; categoryPlacements: ShellCategoryId[]; tags: string[]; launchTarget: string; route: string; status: ShellStatus; parentModuleId: string | null; icon: string; image?: string };
+export type ShellModule = { id: string; name: string; subtitle: string; description: string; primaryCategory: ShellCategoryId; categoryPlacements: ShellCategoryId[]; tags: string[]; launchTarget: string; route: string; status: ShellStatus; parentModuleId: string | null; icon: string; image?: string };
 export type ShellCategory = { id: ShellCategoryId; label: string; accent: string; icon: string; description: string; logo: string };
 
 export const SHELL_CATEGORIES: ReadonlyArray<ShellCategory> = [
@@ -24,7 +25,7 @@ const logos: Record<string, string> = {
   "pacin-track": PACINTRACK_LOGO, "pacin-wave": PACINWAVE_LOGO, "pacin-processor": PACINPROCESSOR_LOGO, "pacin-vault": PACINVAULT_LOGO, "pacin-log": PACINLOG_LOGO, "pacin-chain": PACINCHAIN_LOGO, "pacin-gari": PACINGARI_LOGO, "pacin-memo": PACINMEMO_LOGO, "pacin-scribe": PACINSCRIBE_LOGO, "pacin-gear": PACINGEAR_LOGO, "pacin-doll": PACINPEOPLE_LOGO, "pacin-car": PACINCAR_LOGO,
 };
 const desc = (name: string, text: string) => `${name}: ${text}`;
-const row = (id: string, name: string, category: ShellCategoryId, route: string, icon: string, tags: string, text: string, placements?: ShellCategoryId[]) => ({ id, name, primaryCategory: category, categoryPlacements: placements ?? [category], launchTarget: id.replace("pacin-", ""), route, icon, tags: tags.split(","), description: desc(name, text), status: "active" as const, parentModuleId: null, ...(logos[id] ? { image: logos[id] } : {}) });
+const row = (id: string, name: string, category: ShellCategoryId, route: string, icon: string, tags: string, text: string, placements?: ShellCategoryId[]) => ({ id, name, subtitle: PACIN_MODULE_COPY[name]?.subtitle ?? "", primaryCategory: category, categoryPlacements: placements ?? [category], launchTarget: id.replace("pacin-", ""), route, icon, tags: tags.split(","), description: PACIN_MODULE_COPY[name]?.description ?? desc(name, text), status: "active" as const, parentModuleId: null, ...(logos[id] ? { image: logos[id] } : {}) });
 
 export const PACIN_SHELL_MODULES: ShellModule[] = [
   // Arcade 17.

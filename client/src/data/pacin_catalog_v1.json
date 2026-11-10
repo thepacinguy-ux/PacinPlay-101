@@ -325,7 +325,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Arcade"
-      ]
+      ],
+      "subtitle": "Drop Arcade",
+      "description": "Drop arcade game. Drop pieces, stack them, and clear lines."
     },
     {
       "id": "pacin-hockey",
@@ -338,7 +340,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Arcade"
-      ]
+      ],
+      "subtitle": "Table Hockey",
+      "description": "Table hockey game. Score goals and beat your opponent."
     },
     {
       "id": "pacin-path",
@@ -351,7 +355,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Arcade"
-      ]
+      ],
+      "subtitle": "Maze Chase Arcade",
+      "description": "Navigate mazes, collect dots, and avoid being caught. Classic maze chase arcade play in quick rounds."
     },
     {
       "id": "pacin-pong",
@@ -364,7 +370,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Arcade"
-      ]
+      ],
+      "subtitle": "Pong Arcade",
+      "description": "Classic pong arcade. Bounce the ball back and score."
     },
     {
       "id": "pacin-riposte",
@@ -377,7 +385,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Arcade"
-      ]
+      ],
+      "subtitle": "Fencing Duel",
+      "description": "Fencing duel game. Time your moves, parry, and score."
     },
     {
       "id": "pacin-portal",
@@ -390,7 +400,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Arcade"
-      ]
+      ],
+      "subtitle": "3-Game Arcade Hub",
+      "description": "A 3-game hub in one module: 1) PacinVader \u2014 Space shooter arcade, 2) PacinPrince \u2014 Jump through a prince\u2019s journey, 3) PacinCar.2 \u2014 A different driving experience from the main PacinCar game. Pick a game and jump in."
     },
     {
       "id": "pacin-pop",
@@ -403,7 +415,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Arcade"
-      ]
+      ],
+      "subtitle": "Pop Arcade",
+      "description": "Pop arcade game. Tap, pop, and clear targets in quick rounds."
     },
     {
       "id": "pacin-bounce",
@@ -416,7 +430,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Arcade"
-      ]
+      ],
+      "subtitle": "Bounce Arcade",
+      "description": "Bounce arcade game. Keep the ball moving, hit targets, and stay in play."
     },
     {
       "id": "pacin-drone",
@@ -429,7 +445,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Arcade"
-      ]
+      ],
+      "subtitle": "Drone Flight",
+      "description": "Virtual drone flight. Fly, steer, and explore flight challenges."
     },
     {
       "id": "pacin-truck",
@@ -442,7 +460,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Arcade"
-      ]
+      ],
+      "subtitle": "Truck Driving",
+      "description": "Virtual truck driving. Drive routes, park, and complete deliveries."
     },
     {
       "id": "pacin-rc",
@@ -455,7 +475,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Arcade"
-      ]
+      ],
+      "subtitle": "RC Car Driving",
+      "description": "RC car driving game. Steer your RC car through courses."
     },
     {
       "id": "pacin-hopper",
@@ -468,7 +490,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Arcade"
-      ]
+      ],
+      "subtitle": "Frogger-Style Hopper",
+      "description": "Classic hop-across arcade. Hop through traffic and across the river, time your jumps, and get to the other side without getting caught."
     },
     {
       "id": "pacin-chef",
@@ -481,7 +505,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Arcade"
-      ]
+      ],
+      "subtitle": "Cooking Game",
+      "description": "Virtual cooking game. Follow recipes, prepare dishes, and serve orders."
     },
     {
       "id": "pacin-foot",
@@ -494,7 +520,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Arcade"
-      ]
+      ],
+      "subtitle": "Timed Soccer Kick",
+      "description": "Like PacinSlam, but with your foot. Time your kick to get the ball in the net. Soccer timing game."
     },
     {
       "id": "pacin-slam",
@@ -507,7 +535,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Arcade"
-      ]
+      ],
+      "subtitle": "Timed Basketball Throw",
+      "description": "Time your throw perfectly to get the ball in the net. Watch the animated throw, judge the timing, and score."
     },
     {
       "id": "pacin-putt",
@@ -520,7 +550,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Arcade"
-      ]
+      ],
+      "subtitle": "Mini Golf",
+      "description": "Mini golf game. Aim, putt, and clear the course in fewest strokes."
     },
     {
       "id": "pacin-orbit",
@@ -533,7 +565,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Arcade"
-      ]
+      ],
+      "subtitle": "2D Space Flight",
+      "description": "Fly a 2D space ship through space levels. Steer, avoid obstacles, collect items, and complete the flight."
     },
     {
       "id": "pacin-chess",
@@ -546,7 +580,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Boardroom"
-      ]
+      ],
+      "subtitle": "Chess",
+      "description": "Classic chess. Play against a Virtual Opponent or pass-and-play on one device."
     },
     {
       "id": "pacin-conquest",
@@ -559,7 +595,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Boardroom"
-      ]
+      ],
+      "subtitle": "Territory Board Game",
+      "description": "Claim territories, plan your moves, and out-strategize your opponent on a strategy board. Play against a Virtual Opponent or pass-and-play."
     },
     {
       "id": "pacin-grid",
@@ -572,7 +610,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Boardroom"
-      ]
+      ],
+      "subtitle": "Grid Puzzles",
+      "description": "Grid puzzles. Fill, match, and solve grid challenges."
     },
     {
       "id": "pacin-grounds",
@@ -585,7 +625,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Boardroom"
-      ]
+      ],
+      "subtitle": "Toronto Courier Trading",
+      "description": "Run courier routes through Toronto neighbourhoods. Buy, move, and trade goods, manage your route, and grow your courier run. Family-friendly trading game."
     },
     {
       "id": "pacin-leap",
@@ -598,7 +640,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Boardroom"
-      ]
+      ],
+      "subtitle": "Leap Arcade",
+      "description": "Leap arcade game. Jump, time your leaps, and clear obstacles."
     },
     {
       "id": "pacin-perimeter",
@@ -611,7 +655,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Boardroom"
-      ]
+      ],
+      "subtitle": "Fleet Hunt Board Game",
+      "description": "Hunt the hidden fleet on a perimeter board. Use deduction and search strategy to find every ship."
     },
     {
       "id": "pacin-point",
@@ -624,7 +670,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Boardroom"
-      ]
+      ],
+      "subtitle": "Connect 4",
+      "description": "Drop your pieces, line up 4 in a row, and win. Play against a Virtual Opponent or pass-and-play on one device."
     },
     {
       "id": "pacin-poly",
@@ -637,7 +685,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Boardroom"
-      ]
+      ],
+      "subtitle": "Toronto Property Trading",
+      "description": "Buy, trade, and build properties across a Toronto-style board. Collect properties, manage money, and grow your portfolio. 40-space board."
     },
     {
       "id": "pacin-auction",
@@ -650,7 +700,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Boardroom"
-      ]
+      ],
+      "subtitle": "Simulated Auction Flipping",
+      "description": "Bid on virtual items in a simulated auction, then flip them for a profit. Bidding uses Vault Chips only. No real money. No prizes. No cash-out."
     },
     {
       "id": "pacin-3",
@@ -663,7 +715,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Mind and Puzzle"
-      ]
+      ],
+      "subtitle": "Match-3 Candy Puzzle",
+      "description": "Match 3 candies to clear the board. Swap, match, and clear lines in quick, colourful puzzle rounds."
     },
     {
       "id": "pacin-words",
@@ -676,7 +730,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Mind and Puzzle"
-      ]
+      ],
+      "subtitle": "Word Puzzles",
+      "description": "Word puzzles and word games. Build words, solve clues, and clear rounds."
     },
     {
       "id": "pacin-gleich",
@@ -689,7 +745,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Mind and Puzzle"
-      ]
+      ],
+      "subtitle": "Memory Match Cards",
+      "description": "Classic memory card game. Flip one card at a time, remember where they are, and match the pairs."
     },
     {
       "id": "pacin-graph",
@@ -702,7 +760,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Mind and Puzzle"
-      ]
+      ],
+      "subtitle": "Sudoku Puzzle",
+      "description": "Classic Sudoku number puzzles. Fill the grid, use logic, and finish the puzzle with no repeats."
     },
     {
       "id": "pacin-drum",
@@ -715,7 +775,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Mind and Puzzle"
-      ]
+      ],
+      "subtitle": "Drum Pad",
+      "description": "Virtual drum pad. Tap rhythms, play beats, and make music."
     },
     {
       "id": "pacin-sort",
@@ -728,7 +790,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Mind and Puzzle"
-      ]
+      ],
+      "subtitle": "Sorting Puzzles",
+      "description": "Sorting puzzles. Sort items into the right groups and clear the board."
     },
     {
       "id": "pacin-doodle",
@@ -743,7 +807,9 @@
       "display_in": [
         "Mind and Puzzle",
         "Workshop"
-      ]
+      ],
+      "subtitle": "Doodle Pad",
+      "description": "Doodle pad. Draw, sketch, and save your doodles."
     },
     {
       "id": "pacin-poker",
@@ -756,7 +822,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Card Table"
-      ]
+      ],
+      "subtitle": "Poker",
+      "description": "Classic poker card game. Play hands against Virtual Opponents with Vault Chips only. No real money. No prizes. No cash-out."
     },
     {
       "id": "pacin-dojo",
@@ -769,7 +837,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Card Table"
-      ]
+      ],
+      "subtitle": "Training Drills",
+      "description": "Short training drills for other Pacin modules. Practice timing, memory, and controls in quick focused sessions."
     },
     {
       "id": "pacin-solitaire",
@@ -782,7 +852,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Card Table"
-      ]
+      ],
+      "subtitle": "Solitaire",
+      "description": "Classic solitaire card game. Clear the board in solo play."
     },
     {
       "id": "pacin-gin",
@@ -795,7 +867,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Card Table"
-      ]
+      ],
+      "subtitle": "Gin Rummy",
+      "description": "Classic Gin Rummy card game. Build sets and runs and beat your opponent."
     },
     {
       "id": "pacin-spades",
@@ -808,7 +882,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Card Table"
-      ]
+      ],
+      "subtitle": "Spades",
+      "description": "Classic Spades card game. Bid, play tricks, and win the round."
     },
     {
       "id": "pacin-cantina",
@@ -821,7 +897,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Card Table"
-      ]
+      ],
+      "subtitle": "Italian 40-Card Games",
+      "description": "Two Italian card games using the classic 40-card Italian deck. Play Scopa and Bricola in structured turns with Italian-style card designs."
     },
     {
       "id": "pacin-jack",
@@ -834,7 +912,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Card Table"
-      ]
+      ],
+      "subtitle": "Blackjack-Style Cards",
+      "description": "Blackjack-style card game. Get close to 21 without going over. Vault Chips only. No real money."
     },
     {
       "id": "pacin-king",
@@ -847,7 +927,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Card Table"
-      ]
+      ],
+      "subtitle": "King\u2019s Card Game",
+      "description": "King\u2019s card game. Play cards in turn order and finish the round."
     },
     {
       "id": "pacin-jong",
@@ -860,7 +942,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Card Table"
-      ]
+      ],
+      "subtitle": "Mahjong Tile Game",
+      "description": "A virtual Mahjong game. Match tiles, clear layouts, and play Mahjong-style table games."
     },
     {
       "id": "pacin-patch",
@@ -873,7 +957,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Life and Wellness"
-      ]
+      ],
+      "subtitle": "Patchwork Puzzles",
+      "description": "Patchwork puzzles. Place patches and fill the board."
     },
     {
       "id": "pacin-pets",
@@ -886,7 +972,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Life and Wellness"
-      ]
+      ],
+      "subtitle": "Virtual Pets",
+      "description": "Virtual pets. Feed, play with, and care for your pet."
     },
     {
       "id": "pacin-rally",
@@ -899,7 +987,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Life and Wellness"
-      ]
+      ],
+      "subtitle": "Counting Game to 3",
+      "description": "A counting game for two people to pass time and keep minds sharp. Count to 3 together \u2014 never say 4. Take turns, stay focused, and don\u2019t break the chain."
     },
     {
       "id": "pacin-yard",
@@ -912,7 +1002,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Life and Wellness"
-      ]
+      ],
+      "subtitle": "Yard Keeper",
+      "description": "Yard keeper game. Tend your yard, manage tasks, and keep it tidy."
     },
     {
       "id": "pacin-flow",
@@ -925,7 +1017,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Life and Wellness"
-      ]
+      ],
+      "subtitle": "Flow Puzzles",
+      "description": "Flow puzzles. Connect flows and clear the board."
     },
     {
       "id": "pacin-people",
@@ -938,7 +1032,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Life and Wellness"
-      ]
+      ],
+      "subtitle": "Mask Maker",
+      "description": "Make your own masks. Choose shapes, colours, and decorations, design a mask, and save it."
     },
     {
       "id": "pacin-pulse",
@@ -951,7 +1047,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Life and Wellness"
-      ]
+      ],
+      "subtitle": "Frequency Calm Sounds",
+      "description": "A multi-frequency audio tool for quiet time. Choose calm sound sessions and listen at your own pace. Relaxation tool. Not a medical treatment."
     },
     {
       "id": "pacin-breathe",
@@ -964,7 +1062,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Life and Wellness"
-      ]
+      ],
+      "subtitle": "Breathing Guide",
+      "description": "Guided breathing sessions for calm and focus. Relaxation tool. Not a medical treatment."
     },
     {
       "id": "pacin-garden",
@@ -977,7 +1077,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Life and Wellness"
-      ]
+      ],
+      "subtitle": "Virtual Garden Keeper",
+      "description": "Keep a virtual garden on your virtual property. Plant, tend, and grow your garden through the seasons."
     },
     {
       "id": "pacin-fit",
@@ -990,7 +1092,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Life and Wellness"
-      ]
+      ],
+      "subtitle": "Fitness Visual Guide",
+      "description": "A personal fitness visual guide. Follow calisthenics workouts and stretches shown with visual cues and videos. Move at your own pace. Not medical advice."
     },
     {
       "id": "pacin-peace",
@@ -1003,7 +1107,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Life and Wellness"
-      ]
+      ],
+      "subtitle": "Calm Sessions",
+      "description": "Calm sessions for quiet time. Relaxation tool. Not a medical treatment."
     },
     {
       "id": "pacin-gyro",
@@ -1016,7 +1122,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Life and Wellness"
-      ]
+      ],
+      "subtitle": "Handheld Balance Game",
+      "description": "A balance game using your device\u2019s onboard gyro. Hold the device in your hand, keep it steady, and follow the balance challenges. Move at your own pace."
     },
     {
       "id": "pacin-roots",
@@ -1029,7 +1137,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Life and Wellness"
-      ]
+      ],
+      "subtitle": "Roots Puzzles",
+      "description": "Roots puzzles. Connect roots and grow patterns."
     },
     {
       "id": "pacin-track",
@@ -1042,7 +1152,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Workshop"
-      ]
+      ],
+      "subtitle": "Track Puzzles",
+      "description": "Track puzzles. Build tracks and guide pieces to the goal."
     },
     {
       "id": "pacin-wave",
@@ -1055,7 +1167,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Workshop"
-      ]
+      ],
+      "subtitle": "Wave Arcade",
+      "description": "Wave arcade game. Ride waves, dodge, and score."
     },
     {
       "id": "pacin-processor",
@@ -1068,7 +1182,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Workshop"
-      ]
+      ],
+      "subtitle": "Processor Puzzles",
+      "description": "Processor puzzles. Manage processes and clear tasks."
     },
     {
       "id": "pacin-vault",
@@ -1081,7 +1197,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Workshop"
-      ]
+      ],
+      "subtitle": "Vault Chips Wallet",
+      "description": "Your Vault Chips wallet. View your balance and chip history. Vault Chips only. No real money. No prizes. No cash-out."
     },
     {
       "id": "pacin-log",
@@ -1094,7 +1212,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Workshop"
-      ]
+      ],
+      "subtitle": "Activity Log",
+      "description": "Your activity log. View your play history and progress."
     },
     {
       "id": "pacin-chain",
@@ -1107,7 +1227,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Workshop"
-      ]
+      ],
+      "subtitle": "Virtual Keychain Design",
+      "description": "Design your own virtual keychains. Choose shapes, colours, and layouts, and save your designs."
     },
     {
       "id": "pacin-gari",
@@ -1120,7 +1242,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Workshop"
-      ]
+      ],
+      "subtitle": "World Clock Wall",
+      "description": "Track times in different locations on one screen. Add cities, see all times at once, and check time zones at a glance."
     },
     {
       "id": "pacin-memo",
@@ -1133,7 +1257,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Workshop"
-      ]
+      ],
+      "subtitle": "Memo Notes",
+      "description": "Memo notes. Write and save quick notes."
     },
     {
       "id": "pacin-scribe",
@@ -1146,7 +1272,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Workshop"
-      ]
+      ],
+      "subtitle": "Writing Pad",
+      "description": "Writing pad. Write, save, and organize your writing."
     },
     {
       "id": "pacin-gear",
@@ -1159,7 +1287,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Workshop"
-      ]
+      ],
+      "subtitle": "Settings & Gear",
+      "description": "Settings and gear. Manage your app settings and preferences."
     },
     {
       "id": "pacin-doll",
@@ -1172,7 +1302,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Workshop"
-      ]
+      ],
+      "subtitle": "Doll Maker",
+      "description": "Make your own doll. Choose features, outfits, and styles, design a doll, and save your character."
     },
     {
       "id": "pacin-car",
@@ -1185,7 +1317,9 @@
       "is_cross_listed": false,
       "display_in": [
         "Workshop"
-      ]
+      ],
+      "subtitle": "Garage & Driving",
+      "description": "Garage and top-down driving workspace with districts, landmarks, and persistent unlocks."
     }
   ],
   "free_module_ids": [
