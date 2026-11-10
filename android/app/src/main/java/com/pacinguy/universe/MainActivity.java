@@ -8,23 +8,14 @@ import android.webkit.WebView;
 import androidx.security.crypto.EncryptedSharedPreferences;
 import androidx.security.crypto.MasterKeys;
 
-import com.android.billingclient.api.BillingClient;
-import com.android.billingclient.api.BillingClientStateListener;
-import com.android.billingclient.api.BillingFlowParams;
-import com.android.billingclient.api.ProductDetails;
-import com.android.billingclient.api.Purchase;
-import com.android.billingclient.api.QueryProductDetailsParams;
-import com.android.billingclient.api.QueryPurchasesParams;
 import com.getcapacitor.BridgeActivity;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.util.Arrays;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 
 public class MainActivity extends BridgeActivity {
@@ -40,15 +31,12 @@ public class MainActivity extends BridgeActivity {
     );
 
     private SharedPreferences entitlements;
-    private BillingClient billingClient;
-    private final Map<String, ProductDetails> productDetails = new HashMap<>();
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         entitlements = createEncryptedPreferences();
         getBridge().getWebView().addJavascriptInterface(new BillingBridge(), "PacinBilling");
-        initBilling();
     }
 
     private SharedPreferences createEncryptedPreferences() {
@@ -63,77 +51,6 @@ public class MainActivity extends BridgeActivity {
             );
         } catch (Exception error) {
             throw new IllegalStateException("Encrypted entitlement storage unavailable", error);
-        }
-    }
-
-    private void initBilling() {
-        billingClient = BillingClient.newBuilder(this)
-                .setListener(this::onPurchasesUpdated)
-                .enablePendingPurchases()
-                .build();
-        billingClient.startConnection(new BillingClientStateListener() {
-            @Override
-            public void onBillingSetupFinished(com.android.billingclient.api.BillingResult result) {
-                if (result.getResponseCode() == BillingClient.BillingResponseCode.OK) {
-                    queryProducts();
-                    queryPurchases();
-                }
-            }
-
-            @Override
-            public void onBillingServiceDisconnected() {
-                // BillingClient will reconnect on the next explicit purchase request.
-            }
-        });
-    }
-
-    private void queryProducts() {
-        List<QueryProductDetailsParams.Product> products = PRODUCT_IDS.stream()
-                .map(id -> QueryProductDetailsParams.Product.newBuilder()
-                        .setProductId(id)
-                        .setProductType(BillingClient.ProductType.INAPP)
-                        .build())
-                .collect(java.util.stream.Collectors.toList());
-        billingClient.queryProductDetailsAsync(
-                QueryProductDetailsParams.newBuilder().setProductList(products).build(),
-                (result, details) -> {
-                    if (result.getResponseCode() == BillingClient.BillingResponseCode.OK) {
-                        productDetails.clear();
-                        for (ProductDetails detail : details) productDetails.put(detail.getProductId(), detail);
-                    }
-                }
-        );
-    }
-
-    private void queryPurchases() {
-        billingClient.queryPurchasesAsync(
-                QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.INAPP).build(),
-                (result, purchases) -> {
-                    if (result.getResponseCode() == BillingClient.BillingResponseCode.OK) handlePurchases(purchases);
-                }
-        );
-    }
-
-    private void onPurchasesUpdated(com.android.billingclient.api.BillingResult result, List<Purchase> purchases) {
-        if (result.getResponseCode() == BillingClient.BillingResponseCode.OK && purchases != null) {
-            handlePurchases(purchases);
-        }
-    }
-
-    private void handlePurchases(List<Purchase> purchases) {
-        for (Purchase purchase : purchases) {
-            if (purchase.getPurchaseState() != Purchase.PurchaseState.PURCHASED) continue;
-            for (String productId : purchase.getProducts()) {
-                entitlements.edit().putBoolean(OWNED_PREFIX + productId, true).apply();
-            }
-            if (!purchase.isAcknowledged()) {
-                billingClient.acknowledgePurchase(
-                        com.android.billingclient.api.AcknowledgePurchaseParams.newBuilder()
-                                .setPurchaseToken(purchase.getPurchaseToken())
-                                .build(),
-                        (result) -> { }
-                );
-            }
         }
     }
 
@@ -171,16 +88,7 @@ public class MainActivity extends BridgeActivity {
 
         @JavascriptInterface
         public boolean launchPurchase(String productId) {
-            ProductDetails detail = productDetails.get(productId);
-            if (detail == null || billingClient == null || !billingClient.isReady()) return false;
-            BillingFlowParams.ProductDetailsParams params = BillingFlowParams.ProductDetailsParams.newBuilder()
-                    .setProductDetails(detail)
-                    .build();
-            BillingFlowParams flow = BillingFlowParams.newBuilder()
-                    .setProductDetailsParamsList(java.util.Collections.singletonList(params))
-                    .build();
-            billingClient.launchBillingFlow(MainActivity.this, flow);
-            return true;
+            return false;
         }
 
         @JavascriptInterface
