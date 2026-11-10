@@ -4091,3 +4091,31 @@ html:has(#pacin-home-scroll),body:has(#pacin-home-scroll){overflow:auto!importan
 .shell-quick-open > div:last-child { display: flex; flex-wrap: wrap; gap: .5rem; }
 .shell-quick-open > div:last-child button { border: 1px solid rgba(255,255,255,.2); border-radius: 999px; padding: .55rem .7rem; background: #162542; color: #fff; font-size: .72rem; font-weight: 800; }
 @media (max-width: 899px) { .pacingame-shell-v4 .shell-nav { grid-template-columns: repeat(5, minmax(0, 1fr)); } .pacingame-shell-v4 .shell-nav button { min-width: 0; font-size: .62rem; } .pacingame-shell-v4 .shell-nav svg { width: 17px; } }
+/* PacinDoodle attached full-canvas controls: always-visible tool choice and live status. */
+.pacin-doodle-choice-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:7px; padding:9px 12px; background:#fff; color:#111; border-bottom:2px solid #d6d6d6; }
+.pacin-doodle-choice-toolbar strong { font-size:12px; }
+.pacin-doodle-choice-toolbar button { min-height:34px; border:2px solid #d8d8d8; border-radius:10px; background:#f4f4f4; color:#111; padding:6px 10px; font-size:11px; font-weight:900; cursor:pointer; }
+.pacin-doodle-choice-toolbar button.is-selected { background:#111; color:#fff; border-color:#111; }
+.pacin-doodle-choice-toolbar label { display:flex; align-items:center; gap:4px; font-size:11px; }
+.pacin-doodle-choice-toolbar input[type=range] { width:110px; accent-color:#ff8c1a; }
+.pacin-doodle-choice-toolbar > span:not(.pacin-doodle-choice-divider) { font-size:11px; font-weight:900; }
+.pacin-doodle-choice-divider { width:1px; height:24px; background:#ccc; }
+.pacin-doodle-choice-toolbar .pacin-doodle-reset-stylus { background:#e63946; color:#fff; border-color:#e63946; margin-left:auto; }
+.pacin-doodle-live-status { display:flex; flex-wrap:wrap; align-items:center; gap:12px; padding:9px 12px; background:#e9e9e9; color:#111; border-top:2px solid #ccc; font-size:11px; font-weight:800; }
+.pacin-doodle-live-status b { color:#111; }
+.pacin-doodle-save-status { margin-left:auto; color:#0a6a5c; }
+@media (max-width:620px) { .pacin-doodle-choice-toolbar .pacin-doodle-reset-stylus { margin-left:0; } .pacin-doodle-save-status { margin-left:0; width:100%; } }
+/* PacinDoodle attached full-canvas controls: always-visible tool choice and live status. */
+.pacin-doodle-choice-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:7px; padding:9px 12px; background:#fff; color:#111; border-bottom:2px solid #d6d6d6; }
+.pacin-doodle-choice-toolbar strong { font-size:12px; }
+.pacin-doodle-choice-toolbar button { min-height:34px; border:2px solid #d8d8d8; border-radius:10px; background:#f4f4f4; color:#111; padding:6px 10px; font-size:11px; font-weight:900; cursor:pointer; }
+.pacin-doodle-choice-toolbar button.is-selected { background:#111; color:#fff; border-color:#111; }
+.pacin-doodle-choice-toolbar label { display:flex; align-items:center; gap:4px; font-size:11px; }
+.pacin-doodle-choice-toolbar input[type=range] { width:110px; accent-color:#ff8c1a; }
+.pacin-doodle-choice-toolbar > span:not(.pacin-doodle-choice-divider) { font-size:11px; font-weight:900; }
+.pacin-doodle-choice-divider { width:1px; height:24px; background:#ccc; }
+.pacin-doodle-choice-toolbar .pacin-doodle-reset-stylus { background:#e63946; color:#fff; border-color:#e63946; margin-left:auto; }
+.pacin-doodle-live-status { display:flex; flex-wrap:wrap; align-items:center; gap:12px; padding:9px 12px; background:#e9e9e9; color:#111; border-top:2px solid #ccc; font-size:11px; font-weight:800; }
+.pacin-doodle-live-status b { color:#111; }
+.pacin-doodle-save-status { margin-left:auto; color:#0a6a5c; }
+@media (max-width:620px) { .pacin-doodle-choice-toolbar .pacin-doodle-reset-stylus { margin-left:0; } .pacin-doodle-save-status { margin-left:0; width:100%; } }
