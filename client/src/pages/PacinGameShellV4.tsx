@@ -113,7 +113,7 @@ function labelDate(value: string) {
 }
 
 function matches(module: ShellModule, query: string) {
-  const haystack = [module.name, module.description, ...module.tags].join(" ").toLowerCase();
+  const haystack = [module.name, module.subtitle, module.description, ...module.tags].join(" ").toLowerCase();
   return !query.trim() || haystack.includes(query.trim().toLowerCase());
 }
 

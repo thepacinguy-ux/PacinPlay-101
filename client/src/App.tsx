@@ -96,6 +96,8 @@ import PacinGuyTicker from "./components/PacinGuyTicker";
 import BottomMarquee from "./components/BottomMarquee";
 import PacinGameShellV4 from "./pages/PacinGameShellV4";
 import PacinStore from "./pages/PacinStore";
+import PacinCatalogReview from "./pages/PacinCatalogReview";
+import PacinRevampLab from "./pages/PacinRevampLab";
 
 const GUIDE_BY_ROUTE: Record<string, string> = {
   chess: "PacinChess", pong: "PacinPong", hockey: "PacinHockey", fit: "PacinFit", peace: "PacinPeace",
@@ -140,6 +142,8 @@ function Router() {
       <Switch>
       <Route path={"/"} component={RootHome} />
       <Route path={"/store"} component={PacinStore} />
+      <Route path={"/catalog-review"} component={PacinCatalogReview} />
+      <Route path={"/revamp-lab"} component={PacinRevampLab} />
       <Route path={"/chess"} component={PacinChess} />
       <Route path={"/g/:code"} component={Game} />
       <Route path={"/ai/:code"} component={AIGame} />
