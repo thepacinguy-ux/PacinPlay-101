@@ -1,0 +1,1208 @@
+{
+  "version": "pacin_catalog_v1",
+  "categories": [
+    {
+      "id": "category_arcade",
+      "name": "Arcade",
+      "price_usd": 9.99,
+      "price_cad": 12.99,
+      "google_product_id": "pacinark_category_arcade",
+      "modules": [
+        "PacinDrop",
+        "PacinHockey",
+        "PacinPath",
+        "PacinPong",
+        "PacinRiposte",
+        "PacinPortal",
+        "PacinPop",
+        "PacinBounce",
+        "PacinDRONE",
+        "PacinTRUCK",
+        "PacinRC",
+        "PacinHopper",
+        "PacinChef",
+        "PacinFoot",
+        "PacinSlam",
+        "PacinPutt",
+        "PacinOrbit"
+      ]
+    },
+    {
+      "id": "category_boardroom",
+      "name": "Boardroom",
+      "price_usd": 7.99,
+      "price_cad": 10.99,
+      "google_product_id": "pacinark_category_boardroom",
+      "modules": [
+        "PacinChess",
+        "PacinConquest",
+        "PacinGrid",
+        "PacinGrounds",
+        "PacinLeap",
+        "PacinPerimeter",
+        "PacinPoint",
+        "PacinPoly",
+        "PacinAUCTION"
+      ]
+    },
+    {
+      "id": "category_mind",
+      "name": "Mind and Puzzle",
+      "price_usd": 6.99,
+      "price_cad": 9.49,
+      "google_product_id": "pacinark_category_mind",
+      "modules": [
+        "Pacin3",
+        "PacinWords",
+        "PacinGleich",
+        "PacinGraph",
+        "PacinDrum",
+        "PacinSort",
+        "PacinDoodle"
+      ]
+    },
+    {
+      "id": "category_card",
+      "name": "Card Table",
+      "price_usd": 9.99,
+      "price_cad": 13.49,
+      "google_product_id": "pacinark_category_card",
+      "modules": [
+        "PacinPoker",
+        "PacinDojo",
+        "PacinSolitaire",
+        "PacinGin",
+        "PacinSpades",
+        "PacinCantina",
+        "PacinJack",
+        "PacinKing",
+        "PacinJong"
+      ]
+    },
+    {
+      "id": "category_life",
+      "name": "Life and Wellness",
+      "price_usd": 11.99,
+      "price_cad": 15.99,
+      "google_product_id": "pacinark_category_life",
+      "modules": [
+        "PacinPatch",
+        "PacinPets",
+        "PacinRally",
+        "PacinYard",
+        "PacinFlow",
+        "PacinPeople",
+        "PacinPulse",
+        "PacinBreathe",
+        "PacinGarden",
+        "PacinFIT",
+        "PacinPeace",
+        "PacinGyro",
+        "PacinRoots"
+      ]
+    },
+    {
+      "id": "category_workshop",
+      "name": "Workshop",
+      "price_usd": 12.99,
+      "price_cad": 17.49,
+      "google_product_id": "pacinark_category_workshop",
+      "modules": [
+        "PacinTrack",
+        "PacinWave",
+        "PacinProcessor",
+        "PacinVault",
+        "PacinLog",
+        "PacinChain",
+        "PacinGari",
+        "PacinMemo",
+        "PacinScribe",
+        "PacinGear",
+        "PacinDoll",
+        "PacinCar",
+        "PacinDoodle"
+      ]
+    }
+  ],
+  "bundles": [
+    {
+      "id": "pacin_kids",
+      "name": "PacinKids",
+      "tagline": "BIG BUTTONS, SIMPLE",
+      "audience": "Families and newer operators",
+      "price_usd": 0,
+      "price_cad": null,
+      "google_product_id": null,
+      "modules": [
+        "PacinPop",
+        "PacinHopper",
+        "PacinChef",
+        "Pacin3",
+        "PacinPets"
+      ]
+    },
+    {
+      "id": "pacin_vanguard",
+      "name": "PacinVanguard",
+      "tagline": "ARCADE, SPEED, SPORTS",
+      "audience": "Growing players",
+      "price_usd": 4.99,
+      "price_cad": 6.79,
+      "google_product_id": "pacinark_bundle_vanguard",
+      "modules": [
+        "PacinDrop",
+        "PacinPath",
+        "PacinRiposte",
+        "PacinBounce",
+        "PacinDRONE",
+        "PacinRC"
+      ]
+    },
+    {
+      "id": "pacin_prime",
+      "name": "PacinPrime",
+      "tagline": "STRATEGY, CARDS, FOCUS",
+      "audience": "Strategy and card players",
+      "price_usd": 4.99,
+      "price_cad": 6.79,
+      "google_product_id": "pacinark_bundle_prime",
+      "modules": [
+        "PacinARK",
+        "PacinGrounds",
+        "PacinAUCTION",
+        "PacinPoker",
+        "PacinJack",
+        "PacinKing"
+      ]
+    },
+    {
+      "id": "pacin_family",
+      "name": "PacinFamily",
+      "tagline": "MULTI-GEN, 2-4 PLAYER GAMES",
+      "audience": "Families and groups",
+      "price_usd": 4.99,
+      "price_cad": 6.79,
+      "google_product_id": "pacinark_bundle_family",
+      "modules": [
+        "PacinYard",
+        "PacinPeople",
+        "PacinGarden",
+        "PacinPeace",
+        "PacinGleich",
+        "PacinRoots"
+      ]
+    },
+    {
+      "id": "pacin_learn",
+      "name": "PacinLearn",
+      "tagline": "MATH, WORDS, LOGIC",
+      "audience": "Learning and practice",
+      "price_usd": 5.99,
+      "price_cad": 8.15,
+      "google_product_id": "pacinark_bundle_learn",
+      "modules": [
+        "PacinWords",
+        "PacinGraph",
+        "PacinDrum",
+        "PacinSort",
+        "PacinConquest",
+        "PacinGrid",
+        "PacinLeap",
+        "PacinDojo",
+        "PacinDoodle"
+      ]
+    },
+    {
+      "id": "pacin_arcade",
+      "name": "PacinArcade",
+      "tagline": "POP, RETRO, HIGH SCORE",
+      "audience": "Arcade players",
+      "price_usd": 4.99,
+      "price_cad": 6.79,
+      "google_product_id": "pacinark_bundle_arcade",
+      "modules": [
+        "PacinPortal",
+        "PacinTRUCK",
+        "PacinChess",
+        "PacinPerimeter",
+        "PacinPoint",
+        "PacinPoly",
+        "PacinOrbit"
+      ]
+    },
+    {
+      "id": "pacin_calm",
+      "name": "PacinCalm",
+      "tagline": "CALM, BREATH, FOCUS",
+      "audience": "Wellness and reset",
+      "price_usd": 4.99,
+      "price_cad": 6.79,
+      "google_product_id": "pacinark_bundle_calm",
+      "modules": [
+        "PacinPatch",
+        "PacinFlow",
+        "PacinPulse",
+        "PacinBreathe",
+        "PacinSolitaire",
+        "PacinGyro"
+      ]
+    },
+    {
+      "id": "pacin_sports",
+      "name": "PacinSports",
+      "tagline": "HOCKEY, PONG, RACING",
+      "audience": "Sports and reaction",
+      "price_usd": 3.99,
+      "price_cad": 5.43,
+      "google_product_id": "pacinark_bundle_sports",
+      "modules": [
+        "PacinHockey",
+        "PacinPong",
+        "PacinFoot",
+        "PacinSlam",
+        "PacinPutt"
+      ]
+    },
+    {
+      "id": "pacin_create",
+      "name": "PacinCreate",
+      "tagline": "MAKE IT, TRACK IT, SAVE IT",
+      "audience": "Creators and operators",
+      "price_usd": 6.99,
+      "price_cad": 9.51,
+      "google_product_id": "pacinark_bundle_create",
+      "modules": [
+        "PacinTrack",
+        "PacinWave",
+        "PacinProcessor",
+        "PacinVault",
+        "PacinLog",
+        "PacinChain",
+        "PacinGari",
+        "PacinMemo",
+        "PacinScribe",
+        "PacinGear",
+        "PacinDoll",
+        "PacinDoodle",
+        "PacinCar"
+      ]
+    },
+    {
+      "id": "pacin_party",
+      "name": "PacinParty",
+      "tagline": "QUICK PLAY, PARTY MODE, TIMERS",
+      "audience": "Social play",
+      "price_usd": 4.99,
+      "price_cad": 6.79,
+      "google_product_id": "pacinark_bundle_party",
+      "modules": [
+        "PacinGin",
+        "PacinSpades",
+        "PacinCantina",
+        "PacinRally",
+        "PacinFIT",
+        "PacinJong"
+      ]
+    }
+  ],
+  "complete": {
+    "id": "pacinark_complete",
+    "name": "PacinArk Complete",
+    "price_usd": 34.99,
+    "price_cad": 47.99,
+    "google_product_id": "pacinark_complete",
+    "unlocks": "all 67 modules"
+  },
+  "modules": [
+    {
+      "id": "pacin-drop",
+      "name": "PacinDrop",
+      "category": "Arcade",
+      "bundles": [
+        "pacin_vanguard"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Arcade"
+      ]
+    },
+    {
+      "id": "pacin-hockey",
+      "name": "PacinHockey",
+      "category": "Arcade",
+      "bundles": [
+        "pacin_sports"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Arcade"
+      ]
+    },
+    {
+      "id": "pacin-path",
+      "name": "PacinPath",
+      "category": "Arcade",
+      "bundles": [
+        "pacin_vanguard"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Arcade"
+      ]
+    },
+    {
+      "id": "pacin-pong",
+      "name": "PacinPong",
+      "category": "Arcade",
+      "bundles": [
+        "pacin_sports"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Arcade"
+      ]
+    },
+    {
+      "id": "pacin-riposte",
+      "name": "PacinRiposte",
+      "category": "Arcade",
+      "bundles": [
+        "pacin_vanguard"
+      ],
+      "is_free_10": true,
+      "is_cross_listed": false,
+      "display_in": [
+        "Arcade"
+      ]
+    },
+    {
+      "id": "pacin-portal",
+      "name": "PacinPortal",
+      "category": "Arcade",
+      "bundles": [
+        "pacin_arcade"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Arcade"
+      ]
+    },
+    {
+      "id": "pacin-pop",
+      "name": "PacinPop",
+      "category": "Arcade",
+      "bundles": [
+        "pacin_kids"
+      ],
+      "is_free_10": true,
+      "is_cross_listed": false,
+      "display_in": [
+        "Arcade"
+      ]
+    },
+    {
+      "id": "pacin-bounce",
+      "name": "PacinBounce",
+      "category": "Arcade",
+      "bundles": [
+        "pacin_vanguard"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Arcade"
+      ]
+    },
+    {
+      "id": "pacin-drone",
+      "name": "PacinDRONE",
+      "category": "Arcade",
+      "bundles": [
+        "pacin_vanguard"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Arcade"
+      ]
+    },
+    {
+      "id": "pacin-truck",
+      "name": "PacinTRUCK",
+      "category": "Arcade",
+      "bundles": [
+        "pacin_arcade"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Arcade"
+      ]
+    },
+    {
+      "id": "pacin-rc",
+      "name": "PacinRC",
+      "category": "Arcade",
+      "bundles": [
+        "pacin_vanguard"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Arcade"
+      ]
+    },
+    {
+      "id": "pacin-hopper",
+      "name": "PacinHopper",
+      "category": "Arcade",
+      "bundles": [
+        "pacin_kids"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Arcade"
+      ]
+    },
+    {
+      "id": "pacin-chef",
+      "name": "PacinChef",
+      "category": "Arcade",
+      "bundles": [
+        "pacin_kids"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Arcade"
+      ]
+    },
+    {
+      "id": "pacin-foot",
+      "name": "PacinFoot",
+      "category": "Arcade",
+      "bundles": [
+        "pacin_sports"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Arcade"
+      ]
+    },
+    {
+      "id": "pacin-slam",
+      "name": "PacinSlam",
+      "category": "Arcade",
+      "bundles": [
+        "pacin_sports"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Arcade"
+      ]
+    },
+    {
+      "id": "pacin-putt",
+      "name": "PacinPutt",
+      "category": "Arcade",
+      "bundles": [
+        "pacin_sports"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Arcade"
+      ]
+    },
+    {
+      "id": "pacin-orbit",
+      "name": "PacinOrbit",
+      "category": "Arcade",
+      "bundles": [
+        "pacin_arcade"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Arcade"
+      ]
+    },
+    {
+      "id": "pacin-chess",
+      "name": "PacinChess",
+      "category": "Boardroom",
+      "bundles": [
+        "pacin_arcade"
+      ],
+      "is_free_10": true,
+      "is_cross_listed": false,
+      "display_in": [
+        "Boardroom"
+      ]
+    },
+    {
+      "id": "pacin-conquest",
+      "name": "PacinConquest",
+      "category": "Boardroom",
+      "bundles": [
+        "pacin_learn"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Boardroom"
+      ]
+    },
+    {
+      "id": "pacin-grid",
+      "name": "PacinGrid",
+      "category": "Boardroom",
+      "bundles": [
+        "pacin_learn"
+      ],
+      "is_free_10": true,
+      "is_cross_listed": false,
+      "display_in": [
+        "Boardroom"
+      ]
+    },
+    {
+      "id": "pacin-grounds",
+      "name": "PacinGrounds",
+      "category": "Boardroom",
+      "bundles": [
+        "pacin_prime"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Boardroom"
+      ]
+    },
+    {
+      "id": "pacin-leap",
+      "name": "PacinLeap",
+      "category": "Boardroom",
+      "bundles": [
+        "pacin_learn"
+      ],
+      "is_free_10": true,
+      "is_cross_listed": false,
+      "display_in": [
+        "Boardroom"
+      ]
+    },
+    {
+      "id": "pacin-perimeter",
+      "name": "PacinPerimeter",
+      "category": "Boardroom",
+      "bundles": [
+        "pacin_arcade"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Boardroom"
+      ]
+    },
+    {
+      "id": "pacin-point",
+      "name": "PacinPoint",
+      "category": "Boardroom",
+      "bundles": [
+        "pacin_arcade"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Boardroom"
+      ]
+    },
+    {
+      "id": "pacin-poly",
+      "name": "PacinPoly",
+      "category": "Boardroom",
+      "bundles": [
+        "pacin_arcade"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Boardroom"
+      ]
+    },
+    {
+      "id": "pacin-auction",
+      "name": "PacinAUCTION",
+      "category": "Boardroom",
+      "bundles": [
+        "pacin_prime"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Boardroom"
+      ]
+    },
+    {
+      "id": "pacin-3",
+      "name": "Pacin3",
+      "category": "Mind and Puzzle",
+      "bundles": [
+        "pacin_kids"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Mind and Puzzle"
+      ]
+    },
+    {
+      "id": "pacin-words",
+      "name": "PacinWords",
+      "category": "Mind and Puzzle",
+      "bundles": [
+        "pacin_learn"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Mind and Puzzle"
+      ]
+    },
+    {
+      "id": "pacin-gleich",
+      "name": "PacinGleich",
+      "category": "Mind and Puzzle",
+      "bundles": [
+        "pacin_family"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Mind and Puzzle"
+      ]
+    },
+    {
+      "id": "pacin-graph",
+      "name": "PacinGraph",
+      "category": "Mind and Puzzle",
+      "bundles": [
+        "pacin_learn"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Mind and Puzzle"
+      ]
+    },
+    {
+      "id": "pacin-drum",
+      "name": "PacinDrum",
+      "category": "Mind and Puzzle",
+      "bundles": [
+        "pacin_learn"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Mind and Puzzle"
+      ]
+    },
+    {
+      "id": "pacin-sort",
+      "name": "PacinSort",
+      "category": "Mind and Puzzle",
+      "bundles": [
+        "pacin_learn"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Mind and Puzzle"
+      ]
+    },
+    {
+      "id": "pacin-doodle",
+      "name": "PacinDoodle",
+      "category": "Mind and Puzzle",
+      "bundles": [
+        "pacin_learn",
+        "pacin_create"
+      ],
+      "is_free_10": true,
+      "is_cross_listed": true,
+      "display_in": [
+        "Mind and Puzzle",
+        "Workshop"
+      ]
+    },
+    {
+      "id": "pacin-poker",
+      "name": "PacinPoker",
+      "category": "Card Table",
+      "bundles": [
+        "pacin_prime"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Card Table"
+      ]
+    },
+    {
+      "id": "pacin-dojo",
+      "name": "PacinDojo",
+      "category": "Card Table",
+      "bundles": [
+        "pacin_learn"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Card Table"
+      ]
+    },
+    {
+      "id": "pacin-solitaire",
+      "name": "PacinSolitaire",
+      "category": "Card Table",
+      "bundles": [
+        "pacin_calm"
+      ],
+      "is_free_10": true,
+      "is_cross_listed": false,
+      "display_in": [
+        "Card Table"
+      ]
+    },
+    {
+      "id": "pacin-gin",
+      "name": "PacinGin",
+      "category": "Card Table",
+      "bundles": [
+        "pacin_party"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Card Table"
+      ]
+    },
+    {
+      "id": "pacin-spades",
+      "name": "PacinSpades",
+      "category": "Card Table",
+      "bundles": [
+        "pacin_party"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Card Table"
+      ]
+    },
+    {
+      "id": "pacin-cantina",
+      "name": "PacinCantina",
+      "category": "Card Table",
+      "bundles": [
+        "pacin_party"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Card Table"
+      ]
+    },
+    {
+      "id": "pacin-jack",
+      "name": "PacinJack",
+      "category": "Card Table",
+      "bundles": [
+        "pacin_prime"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Card Table"
+      ]
+    },
+    {
+      "id": "pacin-king",
+      "name": "PacinKing",
+      "category": "Card Table",
+      "bundles": [
+        "pacin_prime"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Card Table"
+      ]
+    },
+    {
+      "id": "pacin-jong",
+      "name": "PacinJong",
+      "category": "Card Table",
+      "bundles": [
+        "pacin_party"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Card Table"
+      ]
+    },
+    {
+      "id": "pacin-patch",
+      "name": "PacinPatch",
+      "category": "Life and Wellness",
+      "bundles": [
+        "pacin_calm"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Life and Wellness"
+      ]
+    },
+    {
+      "id": "pacin-pets",
+      "name": "PacinPets",
+      "category": "Life and Wellness",
+      "bundles": [
+        "pacin_kids"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Life and Wellness"
+      ]
+    },
+    {
+      "id": "pacin-rally",
+      "name": "PacinRally",
+      "category": "Life and Wellness",
+      "bundles": [
+        "pacin_party"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Life and Wellness"
+      ]
+    },
+    {
+      "id": "pacin-yard",
+      "name": "PacinYard",
+      "category": "Life and Wellness",
+      "bundles": [
+        "pacin_family"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Life and Wellness"
+      ]
+    },
+    {
+      "id": "pacin-flow",
+      "name": "PacinFlow",
+      "category": "Life and Wellness",
+      "bundles": [
+        "pacin_calm"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Life and Wellness"
+      ]
+    },
+    {
+      "id": "pacin-people",
+      "name": "PacinPeople",
+      "category": "Life and Wellness",
+      "bundles": [
+        "pacin_family"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Life and Wellness"
+      ]
+    },
+    {
+      "id": "pacin-pulse",
+      "name": "PacinPulse",
+      "category": "Life and Wellness",
+      "bundles": [
+        "pacin_calm"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Life and Wellness"
+      ]
+    },
+    {
+      "id": "pacin-breathe",
+      "name": "PacinBreathe",
+      "category": "Life and Wellness",
+      "bundles": [
+        "pacin_calm"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Life and Wellness"
+      ]
+    },
+    {
+      "id": "pacin-garden",
+      "name": "PacinGarden",
+      "category": "Life and Wellness",
+      "bundles": [
+        "pacin_family"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Life and Wellness"
+      ]
+    },
+    {
+      "id": "pacin-fit",
+      "name": "PacinFIT",
+      "category": "Life and Wellness",
+      "bundles": [
+        "pacin_party"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Life and Wellness"
+      ]
+    },
+    {
+      "id": "pacin-peace",
+      "name": "PacinPeace",
+      "category": "Life and Wellness",
+      "bundles": [
+        "pacin_family"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Life and Wellness"
+      ]
+    },
+    {
+      "id": "pacin-gyro",
+      "name": "PacinGyro",
+      "category": "Life and Wellness",
+      "bundles": [
+        "pacin_calm"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Life and Wellness"
+      ]
+    },
+    {
+      "id": "pacin-roots",
+      "name": "PacinRoots",
+      "category": "Life and Wellness",
+      "bundles": [
+        "pacin_family"
+      ],
+      "is_free_10": true,
+      "is_cross_listed": false,
+      "display_in": [
+        "Life and Wellness"
+      ]
+    },
+    {
+      "id": "pacin-track",
+      "name": "PacinTrack",
+      "category": "Workshop",
+      "bundles": [
+        "pacin_create"
+      ],
+      "is_free_10": true,
+      "is_cross_listed": false,
+      "display_in": [
+        "Workshop"
+      ]
+    },
+    {
+      "id": "pacin-wave",
+      "name": "PacinWave",
+      "category": "Workshop",
+      "bundles": [
+        "pacin_create"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Workshop"
+      ]
+    },
+    {
+      "id": "pacin-processor",
+      "name": "PacinProcessor",
+      "category": "Workshop",
+      "bundles": [
+        "pacin_create"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Workshop"
+      ]
+    },
+    {
+      "id": "pacin-vault",
+      "name": "PacinVault",
+      "category": "Workshop",
+      "bundles": [
+        "pacin_create"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Workshop"
+      ]
+    },
+    {
+      "id": "pacin-log",
+      "name": "PacinLog",
+      "category": "Workshop",
+      "bundles": [
+        "pacin_create"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Workshop"
+      ]
+    },
+    {
+      "id": "pacin-chain",
+      "name": "PacinChain",
+      "category": "Workshop",
+      "bundles": [
+        "pacin_create"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Workshop"
+      ]
+    },
+    {
+      "id": "pacin-gari",
+      "name": "PacinGari",
+      "category": "Workshop",
+      "bundles": [
+        "pacin_create"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Workshop"
+      ]
+    },
+    {
+      "id": "pacin-memo",
+      "name": "PacinMemo",
+      "category": "Workshop",
+      "bundles": [
+        "pacin_create"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Workshop"
+      ]
+    },
+    {
+      "id": "pacin-scribe",
+      "name": "PacinScribe",
+      "category": "Workshop",
+      "bundles": [
+        "pacin_create"
+      ],
+      "is_free_10": true,
+      "is_cross_listed": false,
+      "display_in": [
+        "Workshop"
+      ]
+    },
+    {
+      "id": "pacin-gear",
+      "name": "PacinGear",
+      "category": "Workshop",
+      "bundles": [
+        "pacin_create"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Workshop"
+      ]
+    },
+    {
+      "id": "pacin-doll",
+      "name": "PacinDoll",
+      "category": "Workshop",
+      "bundles": [
+        "pacin_create"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Workshop"
+      ]
+    },
+    {
+      "id": "pacin-car",
+      "name": "PacinCar",
+      "category": "Workshop",
+      "bundles": [
+        "pacin_create"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Workshop"
+      ]
+    }
+  ],
+  "free_module_ids": [
+    "PacinChess",
+    "PacinPop",
+    "PacinDoodle",
+    "PacinTrack",
+    "PacinGrid",
+    "PacinScribe",
+    "PacinSolitaire",
+    "PacinRoots",
+    "PacinLeap",
+    "PacinRiposte"
+  ],
+  "counts": {
+    "unique_modules": 67,
+    "category_slots": 68,
+    "free_10": 10
+  }
+}

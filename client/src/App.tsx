@@ -95,6 +95,7 @@ import BackButton from "./components/BackButton";
 import PacinGuyTicker from "./components/PacinGuyTicker";
 import BottomMarquee from "./components/BottomMarquee";
 import PacinGameShellV4 from "./pages/PacinGameShellV4";
+import PacinStore from "./pages/PacinStore";
 
 const GUIDE_BY_ROUTE: Record<string, string> = {
   chess: "PacinChess", pong: "PacinPong", hockey: "PacinHockey", fit: "PacinFit", peace: "PacinPeace",
@@ -138,6 +139,7 @@ function Router() {
       <BackButton />
       <Switch>
       <Route path={"/"} component={RootHome} />
+      <Route path={"/store"} component={PacinStore} />
       <Route path={"/chess"} component={PacinChess} />
       <Route path={"/g/:code"} component={Game} />
       <Route path={"/ai/:code"} component={AIGame} />

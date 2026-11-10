@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerE
 import { useLocation } from "wouter";
 import {
   Accessibility, Archive, BookOpen, ChevronDown, ChevronRight, Clock3, Download, Eye, EyeOff, Grid2X2,
-  Home, LibraryBig, List, LockKeyhole, Menu, Minus, MoreHorizontal, Plus, RotateCcw, Search, Settings,
+  Home, LibraryBig, List, LockKeyhole, Menu, Minus, MoreHorizontal, Plus, RotateCcw, Search, Settings, Store,
   Share2, ShieldCheck, SlidersHorizontal, Star, Type, UnlockKeyhole, Volume2, Vibrate, X,
 } from "lucide-react";
 import { PACINGAME_LOGO } from "@/const";
@@ -344,7 +344,7 @@ export default function PacinGameShellV4() {
 
   return <div className={`pacingame-shell-v4${highContrast ? " is-high-contrast" : ""}${reduceMotion ? " is-reduced-motion" : ""}`} style={settingsStyle}>
     {largeScreen && <aside className="shell-sidebar"><div className="shell-sidebar-brand"><img src={PACINGAME_LOGO} alt="PacinGuy Productions- PcinGame Universe" /><strong>PacinGame</strong><small>67 UNIQUE · 68 PLACEMENTS</small></div>{shellNav}<button type="button" className="shell-sidebar-classics" onClick={() => setClassicsOpen(true)}><Menu size={18} /> Classics Box</button><button type="button" className="shell-return-pill" onClick={() => setShellTab("home")}><Home size={16} /> Return to Menu</button></aside>}
-    <div className="shell-content"><header className="shell-header"><div className="shell-header-brand"><img src={PACINGAME_LOGO} alt="PacinGuy Productions- PcinGame Universe" /><div><h1 ref={shellHeadingRef} tabIndex={-1}>PacinGame</h1><p>Universe · 67 MODULES ONLINE</p></div></div><div className="shell-header-actions"><span className="shell-count-badge">67 UNIQUE / 68 PLACEMENTS</span><button type="button" onClick={() => setShellTab("search")} aria-label="Search modules"><Search size={18} /></button><button type="button" onClick={() => setShellTab("settings")} aria-label="Open Settings"><Settings size={18} /></button><button type="button" onClick={() => setClassicsOpen(true)} aria-label="Open Classics Box"><Menu size={18} /></button></div></header>
+    <div className="shell-content"><header className="shell-header"><div className="shell-header-brand"><img src={PACINGAME_LOGO} alt="PacinGuy Productions- PcinGame Universe" /><div><h1 ref={shellHeadingRef} tabIndex={-1}>PacinGame</h1><p>Universe · 67 MODULES ONLINE</p></div></div><div className="shell-header-actions"><span className="shell-count-badge">67 UNIQUE / 68 PLACEMENTS</span><button type="button" className="shell-store-link" onClick={() => navigate("/store")} aria-label="Open Store"><Store size={18} /><span>Store</span></button><button type="button" onClick={() => setShellTab("search")} aria-label="Search modules"><Search size={18} /></button><button type="button" onClick={() => setShellTab("settings")} aria-label="Open Settings"><Settings size={18} /></button><button type="button" onClick={() => setClassicsOpen(true)} aria-label="Open Classics Box"><Menu size={18} /></button></div></header>
       {notice && <div className="shell-notice" role="status">{notice}<button type="button" onClick={() => setNotice("")} aria-label="Dismiss notice"><X size={14} /></button></div>}
       <main className="shell-main">
         {tab === "home" && <>
