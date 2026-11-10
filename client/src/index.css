@@ -4032,3 +4032,9 @@ html:has(#pacin-home-scroll),body:has(#pacin-home-scroll){overflow:auto!importan
 .shell-home-category-image img { background: #fff; }
 .shell-category-heading { display: flex; align-items: center; gap: 10px; }
 .shell-category-heading img { width: 42px; height: 42px; flex: none; object-fit: cover; border: 2px solid var(--category-accent); border-radius: 10px; background: #fff; }
+
+/* Restored bottom marquee: exact visual and animation match to the top stream. */
+#thinBottomMarquee.pacin-guy-ticker-bottom { width: 100%; min-height: 28px; margin-top: 12px; margin-bottom: 84px; }
+#thinBottomMarquee.pacin-guy-ticker-bottom .pacin-guy-ticker-track { animation-duration: 45s; }
+@media (min-width: 901px) { #thinBottomMarquee.pacin-guy-ticker-bottom { margin-left: 0; width: 100%; } }
+@media (prefers-reduced-motion: reduce) { #thinBottomMarquee.pacin-guy-ticker-bottom .pacin-guy-ticker-track { animation: none; } }

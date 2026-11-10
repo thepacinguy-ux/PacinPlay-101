@@ -13,7 +13,7 @@ const PACINGUY_COMMUNICATIONS = [
   "PACINGUY PRODUCTIONS · PCINGAME UNIVERSE",
 ];
 
-const MARQUEE_CONTENT = `${PACINGUY_COMMUNICATIONS.join(" ✦ ")} ✦`;
+export const MARQUEE_CONTENT = `${PACINGUY_COMMUNICATIONS.join(" ✦ ")} ✦`;
 
 export default function PacinGuyTicker() {
   return (
