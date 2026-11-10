@@ -78,6 +78,8 @@ import PacinSlam from "./pages/PacinSlam";
 import PacinFoot from "./pages/PacinFoot";
 import PacinPeople from "./pages/PacinPeople";
 import PacinDoll from "./pages/PacinDoll";
+import PacinRoots from "./pages/PacinRoots";
+import PacinCalm from "./pages/PacinCalm";
 import PacinJack from "./pages/PacinJack";
 import PacinKing from "./pages/PacinKing";
 import PacinProcessor from "./pages/PacinProcessor";
@@ -214,7 +216,8 @@ function Router() {
       <Route path={"/pacinjack"} component={PacinJack} />
       <Route path={"/pacinking"} component={PacinKing} />
       <Route path={"/processor"} component={PacinProcessor} />
-      <Route path={"/roots"} component={() => <PacinNewModule module="roots" />} />
+      <Route path={"/roots"} component={PacinRoots} />
+      <Route path={"/calm"} component={PacinCalm} />
       <Route path={"/jong"} component={() => <PacinNewModule module="jong" />} />
       <Route path={"/orbit"} component={() => <PacinNewModule module="orbit" />} />
       <Route path={"/family/roots"} component={RootsDetail} />

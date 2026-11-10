@@ -6,6 +6,7 @@ export type ScribeSize = "S" | "M" | "L";
 export const PACIN_SCRIBE_SIZES = [{ id: "S", label: "Small", px: "120×120", use: "Quick word" }, { id: "M", label: "Medium", px: "200×200", use: "List + doodle" }, { id: "L", label: "Large", px: "320×320", use: "Full sketch" }] as const;
 export const PACIN_SCRIBE_FEATURES = ["Type text", "Finger draw", "3 sizes - S/M/L", "Color dot", "Pin to grid", "Save to Vault"] as const;
 export type ScribeNote = { id: string; text: string; color: string; size: ScribeSize; pinned: boolean; x: number; y: number; rot: number; created: number; analysis?: ScribeAnalysis };
+export type ScribeScript = "recall" | "print" | "name" | "words";
 type StrokePoint = { x: number; y: number; p: number; t: number };
 export const PACIN_SCRIBE_COLORS = ["#FFEB3B", "#FF8A9D", "#7ED957", "#88CCFF", "#FFB86C", "#C9A6FF"];
 
@@ -46,6 +47,9 @@ export default function PacinScribe() {
   const [notes, setNotes] = useState<ScribeNote[]>(() => { const saved = storageRead<Partial<ScribeNote>[]>("pacinscribe_notes", []); return saved.length ? saved.map(note => ({ ...defaultNote, ...note, size: note.size ?? "M", pinned: note.pinned ?? false })) : [defaultNote]; });
   const [activeId, setActiveId] = useState("1");
   const [mode, setMode] = useState<"trace" | "copy" | "recall" | "challenge" | "art">("trace");
+  const [script, setScript] = useState<ScribeScript>("recall");
+  const [nameInput, setNameInput] = useState(() => localStorage.getItem("pacinscribe_script_name") || "Rygan");
+  const [wordInput, setWordInput] = useState("Cat");
   const [currentTrace, setCurrentTrace] = useState(0);
   const [chalkboard, setChalkboard] = useState(false);
   const [posterOpen, setPosterOpen] = useState(false);
@@ -66,7 +70,7 @@ export default function PacinScribe() {
   const currentStars = stars[symbol] || 0;
   const pairLabel = `${symbol.toUpperCase()}${symbol.toLowerCase()}`;
   const prompt = mode === "recall" ? `Write ${pairLabel} from memory!` : mode === "copy" ? `Copy ${pairLabel} on the ruled lines` : `Trace ${pairLabel} along the dotted path`;
-  const words = ["cat", "sun", "love", "I love you", "Thank you", "Happy Birthday", "You are my friend"];
+  const words = ["Cat", "Dog", "Sun", "Moon", "Star", "Love", "Home", "Tree", "Fish", "Bird", "Book", "Ball", "Rain", "Snow", "Happy", "Kind", "Brave", "Dream", "Peace", "Joy"];
   const allPosterSymbols = useMemo(() => [...VECTOR_SCRIBE_LETTERS.map(item => item.letter), ...NUMBERS], []);
 
   useEffect(() => { localStorage.setItem("pacinscribe_notes", JSON.stringify(notes)); }, [notes]);
@@ -89,6 +93,10 @@ export default function PacinScribe() {
   return <main className={`pacin-scribe-kids scribe-recall-shell ${chalkboard ? "scribe-chalkboard-mode" : ""}`}>
     <header className="scribe-recall-header"><button type="button" onClick={() => setParentOpen(value => !value)}>← Grown Folks Menu</button><div><b>RYGAN'S CURSIVE ADVENTURE</b><small>Sticky · Cursive · Motor Lab · Real Recall Lettering</small><h1>PacinScribe</h1></div><div className="pacin-scribe-stars">{childName} · ⭐ {Object.values(stars).reduce((a, b) => a + b, 0)}</div></header>
     {parentOpen && <section className="pacin-scribe-parent"><strong>Parent Settings</strong><label>Child Name<input value={childName} onChange={e => { setChildName(e.target.value); localStorage.setItem("pacinscribe_child", e.target.value); }} /></label><label>Age<select><option>4-6</option><option>7-9</option><option>10-12</option></select></label><label>Hand<select><option>Left</option><option>Right</option></select></label><button type="button" onClick={report}>Export Progress Report PDF</button></section>}
+    <section className="scribe-script-picker" aria-label="Script Picker"><strong>SCRIPT</strong><button className={script === "recall" ? "active" : ""} type="button" onClick={() => { setScript("recall"); setMode("trace"); clearCanvas(); }}>Recall Cursive <small>DEFAULT · Aa-Zz</small></button><button className={script === "print" ? "active" : ""} type="button" onClick={() => { setScript("print"); setMode("trace"); clearCanvas(); }}>Print <small>For Parents to Compare ONLY</small></button><button className={script === "name" ? "active" : ""} type="button" onClick={() => { setScript("name"); setMode("trace"); clearCanvas(); }}>My Name <small>Recall Cursive</small></button><button className={script === "words" ? "active" : ""} type="button" onClick={() => { setScript("words"); setMode("trace"); clearCanvas(); }}>Words <small>20 Recall Words</small></button></section>
+    {script === "print" && <div className="scribe-print-notice" role="status">You are viewing Print - Tap <button type="button" onClick={() => setScript("recall")}>Back to Recall</button> to go back to Cursive Recall ✓</div>}
+    {script === "name" && <section className="scribe-script-entry"><label>Type your name in Recall Cursive<input value={nameInput} onChange={event => { setNameInput(event.target.value); localStorage.setItem("pacinscribe_script_name", event.target.value); }} placeholder="Rygan" /></label><p>Each letter is converted to Recall Cursive SVG. Unsupported marks are never shown as print.</p>{/[\-_]/.test(nameInput) && <span>That letter is not in Cursive yet - Try another name!</span>}</section>}
+    {script === "words" && <div className="scribe-word-script-picker" aria-label="Recall Cursive words">{words.map(word => <button type="button" className={wordInput === word ? "active" : ""} key={word} onClick={() => setWordInput(word)}>{word}</button>)}</div>}
     <section className="scribe-recall-toolbar"><button className={!chalkboard ? "active" : ""} type="button" onClick={() => setChalkboard(false)}>Paper</button><button className={chalkboard ? "active" : ""} type="button" onClick={() => setChalkboard(true)}>Chalkboard</button><button type="button" onClick={() => setPosterOpen(true)}>Alphabet Wall</button><button type="button" onClick={() => setSlow(value => !value)}>{slow ? "Slow Motion ON" : "Replay Stroke"}</button></section>
     <section className="pacin-scribe-progress"><span>WEEK {week}/10 · {recalledCount}/26 letters recalled from memory</span><div><i style={{ width: `${recalledCount / 26 * 100}%` }} /></div><small>Trace 1× · Copy 1× · Recall 1× fills a star</small></section>
     <nav className="pacin-scribe-modes">{([['trace', 'Trace · Learn'], ['copy', 'Copy · Practice'], ['recall', 'Recall · Test'], ['challenge', 'Recall All'], ['art', 'Name + Message Art']] as const).map(([value, label]) => <button key={value} type="button" className={mode === value ? "active" : ""} onClick={() => { setMode(value); clearCanvas(); }}>{label}</button>)}</nav>
