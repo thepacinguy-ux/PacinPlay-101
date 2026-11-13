@@ -1,0 +1,51 @@
+import { useEffect, useRef, useState } from "react";
+
+type LargeTextBoxProps = {
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+  ariaLabel?: string;
+  className?: string;
+};
+
+export default function LargeTextBox({ value, onChange, placeholder = "Type here...", ariaLabel = "Large text editor", className = "" }: LargeTextBoxProps) {
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [selection, setSelection] = useState({ start: 0, end: 0 });
+
+  useEffect(() => {
+    inputRef.current?.setSelectionRange(selection.start, selection.end);
+  }, [selection]);
+
+  const focusAt = (position: number, scroll: "top" | "bottom" | "none") => {
+    const next = Math.max(0, Math.min(value.length, position));
+    setSelection({ start: next, end: next });
+    requestAnimationFrame(() => {
+      inputRef.current?.focus();
+      if (scroll === "top") scrollRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+      if (scroll === "bottom") scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
+    });
+  };
+
+  const controls = <div className="large-text-box-controls" aria-label="Text navigation controls">
+    <button type="button" onClick={() => focusAt(0, "top")}>↑ TOP</button>
+    <button type="button" onClick={() => focusAt(value.length, "none")}>END ↓</button>
+    <button type="button" onClick={() => focusAt(value.length, "bottom")}>BOTTOM ↓↓</button>
+  </div>;
+
+  return <div className={`large-text-box ${className}`}>
+    {controls}
+    <div ref={scrollRef} className="large-text-box-scroll">
+      <textarea
+        ref={inputRef}
+        aria-label={ariaLabel}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        onSelect={(event) => setSelection({ start: event.currentTarget.selectionStart, end: event.currentTarget.selectionEnd })}
+        placeholder={placeholder}
+        rows={9}
+      />
+    </div>
+    {controls}
+  </div>;
+}
