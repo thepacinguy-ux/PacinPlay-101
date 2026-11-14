@@ -4327,6 +4327,19 @@ html:has(#pacin-home-scroll),body:has(#pacin-home-scroll){overflow:auto!importan
 .p-global-dock { top: max(12px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); bottom: auto; }
 /* Keep the orange Jump to Top control above the five-tab bar. */
 .shell-jump-top { bottom: calc(90px + env(safe-area-inset-bottom)); }
+.shell-main { padding-bottom: 150px; }
+.shell-free-tile b,
+.shell-dashboard-reused-tile b { color: #0A1931; font-weight: 900; white-space: nowrap; overflow: visible; text-overflow: clip; font-size: 12px; line-height: 1.15; }
+.shell-dashboard-reused-tile { background: #fff; color: #0A1931; overflow: visible; }
+.shell-dashboard-reused-tile small { color: #075c2c; }
+.shell-favorite-manage-search { display:flex; align-items:center; gap:8px; margin:14px 0 10px; padding:10px 12px; border:1px solid #4b8291; border-radius:12px; background:#0b1c31; color:#a9d9d4; }
+.shell-favorite-manage-search input { min-width:0; flex:1; border:0; outline:0; background:transparent; color:#fff; font:inherit; }
+.shell-favorite-manage-section { margin-top:16px; }
+.shell-favorite-manage-section h3 { display:flex; justify-content:space-between; margin:0 0 8px; color:#ffe066; font-size:13px; letter-spacing:.08em; }
+.shell-favorite-manage-section h3 span { color:rgba(255,255,255,.65); }
+.shell-favorite-star-button { display:grid; place-items:center; border:0 !important; background:transparent !important; color:#ffe066 !important; padding:5px !important; }
+.shell-favorite-manage-empty { margin:0; padding:12px; color:rgba(255,255,255,.65); }
+.shell-favorite-manage-row b { color:#fff; }
 @media (max-width: 899px) {
   .pacingame-shell-v4 > .shell-nav button { min-height: 55px; }
 }
