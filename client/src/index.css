@@ -3904,6 +3904,8 @@ html:has(#pacin-home-scroll),body:has(#pacin-home-scroll){overflow:auto!importan
 .p-global-quit{background:#f97316;border-color:#ffb067;color:#17100a}
 .p-global-quit b{color:#17100a}
 .p-global-save{background:#0b807e;border-color:#2dd4cf}
+.p-global-install{background:#00a651;border-color:#72f0ae;color:#fff}
+.p-global-install b{color:#d8ffe8}
 .p-global-group{border:1px solid #2d4d68;border-radius:12px;background:#0c1b31;overflow:hidden}
 .p-global-group.is-open{border-color:#00a651}
 .p-global-group-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:42px;padding:10px 11px;border:0;background:transparent;color:#fff;text-align:left}

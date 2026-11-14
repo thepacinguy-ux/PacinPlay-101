@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { ChevronDown, ChevronRight, Grip, House, LockKeyhole, Menu, Moon, Pause, Play, RefreshCw, Search, Settings, Sparkles, Sun, UnlockKeyhole, Vibrate, Volume2, VolumeX, X } from "lucide-react";
+import { ChevronDown, ChevronRight, Download, Grip, House, LockKeyhole, Menu, Moon, Pause, Play, RefreshCw, Search, Settings, Sparkles, Sun, UnlockKeyhole, Vibrate, Volume2, VolumeX, X } from "lucide-react";
 import { useLocation } from "wouter";
 import { useSound } from "@/contexts/SoundContext";
 import { useHaptics } from "@/contexts/HapticsContext";
@@ -14,6 +14,7 @@ const ALIGNMENT_KEY = "pacingame:stylus-alignment";
 const AUTOSAVE_KEY = "pacingame:global-autosave";
 const FAB_SIZE = 52;
 const EDGE = 0;
+const PACINGAME_PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.pacinguy.universe";
 const THEMES: ReadonlyArray<{ id: Theme; label: string; icon: typeof Sun }> = [
   { id: "light", label: "Bright", icon: Sun },
   { id: "dark", label: "Dark", icon: Moon },
@@ -116,6 +117,10 @@ export default function GlobalControlDock() {
 
   const style = position ? { left: `${position.left}px`, top: `${position.top}px`, right: "auto", bottom: "auto" } : undefined;
   const saveCurrent = () => window.dispatchEvent(new CustomEvent("pacingame:save-current"));
+  const openInstallPage = () => {
+    setOpen(false);
+    window.open(PACINGAME_PLAY_STORE_URL, "_blank", "noopener,noreferrer");
+  };
   const updateAlignment = (key: keyof Alignment, value: number) => setAlignment((current) => ({ ...current, [key]: value }));
   const resetAlignment = () => setAlignment({ ox: 0, oy: 0, scale: 100 });
   const advanceCalibration = () => { if (calibrationStep >= 3) { setCalibrationOpen(false); setCalibrationStep(0); setAlignment((current) => ({ ...current, ox: 0, oy: 0 })); } else setCalibrationStep((current) => current + 1); };
@@ -178,6 +183,7 @@ export default function GlobalControlDock() {
         </header>
 
         <div className="p-global-menu-body">
+          <button type="button" className="p-global-primary p-global-install" role="menuitem" data-no-haptics="true" onClick={openInstallPage}><Download size={16} aria-hidden="true" /><span>INSTALL APP</span><b>GOOGLE PLAY</b></button>
           <button type="button" className="p-global-primary p-global-quit" role="menuitem" data-no-haptics="true" onClick={requestQuit}><House size={16} aria-hidden="true" /><span>Quit to Menu</span><b>HOME</b></button>
           <button type="button" className="p-global-primary p-global-save" role="menuitem" data-no-haptics="true" onClick={saveCurrent}><span aria-hidden="true">💾</span><span>Save</span><b>DEVICE</b></button>
 
