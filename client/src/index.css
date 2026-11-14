@@ -4254,16 +4254,16 @@ html:has(#pacin-home-scroll),body:has(#pacin-home-scroll){overflow:auto!importan
 .shell-dashboard-edit-hint { margin: 0 0 8px; color: #facc15; text-align: center; font-size: 12px; }
 .shell-dashboard-section-heading { display: flex; justify-content: space-between; align-items: center; margin: 16px 2px 8px; color: #fff; }
 .shell-dashboard-section-heading span { color: rgba(255,255,255,.58); font-size: 12px; }
-.shell-dashboard-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.shell-dashboard-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 146px; gap: 12px; align-items: stretch; }
 .shell-dashboard-tile-wrap { position: relative; min-width: 0; text-align: center; }
 .shell-dashboard-tile-wrap.is-moving { opacity: .55; transform: scale(1.04); }
-.shell-dashboard-tile { position: relative; width: 100%; aspect-ratio: 1; border-radius: 16px; padding: 7px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; background: #fff; color: #111827; box-shadow: 0 4px 10px rgba(0,0,0,.2); }
-.shell-dashboard-tile.is-free { border: 3px solid #22c55e; }
-.shell-dashboard-tile.is-favorite { border: 3px solid #f59e0b; }
-.shell-dashboard-tile-icon { width: 42px; height: 42px; display: grid; place-items: center; font-size: 25px; }
-.shell-dashboard-tile-icon img { width: 100%; height: 100%; object-fit: contain; }
-.shell-dashboard-tile b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; }
-.shell-dashboard-tile small { position: absolute; right: 5px; top: 4px; font-size: 10px; }
+.shell-dashboard-tile { position: relative; width: 100%; height: 146px; min-height: 146px; aspect-ratio: auto; border-radius: 16px; padding: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; background: #fff; color: #111827; box-shadow: 0 4px 10px rgba(0,0,0,.2); overflow: hidden; }
+.shell-dashboard-tile.is-free { border: 2px solid #22c55e; }
+.shell-dashboard-tile.is-favorite { border: 2px solid #f59e0b; }
+.shell-dashboard-tile-icon { width: 88px; height: 88px; flex: 0 0 88px; display: grid; place-items: center; overflow: hidden; font-size: 25px; }
+.shell-dashboard-tile-icon img { display: block; width: 88px; height: 88px; object-fit: contain; object-position: center; }
+.shell-dashboard-tile b { display: -webkit-box; width: 100%; max-width: 100%; height: 28px; overflow: hidden; text-align: center; text-overflow: ellipsis; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 12px; line-height: 1.15; }
+.shell-dashboard-tile small { position: absolute; right: 6px; top: 6px; z-index: 2; font-size: 16px; line-height: 1; }
 .shell-dashboard-reorder-row { display: flex; justify-content: center; gap: 4px; margin-top: 4px; }
 .shell-dashboard-reorder-row button { border: 0; border-radius: 10px; padding: 3px 9px; background: #fff; color: #111827; font-size: 12px; }
 .shell-dashboard-remove { position: absolute; top: -6px; right: -3px; width: 22px; height: 22px; border: 0; border-radius: 50%; background: #ef4444; color: #fff; font-weight: 900; z-index: 2; }
@@ -4282,7 +4282,7 @@ html:has(#pacin-home-scroll),body:has(#pacin-home-scroll){overflow:auto!importan
 .shell-dashboard-picker-list img { width: 100%; height: 100%; object-fit: contain; }
 .shell-dashboard-picker-list b { flex: 1; }
 .shell-dashboard-picker-done { width: 100%; margin-top: 12px; border: 0; border-radius: 12px; padding: 13px; background: #111827; color: #fff; font-weight: 900; }
-@media (max-width: 600px) { .shell-dashboard-grid { gap: 5px; } .shell-dashboard-tile { border-radius: 13px; } .shell-dashboard-tile-icon { width: 31px; height: 31px; font-size: 20px; } .shell-dashboard-tile b { font-size: 8px; } }
+@media (max-width: 600px) { .shell-dashboard-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 146px; gap: 8px; } .shell-dashboard-tile { height: 146px; min-height: 146px; border-radius: 13px; } .shell-dashboard-tile-icon, .shell-dashboard-tile-icon img { width: 88px; height: 88px; flex-basis: 88px; } .shell-dashboard-tile b { font-size: 12px; } }
 
 /* Five-tab mobile navigation: fixed-width, single-line, never horizontally scrollable. */
 .pacingame-shell-v4 > .shell-nav {
