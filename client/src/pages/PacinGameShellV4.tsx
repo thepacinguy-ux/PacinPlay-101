@@ -18,7 +18,7 @@ import {
   type ShellModule,
 } from "@/data/pacinGameShellCatalogue";
 
-type ShellTab = "home" | "library" | "search" | "settings";
+type ShellTab = "dashboard" | "home" | "library" | "search" | "settings";
 type LibraryView = "category" | "all";
 type SortMode = "az" | "used" | "recent";
 type ReturnBehavior = "top" | "last" | "ask";
@@ -60,6 +60,21 @@ function FreeToolbar({ modules, onOpen, recents, onSeeAll }: { modules: ShellMod
   return <section className="shell-free-toolbar" aria-label="Free to Play modules"><div className="shell-free-heading"><strong>🆓 Free to Play · 10 Free Modules</strong><button type="button" onClick={onSeeAll}>SEE ALL FREE</button></div><div className="shell-free-grid">{freeModules.map((module) => <button type="button" className="shell-free-tile" key={module.id} onClick={() => onOpen(module)} aria-label={`Open free module ${module.name}`}><span>{module.image ? <img src={module.image} alt="PacinGuy Productions- PcinGame Universe" /> : module.icon}</span><b>{module.name}</b><small>{played.has(module.id) ? "Played ✓" : "FREE"}</small></button>)}</div></section>;
 }
 
+function DashboardRingItem({ module, index, total, radius, favorite, onOpen, onToggleFavorite }: { module: ShellModule; index: number; total: number; radius: "inner" | "outer"; favorite: boolean; onOpen: (module: ShellModule) => void; onToggleFavorite: (module: ShellModule) => void }) {
+  const holdRef = useRef<number | null>(null);
+  const heldRef = useRef(false);
+  const startHold = () => { heldRef.current = false; holdRef.current = window.setTimeout(() => { heldRef.current = true; onToggleFavorite(module); }, 550); };
+  const endHold = () => { if (holdRef.current) window.clearTimeout(holdRef.current); holdRef.current = null; };
+  const angle = `${(index / Math.max(total, 1)) * 360 - 90}deg`;
+  return <button type="button" className={`shell-dashboard-orbit-item ${radius}${favorite ? " is-favorite" : ""}`} style={{ "--orbit-angle": angle } as CSSProperties} onPointerDown={startHold} onPointerUp={endHold} onPointerCancel={endHold} onClick={() => { if (!heldRef.current) onOpen(module); }} onContextMenu={(event) => { event.preventDefault(); onToggleFavorite(module); }} aria-label={`${module.name}. Tap to open. Long-press to favorite.`}><span>{module.image ? <img src={module.image} alt="PacinGuy Productions- PcinGame Universe" /> : module.icon}</span><b>{module.name}</b></button>;
+}
+
+function DashboardView({ modules, favorites, marquee, onMarqueeChange, onOpen, onToggleFavorite, onManage, onBackHome }: { modules: ShellModule[]; favorites: string[]; marquee: string; onMarqueeChange: (value: string) => void; onOpen: (module: ShellModule) => void; onToggleFavorite: (module: ShellModule) => void; onManage: () => void; onBackHome: () => void }) {
+  const freeModules = FREE_TOOLBAR_IDS.map((id) => modules.find((module) => module.id === id)).filter((module): module is ShellModule => Boolean(module));
+  const favoriteModules = favorites.map((id) => modules.find((module) => module.id === id)).filter((module): module is ShellModule => Boolean(module)).slice(0, 10);
+  return <section className="shell-dashboard" aria-label="PacinGame Dashboard"><label className="shell-dashboard-marquee"><span>Operator message</span><input value={marquee} onChange={(event) => onMarqueeChange(event.target.value)} aria-label="Dashboard marquee message" /></label><p className="shell-dashboard-subtitle">Simplified View · Tap to open · Long-press to favorite</p><div className="shell-dashboard-orbit" aria-label="Free modules and favorites orbit"><div className="shell-dashboard-ring outer" aria-hidden="true" /><div className="shell-dashboard-ring inner" aria-hidden="true" />{favoriteModules.map((module, index) => <DashboardRingItem key={`favorite-${module.id}`} module={module} index={index} total={favoriteModules.length} radius="outer" favorite onOpen={onOpen} onToggleFavorite={onToggleFavorite} />)}{freeModules.map((module, index) => <DashboardRingItem key={`free-${module.id}`} module={module} index={index} total={freeModules.length} radius="inner" favorite={favorites.includes(module.id)} onOpen={onOpen} onToggleFavorite={onToggleFavorite} />)}<button type="button" className="shell-dashboard-center" onClick={onBackHome} aria-label="Return to full Home"><img src={PACINGAME_LOGO} alt="PacinGuy Productions- PcinGame Universe" /><b>PacinGame</b><small>FULL HOME</small></button></div><div className="shell-dashboard-legend"><span><i className="free" /> Inner Ring · {freeModules.length} Free Modules</span><span><i className="favorite" /> Outer Ring · Your Favorites ({favoriteModules.length}/10)</span></div><button type="button" className="shell-dashboard-manage" onClick={onManage}>⭐ Manage Favorites · Add / Remove Outer Ring</button><p className="shell-dashboard-hint">Tip: tap the center logo to return to Categories. Your dashboard message and favorites save on this device.</p></section>;
+}
+
 function QuickOpen({ modules, onOpen }: { modules: ShellModule[]; onOpen: (module: ShellModule) => void }) {
   const ids = ["pacin-doll", "pacin-people", "pacin-slam", "pacin-foot", "pacin-doodle"];
   const labels = ["PacinDoll — Wellness", "PacinPeople — Mask Makeup", "PacinSlam", "PacinFoot / Kick", "PacinDoodle"];
@@ -76,6 +91,7 @@ const TAB_KEY = "pacingame:shell-v4-tab";
 const CATEGORY_KEY = "pacingame:shell-v4-category";
 const VIEW_KEY = "pacingame:shell-v4-library-view";
 const SETTINGS_KEY = "pacingame:shell-v4-settings";
+const DASHBOARD_MARQUEE_KEY = "pacingame:dashboard-marquee";
 const RETURN_BEHAVIOR_KEY = "pacingame:shell-return-behavior";
 const RETURN_TRANSACTION_KEY = "pacingame:return-to-main";
 const CLASSICS_KEY = "pacingame:shell-v4-classics";
@@ -197,6 +213,7 @@ export default function PacinGameShellV4() {
   const [favoritePickerOpen, setFavoritePickerOpen] = useState(false);
   const [favoriteManageOpen, setFavoriteManageOpen] = useState(false);
   const [categoryCustomizeOpen, setCategoryCustomizeOpen] = useState(false);
+  const [dashboardMarquee, setDashboardMarquee] = useState(() => window.localStorage.getItem(DASHBOARD_MARQUEE_KEY) || "Welcome to PacinGame · Tap a module to open it · Long-press to add to favorites ·");
   const [removedFavorite, setRemovedFavorite] = useState<{ module: ShellModule; index: number } | null>(null);
   const [notice, setNotice] = useState("");
   const [largeScreen, setLargeScreen] = useState(() => typeof window !== "undefined" && window.innerWidth >= 900);
@@ -220,6 +237,7 @@ export default function PacinGameShellV4() {
   useEffect(() => { saveJson(CATEGORY_KEY, category); }, [category]);
   useEffect(() => { saveJson(VIEW_KEY, libraryView); }, [libraryView]);
   useEffect(() => { saveJson(FAVORITES_KEY, favorites); }, [favorites]);
+  useEffect(() => { window.localStorage.setItem(DASHBOARD_MARQUEE_KEY, dashboardMarquee); }, [dashboardMarquee]);
   useEffect(() => { saveJson(RECENTS_KEY, recents); }, [recents]);
   useEffect(() => { saveJson(CLASSICS_KEY, classicOrder); }, [classicOrder]);
   useEffect(() => { const onResize = () => setLargeScreen(window.innerWidth >= 900); window.addEventListener("resize", onResize); return () => window.removeEventListener("resize", onResize); }, []);
@@ -341,9 +359,10 @@ export default function PacinGameShellV4() {
   const tryV4 = () => { window.localStorage.setItem(SHELL_MODE_KEY, "v4"); window.location.reload(); };
   const updateScale = (next: number) => { const value = Math.max(0.9, Math.min(1.2, next)); setScale(value); window.localStorage.setItem("pacingame:shell-scale", String(value)); };
   const settingsStyle = { "--shell-scale": scale } as CSSProperties;
-  const screenHeader = tab === "home" ? { title: "PacinGame", subtitle: "Universe · 67" } : tab === "library" ? { title: "Library", subtitle: "All 67 Modules" } : tab === "search" ? { title: "Search", subtitle: "Find a Module" } : { title: "Settings", subtitle: "Your Preferences" };
+  const screenHeader = tab === "dashboard" ? { title: "Dashboard", subtitle: "Orbit View · 10 Free Modules" } : tab === "home" ? { title: "PacinGame", subtitle: "Universe · 67" } : tab === "library" ? { title: "Library", subtitle: "All 67 Modules" } : tab === "search" ? { title: "Search", subtitle: "Find a Module" } : { title: "Settings", subtitle: "Your Preferences" };
 
   const shellNav = <nav className="shell-nav" aria-label="Main navigation">
+    <button type="button" className={tab === "dashboard" ? "is-active" : ""} onClick={() => setShellTab("dashboard")}><Grid2X2 size={19} /><span>Dashboard</span></button>
     <button type="button" className={tab === "home" ? "is-active" : ""} onPointerDown={startHomeHold} onPointerUp={endHomeHold} onPointerCancel={endHomeHold} onClick={(event) => event.preventDefault()}><Home size={19} /><span>Home</span></button>
     <button type="button" className={tab === "library" ? "is-active" : ""} onClick={() => setShellTab("library")}><LibraryBig size={19} /><span>Library</span></button>
     <button type="button" className={tab === "search" ? "is-active" : ""} onClick={() => setShellTab("search")}><Search size={19} /><span>Search</span></button>
@@ -356,6 +375,7 @@ export default function PacinGameShellV4() {
     <div className="shell-content"><header className="shell-header"><div className="shell-header-brand"><img src={PACINGAME_LOGO} alt="PacinGuy Productions- PcinGame Universe" /><div><h1 ref={shellHeadingRef} tabIndex={-1}>{screenHeader.title}</h1><p>{screenHeader.subtitle}</p></div></div><div className="shell-header-actions"><span className="shell-count-badge">67 UNIQUE / 68 PLACEMENTS</span><button type="button" className="shell-store-link" onClick={() => navigate("/store")} aria-label="Open Store"><Store size={18} /><span>Store</span></button><button type="button" onClick={() => setShellTab("search")} aria-label="Search modules"><Search size={18} /></button><button type="button" onClick={() => setShellTab("settings")} aria-label="Open Settings"><Settings size={18} /></button><button type="button" onClick={() => setClassicsOpen(true)} aria-label="Open Classics Box"><Menu size={18} /></button></div></header>
       {notice && <div className="shell-notice" role="status">{notice}<button type="button" onClick={() => setNotice("")} aria-label="Dismiss notice"><X size={14} /></button></div>}
       <main className="shell-main">
+        {tab === "dashboard" && <DashboardView modules={PACIN_SHELL_MODULES} favorites={favorites} marquee={dashboardMarquee} onMarqueeChange={setDashboardMarquee} onOpen={openModule} onToggleFavorite={toggleFavorite} onManage={() => setFavoriteManageOpen(true)} onBackHome={() => setShellTab("home")} />}
         {tab === "home" && <>
           <FavoritesBar modules={PACIN_SHELL_MODULES} favorites={favorites} onOpen={openModule} onToggleFavorite={toggleFavorite} onManage={() => setFavoriteManageOpen(true)} onAdd={() => setFavoritePickerOpen(true)} />
           <FreeToolbar modules={PACIN_SHELL_MODULES} recents={recents} onOpen={openModule} onSeeAll={() => { setLibraryView("all"); setCategory("all"); setShellTab("library"); announce("Showing the free module catalogue."); }} />
