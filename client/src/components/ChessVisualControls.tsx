@@ -13,7 +13,7 @@ const pieceGroups: Array<{ title: string; note?: string; ids: PieceStyleId[] }> 
 ];
 
 const boardGroups: Array<{ title: string; ids: BoardThemeId[] }> = [
-  { title: "Classic Boards", ids: ["traditional", "futuristic", "optimal"] },
+  { title: "Classic Boards", ids: ["traditional", "optimal", "futuristic", "dark"] },
   { title: "Industrial Boards", ids: ["dark", "steel", "concrete", "glass"] },
   { title: "Country Flag Boards", ids: ["jam", "can", "guy", "por", "ant", "sco", "nig", "bra", "gha", "usa"] },
 ];

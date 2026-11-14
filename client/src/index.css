@@ -4330,3 +4330,28 @@ html:has(#pacin-home-scroll),body:has(#pacin-home-scroll){overflow:auto!importan
 @media (max-width: 899px) {
   .pacingame-shell-v4 > .shell-nav button { min-height: 55px; }
 }
+
+/* PacinJong tile sets and PacinChess board skins */
+.jong-settings { margin: 1rem 0; padding: 1rem; border: 1px solid rgba(255,255,255,.14); border-radius: 18px; background: rgba(0,0,0,.22); }
+.jong-settings > strong { display:block; margin-bottom:.7rem; color:#ffd166; letter-spacing:.12em; font-size:.72rem; }
+.jong-tile-set-picker { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem; }
+.jong-tile-set-picker button { display:grid; grid-template-columns:42px 1fr; gap:.1rem .55rem; align-items:center; padding:.65rem; color:#fff; text-align:left; border:1px solid rgba(255,255,255,.16); border-radius:12px; background:#17283b; }
+.jong-tile-set-picker button.selected { border-color:#ff9d2e; box-shadow:0 0 0 2px rgba(255,157,46,.22); }
+.jong-tile-set-picker b { font-size:.8rem; }
+.jong-tile-set-picker small { color:rgba(255,255,255,.62); font-size:.65rem; line-height:1.2; }
+.jong-preview-tile { grid-row:span 2; display:grid; place-items:center; width:38px; height:48px; border-radius:5px; font-size:1.55rem; background:#f7f0d6; color:#132238; border:2px solid #bda86d; box-shadow:1px 2px 0 rgba(0,0,0,.25); }
+.jong-set-ivory .jong-preview-tile, .jong-board.jong-set-ivory button { background:#fff4c9; border-color:#d1a62b; }
+.jong-set-jade .jong-preview-tile, .jong-board.jong-set-jade button { background:#b6d9c0; border-color:#39785d; }
+.jong-set-midnight .jong-preview-tile, .jong-board.jong-set-midnight button { background:#182636; border-color:#5ed3cc; color:#f7e7a8; }
+.jong-board { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:.42rem; padding:1rem; border-radius:16px; background:linear-gradient(145deg,#385b43,#163524); }
+.jong-board button { min-height:76px; display:grid; place-items:center; padding:.25rem; border:2px solid #bda86d; border-radius:7px; background:#f7f0d6; color:#142238; font-size:2rem; box-shadow:2px 3px 0 rgba(0,0,0,.25); }
+.jong-board button small { font-size:.48rem; line-height:1; opacity:.7; }
+.jong-board button.selected { transform:translateY(-3px); outline:3px solid #ff9d2e; }
+.jong-table { display:grid; grid-template-columns:repeat(2,1fr); gap:.7rem; padding:1.2rem; min-height:240px; border:7px solid #c99c42; border-radius:50%; background:radial-gradient(circle,#148365,#07533f); color:#fff; text-align:center; align-items:center; }
+.jong-table-center { grid-column:1 / -1; font-size:4rem; }
+.board-classic-brown.square-light { background:#f0d9b5; } .board-classic-brown.square-dark { background:#b58863; }
+.board-retro-wood.square-light { background:#e8c98b; } .board-retro-wood.square-dark { background:#7b4b2a; }
+.board-ocean-teal.square-light { background:#b8eee5; } .board-ocean-teal.square-dark { background:#087f82; }
+.board-neon-arcade.square-light { background:#2a174f; } .board-neon-arcade.square-dark { background:#0a1028; }
+.board-neon-arcade .legal-dot { background:#ff5ee7; box-shadow:0 0 10px #00f5ff; }
+@media (max-width:600px) { .jong-tile-set-picker { grid-template-columns:1fr; } .jong-board { grid-template-columns:repeat(4,minmax(0,1fr)); gap:.3rem; padding:.55rem; } .jong-board button { min-height:68px; font-size:1.65rem; } }
