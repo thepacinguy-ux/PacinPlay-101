@@ -4,7 +4,7 @@ import { useSound } from "@/contexts/SoundContext";
 import { PACINCANTINA_LOGO } from "@/const";
 
 export type ViewState = "locked" | "dashboard" | "briscola" | "scopone";
-export type DeckRegion = "neapolitan" | "sicilian" | "milanese";
+export type DeckRegion = "neapolitan" | "napoletane" | "sicilian" | "milanese";
 export type Rank = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
 
 export type SuitConfig = { id: string; symbol: string };
@@ -12,9 +12,13 @@ export type Card = { id: string; suit: string; rank: Rank; value: number; symbol
 
 export const DECK_MATRICES: Record<DeckRegion, { name: string; suits: SuitConfig[] }> = {
   neapolitan: { name: "Napoletane (Spanish Suits)", suits: [{ id: "Denari", symbol: "🟡" }, { id: "Coppe", symbol: "🍷" }, { id: "Spade", symbol: "⚔️" }, { id: "Bastoni", symbol: "🪵" }] },
+  napoletane: { name: "NAPOLETANE DECK", suits: [{ id: "Denari", symbol: "🟡" }, { id: "Coppe", symbol: "🍷" }, { id: "Bastoni", symbol: "🪵" }, { id: "Spade", symbol: "⚔️" }] },
   sicilian: { name: "Siciliane (Spanish Suits)", suits: [{ id: "Denari", symbol: "💠" }, { id: "Coppe", symbol: "🏺" }, { id: "Spade", symbol: "🗡️" }, { id: "Bastoni", symbol: "🌿" }] },
   milanese: { name: "Milanesi (French Suits)", suits: [{ id: "Cuori", symbol: "❤️" }, { id: "Quadri", symbol: "♦️" }, { id: "Fiori", symbol: "♣️" }, { id: "Picche", symbol: "♠️" }] },
 };
+
+export const NAPOLETANE_SHEET_ASSET = "/manus-storage/109628_2268ab91.jpg";
+export const NAPOLETANE_SUIT_ORDER = ["Denari", "Coppe", "Bastoni", "Spade"] as const;
 
 export const BRISCOLA_VALUES: Record<Rank, number> = { 1: 11, 2: 0, 3: 10, 4: 0, 5: 0, 6: 0, 7: 0, 8: 2, 9: 3, 10: 4 };
 
@@ -40,9 +44,14 @@ export function compareBriscolaCards(lead: Card, follower: Card, trumpSuit: stri
   return true;
 }
 
-function CardFace({ card, hidden = false, onClick, active = false }: { card?: Card; hidden?: boolean; onClick?: () => void; active?: boolean }) {
+function CardFace({ card, hidden = false, onClick, active = false, deckRegion }: { card?: Card; hidden?: boolean; onClick?: () => void; active?: boolean; deckRegion?: DeckRegion }) {
   if (hidden || !card) return <div className="h-28 w-20 shrink-0 rounded-xl border-2 border-white/10 bg-slate-800 p-2 shadow-lg"><div className="h-full rounded-lg border border-white/10 bg-[repeating-linear-gradient(45deg,#1e293b,#1e293b_5px,#334155_5px,#334155_6px)]" /></div>;
   const rank = card.rank === 1 ? "A" : card.rank === 8 ? "J" : card.rank === 9 ? "Q" : card.rank === 10 ? "K" : card.rank;
+  if (deckRegion === "napoletane") {
+    const suitIndex = NAPOLETANE_SUIT_ORDER.indexOf(card.suit as typeof NAPOLETANE_SUIT_ORDER[number]);
+    const column = card.rank - 1;
+    return <button type="button" aria-label={`${rank} of ${card.suit} — Napoletane Deck`} onClick={onClick} className={`cantina-napoletane-face ${active ? "is-active" : ""}`} style={{ backgroundImage: `url(${NAPOLETANE_SHEET_ASSET})`, backgroundPosition: `${column * 11.1111}% ${Math.max(0, suitIndex) * 33.3333}%` }} />;
+  }
   return <button type="button" aria-label={`${rank} of ${card.suit}`} onClick={onClick} className={`h-28 w-20 shrink-0 rounded-xl bg-slate-50 p-2 text-left text-slate-950 shadow-2xl transition-transform ${active ? "ring-4 ring-amber-500 hover:-translate-y-2" : "opacity-90"}`}>
     <span className="font-serif text-lg font-black" style={{ color: card.color }}>{rank}</span><span className="flex h-16 items-center justify-center text-3xl">{card.symbol}</span><span className="block rotate-180 text-right font-serif text-lg font-black" style={{ color: card.color }}>{rank}</span>
   </button>;
@@ -120,8 +129,8 @@ function BriscolaEngine({ deckRegion, onBack }: { deckRegion: DeckRegion; onBack
   return <section className="relative flex min-h-0 flex-1 flex-col gap-4 overflow-auto rounded-2xl border border-white/10 bg-black/50 p-3 sm:p-5">
     {gameOver && <div className="absolute inset-0 z-10 grid place-items-center rounded-2xl bg-black/90 p-6 text-center"><div><h2 className="text-3xl font-black text-amber-400">{playerScore > aiScore ? "VICTORY SECURED" : playerScore < aiScore ? "SYSTEM COMPROMISED" : "STALEMATE"}</h2><p className="my-4 text-white/70">Operator {playerScore} · Virtual Opponent Hostile {aiScore}</p><button type="button" onClick={startNewGame} className="rounded-xl bg-amber-500 px-6 py-3 font-black text-black">REINITIALIZE DECK</button></div></div>}
     <div className="flex items-start justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-widest text-red-400">Hostile Intelligence</p><p className="font-mono text-xl">{aiScore} PTS</p></div><div className="flex max-w-[55vw] gap-1 overflow-hidden">{aiHand.map(card => <CardFace key={card.id} hidden />)}</div></div>
-    <div className="flex min-h-[250px] flex-1 flex-col items-center justify-center gap-5"><p aria-live="polite" className="pacin-status text-center text-xs uppercase tracking-widest text-white/55">{status}</p><div className="flex flex-wrap items-center justify-center gap-5"><div className="flex items-center gap-2"><CardFace hidden={deck.length === 0} /><span className="rounded-full bg-white px-2 py-1 text-xs font-black text-black">{deck.length}</span>{trump && <CardFace card={trump} />}</div><div className="flex min-h-36 min-w-[190px] items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/5 p-3">{tableAi ? <CardFace card={tableAi} /> : <div className="h-28 w-20 rounded-xl border-2 border-dashed border-white/10" />}{tablePlayer ? <CardFace card={tablePlayer} /> : <div className="h-28 w-20 rounded-xl border-2 border-dashed border-white/10" />}</div></div></div>
-    <div className="flex items-end justify-between gap-3"><div className="flex min-w-0 gap-2 overflow-x-auto pb-1">{playerHand.map(card => <CardFace key={card.id} card={card} active={!gameOver && ((playerLeads && !tablePlayer) || (!playerLeads && !!tableAi && !tablePlayer))} onClick={() => playPlayerCard(card)} />)}</div><div className="text-right"><p className="text-[10px] font-bold uppercase tracking-widest text-emerald-400">Operator Integrity</p><p className="font-mono text-xl">{playerScore} PTS</p></div></div>
+    <div className="flex min-h-[250px] flex-1 flex-col items-center justify-center gap-5"><p aria-live="polite" className="pacin-status text-center text-xs uppercase tracking-widest text-white/55">{status}</p><div className="flex flex-wrap items-center justify-center gap-5"><div className="flex items-center gap-2"><CardFace hidden={deck.length === 0} /><span className="rounded-full bg-white px-2 py-1 text-xs font-black text-black">{deck.length}</span>{trump && <CardFace card={trump} deckRegion={deckRegion} />}</div><div className="flex min-h-36 min-w-[190px] items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/5 p-3">{tableAi ? <CardFace card={tableAi} deckRegion={deckRegion} /> : <div className="h-28 w-20 rounded-xl border-2 border-dashed border-white/10" />}{tablePlayer ? <CardFace card={tablePlayer} deckRegion={deckRegion} /> : <div className="h-28 w-20 rounded-xl border-2 border-dashed border-white/10" />}</div></div></div>
+    <div className="flex items-end justify-between gap-3"><div className="flex min-w-0 gap-2 overflow-x-auto pb-1">{playerHand.map(card => <CardFace key={card.id} card={card} deckRegion={deckRegion} active={!gameOver && ((playerLeads && !tablePlayer) || (!playerLeads && !!tableAi && !tablePlayer))} onClick={() => playPlayerCard(card)} />)}</div><div className="text-right"><p className="text-[10px] font-bold uppercase tracking-widest text-emerald-400">Operator Integrity</p><p className="font-mono text-xl">{playerScore} PTS</p></div></div>
     <button type="button" onClick={onBack} className="self-start rounded-lg bg-white/10 px-3 py-2 text-xs font-bold">ABORT SIMULATION</button>
   </section>;
 }
@@ -151,7 +160,10 @@ function playCantinaNote(context: AudioContext, frequency: number, duration: num
 
 export default function PacinCantina() {
   const [view, setView] = useState<ViewState>("dashboard");
-  const [deckRegion, setDeckRegion] = useState<DeckRegion>("neapolitan");
+  const [deckRegion, setDeckRegion] = useState<DeckRegion>(() => {
+    const stored = window.localStorage.getItem("pacincantina_card_deck") as DeckRegion | null;
+    return stored && stored in DECK_MATRICES ? stored : "neapolitan";
+  });
   const [pin, setPin] = useState("");
   const [savedPin, setSavedPin] = useState<string | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -162,6 +174,7 @@ export default function PacinCantina() {
   const noteIndexRef = useRef(0);
 
   useEffect(() => { const stored = window.localStorage.getItem("pacincantina_pin"); if (stored) { setSavedPin(stored); setView("locked"); } }, []);
+  useEffect(() => { window.localStorage.setItem("pacincantina_card_deck", deckRegion); }, [deckRegion]);
   const unlock = () => { if (pin === savedPin) setView("dashboard"); else if (!savedPin && pin) { window.localStorage.setItem("pacincantina_pin", pin); setSavedPin(pin); setView("dashboard"); } else window.alert("ERR: INVALID PIN"); };
   const stopMusic = useCallback(() => {
     if (musicTimerRef.current !== null) window.clearInterval(musicTimerRef.current);
@@ -191,7 +204,7 @@ export default function PacinCantina() {
 
   if (view === "locked") return <main className="mx-auto flex min-h-[70vh] w-full max-w-5xl flex-col rounded-3xl border-2 border-amber-600 bg-slate-900 p-4 text-white sm:p-6"><div className="grid flex-1 place-items-center text-center"><div><div className="mx-auto mb-5 grid h-20 w-20 place-items-center rounded-full border-2 border-amber-500 bg-amber-500/10 text-4xl">🍷</div><h2 className="mb-2 text-2xl font-black text-amber-500">CANTINA SECURED</h2><p className="mb-6 text-xs text-white/50">Enter an Operator PIN to access recreational archives.</p><input autoFocus type="password" inputMode="numeric" placeholder="PIN" value={pin} onChange={event => setPin(event.target.value)} onKeyDown={event => { if (event.key === "Enter") unlock(); }} className="mb-3 block w-full max-w-xs rounded-xl border border-white/20 bg-black/50 px-5 py-3 text-center text-2xl tracking-[.5em] text-amber-500 outline-none focus:border-amber-500" /><button type="button" onClick={unlock} className="w-full max-w-xs rounded-xl bg-amber-500 py-3 font-black text-black">ACCESS</button></div></div></main>;
 
-  return <main className="mx-auto flex min-h-[75vh] w-full max-w-5xl flex-col gap-4 rounded-3xl border-2 border-amber-600 bg-slate-900 p-3 text-white shadow-2xl sm:min-h-[700px] sm:p-5">{header}{view === "dashboard" && <section className="flex flex-1 flex-col justify-center gap-5"><div className="flex flex-col items-center justify-between gap-4 rounded-2xl border border-white/10 bg-black/40 p-4 sm:flex-row"><div><h2 className="text-sm font-bold uppercase tracking-widest text-amber-500">Deck Matrix Selection</h2><p className="text-[10px] text-white/50">Regional symbols and suit rendering.</p></div><div className="flex flex-wrap justify-center gap-2">{(Object.keys(DECK_MATRICES) as DeckRegion[]).map(region => <button type="button" key={region} onClick={() => setDeckRegion(region)} className={`rounded-lg px-3 py-2 text-xs font-bold uppercase ${deckRegion === region ? "bg-amber-500 text-black" : "bg-white/10 text-white/70"}`}>{region}</button>)}</div></div><div className="grid gap-4 sm:grid-cols-2"><button type="button" onClick={() => setView("briscola")} className="rounded-2xl border border-white/10 bg-black/40 p-6 text-left transition hover:border-amber-500"><div className="mb-3 text-4xl">🗡️</div><h2 className="text-2xl font-black text-amber-500">BRISCOLA</h2><p className="mt-2 text-xs leading-relaxed text-white/60">Live 1v1 trick-taking with trump hierarchy, regional decks, draw order, scoring, and Virtual Opponent response.</p><span className="mt-4 inline-block rounded bg-emerald-500/10 px-3 py-1 text-[10px] uppercase tracking-widest text-emerald-400">Ready for execution</span></button><button type="button" onClick={() => setView("scopone")} className="rounded-2xl border border-white/10 bg-black/40 p-6 text-left transition hover:border-blue-400"><div className="mb-3 text-4xl">🧹</div><h2 className="text-2xl font-black text-blue-400">SCOPONE</h2><p className="mt-2 text-xs leading-relaxed text-white/60">Archive entry for the 2v2 board-clearing and Primiera scoring protocol.</p><span className="mt-4 inline-block rounded bg-amber-500/10 px-3 py-1 text-[10px] uppercase tracking-widest text-amber-400">Training archive</span></button></div></section>}{view === "briscola" && <BriscolaEngine deckRegion={deckRegion} onBack={() => setView("dashboard")} />}{view === "scopone" && <ScoponeEngine onBack={() => setView("dashboard")} />}</main>;
+  return <main className="mx-auto flex min-h-[75vh] w-full max-w-5xl flex-col gap-4 rounded-3xl border-2 border-amber-600 bg-slate-900 p-3 text-white shadow-2xl sm:min-h-[700px] sm:p-5">{header}{view === "dashboard" && <section className="flex flex-1 flex-col justify-center gap-5"><div className="flex flex-col items-center justify-between gap-4 rounded-2xl border border-white/10 bg-black/40 p-4 sm:flex-row"><div><h2 className="text-sm font-bold uppercase tracking-widest text-amber-500">Settings · Card Deck <span className="sr-only">Deck Matrix Selection</span></h2><p className="text-[10px] text-white/50">Choose the deck used by all Cantina card games.</p></div><div className="flex flex-wrap justify-center gap-2">{(Object.keys(DECK_MATRICES) as DeckRegion[]).map(region => <button type="button" key={region} aria-pressed={deckRegion === region} onClick={() => setDeckRegion(region)} className={`rounded-lg px-3 py-2 text-xs font-bold uppercase ${deckRegion === region ? "bg-amber-500 text-black" : "bg-white/10 text-white/70"}`}>{region === "napoletane" ? "NAPOLETANE DECK" : region}</button>)}</div></div><div className="grid gap-4 sm:grid-cols-2"><button type="button" onClick={() => setView("briscola")} className="rounded-2xl border border-white/10 bg-black/40 p-6 text-left transition hover:border-amber-500"><div className="mb-3 text-4xl">🗡️</div><h2 className="text-2xl font-black text-amber-500">BRISCOLA</h2><p className="mt-2 text-xs leading-relaxed text-white/60">Live 1v1 trick-taking with trump hierarchy, regional decks, draw order, scoring, and Virtual Opponent response.</p><span className="mt-4 inline-block rounded bg-emerald-500/10 px-3 py-1 text-[10px] uppercase tracking-widest text-emerald-400">Ready for execution</span></button><button type="button" onClick={() => setView("scopone")} className="rounded-2xl border border-white/10 bg-black/40 p-6 text-left transition hover:border-blue-400"><div className="mb-3 text-4xl">🧹</div><h2 className="text-2xl font-black text-blue-400">SCOPONE</h2><p className="mt-2 text-xs leading-relaxed text-white/60">Archive entry for the 2v2 board-clearing and Primiera scoring protocol.</p><span className="mt-4 inline-block rounded bg-amber-500/10 px-3 py-1 text-[10px] uppercase tracking-widest text-amber-400">Training archive</span></button></div></section>}{view === "briscola" && <BriscolaEngine deckRegion={deckRegion} onBack={() => setView("dashboard")} />}{view === "scopone" && <ScoponeEngine onBack={() => setView("dashboard")} />}</main>;
 }
 
 export { CardFace, BriscolaEngine, ScoponeEngine };

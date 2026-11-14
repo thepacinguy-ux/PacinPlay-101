@@ -26,6 +26,18 @@ describe("PacinCantina contracts", () => {
     expect(BRISCOLA_VALUES[7]).toBe(0);
   });
 
+  it("ships the selectable Napoletane Deck with four Italian suits and the supplied sprite artwork", () => {
+    expect(DECK_MATRICES.napoletane.name).toBe("NAPOLETANE DECK");
+    expect(DECK_MATRICES.napoletane.suits.map(suit => suit.id)).toEqual(["Denari", "Coppe", "Bastoni", "Spade"]);
+    const deck = generateDeck("napoletane", () => 0.5);
+    expect(deck).toHaveLength(40);
+    expect(new Set(deck.map(card => card.suit))).toEqual(new Set(["Denari", "Coppe", "Bastoni", "Spade"]));
+    expect(pageSource).toContain("NAPOLETANE_SHEET_ASSET");
+    expect(pageSource).toContain("/manus-storage/109628_2268ab91.jpg");
+    expect(pageSource).toContain("Settings · Card Deck");
+    expect(pageSource).toContain("NAPOLETANE DECK");
+  });
+
   it("provides three generated music tracks with playable note sequences", () => {
     expect(CANTINA_TRACKS).toHaveLength(3);
     expect(CANTINA_TRACKS.every(track => track.tempo > 0 && track.notes.length >= 4)).toBe(true);
