@@ -1,7 +1,7 @@
 {
   "name": "PacinGame",
   "short_name": "PacinGame",
-  "description": "PacinGuy Universe operator modules",
+  "description": "PacinGame Universe operator modules for secure offline play",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0A0F2A",

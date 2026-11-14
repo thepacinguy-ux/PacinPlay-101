@@ -99,6 +99,7 @@ import PacinGameShellV4 from "./pages/PacinGameShellV4";
 import PacinStore from "./pages/PacinStore";
 import PacinCatalogReview from "./pages/PacinCatalogReview";
 import PacinRevampLab from "./pages/PacinRevampLab";
+import PWAInstallManager from "./components/PWAInstallManager";
 
 const GUIDE_BY_ROUTE: Record<string, string> = {
   chess: "PacinChess", pong: "PacinPong", hockey: "PacinHockey", fit: "PacinFit", peace: "PacinPeace",
@@ -140,6 +141,7 @@ function Router() {
     <>
       <PacinGuyTicker />
       <GlobalControlDock />
+      <PWAInstallManager />
       <BackButton />
       <Switch>
       <Route path={"/"} component={RootHome} />

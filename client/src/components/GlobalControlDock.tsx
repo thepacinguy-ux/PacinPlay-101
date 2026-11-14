@@ -119,7 +119,7 @@ export default function GlobalControlDock() {
   const saveCurrent = () => window.dispatchEvent(new CustomEvent("pacingame:save-current"));
   const openInstallPage = () => {
     setOpen(false);
-    window.open(PACINGAME_PLAY_STORE_URL, "_blank", "noopener,noreferrer");
+    window.dispatchEvent(new CustomEvent("pacingame:install-app"));
   };
   const updateAlignment = (key: keyof Alignment, value: number) => setAlignment((current) => ({ ...current, [key]: value }));
   const resetAlignment = () => setAlignment({ ox: 0, oy: 0, scale: 100 });
@@ -183,7 +183,7 @@ export default function GlobalControlDock() {
         </header>
 
         <div className="p-global-menu-body">
-          <button type="button" className="p-global-primary p-global-install" role="menuitem" data-no-haptics="true" onClick={openInstallPage}><Download size={16} aria-hidden="true" /><span>INSTALL APP</span><b>GOOGLE PLAY</b></button>
+          <button type="button" className="p-global-primary p-global-install" role="menuitem" data-no-haptics="true" onClick={openInstallPage}><Download size={16} aria-hidden="true" /><span>INSTALL APP</span><b>THIS DEVICE</b></button>
           <button type="button" className="p-global-primary p-global-quit" role="menuitem" data-no-haptics="true" onClick={requestQuit}><House size={16} aria-hidden="true" /><span>Quit to Menu</span><b>HOME</b></button>
           <button type="button" className="p-global-primary p-global-save" role="menuitem" data-no-haptics="true" onClick={saveCurrent}><span aria-hidden="true">💾</span><span>Save</span><b>DEVICE</b></button>
 

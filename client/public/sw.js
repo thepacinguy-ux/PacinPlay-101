@@ -1,9 +1,10 @@
 // PACINGAME KINETIC OFFLINE CACHE PROTOCOL V2
-const CACHE_NAME = "pacingame-kinetic-cache-v2";
+const CACHE_NAME = "pacingame-kinetic-cache-v3";
 const ASSETS_TO_CACHE = [
   "/",
   "/index.html",
-  "/manifest.webmanifest"
+  "/manifest.json",
+  "/manus-storage/107493_7cec6f8b.jpg"
 ];
 
 self.addEventListener("install", (event) => {
@@ -28,6 +29,10 @@ self.addEventListener("activate", (event) => {
       );
     }).then(() => self.clients.claim())
   );
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data?.type === "SKIP_WAITING") self.skipWaiting();
 });
 
 self.addEventListener("fetch", (event) => {
