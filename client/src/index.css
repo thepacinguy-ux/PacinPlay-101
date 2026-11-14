@@ -4283,3 +4283,35 @@ html:has(#pacin-home-scroll),body:has(#pacin-home-scroll){overflow:auto!importan
 .shell-dashboard-picker-list b { flex: 1; }
 .shell-dashboard-picker-done { width: 100%; margin-top: 12px; border: 0; border-radius: 12px; padding: 13px; background: #111827; color: #fff; font-weight: 900; }
 @media (max-width: 600px) { .shell-dashboard-grid { gap: 5px; } .shell-dashboard-tile { border-radius: 13px; } .shell-dashboard-tile-icon { width: 31px; height: 31px; font-size: 20px; } .shell-dashboard-tile b { font-size: 8px; } }
+
+/* Five-tab mobile navigation: fixed-width, single-line, never horizontally scrollable. */
+.pacingame-shell-v4 > .shell-nav {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  width: 100%;
+  min-width: 0;
+  gap: 0;
+  overflow: hidden;
+  padding-left: 0;
+  padding-right: 0;
+}
+.pacingame-shell-v4 > .shell-nav button {
+  min-width: 0;
+  width: 100%;
+  padding: 4px 0;
+  gap: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
+  font-size: 11px;
+}
+.pacingame-shell-v4 > .shell-nav button svg { width: 22px; height: 22px; flex: 0 0 22px; }
+.pacingame-shell-v4 > .shell-nav button span { display: block; min-width: 0; line-height: 1; white-space: nowrap; }
+.shell-sidebar-doodle { display: flex; align-items: center; justify-content: flex-start; gap: 9px; min-height: 43px; margin-top: 10px; padding: 0 11px; color: var(--shell-muted); border: 1px solid var(--shell-line); border-radius: 9px; background: transparent; cursor: pointer; font-size: .73rem; }
+/* The draggable Green Pill opens at the header's top-right until the operator moves it. */
+.p-global-dock { top: max(12px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); bottom: auto; }
+/* Keep the orange Jump to Top control above the five-tab bar. */
+.shell-jump-top { bottom: calc(90px + env(safe-area-inset-bottom)); }
+@media (max-width: 899px) {
+  .pacingame-shell-v4 > .shell-nav button { min-height: 55px; }
+}
