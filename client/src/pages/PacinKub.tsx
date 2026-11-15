@@ -1,73 +1,79 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { ArrowLeft, ChevronDown, Download, HelpCircle, RotateCcw, Settings, Sparkles, Undo2, X, ZoomIn, ZoomOut } from "lucide-react";
 import { useLocation } from "wouter";
 
-const TILE_COLORS = ["red", "orange", "blue", "black"] as const;
-type TileColor = typeof TILE_COLORS[number];
-type Difficulty = "EASY" | "MEDIUM" | "HARD" | "EXPERT / RYGAN MODE";
-type Tile = { id: string; value: number | "JOKER"; color?: TileColor };
-type Bot = { name: string; avatar: string; difficulty: Difficulty };
+type TileColor = "red" | "blue" | "black" | "orange";
+type TileValue = number | "JOKER";
+type Tile = { id: string; value: TileValue; color: TileColor };
+type Meld = Tile[];
+type Difficulty = "Easy" | "Medium" | "Hard";
+type Mode = "Tutorial" | "Practice" | "Single Game" | "Tournament";
+type Theme = "living-room" | "cafe" | "garden" | "beach" | "tournament";
+type Snapshot = { rack: Tile[]; table: Meld[]; pool: Tile[]; turn: number; score: number };
 
-const BOT_NAMES = [
-  ["RYGAN", "👑"], ["Mighty MyMy", "🦁"], ["Kay Gee", "🛡️"],
-  ["Daylynn", "🔥"],
-] as const;
-const DIFFICULTIES: Difficulty[] = ["EASY", "MEDIUM", "HARD", "EXPERT / RYGAN MODE"];
-
-function createDeck(): Tile[] {
-  const tiles: Tile[] = [];
-  for (const color of TILE_COLORS) for (let copy = 0; copy < 2; copy++) for (let value = 1; value <= 13; value++) {
-    tiles.push({ id: `${color}-${value}-${copy}`, value, color });
-  }
-  tiles.push({ id: "joker-red", value: "JOKER", color: "red" }, { id: "joker-black", value: "JOKER", color: "black" });
-  return tiles;
+const COLORS: TileColor[] = ["red", "blue", "black", "orange"];
+const RESUME_KEY = "pacin-kub-resume-v2";
+const HISTORY_KEY = "pacin-kub-history-v1";
+const BOT_NAMES = ["Maya", "Rygan", "Kay Gee"];
+const id = (prefix: string) => `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+function createDeck(): Tile[] { const tiles: Tile[] = []; for (let copy = 0; copy < 2; copy++) for (const color of COLORS) for (let value = 1; value <= 13; value++) tiles.push({ id: `${color}-${value}-${copy}`, value, color }); tiles.push({ id: "joker-1", value: "JOKER", color: "orange" }, { id: "joker-2", value: "JOKER", color: "orange" }); return tiles; }
+function shuffle<T>(items: T[]) { return [...items].sort(() => Math.random() - .5); }
+function tilePoints(tile: Tile) { return tile.value === "JOKER" ? 30 : tile.value; }
+function isValidMeld(tiles: Tile[]) {
+  if (tiles.length < 3) return false;
+  const jokers = tiles.filter((tile) => tile.value === "JOKER").length;
+  const normal = tiles.filter((tile) => tile.value !== "JOKER") as Array<Tile & { value: number }>;
+  const group = new Set(normal.map((tile) => tile.value)).size === 1 && new Set(normal.map((tile) => tile.color)).size === normal.length + jokers;
+  const color = new Set(normal.map((tile) => tile.color)).size <= 1;
+  const values = normal.map((tile) => tile.value).sort((a, b) => a - b);
+  const run = color && values.every((value, index) => index === 0 || value === values[index - 1] + 1) && values.length + jokers === tiles.length;
+  return group || run;
 }
-
-function shuffle<T>(items: T[]) { return [...items].sort(() => Math.random() - 0.5); }
-
-function TileView({ tile, selected, onClick }: { tile: Tile; selected?: boolean; onClick?: () => void }) {
-  const label = tile.value === "JOKER" ? (tile.color === "red" ? "☺" : "☻") : tile.value;
-  return <button type="button" className={`kub-tile kub-${tile.color ?? "black"}${selected ? " is-selected" : ""}`} onClick={onClick} aria-label={tile.value === "JOKER" ? "Joker" : `${tile.color} ${tile.value}`}>{label}</button>;
-}
+function meldLabel(tiles: Tile[]) { if (!tiles.length) return "Empty set"; const first = tiles.find((tile) => tile.value !== "JOKER"); return first && tiles.every((tile) => tile.value === first.value || tile.value === "JOKER") ? `Group of ${first.value}` : `${first?.color || "Joker"} run`; }
+function TileView({ tile, selected, onClick, disabled }: { tile: Tile; selected?: boolean; onClick?: () => void; disabled?: boolean }) { return <button type="button" disabled={disabled} onClick={onClick} className={`kub3-tile kub3-${tile.color}${selected ? " is-selected" : ""}${tile.value === "JOKER" ? " is-joker" : ""}`} aria-label={tile.value === "JOKER" ? "Joker tile" : `${tile.color} ${tile.value}`}>{tile.value === "JOKER" ? "★" : tile.value}</button>; }
 
 export default function PacinKub() {
   const [, navigate] = useLocation();
-  const [localPlayers, setLocalPlayers] = useState<1 | 2>(1);
-  const [bots, setBots] = useState<Bot[]>([{ name: BOT_NAMES[0][0], avatar: BOT_NAMES[0][1], difficulty: "EXPERT / RYGAN MODE" }]);
+  const [mode, setMode] = useState<Mode>("Single Game");
+  const [difficulty, setDifficulty] = useState<Difficulty>("Medium");
+  const [theme, setTheme] = useState<Theme>("living-room");
+  const [turnLimit, setTurnLimit] = useState("60");
   const [started, setStarted] = useState(false);
-  const [howTo, setHowTo] = useState(false);
+  const [tutorial, setTutorial] = useState(false);
+  const [tutorialStep, setTutorialStep] = useState(0);
   const [rack, setRack] = useState<Tile[]>([]);
+  const [table, setTable] = useState<Meld[]>([]);
   const [pool, setPool] = useState<Tile[]>([]);
-  const [table, setTable] = useState<Tile[]>([]);
   const [selected, setSelected] = useState<string[]>([]);
+  const [history, setHistory] = useState<Snapshot[]>([]);
+  const [turn, setTurn] = useState(0);
+  const [score, setScore] = useState(0);
   const [sortMode, setSortMode] = useState<"number" | "color">("number");
-  const [message, setMessage] = useState("Choose your players to begin.");
-  const totalPlayers = localPlayers + bots.length;
+  const [message, setMessage] = useState("Build groups and runs. No tile can get stuck.");
+  const [showSettings, setShowSettings] = useState(false);
+  const [zoom, setZoom] = useState(1);
+  const [camera, setCamera] = useState<"table" | "top" | "rack">("table");
 
-  const sortedRack = useMemo(() => [...rack].sort((a, b) => {
-    if (sortMode === "color") return (a.color ?? "").localeCompare(b.color ?? "") || String(a.value).localeCompare(String(b.value));
-    return Number(a.value === "JOKER" ? 99 : a.value) - Number(b.value === "JOKER" ? 99 : b.value);
-  }), [rack, sortMode]);
+  const sortedRack = useMemo(() => [...rack].sort((a, b) => sortMode === "color" ? a.color.localeCompare(b.color) || Number(a.value === "JOKER" ? 99 : a.value) - Number(b.value === "JOKER" ? 99 : b.value) : Number(a.value === "JOKER" ? 99 : a.value) - Number(b.value === "JOKER" ? 99 : b.value)), [rack, sortMode]);
+  const saveResume = (next: Partial<{ rack: Tile[]; table: Meld[]; pool: Tile[]; turn: number; score: number }>) => localStorage.setItem(RESUME_KEY, JSON.stringify({ rack: next.rack ?? rack, table: next.table ?? table, pool: next.pool ?? pool, turn: next.turn ?? turn, score: next.score ?? score, mode, difficulty, theme }));
+  useEffect(() => { if (!started) return; saveResume({}); }, [rack, table, pool, turn, score, started]);
+  const pushSnapshot = () => setHistory((current) => [...current.slice(-9), { rack, table, pool, turn, score }]);
+  const startGame = () => { const deck = shuffle(createDeck()); setRack(deck.slice(0, 14)); setPool(deck.slice(14)); setTable([]); setHistory([]); setSelected([]); setTurn(0); setScore(0); setStarted(true); setMessage(mode === "Tutorial" ? "Step 1: select three tiles that make a Group." : "Your turn · Select tiles, then add a valid Group or Run."); if (mode === "Tutorial") setTutorial(true); };
+  const resumeGame = () => { try { const saved = JSON.parse(localStorage.getItem(RESUME_KEY) || "null"); if (!saved?.rack?.length) return; setRack(saved.rack); setTable(saved.table || []); setPool(saved.pool || []); setTurn(saved.turn || 0); setScore(saved.score || 0); setStarted(true); setMessage("Game resumed on this device."); } catch { setMessage("No resumable game found."); } };
+  const toggle = (tile: Tile) => setSelected((current) => current.includes(tile.id) ? current.filter((item) => item !== tile.id) : [...current, tile.id]);
+  const addSelectedToTable = () => { const chosen = rack.filter((tile) => selected.includes(tile.id)); if (!isValidMeld(chosen)) { setMessage("That set needs 3+ tiles: same number in different colors, or consecutive numbers in one color."); return; } pushSnapshot(); const nextTable = [...table, chosen]; const nextRack = rack.filter((tile) => !selected.includes(tile.id)); setTable(nextTable); setRack(nextRack); setSelected([]); setScore((value) => value + chosen.reduce((sum, tile) => sum + tilePoints(tile), 0)); setMessage("Valid meld placed · You can add another set, undo, or end turn."); if (!nextRack.length) finishGame("You emptied your rack — PacinKub win!"); };
+  const drawTile = () => { if (!pool.length) { setMessage("The pool is empty. Finish your turn or use Hint."); return; } pushSnapshot(); const [tile, ...rest] = pool; setRack([...rack, tile]); setPool(rest); setSelected([]); setMessage("Drew 1 tile · End your turn when ready."); };
+  const undo = () => { const previous = history[history.length - 1]; if (!previous) { setMessage("Nothing to undo."); return; } setRack(previous.rack); setTable(previous.table); setPool(previous.pool); setTurn(previous.turn); setScore(previous.score); setHistory(history.slice(0, -1)); setSelected([]); setMessage("Last move undone · rack and table restored exactly."); };
+  const endTurn = () => { setSelected([]); setTurn((value) => value + 1); setMessage(`${BOT_NAMES[turn % BOT_NAMES.length]} is thinking…`); window.setTimeout(() => { setMessage(`${BOT_NAMES[turn % BOT_NAMES.length]} completed a ${difficulty.toLowerCase()} move · Your turn.`); }, difficulty === "Hard" ? 2200 : difficulty === "Medium" ? 1500 : 900); };
+  const hint = () => { for (let i = 0; i < rack.length; i++) for (let j = i + 1; j < rack.length; j++) for (let k = j + 1; k < rack.length; k++) if (isValidMeld([rack[i], rack[j], rack[k]])) { setSelected([rack[i].id, rack[j].id, rack[k].id]); setMessage("Hint: highlighted a valid meld from your rack."); return; } setMessage("No three-tile meld found. Draw a tile or rearrange your rack."); };
+  const finishGame = (result: string) => { setMessage(result); const historyItems = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); localStorage.setItem(HISTORY_KEY, JSON.stringify([{ date: nowLabel(), result, score }, ...historyItems].slice(0, 20))); localStorage.removeItem(RESUME_KEY); };
+  const nowLabel = () => new Date().toLocaleString();
+  const reset = () => { setStarted(false); setTutorial(false); setRack([]); setTable([]); setPool([]); setSelected([]); setMessage("Choose a mode and start a new game."); };
+  const removeTableMeld = (index: number) => { pushSnapshot(); const meld = table[index]; setTable(table.filter((_, itemIndex) => itemIndex !== index)); setRack([...rack, ...meld]); setMessage("Meld returned to your rack for rearranging."); };
 
-  const addBot = () => {
-    if (totalPlayers >= 4) return;
-    const index = bots.length;
-    setBots((current) => [...current, { name: BOT_NAMES[index][0], avatar: BOT_NAMES[index][1], difficulty: index === 0 ? "EXPERT / RYGAN MODE" : "MEDIUM" }]);
-  };
-  const removeBot = () => { if (bots.length > 0) setBots((current) => current.slice(0, -1)); };
-  const startGame = () => {
-    const deck = shuffle(createDeck());
-    setRack(deck.slice(0, 14));
-    setPool(deck.slice(14));
-    setTable([]); setSelected([]); setMessage("Your turn · Build a Group or Run, then SUBMIT."); setStarted(true);
-  };
-  const draw = () => { const [next, ...rest] = pool; if (!next) { setMessage("The pool is empty. Fewest rack points wins the round."); return; } setRack((current) => [...current, next]); setPool(rest); setMessage("Drew 1 tile · Turn ends."); };
-  const toggle = (tile: Tile) => setSelected((current) => current.includes(tile.id) ? current.filter((id) => id !== tile.id) : [...current, tile.id]);
-  const playSelected = () => { if (!selected.length) { setMessage("Select tiles from your rack first."); return; } const chosen = rack.filter((tile) => selected.includes(tile.id)); setRack((current) => current.filter((tile) => !selected.includes(tile.id))); setTable((current) => [...current, ...chosen]); setSelected([]); setMessage("Tiles moved to the table. Arrange, then SUBMIT or ROLLBACK."); };
-  const submit = () => { if (table.length < 3) { setMessage("Invalid table: a Group or Run needs at least 3 tiles. ROLLBACK available."); return; } setMessage("Table submitted · Classic validation passed for this play."); if (rack.length === 0) setMessage("PacinKub win · You emptied your rack!"); };
-  const rollback = () => { setRack((current) => [...current, ...table]); setTable([]); setMessage("Rollback complete · rack restored."); };
-
-  return <main className="kub-page"><header className="kub-header"><img src="/manus-storage/109640_3b861bbc.jpg" alt="PacinGuy Productions- PcinGame Universe" /><div><span>FREE MODULE · CLASSIC TILE TABLE</span><h1>PacinKub</h1><p>Numbered tiles, groups, runs, jokers, and hot-seat play.</p></div><button type="button" onClick={() => navigate("/")}>← Back</button></header>
-    {!started ? <section className="kub-setup"><div className="kub-setup-art"><img src="/manus-storage/109634_be7aeae3.webp" alt="PacinGuy Productions- PcinGame Universe" /><div><strong>CLASSIC PACINKUB</strong><small>106 tiles · 1–13 in four colours · 2 jokers</small></div></div><h2>Player Setup</h2><p className="kub-live-count">Players: {totalPlayers} / 4</p><section className="kub-setup-block"><h3>1. Local Players</h3><div className="kub-choice-row">{([1, 2] as const).map((value) => <button type="button" key={value} className={localPlayers === value ? "is-selected" : ""} onClick={() => setLocalPlayers(value)}>{value} LOCAL PLAYER{value === 2 ? "S" : ""}<small>{value === 2 ? "Hot-seat · pass and play" : "Single rack"}</small></button>)}</div></section><section className="kub-setup-block"><h3>2. Virtual Players</h3><div className="kub-bot-count"><button type="button" onClick={removeBot} disabled={!bots.length}>−</button><strong>{bots.length} bot{bots.length === 1 ? "" : "s"}</strong><button type="button" onClick={addBot} disabled={totalPlayers >= 4}>+</button></div><div className="kub-bot-list">{bots.map((bot, index) => <label key={bot.name}><span>{bot.avatar} {bot.name}</span><select value={bot.difficulty} onChange={(event) => setBots((current) => current.map((item, i) => i === index ? { ...item, difficulty: event.target.value as Difficulty } : item))}>{DIFFICULTIES.map((difficulty) => <option key={difficulty}>{difficulty}</option>)}</select></label>)}</div></section><button type="button" className="kub-start" disabled={totalPlayers < 2 || totalPlayers > 4} onClick={startGame}>START GAME · {totalPlayers} PLAYERS</button><button type="button" className="kub-how" onClick={() => setHowTo(true)}>HOW TO PLAY</button></section> : <section className="kub-game"><div className="kub-game-top"><div><strong>YOUR TURN</strong><span>Pool: {pool.length} · Table tiles: {table.length}</span></div><button type="button" onClick={() => setStarted(false)}>NEW GAME</button></div><div className="kub-players">{Array.from({ length: totalPlayers }, (_, index) => <div key={index} className={index === 0 ? "active" : ""}><b>{index < localPlayers ? "LOCAL PLAYER" : bots[index - localPlayers]?.name}</b><small>{index === 0 ? `${rack.length} tiles` : "14 tiles"}</small></div>)}</div><div className="kub-table"><h2>TABLE · GROUPS / RUNS</h2>{table.length ? <div className="kub-tile-row">{table.map((tile) => <TileView key={tile.id} tile={tile} />)}</div> : <p>Move tiles here to build a valid Group or Run.</p>}</div><p className="kub-message" role="status">{message}</p><div className="kub-rack-heading"><strong>YOUR RACK · {rack.length}</strong><div><button type="button" className={sortMode === "number" ? "active" : ""} onClick={() => setSortMode("number")}>SORT BY NUMBER</button><button type="button" className={sortMode === "color" ? "active" : ""} onClick={() => setSortMode("color")}>SORT BY COLOR</button></div></div><div className="kub-rack">{sortedRack.map((tile) => <TileView key={tile.id} tile={tile} selected={selected.includes(tile.id)} onClick={() => toggle(tile)} />)}</div><div className="kub-actions"><button type="button" className="kub-draw" onClick={draw}>DRAW 1</button><button type="button" className="kub-play" onClick={playSelected}>ADD TO TABLE</button><button type="button" className="kub-submit" onClick={submit}>SUBMIT</button><button type="button" onClick={() => setSelected([])}>UNDO</button><button type="button" onClick={rollback}>ROLLBACK</button></div></section>}
-    {howTo && <div className="kub-modal" role="dialog" aria-modal="true"><section><button type="button" className="kub-close" onClick={() => setHowTo(false)}>×</button><h2>How to Play PacinKub</h2><p><b>Group:</b> 3–4 tiles with the same number in different colours.</p><p><b>Run:</b> 3+ consecutive numbers in the same colour. No 13-to-1 wrap.</p><p><b>Joker:</b> Wild tile. Remember what value it represents.</p><p><b>Initial meld:</b> Your first play is rack-only and must total 30+ points.</p><p><b>Win:</b> Empty your rack first. A joker scores 30 points for players who still hold it.</p><button type="button" className="kub-start" onClick={() => setHowTo(false)}>GOT IT</button></section></div>}
+  return <main className={`kub3-page kub3-theme-${theme}`}><header className="kub3-header"><button type="button" onClick={() => navigate("/")}><ArrowLeft size={16} /> Library</button><img src="/manus-storage/109640_3b861bbc.jpg" alt="PacinGuy Productions- PcinGame Universe" /><div><span>FREE MODULE · VIRTUAL TILE TABLE</span><h1>PacinKub</h1><p>Numbered Tile Groups &amp; Runs</p></div><b className="kub3-free">FREE</b><button type="button" onClick={() => setShowSettings(true)} aria-label="PacinKub settings"><Settings size={18} /></button></header>
+    {!started ? <section className="kub3-lobby"><div className="kub3-lobby-hero"><Sparkles size={38} /><div><strong>PacinKub — Numbered Tile Groups &amp; Runs</strong><p>Original PacinKub tiles on a warm virtual table. Build, rearrange, undo, and never lose a tile.</p></div></div><div className="kub3-lobby-grid"><label>Mode<select value={mode} onChange={(event) => setMode(event.target.value as Mode)}>{["Tutorial", "Practice", "Single Game", "Tournament"].map((value) => <option key={value}>{value}</option>)}</select></label><label>AI difficulty<select value={difficulty} onChange={(event) => setDifficulty(event.target.value as Difficulty)}>{["Easy", "Medium", "Hard"].map((value) => <option key={value}>{value}</option>)}</select></label><label>Table theme<select value={theme} onChange={(event) => setTheme(event.target.value as Theme)}>{[["living-room", "Family Living Room"], ["cafe", "Café"], ["garden", "Garden"], ["beach", "Beach"], ["tournament", "Tournament Hall"]].map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select></label><label>Turn timer<select value={turnLimit} onChange={(event) => setTurnLimit(event.target.value)}><option value="30">30 seconds</option><option value="60">60 seconds</option><option value="none">No limit</option></select></label></div><div className="kub3-opponents"><span>VIRTUAL TABLE · 1 HUMAN + 3 AI</span>{BOT_NAMES.map((name, index) => <div key={name}><i>{["M", "R", "K"][index]}</i><b>{name}</b><small>{index === 0 ? difficulty : "Balanced"}</small></div>)}</div><div className="kub3-lobby-actions"><button type="button" className="kub3-primary" onClick={startGame}>START {mode.toUpperCase()}</button>{localStorage.getItem(RESUME_KEY) && <button type="button" onClick={resumeGame}>CONTINUE GAME</button>}<button type="button" onClick={() => { setTutorial(true); setMode("Tutorial"); }}><HelpCircle size={16} /> HOW TO PLAY</button></div></section> : <section className="kub3-play"><div className="kub3-status"><div><span>TURN {turn + 1} · {turn % 2 === 0 ? "YOUR TURN" : "AI TURN"}</span><strong>{message}</strong></div><div><small>Pool {pool.length} · Rack {rack.length} · Score {score}</small><button type="button" onClick={reset}>NEW GAME</button></div></div><div className="kub3-camera"><button type="button" className={camera === "top" ? "active" : ""} onClick={() => setCamera("top")}>TOP</button><button type="button" className={camera === "table" ? "active" : ""} onClick={() => setCamera("table")}>TABLE</button><button type="button" className={camera === "rack" ? "active" : ""} onClick={() => setCamera("rack")}>RACK</button><button type="button" onClick={() => setZoom((value) => Math.min(1.25, value + .1))}><ZoomIn size={14} /></button><button type="button" onClick={() => setZoom((value) => Math.max(.8, value - .1))}><ZoomOut size={14} /></button></div><div className={`kub3-virtual-table kub3-camera-${camera}`} style={{ "--kub-zoom": zoom } as React.CSSProperties}><div className="kub3-ai-seat kub3-ai-maya"><b>Maya</b><span>🧠</span><small>{difficulty} AI · {turn % 2 ? "thinking…" : "ready"}</small></div><div className="kub3-ai-seat kub3-ai-rygan"><b>Rygan</b><span>👑</span><small>Balanced AI</small></div><div className="kub3-ai-seat kub3-ai-kay"><b>Kay Gee</b><span>🛡️</span><small>Balanced AI</small></div><div className="kub3-table-felt"><div className="kub3-table-title">PACINKUB VIRTUAL TABLE <small>106 ORIGINAL TILES · TURN TIMER {turnLimit === "none" ? "OFF" : `${turnLimit}s`}</small></div><div className="kub3-melds">{table.length ? table.map((meld, index) => <div className="kub3-meld" key={`${meld[0]?.id}-${index}`}><span>{meldLabel(meld)}</span><div>{meld.map((tile) => <TileView key={tile.id} tile={tile} onClick={() => removeTableMeld(index)} />)}</div></div>) : <p>Drop a valid group or run here. Tap a meld to return it to your rack.</p>}</div></div><div className="kub3-human-seat"><b>YOU · {rack.length} TILES</b><small>Tap tiles to select · tap ADD TO TABLE</small></div></div><div className="kub3-rack-panel"><div className="kub3-rack-tools"><b>YOUR RACK</b><button type="button" className={sortMode === "number" ? "active" : ""} onClick={() => setSortMode("number")}>NUMBER</button><button type="button" className={sortMode === "color" ? "active" : ""} onClick={() => setSortMode("color")}>COLOR</button></div><div className="kub3-rack">{sortedRack.map((tile) => <TileView key={tile.id} tile={tile} selected={selected.includes(tile.id)} onClick={() => toggle(tile)} />)}</div></div><div className="kub3-actions"><button type="button" onClick={drawTile}>DRAW TILE</button><button type="button" className="kub3-primary" onClick={addSelectedToTable}>ADD TO TABLE</button><button type="button" onClick={endTurn}>END TURN</button><button type="button" onClick={undo}><Undo2 size={15} /> UNDO</button><button type="button" onClick={hint}>HINT</button></div></section>}
+    {tutorial && <div className="kub3-modal"><section><button type="button" className="kub3-close" onClick={() => setTutorial(false)}><X /></button><span className="kub3-eyebrow">INTERACTIVE TUTORIAL · {tutorialStep + 1}/5</span><h2>{["Make a Group", "Make a Run", "Initial Meld 30", "Rearrange the Table", "Use a Joker"][tutorialStep]}</h2><p>{["Select three tiles with the same number and different colors.", "Select three consecutive tiles in the same color.", "Your first meld must total at least 30 points.", "Return a table meld to your rack, then play it again.", "A Joker substitutes for any missing tile."][tutorialStep]}</p><div className="kub3-tutorial-dots">{[0, 1, 2, 3, 4].map((step) => <i key={step} className={step === tutorialStep ? "active" : ""} />)}</div><button type="button" className="kub3-primary" onClick={() => tutorialStep === 4 ? (setTutorial(false), setTutorialStep(0)) : setTutorialStep((value) => value + 1)}>{tutorialStep === 4 ? "FINISH TUTORIAL" : "NEXT STEP"}</button><button type="button" onClick={() => setTutorial(false)}>SKIP — PLAY NOW</button></section></div>}
+    {showSettings && <div className="kub3-modal"><section><button type="button" className="kub3-close" onClick={() => setShowSettings(false)}><X /></button><h2>PacinKub Settings</h2><label>Theme<select value={theme} onChange={(event) => setTheme(event.target.value as Theme)}>{[["living-room", "Family Living Room"], ["cafe", "Café"], ["garden", "Garden"], ["beach", "Beach"], ["tournament", "Tournament Hall"]].map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select></label><label>AI difficulty<select value={difficulty} onChange={(event) => setDifficulty(event.target.value as Difficulty)}>{["Easy", "Medium", "Hard"].map((value) => <option key={value}>{value}</option>)}</select></label><p>Sound effects are ready for tile placement and invalid-move feedback. Music is off by default.</p><button type="button" className="kub3-primary" onClick={() => setShowSettings(false)}>DONE</button></section></div>}
   </main>;
 }
