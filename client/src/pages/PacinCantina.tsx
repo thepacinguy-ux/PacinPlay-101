@@ -61,6 +61,7 @@ function BriscolaEngine({ deckRegion, onBack }: { deckRegion: DeckRegion; onBack
   const { vibrate } = useHaptics();
   const [deck, setDeck] = useState<Card[]>([]);
   const [trump, setTrump] = useState<Card>();
+  const [briscolaSuit, setBriscolaSuit] = useState<string>();
   const [playerHand, setPlayerHand] = useState<Card[]>([]);
   const [aiHand, setAiHand] = useState<Card[]>([]);
   const [tablePlayer, setTablePlayer] = useState<Card>();
@@ -68,40 +69,54 @@ function BriscolaEngine({ deckRegion, onBack }: { deckRegion: DeckRegion; onBack
   const [playerScore, setPlayerScore] = useState(0);
   const [aiScore, setAiScore] = useState(0);
   const [playerLeads, setPlayerLeads] = useState(true);
-  const [status, setStatus] = useState("YOUR TURN: deploy an asset.");
+  const [status, setStatus] = useState("YOUR TURN: choose a card.");
   const [gameOver, setGameOver] = useState(false);
-  const trumpSuit = trump?.suit;
+  const [previewCard, setPreviewCard] = useState<Card>();
+  const [animating, setAnimating] = useState(false);
+  const trumpSuit = briscolaSuit;
 
   const startNewGame = useCallback(() => {
     const cards = generateDeck(deckRegion);
     const nextPlayer = cards.splice(0, 3);
     const nextAi = cards.splice(0, 3);
-    const nextTrump = cards.pop();
-    setDeck(cards); setPlayerHand(nextPlayer); setAiHand(nextAi); setTrump(nextTrump); setTablePlayer(undefined); setTableAi(undefined);
-    setPlayerScore(0); setAiScore(0); setPlayerLeads(true); setGameOver(false); setStatus("YOUR TURN: deploy an asset.");
+    const nextTrump = cards[cards.length - 1];
+    setDeck(cards); setPlayerHand(nextPlayer); setAiHand(nextAi); setTrump(nextTrump); setBriscolaSuit(nextTrump?.suit);
+    setTablePlayer(undefined); setTableAi(undefined); setPlayerScore(0); setAiScore(0);
+    setPlayerLeads(true); setGameOver(false); setAnimating(false); setStatus("YOUR TURN: choose a card.");
     vibrate("progress");
   }, [deckRegion, vibrate]);
-
   useEffect(() => { startNewGame(); }, [startNewGame]);
+
+  const cardBeats = (lead: Card, follower: Card, suit: string) => {
+    if (follower.suit === suit && lead.suit !== suit) return true;
+    if (lead.suit === suit && follower.suit !== suit) return false;
+    if (follower.suit === lead.suit) return follower.value > lead.value || (follower.value === lead.value && follower.rank > lead.rank);
+    return false;
+  };
 
   const drawAfterTrick = useCallback((playerWon: boolean, nextPlayer: Card[], nextAi: Card[]) => {
     const nextDeck = [...deck];
-    if (nextDeck.length) {
-      const first = nextDeck.shift()!;
-      const second = nextDeck.shift() ?? trump;
+    if (nextDeck.length > 1) {
+      const first = nextDeck.shift();
+      const second = nextDeck.shift();
+      if (first) playerWon ? nextPlayer.push(first) : nextAi.push(first);
       if (second) playerWon ? nextAi.push(second) : nextPlayer.push(second);
-      playerWon ? nextPlayer.push(first) : nextAi.push(first);
+    } else if (nextDeck.length === 1) {
+      const last = nextDeck.shift();
+      if (last) playerWon ? nextPlayer.push(last) : nextAi.push(last);
+      setTrump(undefined);
+      setStatus("The last draw was the Briscola trump card. It is now playable in hand.");
     }
-    setDeck(nextDeck); setPlayerHand(nextPlayer); setAiHand(nextAi); setTablePlayer(undefined); setTableAi(undefined); setPlayerLeads(playerWon);
+    setDeck(nextDeck); setPlayerHand(nextPlayer); setAiHand(nextAi); setTablePlayer(undefined); setTableAi(undefined); setPlayerLeads(playerWon); setAnimating(false);
     if (!nextPlayer.length && !nextAi.length) { setGameOver(true); setStatus("SIMULATION CONCLUDED."); vibrate("complete"); }
-    else setStatus(playerWon ? "TRICK WON. You maintain initiative." : "TRICK LOST. Virtual Opponent takes initiative.");
-  }, [deck, trump, vibrate]);
+    else if (nextDeck.length > 1) setStatus(playerWon ? "TRICK WON. You lead the next card." : "TRICK LOST. Virtual Opponent leads.");
+  }, [deck, vibrate]);
 
   const resolve = useCallback((playerCard: Card, aiCard: Card, playerWasLead: boolean) => {
     if (!trumpSuit) return;
     const lead = playerWasLead ? playerCard : aiCard;
     const follower = playerWasLead ? aiCard : playerCard;
-    const leadWins = compareBriscolaCards(lead, follower, trumpSuit);
+    const leadWins = cardBeats(lead, follower, trumpSuit) === false;
     const playerWon = playerWasLead ? leadWins : !leadWins;
     const points = playerCard.value + aiCard.value;
     if (playerWon) { setPlayerScore(score => score + points); vibrate("complete"); } else { setAiScore(score => score + points); vibrate("error"); }
@@ -109,29 +124,35 @@ function BriscolaEngine({ deckRegion, onBack }: { deckRegion: DeckRegion; onBack
   }, [aiHand, drawAfterTrick, playerHand, trumpSuit, vibrate]);
 
   const playPlayerCard = (card: Card) => {
-    if (gameOver || tablePlayer || (playerLeads && tableAi) || (!playerLeads && !tableAi)) return;
-    vibrate("progress"); setTablePlayer(card);
+    if (gameOver || animating || tablePlayer || (playerLeads && tableAi) || (!playerLeads && !tableAi)) return;
+    setAnimating(true); setPreviewCard(undefined); vibrate("progress"); setTablePlayer(card);
     if (playerLeads) {
-      setStatus("ASSET DEPLOYED. Awaiting Virtual Opponent response...");
-      window.setTimeout(() => { const aiCard = aiHand[Math.floor(Math.random() * aiHand.length)]; setTableAi(aiCard); resolve(card, aiCard, true); }, 500);
+      setStatus("CARD DEPLOYED. Awaiting Virtual Opponent response...");
+      window.setTimeout(() => { const aiCard = aiHand[Math.floor(Math.random() * aiHand.length)]; setTableAi(aiCard); setStatus("VIRTUAL OPPONENT DEPLOYED. Awaiting your counter."); resolve(card, aiCard, true); }, 500);
     } else if (tableAi) resolve(card, tableAi, false);
   };
 
   useEffect(() => {
     if (!gameOver && !playerLeads && !tableAi && !tablePlayer && aiHand.length) {
       setStatus("VIRTUAL OPPONENT IS CALCULATING...");
-      const timer = window.setTimeout(() => { const aiCard = aiHand[Math.floor(Math.random() * aiHand.length)]; setTableAi(aiCard); setStatus("VIRTUAL OPPONENT DEPLOYED. Awaiting your counter."); }, 650);
+      const timer = window.setTimeout(() => { const aiCard = aiHand[Math.floor(Math.random() * aiHand.length)]; setTableAi(aiCard); setStatus("VIRTUAL OPPONENT DEPLOYED. Awaiting your counter."); setAnimating(false); }, 650);
       return () => window.clearTimeout(timer);
     }
     return undefined;
   }, [aiHand, gameOver, playerLeads, tableAi, tablePlayer]);
 
-  return <section className="relative flex min-h-0 flex-1 flex-col gap-4 overflow-auto rounded-2xl border border-white/10 bg-black/50 p-3 sm:p-5">
-    {gameOver && <div className="absolute inset-0 z-10 grid place-items-center rounded-2xl bg-black/90 p-6 text-center"><div><h2 className="text-3xl font-black text-amber-400">{playerScore > aiScore ? "VICTORY SECURED" : playerScore < aiScore ? "SYSTEM COMPROMISED" : "STALEMATE"}</h2><p className="my-4 text-white/70">Operator {playerScore} · Virtual Opponent Hostile {aiScore}</p><button type="button" onClick={startNewGame} className="rounded-xl bg-amber-500 px-6 py-3 font-black text-black">REINITIALIZE DECK</button></div></div>}
-    <div className="flex items-start justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-widest text-red-400">Hostile Intelligence</p><p className="font-mono text-xl">{aiScore} PTS</p></div><div className="flex max-w-[55vw] gap-1 overflow-hidden">{aiHand.map(card => <CardFace key={card.id} hidden />)}</div></div>
-    <div className="flex min-h-[250px] flex-1 flex-col items-center justify-center gap-5"><p aria-live="polite" className="pacin-status text-center text-xs uppercase tracking-widest text-white/55">{status}</p><div className="flex flex-wrap items-center justify-center gap-5"><div className="flex items-center gap-2"><CardFace hidden={deck.length === 0} /><span className="rounded-full bg-white px-2 py-1 text-xs font-black text-black">{deck.length}</span>{trump && <CardFace card={trump} deckRegion={deckRegion} />}</div><div className="flex min-h-36 min-w-[190px] items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/5 p-3">{tableAi ? <CardFace card={tableAi} deckRegion={deckRegion} /> : <div className="h-28 w-20 rounded-xl border-2 border-dashed border-white/10" />}{tablePlayer ? <CardFace card={tablePlayer} deckRegion={deckRegion} /> : <div className="h-28 w-20 rounded-xl border-2 border-dashed border-white/10" />}</div></div></div>
-    <div className="flex items-end justify-between gap-3"><div className="flex min-w-0 gap-2 overflow-x-auto pb-1">{playerHand.map(card => <CardFace key={card.id} card={card} deckRegion={deckRegion} active={!gameOver && ((playerLeads && !tablePlayer) || (!playerLeads && !!tableAi && !tablePlayer))} onClick={() => playPlayerCard(card)} />)}</div><div className="text-right"><p className="text-[10px] font-bold uppercase tracking-widest text-emerald-400">Operator Integrity</p><p className="font-mono text-xl">{playerScore} PTS</p></div></div>
-    <button type="button" onClick={onBack} className="self-start rounded-lg bg-white/10 px-3 py-2 text-xs font-bold">ABORT SIMULATION</button>
+  const playerCanAct = !gameOver && !animating && ((playerLeads && !tablePlayer) || (!playerLeads && !!tableAi && !tablePlayer));
+  return <section className="cantina-briscola-screen">
+    <div className="cantina-score-row"><div><span>OPPONENT</span><strong>{aiScore} PTS</strong></div><button type="button" onClick={onBack} className="cantina-back-button">← <span>Back</span></button></div>
+    <p aria-live="polite" className="cantina-status-line">{status}</p>
+    <div className="cantina-opponent-hand">{aiHand.slice(0, 3).map(card => <CardFace key={card.id} hidden />)}</div>
+    <div className="cantina-deck-row"><div className="cantina-trump-badge">BRISCOLA: {trumpSuit || "DRAWN"}</div><div className="cantina-deck-pile"><CardFace hidden={deck.length === 0} /><span className="cantina-deck-count">{deck.length > 0 ? deck.length : ""}</span></div>{trump && <CardFace card={trump} deckRegion={deckRegion} onClick={() => setPreviewCard(trump)} />}</div>
+    <div className="cantina-play-area"><div>{tableAi ? <CardFace card={tableAi} deckRegion={deckRegion} onClick={() => setPreviewCard(tableAi)} /> : <div className="cantina-card-slot" />}</div><div>{tablePlayer ? <CardFace card={tablePlayer} deckRegion={deckRegion} onClick={() => setPreviewCard(tablePlayer)} /> : <div className="cantina-card-slot" />}</div></div>
+    <div className="cantina-player-hand"><div className="cantina-hand-label">YOUR HAND · {playerHand.length}</div><div className="cantina-hand-cards">{playerHand.slice(0, 3).map(card => <div className={playerCanAct ? "cantina-tappable-card" : "cantina-muted-card"} key={card.id}><CardFace card={card} deckRegion={deckRegion} active={playerCanAct} onClick={() => playerCanAct ? playPlayerCard(card) : setPreviewCard(card)} /></div>)}</div></div>
+    <div className="cantina-player-score"><div><span>OPERATOR INTEGRITY</span><strong>{playerScore} PTS</strong></div></div>
+    <button type="button" onClick={onBack} className="cantina-abort-button">ABORT SIMULATION</button>
+    {gameOver && <div className="cantina-gameover"><div><h2>{playerScore > aiScore ? "VICTORY SECURED" : playerScore < aiScore ? "SYSTEM COMPROMISED" : "STALEMATE"}</h2><p>Operator {playerScore} · Virtual Opponent {aiScore}</p><button type="button" onClick={startNewGame}>REINITIALIZE DECK</button></div></div>}
+    {previewCard && <div className="cantina-card-preview" role="dialog" aria-label="Card preview" onClick={() => setPreviewCard(undefined)}><CardFace card={previewCard} deckRegion={deckRegion} /><small>Tap to close</small></div>}
   </section>;
 }
 
