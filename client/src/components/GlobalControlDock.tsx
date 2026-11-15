@@ -67,6 +67,7 @@ export default function GlobalControlDock() {
   const [calibrationStep, setCalibrationStep] = useState(0);
   const [wakeSupported] = useState(() => "wakeLock" in navigator);
   const wakeLockRef = useRef<WakeLockSentinel | null>(null);
+  const goToRef = useRef<HTMLElement | null>(null);
   const dragRef = useRef<{ pointerId: number; startX: number; startY: number; origin: DockPosition; moved: boolean } | null>(null);
   const isHome = location === "/" || location === "";
 
@@ -81,6 +82,16 @@ export default function GlobalControlDock() {
     }
     setDisplayOpen(false);
   }, [location]);
+
+  useEffect(() => {
+    document.documentElement.toggleAttribute("data-pacingame-menu-open", open);
+    return () => document.documentElement.removeAttribute("data-pacingame-menu-open");
+  }, [open]);
+
+  useEffect(() => {
+    if (!open || !goToOpen) return;
+    window.requestAnimationFrame(() => goToRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }));
+  }, [open, goToOpen]);
 
   const [position, setPosition] = useState<DockPosition | null>(() => readPosition());
   useEffect(() => { if (position) window.localStorage.setItem(POSITION_KEY, JSON.stringify(position)); }, [position]);
@@ -206,7 +217,7 @@ export default function GlobalControlDock() {
             </div>}
           </section>
 
-          <section className={`p-global-group${goToOpen ? " is-open" : ""}`}>
+          <section ref={goToRef} className={`p-global-group${goToOpen ? " is-open" : ""}`}>
             <button type="button" className="p-global-group-toggle" onClick={() => setGoToOpen((value) => !value)} aria-expanded={goToOpen}><span>🏠 Go To</span>{goToOpen ? <ChevronDown size={16} /> : <ChevronRight size={16} />}</button>
             {goToOpen && <div className="p-global-group-content">
               <button type="button" className="p-global-item" role="menuitem" onClick={() => goTo("home")}><House size={15} /><span>Home</span></button>
