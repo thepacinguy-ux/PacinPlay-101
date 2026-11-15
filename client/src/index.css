@@ -4328,11 +4328,18 @@ html[data-pacingame-menu-open] .shell-jump-top{display:none!important}
 .pacingame-shell-v4 > .shell-nav button svg { width: 20px; height: 20px; flex: 0 0 20px; }
 .pacingame-shell-v4 > .shell-nav button span { display: block; min-width: 0; line-height: 1; white-space: nowrap; }
 .shell-sidebar-doodle { display: flex; align-items: center; justify-content: flex-start; gap: 9px; min-height: 43px; margin-top: 10px; padding: 0 11px; color: var(--shell-muted); border: 1px solid var(--shell-line); border-radius: 9px; background: transparent; cursor: pointer; font-size: .73rem; }
-/* The draggable Green Pill opens at the header's top-right until the operator moves it. */
-.p-global-dock { top: max(12px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); bottom: auto; }
-/* Keep the orange Jump to Top control above the five-tab bar. */
-.shell-jump-top { bottom: calc(90px + env(safe-area-inset-bottom)); }
-.shell-main { padding-bottom: 150px; }
+/* Final overlap-safe layout: one three-column grid and bottom-nav clearance. */
+.shell-main { width:100%; max-width:100%; box-sizing:border-box; padding:16px 16px 180px; overflow-x:hidden; }
+.shell-free-grid, .shell-dashboard-grid { width:100%; min-width:0; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.shell-free-tile, .shell-dashboard-reused-tile { width:100%; min-width:0; height:184px; min-height:184px; box-sizing:border-box; overflow:hidden; }
+.shell-free-tile > span, .shell-dashboard-reused-tile > span:first-child { width:min(88px,100%); max-width:100%; height:auto; aspect-ratio:1; min-height:0; flex:0 1 auto; }
+.shell-free-tile > span img, .shell-dashboard-reused-tile > span:first-child img { width:100%; height:100%; max-width:100%; max-height:100%; object-fit:contain; }
+.shell-free-tile b, .shell-dashboard-reused-tile b { width:100%; min-width:0; max-width:100%; height:18px; color:#0A1931; font-weight:900; font-size:clamp(11px,3vw,13px); line-height:18px; letter-spacing:-.02em; white-space:nowrap; overflow:hidden; text-overflow:clip; }
+.shell-dashboard-reused-tile .shell-dashboard-card-actions { width:100%; min-width:0; min-height:44px; flex:0 0 44px; margin-top:auto; }
+/* Keep the Green Pill fixed above the mobile navigation, even when an old drag position exists. */
+.p-global-dock, .p-global-dock[style] { top:auto!important; right:max(14px,env(safe-area-inset-right))!important; bottom:calc(78px + env(safe-area-inset-bottom))!important; left:auto!important; transform:none!important; }
+/* Keep the orange Jump to Top control above both the Green Pill and five-tab bar. */
+.shell-jump-top { bottom:calc(140px + env(safe-area-inset-bottom)); }
 .shell-free-tile b,
 .shell-dashboard-reused-tile b { color: #0A1931; font-weight: 900; white-space: nowrap; overflow: visible; text-overflow: clip; font-size: 12px; line-height: 1.15; }
 .shell-dashboard-reused-tile { background: #fff; color: #0A1931; overflow: hidden; box-sizing: border-box; }
@@ -4352,6 +4359,12 @@ html[data-pacingame-menu-open] .shell-jump-top{display:none!important}
 .shell-favorite-manage-row b { color:#fff; }
 @media (max-width: 899px) {
   .pacingame-shell-v4 > .shell-nav button { min-height: 55px; }
+}
+@media (max-width: 480px) {
+  .p-global-dock, .p-global-dock[style] { right:max(10px,env(safe-area-inset-right))!important; bottom:calc(78px + env(safe-area-inset-bottom))!important; }
+  .shell-main { padding-left:16px; padding-right:16px; padding-bottom:180px; }
+  .shell-free-grid, .shell-dashboard-grid { gap:12px; }
+  .shell-free-tile, .shell-dashboard-reused-tile { height:184px; min-height:184px; padding:6px; border-radius:13px; }
 }
 
 /* PacinJong tile sets and PacinChess board skins */
