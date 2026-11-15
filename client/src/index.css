@@ -4477,6 +4477,9 @@ html[data-pacingame-menu-open] .shell-jump-top{display:none!important}
 .roots-hidden-buds { position:absolute; left:50%; bottom:88px; transform:translateX(-50%); min-height:40px; padding:8px 14px; border:1px dashed #a9d9a0; border-radius:999px; background:#173d58; color:#efffdc; font-weight:900; cursor:pointer; }
 .roots-tree-canvas .roots-family-canvas-controls { position:absolute; z-index:5; top:12px; right:14px; display:flex; gap:5px; }
 .roots-tree-canvas .roots-family-canvas-controls button { width:38px; height:38px; }
+.roots-family-brand-lockup { position:relative; min-width:0; }
+.roots-session-mark { display:inline-flex; align-items:center; gap:5px; margin-top:4px; color:#ffd36b; font-size:10px; font-weight:900; letter-spacing:.08em; text-transform:uppercase; }
+.roots-session-mark img { width:22px; height:22px; object-fit:cover; border:1px solid #ff8c42; border-radius:6px; }
 .roots-family-tree-screen { padding-bottom:110px; }
 @media(max-width:700px){
   .roots-family-tree-toolbar { padding-top:16px; }
@@ -4486,6 +4489,7 @@ html[data-pacingame-menu-open] .shell-jump-top{display:none!important}
   .roots-canvas-title { left:12px; right:70px; max-width:none; transform:none; justify-content:space-between; }
   .roots-canvas-title span { font-size:16px; }
   .roots-real-leaf { width:126px; height:82px; }
+  .roots-session-mark { font-size:8px; }
 }
 @media print{.roots-family-shell{padding:0;background:#fff;color:#000}.roots-family-header>button,.roots-family-header-count,.roots-family-notice,.roots-family-tree-actions,.roots-family-tree-footer,.roots-family-person-search,.roots-family-canvas-controls,.roots-drawer-close{display:none!important}.roots-family-header h1,.roots-family-header small,.roots-family-tree-toolbar h2,.roots-family-tree-toolbar p,.roots-branch-header,.roots-person-leaf,.roots-family-legend{color:#000}.roots-family-canvas{overflow:visible;border:1px solid #000;background:#fff}.roots-living-tree{transform:none!important;min-width:0}.roots-family-branch{break-inside:avoid;border-color:#000;background:#fff}.roots-branch-header{background:#eee;border-color:#000}.roots-family-leaves{grid-template-columns:repeat(4,1fr)}.roots-person-leaf{border-color:#000;background:#fff}}
 
