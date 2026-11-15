@@ -22,6 +22,7 @@ type Relationship = { id: string; treeId: string; fromPersonId: string; toPerson
 type RootsStore = { people: Person[]; trees: Tree[]; relationships: Relationship[] };
 type Screen = "list" | "tree";
 type TreeLayoutNode = { person: Person; x: number; y: number; generation: number };
+type TreeBranch = { from?: TreeLayoutNode; to: TreeLayoutNode; parents?: TreeLayoutNode[]; jointX?: number; jointY?: number };
 
 const STORE_KEY = "pacin_roots_family_workspace_v1";
 const now = () => new Date().toISOString();
@@ -91,6 +92,11 @@ export default function PacinRoots() {
       generationMemo.set(personId, generation);
       return generation;
     };
+    const partnerByPerson = new Map<string, string>();
+    treeRelationships.filter((relationship) => ["Spouse", "Partner"].includes(relationship.relationFromTo)).forEach((relationship) => {
+      partnerByPerson.set(relationship.fromPersonId, relationship.toPersonId);
+      partnerByPerson.set(relationship.toPersonId, relationship.fromPersonId);
+    });
     const byGeneration = new Map<number, Person[]>();
     searchedPeople.forEach((person) => {
       const generation = generationOf(person.id);
@@ -103,16 +109,38 @@ export default function PacinRoots() {
     const height = Math.max(520, levels.length * levelGap + 170);
     const nodes: TreeLayoutNode[] = [];
     levels.forEach(([generation, people]) => {
-      const gap = width / (people.length + 1);
-      people.forEach((person, index) => nodes.push({ person, generation, x: gap * (index + 1), y: 86 + generation * levelGap }));
+      const orderedPeople = [...people].sort((a, b) => {
+        if (partnerByPerson.get(a.id) === b.id) return -1;
+        if (partnerByPerson.get(b.id) === a.id) return 1;
+        return fullName(a).localeCompare(fullName(b), undefined, { sensitivity: "base" });
+      });
+      const gap = width / (orderedPeople.length + 1);
+      orderedPeople.forEach((person, index) => nodes.push({ person, generation, x: gap * (index + 1), y: 86 + generation * levelGap }));
     });
     const nodeById = new Map(nodes.map((node) => [node.person.id, node]));
-    const links = parentRelations.flatMap((relationship) => {
-      const from = nodeById.get(relationship.fromPersonId);
-      const to = nodeById.get(relationship.toPersonId);
-      return from && to ? [{ from, to }] : [];
+    const partnerLinks: Array<[TreeLayoutNode, TreeLayoutNode]> = [];
+    partnerByPerson.forEach((partnerId, personId) => {
+      if (personId >= partnerId) return;
+      const first = nodeById.get(personId);
+      const second = nodeById.get(partnerId);
+      if (first && second) partnerLinks.push([first, second]);
     });
-    return { nodes, links, width, height, nodeById };
+    const parentsByChildNode = new Map<string, TreeLayoutNode[]>();
+    parentRelations.forEach((relationship) => {
+      const parent = nodeById.get(relationship.fromPersonId);
+      const child = nodeById.get(relationship.toPersonId);
+      if (!parent || !child) return;
+      const current = parentsByChildNode.get(child.person.id) || [];
+      if (!current.some((item) => item.person.id === parent.person.id)) parentsByChildNode.set(child.person.id, [...current, parent]);
+    });
+    const links: TreeBranch[] = [];
+    Array.from(parentsByChildNode.entries()).forEach(([childId, parents]) => {
+      const to = nodeById.get(childId);
+      if (!to || !parents.length) return;
+      if (parents.length >= 2) links.push({ to, parents, jointX: parents.reduce((sum, parent) => sum + parent.x, 0) / parents.length, jointY: parents[0].y + 86 });
+      else links.push({ from: parents[0], to });
+    });
+    return { nodes, links, partnerLinks, width, height, nodeById };
   }, [searchedPeople, treeRelationships]);
 
   const commit = (next: RootsStore, message?: string) => { setStore(next); saveStore(next); if (message) setNotice(message); };
@@ -179,7 +207,8 @@ export default function PacinRoots() {
                 <svg className="roots-tree-branches" viewBox={`0 0 ${treeLayout.width} ${treeLayout.height}`} role="img" aria-label={`${selectedTree.title} family tree`}>
                   <path className="roots-tree-trunk" d={`M ${treeLayout.width / 2} ${treeLayout.height - 8} C ${treeLayout.width / 2 - 12} ${treeLayout.height - 110}, ${treeLayout.width / 2 + 15} ${treeLayout.height - 165}, ${treeLayout.width / 2} ${treeLayout.height - 215}`} />
                   {treeLayout.nodes.filter((node) => node.generation === 0).map((node) => <path key={`root-limb-${node.person.id}`} className="roots-tree-limb" d={`M ${treeLayout.width / 2} ${treeLayout.height - 215} C ${treeLayout.width / 2} ${treeLayout.height - 285}, ${node.x} ${node.y + 105}, ${node.x} ${node.y + 38}`} />)}
-                  {treeLayout.links.map(({ from, to }) => <path key={`${from.person.id}-${to.person.id}`} className="roots-tree-limb" d={`M ${from.x} ${from.y + 38} C ${from.x} ${from.y + 100}, ${to.x} ${to.y - 100}, ${to.x} ${to.y - 22}`} />)}
+                  {treeLayout.partnerLinks.map(([first, second]) => <g key={`partner-${first.person.id}-${second.person.id}`}><path className="roots-partner-link" d={`M ${first.x} ${first.y + 10} C ${(first.x + second.x) / 2} ${first.y - 18}, ${(first.x + second.x) / 2} ${second.y - 18}, ${second.x} ${second.y + 10}`} /><text className="roots-partner-heart" x={(first.x + second.x) / 2} y={first.y - 8} textAnchor="middle">♥</text></g>)}
+                  {treeLayout.links.map((branch) => branch.from ? <path key={`${branch.from.person.id}-${branch.to.person.id}`} className="roots-tree-limb" d={`M ${branch.from.x} ${branch.from.y + 38} C ${branch.from.x} ${branch.from.y + 100}, ${branch.to.x} ${branch.to.y - 100}, ${branch.to.x} ${branch.to.y - 22}`} /> : <path key={`joint-${branch.to.person.id}`} className="roots-tree-limb" d={`M ${branch.jointX} ${branch.jointY ? branch.jointY - 48 : branch.to.y - 100} C ${branch.jointX} ${branch.jointY}, ${branch.to.x} ${branch.jointY}, ${branch.to.x} ${branch.to.y - 22}`} />)}
                   {treeLayout.nodes.map((node) => <path key={`twig-${node.person.id}`} className="roots-tree-twig" d={`M ${node.x} ${node.y + 18} C ${node.x} ${node.y + 30}, ${node.x} ${node.y + 35}, ${node.x} ${node.y + 44}`} />)}
                 </svg>
                 <div className="roots-tree-ground"><strong>{selectedTree.title}</strong><small>Family tree</small></div>
