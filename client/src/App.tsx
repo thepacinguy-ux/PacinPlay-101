@@ -95,7 +95,7 @@ import GlobalControlDock from "./components/GlobalControlDock";
 import { SoundProvider } from "./contexts/SoundContext";
 import { HapticsProvider } from "./contexts/HapticsContext";
 import OperatorGuide from "./components/OperatorGuide";
-import BackButton from "./components/BackButton";
+import GlobalFloatingNav from "./components/GlobalFloatingNav";
 import PacinGuyTicker from "./components/PacinGuyTicker";
 import BottomMarquee from "./components/BottomMarquee";
 import PacinGameShellV4 from "./pages/PacinGameShellV4";
@@ -145,7 +145,7 @@ function Router() {
       <PacinGuyTicker />
       <GlobalControlDock />
       <PWAInstallManager />
-      <BackButton />
+      <GlobalFloatingNav />
       <Switch>
       <Route path={"/"} component={RootHome} />
       <Route path={"/store"} component={PacinStore} />
