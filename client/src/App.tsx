@@ -145,7 +145,7 @@ function Router() {
       <PacinGuyTicker />
       <GlobalControlDock />
       <PWAInstallManager />
-      <GlobalFloatingNav />
+      <GlobalFloatingNav onOpenMenu={() => window.dispatchEvent(new CustomEvent("pacingame:open-global-menu"))} />
       <Switch>
       <Route path={"/"} component={RootHome} />
       <Route path={"/store"} component={PacinStore} />

@@ -84,6 +84,12 @@ export default function GlobalControlDock() {
   }, [location]);
 
   useEffect(() => {
+    const openFromGlobalNav = () => setOpen(true);
+    window.addEventListener("pacingame:open-global-menu", openFromGlobalNav);
+    return () => window.removeEventListener("pacingame:open-global-menu", openFromGlobalNav);
+  }, []);
+
+  useEffect(() => {
     document.documentElement.toggleAttribute("data-pacingame-menu-open", open);
     return () => document.documentElement.removeAttribute("data-pacingame-menu-open");
   }, [open]);
@@ -186,6 +192,7 @@ export default function GlobalControlDock() {
 
   return (
     <aside className={`p-global-dock${open ? " is-open" : ""}`} style={style} aria-label="Global PacinGame controls">
+      <span id="pGlobalFab" hidden aria-hidden="true" />
       {open && <div id="pGlobalMenu" className="p-global-menu" role="menu">
         <header className="p-global-menu-header">
           <img src={PACINGAME_LOGO} alt="PacinGuy Productions- PcinGame Universe" />
@@ -244,9 +251,6 @@ export default function GlobalControlDock() {
           <button type="button" onClick={() => setQuitPrompt(false)}>Stay</button>
         </div>
       </div>}
-      <button id="pGlobalFab" type="button" className="p-global-fab" onPointerDown={handlePointerDown} onPointerMove={handlePointerMove} onPointerUp={handlePointerUp} onPointerCancel={handlePointerUp} aria-label={open ? "Close global controls" : "Open global controls"} aria-expanded={open} data-no-haptics="true">
-        {open ? <X size={21} aria-hidden="true" /> : <Menu size={21} aria-hidden="true" />}
-      </button>
     </aside>
   );
 }
