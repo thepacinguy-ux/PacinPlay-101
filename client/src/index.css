@@ -4577,3 +4577,18 @@ html[data-pacingame-menu-open] .shell-jump-top{display:none!important}
 .pacin-drone-main-screen{position:absolute;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;background:rgba(11,18,32,.96)}.pacin-drone-main-screen h1{margin:6px 0 4px;font-size:38px}.pacin-drone-main-screen p{max-width:420px;line-height:1.5;opacity:.8}.pacin-drone-mark{font-size:52px}.pacin-drone-mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:420px;margin-top:16px}.pacin-drone-mode-grid button{display:grid;gap:4px;padding:14px;border:1px solid rgba(255,255,255,.12);border-radius:16px;background:#151f33;color:#fff;text-align:left;cursor:pointer}.pacin-drone-mode-grid button:hover{border-color:#2dd4cf;transform:translateY(-1px)}.pacin-drone-mode-grid b{font-size:16px}.pacin-drone-mode-grid span{font-size:12px;opacity:.75}.pacin-drone-main-screen>small{max-width:520px;margin-top:14px;line-height:1.6;opacity:.7}
 @media(max-width:720px){.pacin-drone-pill select{max-width:100px}.pacin-drone-pill:nth-child(2){display:none}.pacin-drone-hud>div{min-width:102px}.pacin-drone-hud b{font-size:18px}.pacin-drone-stick{width:112px;height:112px}.pacin-drone-controls{gap:7px;padding:10px}.pacin-drone-actions button{padding:8px 10px;font-size:11px}.pacin-drone-main-screen{overflow:auto;justify-content:flex-start;padding-top:90px}.pacin-drone-main-screen h1{font-size:32px}}
 @media(max-width:440px){.pacin-drone-hud-right{top:170px}.pacin-drone-hud-left{top:58px}.pacin-drone-hud>div{padding:7px 8px}.pacin-drone-hud span{font-size:9px}.pacin-drone-stick{width:92px;height:92px}.pacin-drone-stick-knob{width:42px;height:42px}.pacin-drone-mode-grid{grid-template-columns:1fr}}
+
+
+/* PacinTrivia supplied shield artwork */
+.pacin-trivia-logo {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  object-fit: contain;
+  border-radius: 10px;
+  background: #fff;
+  border: 1px solid rgba(139, 92, 246, 0.55);
+}
+@media (max-width: 520px) {
+  .pacin-trivia-logo { width: 38px; height: 38px; flex-basis: 38px; }
+}

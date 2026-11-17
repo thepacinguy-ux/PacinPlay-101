@@ -1,5 +1,6 @@
 export type PacinModuleCopy = { subtitle: string; description: string };
 export const PACIN_MODULE_COPY: Record<string, PacinModuleCopy> = {
+  "PacinTrivia": { subtitle: "Seven-Category Trivia", description: "Answer ten shuffled questions from seven categories: Toronto GTA, science, technology, history, arts, pop culture, and mathematics. Each category provides a 275-question local bank." },
   "PacinThree": { subtitle: "Match-3 Candy Puzzle", description: "Assemble and solve compact number patterns. Swap, match, and clear lines in quick, colourful puzzle rounds." },
   "PacinGraph": { subtitle: "Sudoku Puzzle", description: "Classic Sudoku number puzzles. Fill the grid, use logic, and finish the puzzle with no repeats." },
   "PacinDojo": { subtitle: "Training Drills", description: "Short training drills for other Pacin modules. Practice timing, memory, and controls in quick focused sessions." },
