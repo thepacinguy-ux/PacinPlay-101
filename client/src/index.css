@@ -4611,3 +4611,11 @@ html[data-pacingame-menu-open] .shell-jump-top{display:none!important}
 @keyframes shell-asset-shimmer { 0%,100% { background-position: 200% 0; } 50% { background-position: -200% 0; } }
 @media (max-width: 560px) { .shell-asset-loading { padding-left: 2px; padding-right: 2px; } .shell-asset-skeleton-grid { gap: 8px; } .shell-asset-skeleton-card { min-height: 148px; padding: 7px; } .shell-asset-skeleton-image { width: 78px; } }
 @media (prefers-reduced-motion: reduce) { .shell-loading-spinner, .shell-asset-skeleton-image { animation: none; } }
+
+
+.shell-asset-preparing { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; padding: 7px 10px; border-radius: 10px; background: rgba(16, 41, 72, .92); color: rgba(248,251,255,.84); font-size: 12px; }
+.shell-module-art { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 0; min-height: 0; }
+.shell-module-art > img { position: relative; z-index: 1; }
+.shell-module-art-spinner { position: absolute; z-index: 0; width: 16px; height: 16px; border: 2px solid rgba(255,255,255,.28); border-top-color: #ff8c42; border-radius: 50%; animation: shell-asset-spin .8s linear infinite; }
+.shell-module-art:not(.is-loading) .shell-module-art-spinner { display: none; }
+@media (prefers-reduced-motion: reduce) { .shell-module-art-spinner { animation: none; } }

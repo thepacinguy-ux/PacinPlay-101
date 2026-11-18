@@ -28,7 +28,8 @@ type RecentRecord = { id: string; openedAt: string };
 
 const compareModuleNames = (a: ShellModule, b: ShellModule) => a.name.replace(/^The\s+/i, "").localeCompare(b.name.replace(/^The\s+/i, ""), undefined, { sensitivity: "base" });
 const moduleNameForId = (id: string, modules: ShellModule[]) => modules.find((module) => module.id === id)?.name || id;
-const SHELL_IMAGE_TIMEOUT_MS = 8000;
+const SHELL_IMAGE_TIMEOUT_MS = 4000;
+const SHELL_BOOT_TIMEOUT_MS = 8000;
 const SHELL_IMAGE_RETRY_DELAYS = [1000, 2000, 3000];
 
 function preloadShellImage(source: string): Promise<boolean> {
@@ -59,14 +60,17 @@ async function preloadShellImageWithRetry(source: string): Promise<boolean> {
 
 function ShellModuleImage({ source, className }: { source: string; className?: string }) {
   const [imageSource, setImageSource] = useState(source);
+  const [loading, setLoading] = useState(true);
   useEffect(() => setImageSource(source), [source]);
-  return <img className={className} src={imageSource} alt="PacinGuy Productions- PcinGame Universe" onError={() => { if (imageSource !== PACINGAME_LOGO) setImageSource(PACINGAME_LOGO); }} />;
+  useEffect(() => { setLoading(true); }, [imageSource]);
+  return <span className={`shell-module-art${loading ? " is-loading" : ""}`}><span className="shell-module-art-spinner" aria-hidden="true" /><img className={className} src={imageSource} alt="PacinGuy Productions- PcinGame Universe" onLoad={() => setLoading(false)} onError={() => { setLoading(false); if (imageSource !== PACINGAME_LOGO) setImageSource(PACINGAME_LOGO); }} /></span>;
 }
 
 function ShellAssetGate({ modules, children }: { modules: ShellModule[]; children: ReactNode }) {
   const [status, setStatus] = useState<"loading" | "ready">("loading");
   const [failedImages, setFailedImages] = useState(0);
   const [attempt, setAttempt] = useState(0);
+  const [timedOut, setTimedOut] = useState(false);
   const sources = useMemo(() => Array.from(new Set([
     PACINGAME_LOGO,
     ...modules.map((module) => module.image).filter((image): image is string => Boolean(image)),
@@ -76,18 +80,22 @@ function ShellAssetGate({ modules, children }: { modules: ShellModule[]; childre
     let cancelled = false;
     setStatus("loading");
     setFailedImages(0);
-    Promise.all(sources.map((source) => preloadShellImageWithRetry(source))).then((results) => {
+    setTimedOut(false);
+    const timeout = window.setTimeout(() => {
       if (cancelled) return;
-      setFailedImages(results.filter((loaded) => !loaded).length);
+      setTimedOut(true);
+      setStatus("ready");
+    }, SHELL_BOOT_TIMEOUT_MS);
+    Promise.allSettled(sources.map((source) => preloadShellImageWithRetry(source))).then((settled) => {
+      if (cancelled) return;
+      window.clearTimeout(timeout);
+      setFailedImages(settled.filter((result) => result.status === "fulfilled" && !result.value).length + settled.filter((result) => result.status === "rejected").length);
       setStatus("ready");
     });
-    return () => { cancelled = true; };
+    return () => { cancelled = true; window.clearTimeout(timeout); };
   }, [sources, attempt]);
-  if (status === "loading") {
-    const skeletons = modules.filter((module) => module.status === "active").sort(compareModuleNames).slice(0, 11);
-    return <section className="shell-asset-loading" aria-live="polite" aria-busy="true"><div className="shell-asset-loading-heading"><span className="shell-loading-spinner" aria-hidden="true" /><strong>Loading modules...</strong><small>Preparing artwork for offline-safe display</small></div><div className="shell-asset-skeleton-grid">{skeletons.map((module) => <div className="shell-asset-skeleton-card" key={module.id}><div className="shell-asset-skeleton-image"><span className="shell-loading-spinner" aria-hidden="true" /></div><b>Loading...</b><small>{module.name}</small></div>)}</div></section>;
-  }
-  return <>{failedImages > 0 && <div className="shell-asset-retry" role="status"><span>Some module artwork could not load. The PacinGame logo fallback is active.</span><button type="button" onClick={() => setAttempt((value) => value + 1)}>RETRY ARTWORK</button></div>}{children}</>;
+  const isPreparing = status === "loading";
+  return <>{isPreparing && <div className="shell-asset-preparing" role="status" aria-live="polite"><span className="shell-loading-spinner" aria-hidden="true" /><span>Loading module artwork in the background…</span></div>}{(failedImages > 0 || timedOut) && <div className="shell-asset-retry" role="status"><span>{timedOut ? "Artwork is still loading. Titles remain available and logo fallback is active." : "Some module artwork could not load. The PacinGame logo fallback is active."}</span><button type="button" onClick={() => setAttempt((value) => value + 1)}>RETRY ARTWORK</button></div>}{children}</>;
 }
 
 function FavoritesBar({
