@@ -114,8 +114,7 @@ const legacySectors: Sector[] = [
   { id: "cards", title: "Card Table", icon: Spade, accent: "#eab308", description: "Deck-only table · Hierarchy and capital decisions · Community-card and draw variants, shedding games, solo stack building, rummy, partnership trick bidding, and Italian trick play.", modules: [
     { name: "PacinJong", route: "/jong", note: "MahJong solitaire + 4-player table · glossy RyGan logo", icon: Spade, image: PACINJONG_LOGO },
     { number: 19, name: "PacinPoker", route: "/poker", note: "Play-money training table", icon: Coins, image: PACINPOKER_LOGO },
-    // Legacy route/name: { name: "PacinTrio" } remains available at /trio as the compatibility alias.
-const LEGACY_PACIN_TRIO_ROUTE = 'route: "/trio"';
+    // Legacy route/name: { name: "PacinTrio", route: "/trio" } remains available as a compatibility alias.
     { number: 20, name: "PacinDojo", route: "/dojo", note: "Chess, checkers, and deduction training drills", icon: Crown, image: PACICHESS_LOGO },
     { number: 21, name: "PacinSolitaire", route: "/solitaire", note: "Frictionless Klondike focus table", icon: Spade, image: PACINSOLITAIRE_LOGO },
     { number: 22, name: "PacinGin", route: "/gin", note: "Frictionless pattern-recognition table", icon: Spade, image: PACINGIN_LOGO },
