@@ -22,7 +22,7 @@ import MatchingGame from "./pages/MatchingGame";
 import PacinRiposte from "./pages/PacinRiposte";
 import PacinPong from "./pages/PacinPong";
 import PacinLeap from "./pages/PacinLeap";
-import KineticArbitrage from "./pages/KineticArbitrage";
+import PacinGrounds from "./pages/PacinGrounds";
 import PacinPoker from "./pages/PacinPoker";
 import KineticProgressReport from "./pages/KineticProgressReport";
 import PacinPath from "./pages/PacinPath";
@@ -165,9 +165,9 @@ function Router() {
       <Route path={"/matching"} component={MatchingGame} />
       <Route path={"/riposte"} component={PacinRiposte} />
       <Route path={"/pong"} component={PacinPong} />
-      <Route path={"/grounds"} component={PacinLeap} />
+      <Route path={"/grounds"} component={PacinGrounds} />
       <Route path={"/leap"} component={PacinLeap} />
-      <Route path={"/arbitrage"} component={KineticArbitrage} />
+      <Route path={"/arbitrage"} component={PacinGrounds} />
       <Route path={"/presidents"} component={PacinTrio} />
       <Route path={"/poker"} component={PacinPoker} />
       <Route path={"/progress"} component={KineticProgressReport} />

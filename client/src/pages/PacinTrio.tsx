@@ -7,7 +7,7 @@ import { FLOW_DRILLS, FLOW_SOUNDS } from "./PacinFlow";
 type TrioTab = "flow" | "leap" | "perimeter" | "chess";
 const TAB_META: Record<TrioTab, { label: string; icon: string; title: string; logo: string; route: string }> = {
   flow: { label: "PacinFlow", icon: "◌", title: "PacinFlow", logo: PACINFLOW_LOGO, route: "/flow" },
-  leap: { label: "PacinLeap", icon: "🦘", title: "PacinLeap", logo: PACINLEAP_LOGO, route: "/grounds" },
+  leap: { label: "PacinLeap", icon: "🦘", title: "PacinLeap", logo: PACINLEAP_LOGO, route: "/leap" },
   perimeter: { label: "Perimeter", icon: "🧱", title: "PacinPerimeter", logo: PACINPERIMETER_LOGO, route: "/pacinperimeter" },
   chess: { label: "Chess", icon: "♟", title: "PacinChess", logo: PACICHESS_LOGO, route: "/chess" },
 };

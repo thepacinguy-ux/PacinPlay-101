@@ -62,7 +62,7 @@ export const LOADOUT_MODULES: LoadoutModule[] = [
   { id: "riposte", name: "PacinRiposte", route: "/riposte", icon: "⚔️", color: "#ef5350", description: "Swipe fencing" },
   { id: "chess", name: "PacinChess", route: "/chess", icon: "♟️", color: "#8d6e63", description: "WhatsApp turn play" },
   { id: "grid", name: "PacinGrid", route: "/pacingrid", icon: "▦", color: "#40c4ff", description: "Tactical grid" },
-  { id: "grounds", name: "PacinGrounds", route: "/grounds", icon: "🏙️", color: "#ff8c42", description: "Toronto survival" },
+  { id: "grounds", name: "PacinGrounds", route: "/grounds", icon: "🏙️", color: "#ff8c42", description: "Toronto / GTA courier routes" },
   { id: "leap", name: "PacinLeap", route: "/leap", icon: "🦘", color: "#ab47bc", description: "Tactical override" },
   { id: "perimeter", name: "PacinPerimeter", route: "/pacinperimeter", icon: "◈", color: "#26a69a", description: "Boundary defense" },
   { id: "point", name: "PacinPoint", route: "/pacepoint", icon: "✦", color: "#ffd54f", description: "Precision target" },

@@ -22,7 +22,7 @@ function pieceGlyph(piece: GroundsPiece) {
 
 function moveKey(move: GroundsMove) { return `${move.from[0]}-${move.from[1]}:${move.to[0]}-${move.to[1]}`; }
 
-export default function PacinGrounds() {
+export default function PacinLeap() {
   const [board, setBoard] = useState<GroundsBoard>(() => {
     const params = new URLSearchParams(window.location.search);
     return decodeGrounds(params.get("state") ?? "");
@@ -99,7 +99,7 @@ export default function PacinGrounds() {
     if (!winner || levelActionLock.current) return;
     levelActionLock.current = true;
     window.setTimeout(() => { levelActionLock.current = false; }, 500);
-    if (winner === 1) setKcBank(applyUnifiedKcDelta(100 + level * 15, `PacinGrounds level ${level} secured`, "Downtown"));
+    if (winner === 1) setKcBank(applyUnifiedKcDelta(100 + level * 15, `PacinLeap level ${level} secured`, "Downtown"));
     setLevel((current) => current + 1);
     restart(mode);
     setStatus(`Level ${level + 1} active. ${mode === "ai" ? "Opponent response window tightened." : "Pass-and-play baseline reset."}`);
@@ -194,7 +194,7 @@ export default function PacinGrounds() {
 
   const shareWhatsApp = () => {
     const url = `${window.location.origin}/grounds?state=${encodeGrounds(board)}&turn=${turn}`;
-    const message = `KINETIC STRIKE INBOUND. PacinGrounds awaits your response:\n\n${url}`;
+    const message = `KINETIC STRIKE INBOUND. PacinLeap awaits your response:\n\n${url}`;
     window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
   };
 
@@ -207,7 +207,7 @@ export default function PacinGrounds() {
     <main className="grounds-shell">
       <header className="grounds-topbar"><Link href="/" className="grounds-back"><ArrowLeft size={16} /> Hub</Link><div className="grounds-brand"><img src={PACINLEAP_LOGO} alt="PacinGuy Productions- PcinGame Universe" /><span>PACIN<span>LEAP</span></span></div><span className="grounds-online">8×8 / LOCAL</span></header>
       <section className="grounds-intro"><div className="grounds-eyebrow"><Sparkles size={14} /> PACINLEAP / TACTICAL OVERRIDE</div><h1>Own the <strong>ground.</strong></h1><p>Classic checkers on an 8×8 board. Move diagonally on dark squares, capture whenever required, continue every available double jump, and crown pieces that reach the far back row.</p></section>
-      <section id="levelHUD" className="grounds-level-hud" aria-label="PacinGrounds level status"><div>LEVEL <b>{level}</b> / ∞</div><div>PREDATORS <b>{predatorCount}</b> × <b>{predatorSpeed ? `${predatorSpeed}ms` : "PVP"}</b></div><div>NODES <b>{nodesLeft}</b> LEFT</div><div>KC BANK <b>${kcBank.toLocaleString()}</b></div></section>
+      <section id="levelHUD" className="grounds-level-hud" aria-label="PacinLeap level status"><div>LEVEL <b>{level}</b> / ∞</div><div>PREDATORS <b>{predatorCount}</b> × <b>{predatorSpeed ? `${predatorSpeed}ms` : "PVP"}</b></div><div>NODES <b>{nodesLeft}</b> LEFT</div><div>KC BANK <b>${kcBank.toLocaleString()}</b></div></section>
       {gameOver && <div id="nextLevelScreen" className="grounds-next-level" role="dialog" aria-modal="true" aria-labelledby="grounds-win-title"><div><div id="grounds-win-title" className="grounds-win-title">{draw ? "DRAW DECLARED" : "GRID SECURED"}</div><div className="grounds-win-stats">{draw ? "No capture or promotion for 40 moves, or the same position repeated three times." : `${winner === 1 ? playerOneName : mode === "ai" ? aiProfile.name : playerTwoName} secured the board with ${board.flat().filter((piece) => piece > 0).length} active pieces remaining.`}</div><div className="grounds-win-evolution">{draw ? "RESET THE BOARD TO RUN IT AGAIN" : "OPPONENT EVOLVING · SPEED TIGHTENS EACH LEVEL"}</div><button type="button" onPointerUp={(event) => { event.preventDefault(); handleOverlayAction(); }} onClick={handleOverlayAction}>{draw ? "Restart match" : `Start level ${level + 1}`}</button></div></div>}
       <section className="grounds-control-panel">
         <div className="grounds-mode-tabs"><button type="button" className={mode === "ai" ? "is-selected" : ""} onClick={() => { setMode("ai"); restart("ai"); }}>Practice vs Virtual Opponent</button><button type="button" className={mode === "pvp" ? "is-selected" : ""} onClick={() => { setMode("pvp"); restart("pvp"); }}>Local 1-on-1</button></div>

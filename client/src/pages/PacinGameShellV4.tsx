@@ -31,6 +31,7 @@ const moduleNameForId = (id: string, modules: ShellModule[]) => modules.find((mo
 const SHELL_IMAGE_TIMEOUT_MS = 4000;
 const SHELL_BOOT_TIMEOUT_MS = 8000;
 const SHELL_IMAGE_RETRY_DELAYS = [1000, 2000, 3000];
+const SHELL_ARTWORK_BANNER_KEY = "pacingame:shell-artwork-banner-seen";
 
 function preloadShellImage(source: string): Promise<boolean> {
   return new Promise((resolve) => {
@@ -67,7 +68,7 @@ function ShellModuleImage({ source, className }: { source: string; className?: s
 }
 
 function ShellAssetGate({ modules, children }: { modules: ShellModule[]; children: ReactNode }) {
-  const [status, setStatus] = useState<"loading" | "ready">("loading");
+  const [status, setStatus] = useState<"loading" | "ready">(() => typeof window !== "undefined" && window.sessionStorage.getItem(SHELL_ARTWORK_BANNER_KEY) === "1" ? "ready" : "loading");
   const [failedImages, setFailedImages] = useState(0);
   const [attempt, setAttempt] = useState(0);
   const [timedOut, setTimedOut] = useState(false);
@@ -84,12 +85,14 @@ function ShellAssetGate({ modules, children }: { modules: ShellModule[]; childre
     const timeout = window.setTimeout(() => {
       if (cancelled) return;
       setTimedOut(true);
+      window.sessionStorage.setItem(SHELL_ARTWORK_BANNER_KEY, "1");
       setStatus("ready");
     }, SHELL_BOOT_TIMEOUT_MS);
     Promise.allSettled(sources.map((source) => preloadShellImageWithRetry(source))).then((settled) => {
       if (cancelled) return;
       window.clearTimeout(timeout);
       setFailedImages(settled.filter((result) => result.status === "fulfilled" && !result.value).length + settled.filter((result) => result.status === "rejected").length);
+      window.sessionStorage.setItem(SHELL_ARTWORK_BANNER_KEY, "1");
       setStatus("ready");
     });
     return () => { cancelled = true; window.clearTimeout(timeout); };

@@ -51,7 +51,7 @@ export const PACIN_SHELL_MODULES: ShellModule[] = [
   row("pacin-chess", "PacinChess", "boardroom", "/chess", "♟", "boardroom,chess,strategy", "play chess with a Virtual Opponent or pass-and-play."),
   row("pacin-conquest", "PacinConquest", "boardroom", "/conquest", "♜", "boardroom,strategy,world", "plan territory and strategic captures."),
   row("pacin-grid", "PacinGrid", "boardroom", "/pacingrid", "▦", "boardroom,grid,puzzles", "solve three-in-a-row grid positions."),
-  row("pacin-grounds", "PacinGrounds", "boardroom", "/arbitrage", "⌂", "boardroom,market,property", "explore market command and property loops."),
+  row("pacin-grounds", "PacinGrounds", "boardroom", "/grounds", "⌂", "boardroom,market,property", "Run courier routes through Toronto / GTA neighbourhoods. Buy low, move goods, sell high, manage cash, inventory, and risk, and grow your run. Family-friendly trading game. Fictional goods only. No real money, no prizes, no cash-out."),
   row("pacin-leap", "PacinLeap", "boardroom", "/leap", "↗", "boardroom,tactics,capture", "use diagonal capture and tactical movement."),
   row("pacin-perimeter", "PacinPerimeter", "boardroom", "/pacinperimeter", "◫", "boardroom,fleet,hunt", "run hidden-fleet hunts around a perimeter."),
   row("pacin-point", "PacinPoint", "boardroom", "/pacepoint", "✣", "boardroom,logic,hard-lock", "play a four-point hard-lock decision board."),

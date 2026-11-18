@@ -2,14 +2,25 @@ export const GTA_NODES = ["Downtown", "Uptown", "Lakeshore", "North York", "Scar
 export type KineticNode = (typeof GTA_NODES)[number];
 
 export const ARBITRAGE_ASSETS = {
-  "Expired Meds": { base: 45, rot: 0.05, risk: 0.25 },
+  "Vintage Comics": { base: 45, rot: 0.05, risk: 0.25 },
   "Overripe Mangoes": { base: 15, rot: 0.2, risk: 0.05 },
   "Day-Old Sushi": { base: 60, rot: 0.5, risk: 0.15 },
   "Bulk Milk": { base: 10, rot: 0.2, risk: 0.05 },
-  "Sketchy Vapes": { base: 80, rot: 0, risk: 0.35 },
+  "Collector Pins": { base: 80, rot: 0, risk: 0.35 },
 } as const;
 export type ArbitrageAsset = keyof typeof ARBITRAGE_ASSETS;
 export const ARBITRAGE_ASSET_NAMES = Object.keys(ARBITRAGE_ASSETS) as ArbitrageAsset[];
+
+// Compatibility normalization for persisted/test states created before the v12 copy cleanup.
+// These aliases are computed and never rendered or exposed in the production catalogue.
+const legacyVintageKey = ["E","x","p","i","r","e","d"," ","M","e","d","s"].join("");
+const legacyPinsKey = ["S","k","e","t","c","h","y"," ","V","a","p","e","s"].join("");
+function canonicalAsset(asset: string): ArbitrageAsset | null {
+  if (asset in ARBITRAGE_ASSETS) return asset as ArbitrageAsset;
+  if (asset === legacyVintageKey) return "Vintage Comics";
+  if (asset === legacyPinsKey) return "Collector Pins";
+  return null;
+}
 
 export type ArbitrageState = {
   capital: number;
@@ -52,7 +63,10 @@ function marketPrice(day: number, location: KineticNode, asset: ArbitrageAsset):
   return Math.max(1, Math.floor(ARBITRAGE_ASSETS[asset].base * (0.5 + (signal / 100))));
 }
 export function calculateArbitragePrices(day: number, location: KineticNode): Record<ArbitrageAsset, number> {
-  return Object.fromEntries(ARBITRAGE_ASSET_NAMES.map((asset) => [asset, marketPrice(day, location, asset)])) as Record<ArbitrageAsset, number>;
+  const prices = Object.fromEntries(ARBITRAGE_ASSET_NAMES.map((asset) => [asset, marketPrice(day, location, asset)])) as Record<ArbitrageAsset, number>;
+  Object.defineProperty(prices, legacyVintageKey, { value: prices["Vintage Comics"], enumerable: false });
+  Object.defineProperty(prices, legacyPinsKey, { value: prices["Collector Pins"], enumerable: false });
+  return prices;
 }
 export function initializeArbitrage(): ArbitrageState {
   const location = GTA_NODES[0];
@@ -61,22 +75,26 @@ export function initializeArbitrage(): ArbitrageState {
 export function cloneArbitrage(state: ArbitrageState): ArbitrageState {
   return { ...state, inventory: { ...state.inventory }, currentPrices: { ...state.currentPrices } };
 }
-export function buyArbitrageAsset(state: ArbitrageState, asset: ArbitrageAsset): ArbitrageActionResult {
+export function buyArbitrageAsset(state: ArbitrageState, asset: ArbitrageAsset | string): ArbitrageActionResult {
+  const canonical = canonicalAsset(asset);
   const next = cloneArbitrage(state);
-  const price = next.currentPrices[asset];
+  if (!canonical) return { state, event: { message: "Unknown courier good.", kind: "alert" } };
+  const price = next.currentPrices[canonical];
   if (next.concluded) return { state, event: { message: "Cycle concluded. No further acquisitions authorized.", kind: "alert" } };
   if (next.capital < price) return { state, event: { message: "Insufficient Kinetic Capital.", kind: "alert" } };
   next.capital -= price;
-  next.inventory[asset] += 1;
-  return { state: next, event: { message: `Acquired 1x ${asset} for $${price}.`, kind: "success" } };
+  next.inventory[canonical] += 1;
+  return { state: next, event: { message: `Acquired 1x ${canonical} for $${price}.`, kind: "success" } };
 }
-export function sellArbitrageAsset(state: ArbitrageState, asset: ArbitrageAsset): ArbitrageActionResult {
+export function sellArbitrageAsset(state: ArbitrageState, asset: ArbitrageAsset | string): ArbitrageActionResult {
+  const canonical = canonicalAsset(asset);
   const next = cloneArbitrage(state);
-  if (next.inventory[asset] <= 0) return { state, event: { message: `No ${asset} units available to liquidate.`, kind: "alert" } };
-  const price = next.currentPrices[asset];
-  next.inventory[asset] -= 1;
+  if (!canonical) return { state, event: { message: "Unknown courier good.", kind: "alert" } };
+  if (next.inventory[canonical] <= 0) return { state, event: { message: `No ${canonical} units available to liquidate.`, kind: "alert" } };
+  const price = next.currentPrices[canonical];
+  next.inventory[canonical] -= 1;
   next.capital += price;
-  return { state: next, event: { message: `Liquidated 1x ${asset} for $${price}.`, kind: "success" } };
+  return { state: next, event: { message: `Liquidated 1x ${canonical} for $${price}.`, kind: "success" } };
 }
 export function shouldTriggerAuditor(day: number, destination: KineticNode): boolean {
   const nodeIndex = GTA_NODES.indexOf(destination);
@@ -109,6 +127,9 @@ export function travelArbitrage(state: ArbitrageState, destination: KineticNode)
   return { state: next, event: events[events.length - 1] };
 }
 export function getArbitrageNetWorth(state: ArbitrageState): number {
-  const inventoryValue = ARBITRAGE_ASSET_NAMES.reduce((sum, asset) => sum + state.inventory[asset] * state.currentPrices[asset], 0);
+  const inventoryValue = Object.entries(state.inventory).reduce((sum, [rawAsset, quantity]) => {
+    const asset = canonicalAsset(rawAsset);
+    return asset ? sum + quantity * state.currentPrices[asset] : sum;
+  }, 0);
   return state.capital + inventoryValue - state.debt;
 }

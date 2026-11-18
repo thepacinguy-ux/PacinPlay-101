@@ -92,7 +92,7 @@ const legacySectors: Sector[] = [
     { number: 6, name: "PacinChess", route: "/chess", note: "WhatsApp turn play", icon: Swords, image: PACICHESS_LOGO },
     { number: 7, name: "PacinConquest", route: "/conquest", note: "North America world domination skirmish", icon: MapPin, image: PACINCONQUEST_LOGO },
     { number: 8, name: "PacinGrid", route: "/pacingrid", note: "3×3 tactical lock", icon: Grid3X3, image: PACINGRID_LOGO },
-    { number: 9, name: "PacinGrounds", route: "/arbitrage", note: "GTA market survival", icon: Activity, image: PACIN_GROUNDS_ARBITRAGE_LOGO },
+    { number: 9, name: "PacinGrounds", route: "/grounds", note: "Toronto / GTA courier routes", icon: Activity, image: PACIN_GROUNDS_ARBITRAGE_LOGO },
     { number: 10, name: "PacinLeap", route: "/leap", note: "8×8 tactical override", icon: Sparkles, image: PACINLEAP_LOGO },
     { number: 11, name: "PacinPerimeter", route: "/pacinperimeter", note: "10×10 fog of war", icon: Radar, image: PACINPERIMETER_LOGO },
     { number: 12, name: "PacinPoint", route: "/pacepoint", note: "4-point hard-lock", icon: CircleDot, image: PACEPOINT_LOGO },

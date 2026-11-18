@@ -5,7 +5,7 @@ export const PACIN_MODULE_COPY: Record<string, PacinModuleCopy> = {
   "PacinGraph": { subtitle: "Sudoku Puzzle", description: "Classic Sudoku number puzzles. Fill the grid, use logic, and finish the puzzle with no repeats." },
   "PacinDojo": { subtitle: "Training Drills", description: "Short training drills for other Pacin modules. Practice timing, memory, and controls in quick focused sessions." },
   "PacinPoint": { subtitle: "Connect 4", description: "Drop your pieces, line up 4 in a row, and win. Play against a Virtual Opponent or pass-and-play on one device." },
-  "PacinGrounds": { subtitle: "Toronto Courier Trading", description: "Run courier routes through Toronto neighbourhoods. Buy, move, and trade goods, manage your route, and grow your courier run. Family-friendly trading game." },
+  "PacinGrounds": { subtitle: "Toronto / GTA courier routes", description: "Run courier routes through Toronto / GTA neighbourhoods. Buy low, move goods, sell high, manage cash, inventory, and risk, and grow your run. Family-friendly trading game. Fictional goods only. No real money, no prizes, no cash-out." },
   "PacinPoly": { subtitle: "Toronto Property Trading", description: "Buy, trade, and build properties across a Toronto-style board. Collect properties, manage money, and grow your portfolio. 40-space board." },
   "PacinAUCTION": { subtitle: "Simulated Auction Flipping", description: "Bid on virtual items in a simulated auction, then flip them for a profit. Bidding uses Vault Chips only. No real money. No prizes. No cash-out." },
   "PacinGleich": { subtitle: "Memory Match Cards", description: "Classic memory card game. Flip one card at a time, remember where they are, and match the pairs." },
