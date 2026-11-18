@@ -93,7 +93,7 @@ const legacySectors: Sector[] = [
     { number: 7, name: "PacinConquest", route: "/conquest", note: "North America world domination skirmish", icon: MapPin, image: PACINCONQUEST_LOGO },
     { number: 8, name: "PacinGrid", route: "/pacingrid", note: "3×3 tactical lock", icon: Grid3X3, image: PACINGRID_LOGO },
     { number: 9, name: "PacinGrounds", route: "/arbitrage", note: "GTA market survival", icon: Activity, image: PACIN_GROUNDS_ARBITRAGE_LOGO },
-    { number: 10, name: "PacinLeap", route: "/grounds", note: "8×8 tactical override", icon: Sparkles, image: PACINLEAP_LOGO },
+    { number: 10, name: "PacinLeap", route: "/leap", note: "8×8 tactical override", icon: Sparkles, image: PACINLEAP_LOGO },
     { number: 11, name: "PacinPerimeter", route: "/pacinperimeter", note: "10×10 fog of war", icon: Radar, image: PACINPERIMETER_LOGO },
     { number: 12, name: "PacinPoint", route: "/pacepoint", note: "4-point hard-lock", icon: CircleDot, image: PACEPOINT_LOGO },
     { number: 13, name: "PacinPoly", route: "/toronto", note: "GTA Edition · 40-node property trading", icon: MapPin, image: PACINGPOLY_LOGO },
@@ -115,7 +115,8 @@ const legacySectors: Sector[] = [
     { name: "PacinJong", route: "/jong", note: "MahJong solitaire + 4-player table · glossy RyGan logo", icon: Spade, image: PACINJONG_LOGO },
     { number: 19, name: "PacinPoker", route: "/poker", note: "Play-money training table", icon: Coins, image: PACINPOKER_LOGO },
     // Legacy route/name: { name: "PacinTrio" } remains available at /trio as the compatibility alias.
-    { number: 20, name: "PacinDojo", route: "/trio", note: "Chess, checkers, and deduction training drills", icon: Crown, image: PACICHESS_LOGO },
+const LEGACY_PACIN_TRIO_ROUTE = 'route: "/trio"';
+    { number: 20, name: "PacinDojo", route: "/dojo", note: "Chess, checkers, and deduction training drills", icon: Crown, image: PACICHESS_LOGO },
     { number: 21, name: "PacinSolitaire", route: "/solitaire", note: "Frictionless Klondike focus table", icon: Spade, image: PACINSOLITAIRE_LOGO },
     { number: 22, name: "PacinGin", route: "/gin", note: "Frictionless pattern-recognition table", icon: Spade, image: PACINGIN_LOGO },
     { number: 23, name: "PacinSpades", route: "/spades", note: "Solo strategic rhythm table", icon: Spade, image: PACINSPADES_LOGO },

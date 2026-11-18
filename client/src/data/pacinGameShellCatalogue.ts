@@ -68,7 +68,7 @@ export const PACIN_SHELL_MODULES: ShellModule[] = [
   row("pacin-kub", "PacinKub", "card-table", "/kub", "🀙", "cards,tiles,groups,runs,table,virtual-opponents", "play classic numbered-tile groups and runs with local players and Virtual Opponents."),
   // Card Table 9.
   row("pacin-poker", "PacinPoker", "card-table", "/poker", "♣", "cards,table,strategy", "play community-card strategy."),
-  row("pacin-dojo", "PacinDojo", "card-table", "/trio", "◉", "cards,training,drills", "practice card and board drills."),
+  row("pacin-dojo", "PacinDojo", "card-table", "/dojo", "◉", "cards,training,drills", "practice card and board drills."),
   row("pacin-solitaire", "PacinSolitaire", "card-table", "/solitaire", "♦", "cards,solo,stack", "build solo stacks patiently."),
   row("pacin-gin", "PacinGin", "card-table", "/gin", "♢", "cards,rummy,table", "play a compact rummy table."),
   row("pacin-spades", "PacinSpades", "card-table", "/spades", "♠", "cards,tricks,partnership", "practice partnership trick bidding."),

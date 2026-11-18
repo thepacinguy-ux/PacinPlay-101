@@ -21,7 +21,7 @@ import KineticOracle from "./pages/KineticOracle";
 import MatchingGame from "./pages/MatchingGame";
 import PacinRiposte from "./pages/PacinRiposte";
 import PacinPong from "./pages/PacinPong";
-import PacinGrounds from "./pages/PacinGrounds";
+import PacinLeap from "./pages/PacinLeap";
 import KineticArbitrage from "./pages/KineticArbitrage";
 import PacinPoker from "./pages/PacinPoker";
 import KineticProgressReport from "./pages/KineticProgressReport";
@@ -86,7 +86,8 @@ import PacinKing from "./pages/PacinKing";
 import PacinKub from "./pages/PacinKub";
 import PacinProcessor from "./pages/PacinProcessor";
 import PacinTrivia from "./pages/PacinTrivia";
-import PacinNewModule from "./pages/PacinNewModule";
+import PacinDojo from "./pages/PacinDojo";
+import PacinOrbit from "./pages/PacinOrbit";
 import { JongDetail as PlayableJongDetail, JongSolitaire as PlayableJongSolitaire, JongTable as PlayableJongTable, JongDesign as PlayableJongDesign } from "./pages/PacinJong";
 import { RootsDetail, RootsAddPerson, RootsAddStory, RootsTree, RootsShare, OrbitDetail, OrbitLevel, OrbitLevelSelect, OrbitColors } from "./pages/PacinModuleScreens";
 import AboutUs from "./pages/AboutUs";
@@ -108,12 +109,12 @@ const GUIDE_BY_ROUTE: Record<string, string> = {
   chess: "PacinChess", pong: "PacinPong", hockey: "PacinHockey", fit: "PacinFit", peace: "PacinPeace",
   ark: "PacinARK", pacinArk: "PacinARK", drop: "PacinDrop", puzzle: "PacinPuzzle", pacin3: "Pacin3",
   pacingraph: "PacinGraph", conquest: "PacinConquest", pulse: "PacinPulse", flow: "PacinFlow", breathe: "PacinBreathe",
-  solitaire: "PacinSolitaire", gin: "PacinGin", spades: "PacinSpades", trio: "PacinTrio", track: "PacinTrack",
+  solitaire: "PacinSolitaire", gin: "PacinGin", spades: "PacinSpades", trio: "PacinTrio", dojo: "PacinDojo", track: "PacinTrack",
   portal: "PacinPortal", wave: "PacinWave", pacinWave: "PacinWave", cantina: "PacinCantina", log: "PacinLog", pop: "PacinPop", doodle: "PacinDoodle",
   sort: "PacinSort", bounce: "PacinBounce", car: "PacinCar", scribe: "PacinScribe", auction: "PacinAuction",
   drone: "PacinDrone", truck: "PacinTruck", rc: "PacinRC", hopper: "PacinHopper", chef: "PacinChef",
   words: "PacinWords", shadow: "PacinShadow", chain: "PacinChain", garden: "PacinGarden", gear: "PacinGear", pets: "PacinPets",
-  patch: "PacinPatch", perimeter: "PacinPerimeter", path: "PacinPath", riposte: "PacinRiposte", pummell: "PacinPummell", grounds: "PacinGrounds", gari: "PacinGari",
+  patch: "PacinPatch", perimeter: "PacinPerimeter", path: "PacinPath", riposte: "PacinRiposte", pummell: "PacinPummell", grounds: "PacinLeap", leap: "PacinLeap", gari: "PacinGari",
   gy: "PacinGy", putt: "PacinPutt", slam: "PacinSlam", foot: "PacinFoot", people: "PacinPeople", doll: "PacinDoll",
   about: "About Us",
   pacinjack: "PacinJack",
@@ -164,8 +165,8 @@ function Router() {
       <Route path={"/matching"} component={MatchingGame} />
       <Route path={"/riposte"} component={PacinRiposte} />
       <Route path={"/pong"} component={PacinPong} />
-      <Route path={"/grounds"} component={PacinGrounds} />
-      <Route path={"/leap"} component={PacinGrounds} />
+      <Route path={"/grounds"} component={PacinLeap} />
+      <Route path={"/leap"} component={PacinLeap} />
       <Route path={"/arbitrage"} component={KineticArbitrage} />
       <Route path={"/presidents"} component={PacinTrio} />
       <Route path={"/poker"} component={PacinPoker} />
@@ -180,6 +181,7 @@ function Router() {
       <Route path={"/pummell"} component={PacinPummell} />
       <Route path={"/pacin3"} component={Pacin3} />
       <Route path={"/pacingraph"} component={PacinGraph} />
+      <Route path={"/dojo"} component={PacinDojo} />
       <Route path={"/trio"} component={PacinTrio} />
       <Route path={"/cards"} component={PacinTrio} />
       <Route path={"/conquest"} component={PacinConquest} />
@@ -235,7 +237,7 @@ function Router() {
       <Route path={"/session"} component={PacinSession} />
       <Route path={"/calm"} component={PacinCalm} />
       <Route path={"/jong"} component={PlayableJongDetail} />
-      <Route path={"/orbit"} component={() => <PacinNewModule module="orbit" />} />
+      <Route path={"/orbit"} component={PacinOrbit} />
       <Route path={"/family/roots"} component={RootsDetail} />
       <Route path={"/family/roots/add-person"} component={RootsAddPerson} />
       <Route path={"/family/roots/add-story"} component={RootsAddStory} />
