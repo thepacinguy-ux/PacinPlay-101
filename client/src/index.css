@@ -4619,3 +4619,69 @@ html[data-pacingame-menu-open] .shell-jump-top{display:none!important}
 .shell-module-art-spinner { position: absolute; z-index: 0; width: 16px; height: 16px; border: 2px solid rgba(255,255,255,.28); border-top-color: #ff8c42; border-radius: 50%; animation: shell-asset-spin .8s linear infinite; }
 .shell-module-art:not(.is-loading) .shell-module-art-spinner { display: none; }
 @media (prefers-reduced-motion: reduce) { .shell-module-art-spinner { animation: none; } }
+
+/* Attachment polish: compact Dashboard/Favorites star footer. Keep artwork loading and card behavior unchanged. */
+.shell-dashboard-reused-tile .shell-dashboard-card-actions {
+  flex: 0 0 32px;
+  min-height: 32px;
+  height: 32px;
+  width: 100%;
+  margin-top: auto;
+  padding: 4px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+}
+.shell-dashboard-reused-tile .shell-dashboard-favorite-star {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  min-height: 28px;
+  flex: 0 0 28px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #F1F5F9;
+  color: #CBD5E1;
+  line-height: 1;
+}
+.shell-dashboard-reused-tile .shell-dashboard-favorite-star[aria-pressed="true"] {
+  color: #FFB800;
+}
+.shell-dashboard-reused-tile .shell-dashboard-favorite-star svg {
+  width: 18px;
+  height: 18px;
+}
+.shell-dashboard-reused-tile .shell-dashboard-favorite-star:hover,
+.shell-dashboard-reused-tile .shell-dashboard-favorite-star:focus-visible {
+  background: #E2E8F0;
+  color: #FFB800;
+}
+.shell-dashboard-grid-favorites {
+  padding-bottom: 90px;
+}
+.shell-dashboard-reused-tile b {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding-inline: 2px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 480px) {
+  .shell-dashboard-reused-tile {
+    height: 172px;
+    min-height: 172px;
+  }
+  .shell-dashboard-grid,
+  .shell-dashboard-grid-favorites {
+    padding-bottom: 90px;
+  }
+}
