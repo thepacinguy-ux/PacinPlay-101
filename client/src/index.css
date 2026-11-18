@@ -4592,3 +4592,22 @@ html[data-pacingame-menu-open] .shell-jump-top{display:none!important}
 @media (max-width: 520px) {
   .pacin-trivia-logo { width: 38px; height: 38px; flex-basis: 38px; }
 }
+
+
+/* Shell v4 artwork gate: never expose an empty module tile during cold start. */
+.shell-asset-loading { min-height: 420px; padding: 20px 0 140px; }
+.shell-asset-loading-heading { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 18px; color: #f8fbff; }
+.shell-asset-loading-heading strong { font-size: 18px; }
+.shell-asset-loading-heading small { flex-basis: 100%; color: rgba(248,251,255,.68); padding-left: 30px; }
+.shell-loading-spinner { width: 18px; height: 18px; border: 3px solid rgba(255,255,255,.25); border-top-color: #ff8c42; border-radius: 50%; display: inline-block; animation: shell-asset-spin .8s linear infinite; }
+.shell-asset-skeleton-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.shell-asset-skeleton-card { min-height: 180px; border-radius: 16px; padding: 10px; background: #1a2b4a; border: 1px solid rgba(133,177,220,.35); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; }
+.shell-asset-skeleton-card b { color: #fff; font-size: 12px; }
+.shell-asset-skeleton-card small { color: rgba(255,255,255,.78); font-weight: 700; font-size: 11px; }
+.shell-asset-skeleton-image { width: min(100%, 104px); aspect-ratio: 1; border-radius: 12px; background: linear-gradient(110deg, #1a2b4a 20%, #294467 40%, #1a2b4a 60%); background-size: 200% 100%; display: grid; place-items: center; animation: shell-asset-shimmer 1.3s ease-in-out infinite; }
+.shell-asset-retry { margin: 0 0 12px; padding: 10px 12px; border: 1px solid rgba(255,174,74,.6); border-radius: 12px; background: rgba(65,42,16,.92); color: #fff4dd; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 12px; }
+.shell-asset-retry button { border: 1px solid #ffb347; border-radius: 999px; padding: 7px 12px; background: #ff8c42; color: #0a1931; font-weight: 900; }
+@keyframes shell-asset-spin { to { transform: rotate(360deg); } }
+@keyframes shell-asset-shimmer { 0%,100% { background-position: 200% 0; } 50% { background-position: -200% 0; } }
+@media (max-width: 560px) { .shell-asset-loading { padding-left: 2px; padding-right: 2px; } .shell-asset-skeleton-grid { gap: 8px; } .shell-asset-skeleton-card { min-height: 148px; padding: 7px; } .shell-asset-skeleton-image { width: 78px; } }
+@media (prefers-reduced-motion: reduce) { .shell-loading-spinner, .shell-asset-skeleton-image { animation: none; } }
