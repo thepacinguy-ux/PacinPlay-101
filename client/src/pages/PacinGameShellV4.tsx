@@ -98,7 +98,7 @@ function ShellAssetGate({ modules, children }: { modules: ShellModule[]; childre
     return () => { cancelled = true; window.clearTimeout(timeout); };
   }, [sources, attempt]);
   const isPreparing = status === "loading";
-  return <>{isPreparing && <div className="shell-asset-preparing" role="status" aria-live="polite"><span className="shell-loading-spinner" aria-hidden="true" /><span>Loading module artwork in the background…</span></div>}{(failedImages > 0 || timedOut) && <div className="shell-asset-retry" role="status"><span>{timedOut ? "Artwork is still loading. Titles remain available and logo fallback is active." : "Some module artwork could not load. The PacinGame logo fallback is active."}</span><button type="button" onClick={() => setAttempt((value) => value + 1)}>RETRY ARTWORK</button></div>}{children}</>;
+  return <>{isPreparing && <div className="shell-asset-preparing" role="status" aria-live="polite"><span className="shell-loading-spinner" aria-hidden="true" /><span>Loading module artwork in the background…</span></div>}{children}</>;
 }
 
 function FavoritesBar({
