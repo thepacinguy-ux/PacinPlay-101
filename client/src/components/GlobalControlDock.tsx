@@ -68,6 +68,8 @@ export default function GlobalControlDock() {
   const [wakeSupported] = useState(() => "wakeLock" in navigator);
   const wakeLockRef = useRef<WakeLockSentinel | null>(null);
   const goToRef = useRef<HTMLElement | null>(null);
+  const playingRef = useRef<HTMLElement | null>(null);
+  const displayRef = useRef<HTMLElement | null>(null);
   const dragRef = useRef<{ pointerId: number; startX: number; startY: number; origin: DockPosition; moved: boolean } | null>(null);
   const isHome = location === "/" || location === "";
 
@@ -95,9 +97,27 @@ export default function GlobalControlDock() {
   }, [open]);
 
   useEffect(() => {
+    if (!open) return;
+    const previousBodyOverflow = document.body.style.overflow;
+    const previousDocumentOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previousBodyOverflow;
+      document.documentElement.style.overflow = previousDocumentOverflow;
+    };
+  }, [open]);
+
+  useEffect(() => {
     if (!open || !goToOpen) return;
     window.requestAnimationFrame(() => goToRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }));
   }, [open, goToOpen]);
+
+  useEffect(() => {
+    if (!open) return;
+    const target = playingOpen ? playingRef.current : displayOpen ? displayRef.current : goToOpen ? goToRef.current : null;
+    if (target) window.requestAnimationFrame(() => target.scrollIntoView({ behavior: "smooth", block: "nearest" }));
+  }, [open, playingOpen, displayOpen, goToOpen]);
 
   const [position, setPosition] = useState<DockPosition | null>(() => readPosition());
   useEffect(() => { if (position) window.localStorage.setItem(POSITION_KEY, JSON.stringify(position)); }, [position]);
@@ -205,7 +225,7 @@ export default function GlobalControlDock() {
           <button type="button" className="p-global-primary p-global-quit" role="menuitem" data-no-haptics="true" onClick={requestQuit}><House size={16} aria-hidden="true" /><span>Quit to Menu</span><b>HOME</b></button>
           <button type="button" className="p-global-primary p-global-save" role="menuitem" data-no-haptics="true" onClick={saveCurrent}><span aria-hidden="true">💾</span><span>Save</span><b>DEVICE</b></button>
 
-          <section className={`p-global-group${playingOpen ? " is-open" : ""}`}>
+          <section ref={playingRef} className={`p-global-group${playingOpen ? " is-open" : ""}`}>
             <button type="button" className="p-global-group-toggle" onClick={() => setPlayingOpen((value) => !value)} aria-expanded={playingOpen}><span>▶ Playing</span>{playingOpen ? <ChevronDown size={16} /> : <ChevronRight size={16} />}</button>
             {playingOpen && <div className="p-global-group-content">
               <button type="button" className="p-global-item" role="menuitem" onClick={togglePlaying}><span>{playing ? <Pause size={15} /> : <Play size={15} />}</span><span>Play / Pause</span><b>{playing ? "PLAYING" : "PAUSED"}</b></button>
@@ -216,7 +236,7 @@ export default function GlobalControlDock() {
             </div>}
           </section>
 
-          <section className={`p-global-group${displayOpen ? " is-open" : ""}`}>
+          <section ref={displayRef} className={`p-global-group${displayOpen ? " is-open" : ""}`}>
             <button type="button" className="p-global-group-toggle" onClick={() => setDisplayOpen((value) => !value)} aria-expanded={displayOpen}><span>☀ Display + Lock</span>{displayOpen ? <ChevronDown size={16} /> : <ChevronRight size={16} />}</button>
             {displayOpen && <div className="p-global-group-content">
               <button type="button" className="p-global-item" role="menuitem" onClick={() => void toggleWakeLock()}><span>{wakeLocked ? <LockKeyhole size={15} /> : <UnlockKeyhole size={15} />}</span><span>Screen lock blocker</span><b>{wakeSupported ? (wakeLocked ? "ON" : "OFF") : "N/A"}</b></button>

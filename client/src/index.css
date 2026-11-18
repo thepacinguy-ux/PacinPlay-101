@@ -4685,3 +4685,45 @@ html[data-pacingame-menu-open] .shell-jump-top{display:none!important}
     padding-bottom: 90px;
   }
 }
+
+/* Final Shell v4 scroll fix: keep the menu usable on short mobile viewports. */
+html, body, #root { min-height: 100%; overflow-x: hidden; overflow-y: auto; }
+body { padding-bottom: 110px; }
+.app-shell { overflow-x: hidden; overflow-y: auto; }
+.shell-main { padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
+
+.p-global-menu {
+  max-height: calc(100dvh - 120px);
+  max-height: calc(100vh - 120px);
+  overflow: hidden;
+  background: #0a1931;
+}
+.p-global-menu-body {
+  min-height: 0;
+  max-height: none;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-bottom: 100px;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+.p-global-group-content {
+  max-height: 45vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+html[data-pacingame-menu-open] body,
+html[data-pacingame-menu-open] #root,
+html[data-pacingame-menu-open] .app-shell { overflow: hidden; }
+html[data-pacingame-menu-open] .p-global-menu-body { overflow-y: auto; }
+
+@media (max-width: 480px) {
+  .p-global-menu {
+    max-height: calc(100dvh - 120px);
+    max-height: calc(100vh - 120px);
+  }
+  .p-global-menu-body { padding-bottom: 100px; }
+}
