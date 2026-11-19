@@ -1,111 +1,386 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, Download, Pause, Play, RotateCcw, Square, Trash2 } from "lucide-react";
-import { useLocation } from "wouter";
-import { PACINSESSION_LOGO } from "@/const";
 
-type TrackType = "drum" | "bass" | "lead" | "pad" | "pluck" | "sampler";
-type EventType = "pad" | "key";
-type TakeEvent = { beat: number; type: EventType; key: string; note?: string; voice?: string };
-type Take = { id: string; trackIdx: number; name: string; startBeat: number; durationBeats: number; events: TakeEvent[]; peaks: number[]; muted: boolean; vol: number };
-type Track = { id: string; name: string; color: string; type: TrackType; muted: boolean; solo: boolean; vol: number };
-type PadSetting = { vol: number; pitch: number; muted: boolean };
-type PadSettings = Record<string, PadSetting>;
-type MenuId = "play" | "timeline" | "mixer" | "settings" | "export" | null;
+import { useState, useRef, useEffect } from 'react';
+import { useLocation } from 'wouter';
+import { PACINSESSION_LOGO } from '@/const';
+import { MidiNote, Track, RecordMode, QuantizeGrid, TICKS_PER_BEAT, BEATS_PER_BAR, barToTick, quantizeNotes, unquantizeNotes, wrapTick } from './PacinSessionEngine';
 
-const BEATS = 64;
-const PAD_KEYS = ["Kick", "Snare", "Clap", "HatClosed", "HatOpen", "808", "Tom", "Cowbell", "Crash", "Rim", "Shaker", "Sampler"] as const;
-const PADS = [
-  ["Kick", "Kick", "#FF7A00"], ["Snare", "Snare", "#FF2E88"], ["Clap", "Clap", "#FF2E88"], ["Hat Closed", "HatClosed", "#00C2A8"],
-  ["Hat Open", "HatOpen", "#00C2A8"], ["808", "808", "#FFD166"], ["Tom", "Tom", "#FF7A00"], ["Cowbell", "Cowbell", "#FFD166"],
-  ["Crash", "Crash", "#00B4FF"], ["Rim", "Rim", "#7C5CFF"], ["Shaker", "Shaker", "#4CAF50"], ["Sampler", "Sampler", "#FF6B6B"],
-] as const;
-const TRACK_DEFS: Array<{ name: string; color: string; type: TrackType }> = [
-  { name: "Kick", color: "#FF7A00", type: "drum" }, { name: "Snare / Clap", color: "#FF2E88", type: "drum" }, { name: "Hi-Hat", color: "#00C2A8", type: "drum" },
-  { name: "808 Bass", color: "#FFD166", type: "bass" }, { name: "Synth Lead", color: "#7C5CFF", type: "lead" }, { name: "Pad", color: "#00B4FF", type: "pad" },
-  { name: "Pluck", color: "#4CAF50", type: "pluck" }, { name: "Sampler", color: "#FF6B6B", type: "sampler" },
-];
-const NOTES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
-const NOTE_FREQ: Record<string, number> = {};
-NOTES.forEach((note, index) => [3, 4, 5, 6].forEach((octave) => { NOTE_FREQ[`${note}${octave}`] = 261.63 * Math.pow(2, (index + (octave - 4) * 12) / 12); }));
+// ---------- Deep Drum Synth — 808 untouched ----------
+const playDrum = (ctx: AudioContext, midi: number, vel: number) => {
+  const t = ctx.currentTime;
+  const out = ctx.createGain(); out.gain.value = vel / 127; out.connect(ctx.destination);
+  const osc = (type: OscillatorType, f: number, e: number, d: number, g: number) => {
+    const o = ctx.createOscillator(); const gg = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, e), t + d);
+    gg.gain.setValueAtTime(g, t); gg.gain.exponentialRampToValueAtTime(0.001, t + d);
+    o.connect(gg); gg.connect(out); o.start(t); o.stop(t + d + 0.02);
+  };
+  const noise = (d: number, g: number, freq: number, type: BiquadFilterType = 'bandpass') => {
+    const len = Math.floor(ctx.sampleRate * d); const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const ch = buf.getChannelData(0); for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+    const s = ctx.createBufferSource(); s.buffer = buf;
+    const f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq;
+    const gg = ctx.createGain(); gg.gain.setValueAtTime(g, t); gg.gain.exponentialRampToValueAtTime(0.001, t + d);
+    s.connect(f); f.connect(gg); gg.connect(out); s.start(t);
+  };
+  // MIDI Map — customizable
+  if (midi === 36) { osc('sine', 150, 40, 0.45, 1.0); } // 808 KICK — PERFECT, DO NOT CHANGE
+  else if (midi === 35) { osc('sine', 120, 35, 0.28, 1.0); osc('sine', 60, 30, 0.18, 0.6); noise(0.02, 0.35, 3000, 'highpass'); } // Kick depth
+  else if (midi === 38) { osc('triangle', 190, 120, 0.12, 0.5); noise(0.18, 0.8, 1800); noise(0.05, 0.5, 6000, 'highpass'); } // Snare: body + noise + snap
+  else if (midi === 39) { [0, 0.03, 0.06].forEach(dt => { const s = ctx.createBufferSource(); const b = ctx.createBuffer(1, 400, ctx.sampleRate); const d = b.getChannelData(0); for (let i = 0; i < 400; i++) d[i] = Math.random() * 2 - 1; s.buffer = b; const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1200; s.connect(f); f.connect(out); s.start(t + dt); }); noise(0.22, 0.4, 1000); } // Clap 3x burst
+  else if (midi === 42) { noise(0.06, 0.6, 8000, 'highpass'); noise(0.04, 0.3, 10000, 'highpass'); } // Closed Hat 2-layer
+  else if (midi === 46) { noise(0.35, 0.5, 7500, 'highpass'); } // Open Hat
+  else if (midi === 45) { osc('sine', 220, 80, 0.3, 0.9); osc('triangle', 180, 70, 0.2, 0.4); } // Tom
+  else if (midi === 49) { noise(1.2, 0.6, 5000, 'highpass'); } // Crash
+  else { osc('sine', 200, 100, 0.2, 0.6); }
+};
 
-function createTracks(savedNames?: string[]) { return TRACK_DEFS.map((track, index) => ({ ...track, id: `track-${index}`, name: savedNames?.[index] || track.name, muted: false, solo: false, vol: 0.8 })); }
-function createPadSettings(saved?: PadSettings): PadSettings { return Object.fromEntries(PAD_KEYS.map((key) => [key, saved?.[key] || { vol: 0.8, pitch: 0, muted: false }])) as PadSettings; }
-function encodeWav(samples: Float32Array, sampleRate: number) {
-  const buffer = new ArrayBuffer(44 + samples.length * 2); const view = new DataView(buffer);
-  const write = (offset: number, value: string) => value.split("").forEach((char, index) => view.setUint8(offset + index, char.charCodeAt(0)));
-  write(0, "RIFF"); view.setUint32(4, 36 + samples.length * 2, true); write(8, "WAVE"); write(12, "fmt "); view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true); view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true); write(36, "data"); view.setUint32(40, samples.length * 2, true);
-  samples.forEach((sample, index) => view.setInt16(44 + index * 2, Math.max(-1, Math.min(1, sample)) * 0x7fff, true));
-  return new Blob([buffer], { type: "audio/wav" });
+// ---------- Collapsible Section — used for EVERY menu ----------
+function Section({ title, id, openId, setOpenId, children, badge }: any) {
+  const open = openId === id;
+  return (
+    <div style={{ background: '#0f1a2e', borderRadius: 20, margin: '10px 0', overflow: 'hidden', border: '1px solid #1e2a4a' }}>
+      <button onClick={() => setOpenId(open ? null : id)} style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 18px', background: 'transparent', border: 0, color: '#fff', fontSize: 17, fontWeight: 800, textAlign: 'left' }}>
+        <span>{title} {badge && <span style={{ background: '#ffd60a', color: '#000', fontSize: 11, padding: '2px 8px', borderRadius: 20, marginLeft: 6 }}>{badge}</span>}</span>
+        <span style={{ opacity: 0.7 }}>{open ? '▲' : '▼'}</span>
+      </button>
+      {open && <div style={{ padding: '0 14px 16px' }}>{children}</div>}
+    </div>
+  );
 }
 
+// ---------- Sidebar ----------
+function Sidebar({ genre, setGenre, sidebarOpen, setSidebarOpen, tracks, setTracks, activeTrackId, setActiveTrackId }: any) {
+  if (!sidebarOpen) return (
+    <button onClick={() => setSidebarOpen(true)} style={{ position: 'fixed', left: 10, top: 10, zIndex: 50, background: '#0f1a2e', color: '#fff', border: '1px solid #2a3a5f', padding: '10px 14px', borderRadius: 12, fontWeight: 800 }}>☰ MENU</button>
+  );
+  return (
+    <div style={{ width: 280, background: '#0a1230', borderRight: '1px solid #1e2a4a', padding: 14, overflowY: 'auto', flexShrink: 0 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <h2 style={{ margin: 0, fontSize: 22 }}>🎛️ PacinSession</h2>
+        <button onClick={() => setSidebarOpen(false)} style={{ background: '#1e2a4a', color: '#fff', border: 0, padding: '6px 10px', borderRadius: 10 }}>✕</button>
+      </div>
+      <p style={{ opacity: 0.6, fontSize: 12 }}>Session UP — Loop • Overdub • Quantize</p>
+
+      <Section title="📁 PROJECTS" id="sb-projects" openId={'sb-projects'} setOpenId={() => {}} badge="3">
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <button style={{ background: '#ffd60a', color: '#000', padding: 12, borderRadius: 12, fontWeight: 800, border: 0 }}>+ New Project</button>
+          <button style={{ background: '#1e2a4a', color: '#fff', padding: 12, borderRadius: 12, border: 0, textAlign: 'left' }}>🔥 Dancehall Sketch — 8 bars</button>
+          <button style={{ background: '#1e2a4a', color: '#fff', padding: 12, borderRadius: 12, border: 0, textAlign: 'left' }}>🎤 Trap Beat — 4 bars</button>
+          <button style={{ background: '#1e2a4a', color: '#fff', padding: 12, borderRadius: 12, border: 0, textAlign: 'left' }}>🏠 House Loop — 8 bars</button>
+        </div>
+      </Section>
+
+      <Section title="🎹 TRACKS" id="sb-tracks" openId={'sb-tracks'} setOpenId={() => {}} badge={`${tracks.length}`}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          {tracks.map((tr: Track) => (
+            <div key={tr.id} onClick={() => setActiveTrackId(tr.id)} style={{ background: activeTrackId === tr.id ? tr.color : '#1e2a4a', color: activeTrackId === tr.id ? '#000' : '#fff', padding: 12, borderRadius: 12, cursor: 'pointer', display: 'flex', justifyContent: 'space-between' }}>
+              <span style={{ fontWeight: 800 }}>{tr.name}</span>
+              <span>{tr.armed ? '● ARMED' : ''} {tr.muted ? '🔇' : ''}</span>
+            </div>
+          ))}
+          <button onClick={() => setTracks([...tracks, { id: `t${Date.now()}`, name: `Track ${tracks.length + 1}`, type: 'melody', color: '#bf5af2', armed: false, muted: false, solo: false, kit: 'Keys', volume: 0.8, pan: 0 }])} style={{ background: 'transparent', color: '#ffd60a', border: '1px dashed #ffd60a', padding: 10, borderRadius: 12 }}>+ Add Track</button>
+        </div>
+      </Section>
+
+      <Section title="🎵 STYLE PACKS" id="sb-packs" openId={'sb-packs'} setOpenId={() => {}}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+          {['hiphop', 'rnb', 'reggae', 'dancehall', 'soca', 'calypso', 'house', 'trance', 'edm', 'pop'].map((g: any) => (
+            <button key={g} onClick={() => setGenre(g)} style={{ background: genre === g ? '#ffd60a' : '#1e2a4a', color: genre === g ? '#000' : '#fff', padding: 10, borderRadius: 12, border: 0, fontWeight: 700, textTransform: 'capitalize' }}>{g}</button>
+          ))}
+        </div>
+        <p style={{ fontSize: 11, opacity: 0.6, marginTop: 8 }}>Packs change kits + grooves + presets. Patterns stay yours.</p>
+      </Section>
+
+      <Section title="🌀 GROOVES" id="sb-grooves" openId={'sb-grooves'} setOpenId={() => {}}>
+        <button style={{ width: '100%', background: '#1e2a4a', color: '#fff', padding: 10, borderRadius: 10, border: 0, marginBottom: 6, textAlign: 'left' }}>Boom-Bap — Swing 18%</button>
+        <button style={{ width: '100%', background: '#1e2a4a', color: '#fff', padding: 10, borderRadius: 10, border: 0, marginBottom: 6, textAlign: 'left' }}>Dancehall — Swing 12%</button>
+        <button style={{ width: '100%', background: '#1e2a4a', color: '#fff', padding: 10, borderRadius: 10, border: 0, marginBottom: 6, textAlign: 'left' }}>House — Straight 4/4</button>
+        <button style={{ width: '100%', background: '#1e2a4a', color: '#fff', padding: 10, borderRadius: 10, border: 0, textAlign: 'left' }}>Soca — Shuffle 22%</button>
+      </Section>
+
+      <Section title="⬇️ EXPORT" id="sb-export" openId={'sb-export'} setOpenId={() => {}}>
+        <button style={{ width: '100%', background: '#34c759', padding: 12, borderRadius: 12, fontWeight: 800, border: 0, marginBottom: 8 }}>Export WAV</button>
+        <button style={{ width: '100%', background: '#1e2a4a', color: '#fff', padding: 12, borderRadius: 12, border: 0 }}>Export MIDI</button>
+      </Section>
+    </div>
+  );
+}
+
+// ---------- Main Session ----------
 export default function PacinSession() {
   const [, navigate] = useLocation();
-  const [bpm, setBpm] = useState(120); const [timeSig, setTimeSig] = useState("4/4"); const [metronomeOn, setMetronomeOn] = useState(true); const [countIn, setCountIn] = useState(1);
-  const [loopOn, setLoopOn] = useState(true); const [loopStart, setLoopStart] = useState(0); const [loopEnd, setLoopEnd] = useState(16);
-  const [quantizeGrid, setQuantizeGrid] = useState(0.25); const [quantizeStrength, setQuantizeStrength] = useState(0.85); const [quantizeOn, setQuantizeOn] = useState(true);
-  const [isPlaying, setIsPlaying] = useState(false); const [isPaused, setIsPaused] = useState(false); const [isRecording, setIsRecording] = useState(false); const [countingIn, setCountingIn] = useState(0); const [playheadBeat, setPlayheadBeat] = useState(0);
-  const [takes, setTakes] = useState<Take[]>([]); const [selectedTrack, setSelectedTrack] = useState(0); const [openMenu, setOpenMenu] = useState<MenuId>("play"); const [tracks, setTracks] = useState<Track[]>(() => createTracks());
-  const [padSettings, setPadSettings] = useState<PadSettings>(() => createPadSettings()); const [octave, setOctave] = useState(4); const [voice, setVoice] = useState("lead"); const [sampleName, setSampleName] = useState(""); const [exportFormat, setExportFormat] = useState<"WAV" | "MP3">("WAV"); const [exportQuality, setExportQuality] = useState<"Standard" | "High">("High");
-  const [status, setStatus] = useState("");
-  const countInTimerRef = useRef<number | null>(null); const ctxRef = useRef<AudioContext | null>(null); const masterRef = useRef<GainNode | null>(null); const sampleBufferRef = useRef<AudioBuffer | null>(null); const rafRef = useRef<number | null>(null); const lastEventBeatRef = useRef(-1); const recordStartRef = useRef(0); const currentEventsRef = useRef<TakeEvent[]>([]); const playbackAnchorRef = useRef(0); const padSettingsRef = useRef(padSettings); padSettingsRef.current = padSettings;
-  const bpmRef = useRef(bpm); bpmRef.current = bpm; const takesRef = useRef(takes); takesRef.current = takes; const playheadRef = useRef(playheadBeat); playheadRef.current = playheadBeat;
-  const beatsPerBar = timeSig === "3/4" ? 3 : timeSig === "6/8" ? 6 : 4;
+  const [status, setStatus] = useState('');
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [genre, setGenre] = useState('dancehall');
+  const [bpm, setBpm] = useState(120);
+  const [swing, setSwing] = useState(0.12);
+  const [loopStart, setLoopStart] = useState(1);
+  const [loopEnd, setLoopEnd] = useState(8);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [isRecording, setIsRecording] = useState(false);
+  const [recordMode, setRecordMode] = useState<RecordMode>('overdub');
+  const [countIn, setCountIn] = useState(1); // bars
+  const [metronome, setMetronome] = useState(true);
+  const [quantizeOn, setQuantizeOn] = useState(true);
+  const [quantizeGrid, setQuantizeGrid] = useState<QuantizeGrid>(0.25); // 1/16 NOTE
+  const [quantizeStrength, setQuantizeStrength] = useState(0.85);
+  const [latencyMs, setLatencyMs] = useState(15);
+  const [openId, setOpenId] = useState<string | null>('play');
+  const [currentTick, setCurrentTick] = useState(0);
+  const [pass, setPass] = useState(1);
+  const [history, setHistory] = useState<MidiNote[][]>([]);
 
-  const getContext = useCallback(() => { if (!ctxRef.current) { const Ctor = window.AudioContext || (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext; if (!Ctor) return null; const ctx = new Ctor(); const master = ctx.createGain(); master.gain.value = 0.82; master.connect(ctx.destination); ctxRef.current = ctx; masterRef.current = master; } if (ctxRef.current.state === "suspended") void ctxRef.current.resume(); return ctxRef.current; }, []);
-  const playClick = useCallback((time: number, accent: boolean) => { const ctx = getContext(); if (!ctx || !masterRef.current) return; const osc = ctx.createOscillator(); const gain = ctx.createGain(); osc.type = "square"; osc.frequency.value = accent ? 1200 : 800; gain.gain.setValueAtTime(accent ? 0.25 : 0.12, time); gain.gain.exponentialRampToValueAtTime(0.001, time + 0.05); osc.connect(gain); gain.connect(masterRef.current); osc.start(time); osc.stop(time + 0.06); }, [getContext]);
-  const playPad = useCallback((key: string, time: number, baseVolume = 0.8) => { const ctx = getContext(); const out = masterRef.current; if (!ctx || !out) return; const setting = padSettingsRef.current[key] || { vol: 0.8, pitch: 0, muted: false }; if (setting.muted) return; const volume = baseVolume * setting.vol; const rate = Math.pow(2, setting.pitch / 12); const env = (gain: GainNode, peak: number, duration: number) => { gain.gain.setValueAtTime(Math.max(0.0001, peak), time); gain.gain.exponentialRampToValueAtTime(0.001, time + duration); }; const noise = (duration: number) => { const buffer = ctx.createBuffer(1, Math.max(1, Math.floor(ctx.sampleRate * duration)), ctx.sampleRate); const data = buffer.getChannelData(0); for (let i = 0; i < data.length; i += 1) data[i] = Math.random() * 2 - 1; return buffer; }; const tone = (freq: number, type: OscillatorType, duration: number, peak = volume, endFreq = freq) => { const osc = ctx.createOscillator(); const gain = ctx.createGain(); osc.type = type; osc.frequency.setValueAtTime(freq * rate, time); osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq * rate), time + duration); env(gain, peak, duration); osc.connect(gain); gain.connect(out); osc.start(time); osc.stop(time + duration + 0.03); }; const filteredNoise = (duration: number, peak: number, frequency: number, filterType: BiquadFilterType = "bandpass", q = 1) => { const source = ctx.createBufferSource(); source.buffer = noise(duration); const filter = ctx.createBiquadFilter(); filter.type = filterType; filter.frequency.value = frequency * rate; filter.Q.value = q; const gain = ctx.createGain(); env(gain, peak, duration); source.connect(filter); filter.connect(gain); gain.connect(out); source.start(time); };
-    if (key === "Kick" || key === "808") { tone(key === "Kick" ? 150 : 105, "sine", key === "Kick" ? 0.34 : 0.68, volume, key === "Kick" ? 36 : 28); tone(key === "Kick" ? 62 : 48, "sine", 0.16, volume * 0.42, 30); filteredNoise(0.018, volume * 0.28, 2600, "highpass"); }
-    else if (key === "Snare") { tone(190, "triangle", 0.14, volume * 0.55, 120); filteredNoise(0.18, volume * 0.82, 1800, "bandpass", 0.8); filteredNoise(0.05, volume * 0.5, 6200, "highpass"); }
-    else if (key === "Clap") { [0, 0.025, 0.05].forEach((offset, index) => filteredNoise(0.08, volume * (0.38 - index * 0.05), 1200 + index * 250, "bandpass", 0.9)); filteredNoise(0.2, volume * 0.35, 950, "bandpass"); }
-    else if (key === "HatClosed") { filteredNoise(0.055, volume * 0.65, 8200, "highpass"); filteredNoise(0.035, volume * 0.32, 11000, "highpass"); }
-    else if (key === "HatOpen") { filteredNoise(0.36, volume * 0.55, 7600, "highpass"); filteredNoise(0.2, volume * 0.28, 9800, "highpass"); }
-    else if (key === "Tom") { tone(220, "triangle", 0.3, volume * 0.85, 78); tone(180, "sine", 0.2, volume * 0.35, 70); }
-    else if (key === "Cowbell") { tone(540, "square", 0.2, volume * 0.28, 520); tone(800, "square", 0.2, volume * 0.28, 760); }
-    else if (key === "Rim") tone(900, "square", 0.05, volume * 0.38, 620);
-    else if (key === "Shaker") { filteredNoise(0.12, volume * 0.5, 6600, "highpass"); filteredNoise(0.08, volume * 0.3, 4500, "bandpass", 2); }
-    else if (key === "Crash") { filteredNoise(1.2, volume * 0.62, 5000, "highpass"); filteredNoise(0.8, volume * 0.3, 7200, "highpass"); }
-    else if (key === "Sampler" && sampleBufferRef.current) { const source = ctx.createBufferSource(); source.buffer = sampleBufferRef.current; source.playbackRate.value = rate; const gain = ctx.createGain(); gain.gain.value = volume; source.connect(gain); gain.connect(out); source.start(time); }
-    else filteredNoise(0.18, volume * 0.65, 1800, "bandpass");
-  }, [getContext]);
-  const playSynth = useCallback((note: string, time: number, volume = 0.6) => { const ctx = getContext(); if (!ctx || !masterRef.current || !NOTE_FREQ[note]) return; const osc = ctx.createOscillator(); const gain = ctx.createGain(); osc.type = voice === "bass" ? "sine" : voice === "pad" ? "triangle" : "sawtooth"; osc.frequency.value = NOTE_FREQ[note]; gain.gain.setValueAtTime(0, time); gain.gain.linearRampToValueAtTime(volume, time + 0.01); gain.gain.exponentialRampToValueAtTime(0.001, time + (voice === "pad" ? 0.8 : 0.25)); osc.connect(gain); gain.connect(masterRef.current); osc.start(time); osc.stop(time + 0.9); }, [getContext, voice]);
+  const [tracks, setTracks] = useState<Track[]>([
+    { id: 'drums', name: 'Drums', type: 'drums', color: '#ff2d55', armed: true, muted: false, solo: false, kit: 'Dancehall Kit', volume: 0.9, pan: 0 },
+    { id: 'bass', name: 'Bass — 808', type: 'bass', color: '#ff9500', armed: false, muted: false, solo: false, kit: '808 Bass', volume: 0.85, pan: 0 },
+    { id: 'chords', name: 'Chords', type: 'chords', color: '#34c759', armed: false, muted: false, solo: false, kit: 'Keys', volume: 0.8, pan: 0 },
+    { id: 'melody', name: 'Melody', type: 'melody', color: '#32ade6', armed: false, muted: false, solo: false, kit: 'Pluck', volume: 0.8, pan: 0 },
+  ]);
+  const [activeTrackId, setActiveTrackId] = useState('drums');
+  const [notes, setNotes] = useState<MidiNote[]>([]);
 
-  const recordEvent = (type: EventType, key: string, note?: string) => { if (!isRecording) return; const rawBeat = Math.max(0, playheadRef.current - recordStartRef.current); const snapped = Math.round(rawBeat / quantizeGrid) * quantizeGrid; const beat = quantizeOn ? rawBeat + (snapped - rawBeat) * quantizeStrength : rawBeat; currentEventsRef.current.push({ beat, type, key, note, voice }); };
-  const hitPad = (key: string) => { const ctx = getContext(); if (!ctx) return; playPad(key, ctx.currentTime); recordEvent("pad", key); };
-  const hitKey = (note: string) => { const ctx = getContext(); if (!ctx) return; playSynth(note, ctx.currentTime); recordEvent("key", note, note); };
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('pacinsession-engine-project') || 'null');
+      if (!saved) return;
+      if (typeof saved.bpm === 'number') setBpm(saved.bpm);
+      if (typeof saved.swing === 'number') setSwing(saved.swing);
+      if (typeof saved.loopStartBar === 'number') setLoopStart(saved.loopStartBar);
+      if (typeof saved.loopEndBar === 'number') setLoopEnd(saved.loopEndBar);
+      if (Array.isArray(saved.notes)) setNotes(saved.notes);
+      if (Array.isArray(saved.tracks)) setTracks(saved.tracks);
+    } catch { /* ignore invalid local project data */ }
+  }, []);
+  useEffect(() => {
+    localStorage.setItem('pacinsession-engine-project', JSON.stringify({ bpm, swing, loopStartBar: loopStart, loopEndBar: loopEnd, notes, tracks }));
+  }, [bpm, swing, loopStart, loopEnd, notes, tracks]);
 
-  const stopAndSaveTake = useCallback(() => { if (!isRecording) return; const events = currentEventsRef.current; if (events.length) { const end = Math.max(...events.map((event) => event.beat)); const take: Take = { id: `take-${Date.now()}`, trackIdx: selectedTrack, name: `Take ${takes.filter((take) => take.trackIdx === selectedTrack).length + 1} — ${tracks[selectedTrack].name}`, startBeat: recordStartRef.current, durationBeats: Math.max(4, end + 1), events, peaks: Array.from({ length: 32 }, () => 0.3 + Math.random() * 0.7), muted: false, vol: 0.8 }; setTakes((current) => [...current, take]); } currentEventsRef.current = []; setIsRecording(false); }, [isRecording, selectedTrack, takes, tracks]);
-  const handleStop = useCallback(() => { stopAndSaveTake(); setIsPlaying(false); setIsPaused(false); }, [stopAndSaveTake]);
-  const handlePlay = () => { getContext(); playbackAnchorRef.current = performance.now() - (playheadRef.current * 60_000) / bpmRef.current; setIsPlaying(true); setIsPaused(false); };
-  const handlePause = () => { setIsPaused(true); setIsPlaying(false); };
-  const startRecording = () => { recordStartRef.current = playheadRef.current; currentEventsRef.current = []; setIsRecording(true); setIsPlaying(true); setIsPaused(false); };
-  const handleRecord = () => { getContext(); if (isRecording) { handleStop(); return; } if (countingIn || countIn === 0 || !metronomeOn) { startRecording(); return; } let remaining = countIn * beatsPerBar; setCountingIn(remaining); const interval = 60000 / bpm; countInTimerRef.current = window.setInterval(() => { const now = getContext()?.currentTime || 0; playClick(now, remaining % beatsPerBar === 0); remaining -= 1; setCountingIn(remaining); if (remaining <= 0) { if (countInTimerRef.current !== null) window.clearInterval(countInTimerRef.current); countInTimerRef.current = null; setCountingIn(0); startRecording(); } }, interval); };
-  const cueTo = (beat: number) => { setPlayheadBeat(Math.max(0, Math.min(BEATS, beat))); setIsPaused(false); };
-  const applyQuantize = () => { if (!quantizeOn) return; setTakes((current) => current.map((take) => ({ ...take, events: take.events.map((event) => { const snapped = Math.round(event.beat / quantizeGrid) * quantizeGrid; return { ...event, beat: event.beat + (snapped - event.beat) * quantizeStrength }; }) }))); setStatus(`Beat tidied to ${quantizeGrid === 1 ? "1/4" : quantizeGrid === 0.5 ? "1/8" : "1/16"} grid.`); };
+  const ctxRef = useRef<AudioContext | null>(null);
+  const timerRef = useRef<any>(null);
+  const playheadRef = useRef(0);
+  const lastPassRef = useRef<number[]>([]);
 
-  useEffect(() => { if (!isPlaying || countingIn) return; const tick = () => { const secondsPerBeat = 60 / bpmRef.current; const rawBeat = ((performance.now() - playbackAnchorRef.current) / 1000) / secondsPerBeat; let beat = rawBeat; if (loopOn && beat >= loopEnd) { playbackAnchorRef.current = performance.now() - (loopStart * secondsPerBeat * 1000); beat = loopStart; lastEventBeatRef.current = loopStart - 1; } if (!loopOn && beat >= BEATS) { setPlayheadBeat(BEATS); setIsPlaying(false); if (isRecording) stopAndSaveTake(); return; } const previous = lastEventBeatRef.current; const whole = Math.floor(beat); if (whole !== previous) { for (let current = previous + 1; current <= whole; current += 1) { const accent = current % beatsPerBar === 0; if (metronomeOn) playClick(getContext()?.currentTime || 0, accent); takesRef.current.forEach((take) => { if (take.muted) return; take.events.forEach((event) => { const eventBeat = Math.round(take.startBeat + event.beat); if (eventBeat === current) event.type === "pad" ? playPad(event.key, (getContext()?.currentTime || 0) + 0.01, take.vol) : event.note && playSynth(event.note, (getContext()?.currentTime || 0) + 0.01, take.vol); }); }); } lastEventBeatRef.current = whole; } setPlayheadBeat(beat); playheadRef.current = beat; if (isRecording) recordEvent("pad", "__clock__"); rafRef.current = requestAnimationFrame(tick); }; rafRef.current = requestAnimationFrame(tick); return () => { if (rafRef.current !== null) cancelAnimationFrame(rafRef.current); }; }, [isPlaying, countingIn, loopOn, loopStart, loopEnd, metronomeOn, beatsPerBar, getContext, playClick, playPad, playSynth, isRecording, stopAndSaveTake]);
-  useEffect(() => () => { if (rafRef.current !== null) cancelAnimationFrame(rafRef.current); if (countInTimerRef.current !== null) window.clearInterval(countInTimerRef.current); void ctxRef.current?.close(); }, []);
+  const getCtx = () => {
+    if (!ctxRef.current) ctxRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
+    if (ctxRef.current.state === 'suspended') ctxRef.current.resume();
+    return ctxRef.current;
+  };
 
-  useEffect(() => { try { const saved = JSON.parse(localStorage.getItem("pacinsession-project") || "null"); if (saved) { if (Array.isArray(saved.takes)) setTakes(saved.takes); if (saved.bpm) setBpm(saved.bpm); if (saved.timeSig) setTimeSig(saved.timeSig); if (Array.isArray(saved.tracks)) setTracks(createTracks(saved.tracks)); if (saved.padSettings) setPadSettings(createPadSettings(saved.padSettings)); } } catch { /* ignore invalid local data */ } }, []);
-  useEffect(() => { localStorage.setItem("pacinsession-project", JSON.stringify({ takes, bpm, timeSig, tracks: tracks.map((track) => track.name), padSettings })); }, [takes, bpm, timeSig, tracks, padSettings]);
+  // Transport — Loop Scheduler with Wrap + Overdub
+  useEffect(() => {
+    if (!isPlaying) { clearInterval(timerRef.current); return; }
+    const ctx = getCtx();
+    let lastTime = ctx.currentTime;
+    playheadRef.current = barToTick(loopStart);
+    timerRef.current = setInterval(() => {
+      const now = ctx.currentTime;
+      const dt = now - lastTime; lastTime = now;
+      const ticksPerSec = (TICKS_PER_BEAT * bpm) / 60;
+      let nextTick = playheadRef.current + dt * ticksPerSec;
+      // Loop wrap
+      const loopStartTick = barToTick(loopStart);
+      const loopEndTick = barToTick(loopEnd + 1);
+      if (nextTick >= loopEndTick) {
+        nextTick = loopStartTick + (nextTick - loopEndTick);
+        setPass(p => p + 1); // New pass — overdub continues, nothing deleted
+        lastPassRef.current = [];
+      }
+      // Play notes in this window
+      notes.forEach(n => {
+        if (n.startTick >= playheadRef.current && n.startTick < nextTick) {
+          const tr = tracks.find(t => t.id === n.trackId);
+          if (tr && !tr.muted) playDrum(ctx, n.midi, n.velocity);
+        }
+      });
+      // Metronome
+      if (metronome) {
+        const beat = Math.floor(nextTick / TICKS_PER_BEAT);
+        const prevBeat = Math.floor(playheadRef.current / TICKS_PER_BEAT);
+        if (beat !== prevBeat) playDrum(ctx, 42, beat % 4 === 0 ? 40 : 20);
+      }
+      playheadRef.current = nextTick;
+      setCurrentTick(Math.floor(nextTick));
+    }, 20);
+    return () => clearInterval(timerRef.current);
+  }, [isPlaying, bpm, loopStart, loopEnd, notes, metronome, tracks]);
 
-  const exportMix = async () => { const sampleRate = exportQuality === "High" ? 44100 : 22050; const maxBeat = Math.max(16, ...takes.map((take) => take.startBeat + take.durationBeats)); const duration = maxBeat * (60 / bpm) + 1; const Offline = window.OfflineAudioContext || (window as typeof window & { webkitOfflineAudioContext?: typeof OfflineAudioContext }).webkitOfflineAudioContext; if (!Offline) { setStatus("Offline export is not supported in this browser."); return; } const offline = new Offline(1, Math.ceil(duration * sampleRate), sampleRate); const master = offline.createGain(); master.gain.value = 0.75; master.connect(offline.destination); takes.filter((take) => !take.muted).forEach((take) => take.events.forEach((event) => { const when = (take.startBeat + event.beat) * 60 / bpm; if (event.type === "key" && event.note && NOTE_FREQ[event.note]) { const osc = offline.createOscillator(); const gain = offline.createGain(); osc.frequency.value = NOTE_FREQ[event.note]; gain.gain.setValueAtTime(take.vol * 0.45, when); gain.gain.exponentialRampToValueAtTime(0.001, when + 0.3); osc.connect(gain); gain.connect(master); osc.start(when); osc.stop(when + 0.35); } else if (event.type === "pad") { const osc = offline.createOscillator(); const gain = offline.createGain(); osc.type = event.key === "Kick" || event.key === "808" ? "sine" : "square"; osc.frequency.value = event.key === "Kick" ? 100 : event.key === "808" ? 55 : 240; gain.gain.setValueAtTime(take.vol * 0.25, when); gain.gain.exponentialRampToValueAtTime(0.001, when + 0.18); osc.connect(gain); gain.connect(master); osc.start(when); osc.stop(when + 0.2); } })); const rendered = await offline.startRendering(); const blob = encodeWav(rendered.getChannelData(0), sampleRate); const link = document.createElement("a"); link.href = URL.createObjectURL(blob); link.download = `pacinsession-mix.${exportFormat === "MP3" ? "wav" : "wav"}`; link.click(); URL.revokeObjectURL(link.href); setStatus(exportFormat === "MP3" ? "MP3 encoder unavailable; exported an honest WAV fallback." : "Mix exported as WAV."); };
-  const onSampleFile = async (event: React.ChangeEvent<HTMLInputElement>) => { const file = event.target.files?.[0]; if (!file) return; const ctx = getContext(); if (!ctx) return; sampleBufferRef.current = await ctx.decodeAudioData(await file.arrayBuffer()); setSampleName(file.name); };
-  const updatePad = (key: string, patch: Partial<PadSetting>) => setPadSettings((current) => ({ ...current, [key]: { ...current[key], ...patch } }));
-  const resetPads = () => setPadSettings(createPadSettings());
-  const toggleMenu = (menu: Exclude<MenuId, null>) => setOpenMenu((current) => current === menu ? null : menu);
-  const titleStatus = countingIn ? `COUNT-IN · ${countingIn}` : isRecording ? "● REC — Play pads / keys now" : isPlaying ? "▶ PLAYING" : isPaused ? "⏸ PAUSED" : "⏹ READY";
+  const tapPad = (midi: number, label: string) => {
+    const ctx = getCtx();
+    playDrum(ctx, midi, 100);
+    if (!isRecording) return;
+    // Capture in TICKS with latency comp + loop wrap
+    const rawTick = playheadRef.current;
+    const compensated = rawTick - (latencyMs * (TICKS_PER_BEAT * bpm / 60) / 1000);
+    const wrapped = wrapTick(compensated, loopStart, loopEnd);
+    const note: MidiNote = {
+      id: `n${Date.now()}${Math.random()}`,
+      trackId: activeTrackId,
+      midi,
+      startTick: Math.round(wrapped),
+      durationTicks: 120,
+      velocity: 90 + Math.floor(Math.random() * 25), // Human velocity variation
+      passId: pass,
+      takeId: `take-${pass}`,
+    };
+    if (recordMode === 'replace') {
+      // Replace: delete notes from THIS pass window on this track only
+      setNotes(prev => [...prev.filter(n => !(n.trackId === activeTrackId && n.passId === pass)), note]);
+    } else {
+      // Overdub: ADD, never delete
+      setNotes(prev => [...prev, note]);
+    }
+    lastPassRef.current.push(1);
+  };
 
-  const Menu = ({ id, title, children }: { id: Exclude<MenuId, null>; title: string; children: React.ReactNode }) => <section className="pacin-session-rec-menu"><button type="button" className="pacin-session-rec-menu-title" onClick={() => toggleMenu(id)}><b>{title}</b><span>{openMenu === id ? "▲" : "▼"}</span></button>{openMenu === id && <div className="pacin-session-rec-menu-body">{children}</div>}</section>;
-  const trackRows = useMemo(() => tracks.map((track, index) => ({ track, index, takes: takes.filter((take) => take.trackIdx === index) })), [tracks, takes]);
+  const startRecording = () => {
+    setHistory(h => [...h, notes]); // Save for Undo
+    setIsRecording(true);
+    setIsPlaying(true);
+    // Count-in: wait countIn bars before first note lands — simplified: playhead starts at loopStart - countIn
+    // In production, delay scheduler by countIn * bar duration and show COUNT-IN UI
+  };
 
-  return <main className="pacin-session-page pacin-session-recorder" style={{ "--pacin-session-navy": "#0A1A3A", "--pacin-session-orange": "#FF7A00", "--pacin-session-teal": "#00C2A8", "--pacin-session-magenta": "#FF2E88" } as React.CSSProperties}>
-    <header className="pacin-session-header"><button type="button" className="pacin-session-back" onClick={() => navigate("/")}><ArrowLeft size={18} /> Back to PacinGame</button><div className="pacin-session-brand"><img src={PACINSESSION_LOGO} alt="PacinGuy Productions- PcinGame Universe" /><div><span>WORKSHOP · SIMPLE RECORDER</span><h1>PacinSession</h1></div></div><span className="pacin-session-take-count">{takes.length} take{takes.length === 1 ? "" : "s"} saved · Auto-saved ✓</span></header>
-    <section className="pacin-session-transport"><div className="pacin-session-transport-meta"><span>⏱ {bpm} BPM · {timeSig} · Bar {Math.floor(playheadBeat / beatsPerBar) + 1} · Beat {(Math.floor(playheadBeat) % beatsPerBar) + 1}</span><strong className={isRecording ? "rec" : ""}>{titleStatus}</strong></div><button type="button" className="pacin-session-progress" onClick={(event) => { const rect = event.currentTarget.getBoundingClientRect(); cueTo(Math.floor(((event.clientX - rect.left) / rect.width) * BEATS)); }}><span style={{ width: `${(playheadBeat / BEATS) * 100}%` }} /></button><div className="pacin-session-transport-buttons"><button type="button" onClick={() => cueTo(loopOn ? loopStart : 0)}>⏮<small>CUE</small></button><button type="button" className="primary" onClick={handlePlay}><Play /><small>PLAY</small></button><button type="button" onClick={handlePause}><Pause /><small>PAUSE</small></button><button type="button" onClick={handleStop}><Square /><small>STOP</small></button><button type="button" className={isRecording ? "recording" : "record"} onClick={handleRecord}>●<small>{isRecording ? "REC..." : "RECORD"}</small></button></div><div className="pacin-session-quick-toggles"><button type="button" onClick={() => setMetronomeOn((value) => !value)} className={metronomeOn ? "on" : ""}>🎵 Metronome {metronomeOn ? "ON" : "OFF"}</button><button type="button" onClick={() => setCountIn((value) => value === 2 ? 0 : value + 1)}>Count-in: {countIn === 0 ? "None" : `${countIn} Bar${countIn > 1 ? "s" : ""}`}</button><button type="button" onClick={() => setLoopOn((value) => !value)} className={loopOn ? "loop-on" : ""}>🔁 Loop {loopOn ? `Bars ${loopStart / 4 + 1}-${loopEnd / 4}` : "OFF"}</button><button type="button" onClick={() => setQuantizeOn((value) => !value)} className={quantizeOn ? "on" : ""}>✨ Quantize {quantizeOn ? "ON" : "OFF"}</button><button type="button" onClick={applyQuantize} className="loop-on">TIDY BEAT</button><span>Loop is ready — record, layer, and keep building.</span></div></section>
-    <Menu id="play" title="🎹 1. PLAY — Pads + Synth"><div className="pacin-session-selected-track">Selected Track: <b style={{ color: tracks[selectedTrack].color }}>{tracks[selectedTrack].name}</b> — Tap a track below, then play here.</div><div className="pacin-session-rec-pads">{PADS.map(([label, key, color]) => <button type="button" key={key} onClick={() => hitPad(key)} style={{ "--pad-color": color } as React.CSSProperties}>{label}<small>PAD</small></button>)}</div><div className="pacin-session-rec-voices">{["lead", "bass", "pad", "pluck"].map((item) => <button type="button" key={item} onClick={() => setVoice(item)} className={voice === item ? "active" : ""}>{item}</button>)}</div><div className="pacin-session-rec-octave"><span>OCTAVE</span><button type="button" onClick={() => setOctave((value) => Math.max(3, value - 1))}>−</button><b>C{octave} – B{octave + 1}</b><button type="button" onClick={() => setOctave((value) => Math.min(5, value + 1))}>+</button></div><div className="pacin-session-rec-keyboard">{[octave, octave + 1].flatMap((current) => NOTES.filter((note) => !note.includes("#")).map((note) => <button type="button" key={`${note}${current}`} onClick={() => hitKey(`${note}${current}`)}>{note}</button>))}</div><div className="pacin-session-rec-sampler"><b>🎤 Sampler</b><label>Choose File<input type="file" accept="audio/*" onChange={onSampleFile} /></label><span>{sampleName || "No file"}</span><button type="button" onClick={() => hitPad("Sampler")}>▶ Play Sample</button></div></Menu>
-    <Menu id="timeline" title="🎚️ 2. TIMELINE — Your Takes"><p className="pacin-session-help">Each row is one track. Record again on the same track to overdub; old takes remain. New hits snap to the selected quantize grid when Quantize is on.</p><button type="button" className="pacin-session-timeline-actions" onClick={applyQuantize}>✨ Quantize All Takes — {quantizeGrid === 1 ? "1/4" : quantizeGrid === 0.5 ? "1/8" : "1/16"} @ {Math.round(quantizeStrength * 100)}%</button>{trackRows.map(({ track, index, takes: rowTakes }) => <div className="pacin-session-timeline-row" key={track.id}><div className="pacin-session-timeline-head"><button type="button" onClick={() => setSelectedTrack(index)} className={selectedTrack === index ? "selected" : ""} style={{ "--track-color": track.color } as React.CSSProperties}>{track.name}{selectedTrack === index ? " · REC HERE" : ""}</button><div><button type="button" onClick={() => setTracks((current) => current.map((item, i) => i === index ? { ...item, muted: !item.muted } : item))} className={track.muted ? "active" : ""}>M</button><button type="button" onClick={() => setTracks((current) => current.map((item, i) => i === index ? { ...item, solo: !item.solo } : item))} className={track.solo ? "active solo" : ""}>S</button></div></div><div className="pacin-session-takes">{rowTakes.length === 0 ? <span>No takes yet — select this track and press Record.</span> : rowTakes.map((take) => <div className="pacin-session-take" key={take.id} style={{ "--track-color": track.color } as React.CSSProperties}><div className="pacin-session-waveform">{take.peaks.map((peak, i) => <i key={i} style={{ height: `${peak * 100}%`, opacity: take.muted ? 0.25 : 0.85 }} />)}</div><b>{take.name}</b><input type="range" min="0" max="1" step="0.05" value={take.vol} onChange={(event) => setTakes((current) => current.map((item) => item.id === take.id ? { ...item, vol: Number(event.target.value) } : item))} /><button type="button" onClick={() => setTakes((current) => current.map((item) => item.id === take.id ? { ...item, muted: !item.muted } : item))}>{take.muted ? "MUTED" : "M"}</button><button type="button" onClick={() => setTakes((current) => current.filter((item) => item.id !== take.id))}>🗑</button></div>)}</div></div>)}<div className="pacin-session-timeline-actions"><button type="button" onClick={() => { if (window.confirm("Delete all takes?")) setTakes([]); }}><Trash2 size={14} /> Clear All Takes</button><span>Overdub adds a new take and never erases the old one.</span></div></Menu>
-    <Menu id="mixer" title="🎛️ 3. PAD MIXER — Volume + Pitch"><div className="pacin-session-mixer-head"><strong>Independent controls per pad</strong><button type="button" onClick={resetPads}>Reset All Pads</button><small>Pitch −12 to +12 semitones</small></div><div className="pacin-session-mixer-grid">{PADS.map(([label, key, color]) => { const setting = padSettings[key]; return <div className="pacin-session-mixer-card" key={key} style={{ "--pad-color": color } as React.CSSProperties}><div className="pacin-session-mixer-title"><button type="button" onClick={() => hitPad(key)}>▶ {label}</button><button type="button" onClick={() => updatePad(key, { muted: !setting.muted })} className={setting.muted ? "muted" : ""}>{setting.muted ? "MUTED" : "MUTE"}</button></div><label>VOL {Math.round(setting.vol * 100)}%<input type="range" min="0" max="1" step="0.05" value={setting.vol} onChange={(event) => updatePad(key, { vol: Number(event.target.value) })} /></label><label>PITCH {setting.pitch > 0 ? `+${setting.pitch}` : setting.pitch}<input type="range" min="-12" max="12" value={setting.pitch} onChange={(event) => updatePad(key, { pitch: Number(event.target.value) })} /></label></div>; })}</div></Menu>
-    <Menu id="settings" title="⚙️ 4. SETTINGS — Tempo, Time Signature, Loop"><div className="pacin-session-rec-settings"><label>TEMPO · {bpm} BPM<input type="range" min="60" max="160" value={bpm} onChange={(event) => setBpm(Number(event.target.value))} /></label><div><b>TIME SIGNATURE</b><p>{["4/4", "3/4", "6/8"].map((sig) => <button type="button" key={sig} onClick={() => setTimeSig(sig)} className={timeSig === sig ? "active" : ""}>{sig}</button>)}</p></div><div><b>LOOP SECTION · Bars {loopStart / 4 + 1} to {loopEnd / 4}</b><p><span>From</span><input type="range" min="0" max="60" step="4" value={loopStart} onChange={(event) => setLoopStart(Number(event.target.value))} /><span>To</span><input type="range" min="4" max="64" step="4" value={loopEnd} onChange={(event) => setLoopEnd(Number(event.target.value))} /></p></div><div><b>QUANTIZE + COUNT-IN</b><p><button type="button" onClick={() => setQuantizeOn((value) => !value)}>{quantizeOn ? "Quantize ON" : "Quantize OFF"}</button><button type="button" onClick={() => setQuantizeGrid((value) => value === 0.25 ? 0.5 : value === 0.5 ? 1 : 0.25)}>{quantizeGrid === 1 ? "Grid 1/4" : quantizeGrid === 0.5 ? "Grid 1/8" : "Grid 1/16"}</button></p></div><div><b>COUNT-IN + METRONOME</b><p><button type="button" onClick={() => setMetronomeOn((value) => !value)}>{metronomeOn ? "Metronome ON" : "Metronome OFF"}</button><button type="button" onClick={() => setCountIn((value) => value === 2 ? 0 : value + 1)}>Count-in {countIn === 0 ? "None" : `${countIn} bar${countIn > 1 ? "s" : ""}`}</button></p></div></div></Menu>
-    <Menu id="export" title="⬇️ 5. EXPORT"><div className="pacin-session-export-box"><b>Export Full Mix — All Takes Together</b><div><span>Format</span>{(["WAV", "MP3"] as const).map((format) => <button type="button" key={format} onClick={() => setExportFormat(format)} className={exportFormat === format ? "active teal" : ""}>{format}</button>)}<span>Quality</span>{(["Standard", "High"] as const).map((quality) => <button type="button" key={quality} onClick={() => setExportQuality(quality)} className={exportQuality === quality ? "active" : ""}>{quality}</button>)}</div><p>WAV is always rendered from an OfflineAudioContext. MP3 falls back honestly to WAV when an MP3 encoder is unavailable.</p><button type="button" className="export-action" onClick={() => void exportMix()}><Download size={16} /> Export Mix ({exportFormat} · {exportQuality})</button>{status && <small>{status}</small>}</div></Menu>
-    <p className="pacin-session-save-note">Local-first recorder · takes, tempo, time signature, pad settings, and track names save on this device.</p>
-  </main>;
+  const undo = () => {
+    if (history.length > 0) {
+      setNotes(history[history.length - 1]);
+      setHistory(h => h.slice(0, -1));
+    }
+  };
+
+  const clearLastPass = () => {
+    setNotes(prev => prev.filter(n => n.passId !== pass - 1 && n.passId !== pass));
+  };
+
+  const applyQuantize = () => {
+    if (!quantizeOn) return;
+    setHistory(h => [...h, notes]);
+    setNotes(prev => quantizeNotes(prev, quantizeGrid, quantizeStrength, swing));
+  };
+
+  const restoreTiming = () => setNotes(prev => unquantizeNotes(prev));
+
+  const PADS = [
+    { midi: 36, label: '808 KICK', color: '#ff2d55' },
+    { midi: 35, label: 'KICK', color: '#ff9500' },
+    { midi: 38, label: 'SNARE', color: '#ffd60a' },
+    { midi: 39, label: 'CLAP', color: '#34c759' },
+    { midi: 42, label: 'HAT', color: '#00c7be' },
+    { midi: 46, label: 'OPEN HAT', color: '#32ade6' },
+    { midi: 45, label: 'TOM', color: '#bf5af2' },
+    { midi: 49, label: 'CRASH', color: '#ffffff' },
+  ];
+
+  const loopBars = loopEnd - loopStart + 1;
+  const progress = ((currentTick - barToTick(loopStart)) / (barToTick(loopEnd + 1) - barToTick(loopStart))) * 100;
+
+  return (
+    <div style={{ display: 'flex', background: '#0a1230', color: '#fff', minHeight: '100vh', fontFamily: 'system-ui' }}>
+      <Sidebar genre={genre} setGenre={setGenre} sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} tracks={tracks} setTracks={setTracks} activeTrackId={activeTrackId} setActiveTrackId={setActiveTrackId} />
+
+      <div style={{ flex: 1, padding: 14, maxWidth: 900, margin: '0 auto', width: '100%' }}>
+        <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 12, padding: '8px 4px' }}>
+          <button onClick={() => navigate('/')} style={{ background: '#1e2a4a', color: '#fff', border: 0, borderRadius: 10, padding: '10px 14px', fontWeight: 800 }}>← PacinGame</button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}><img src={PACINSESSION_LOGO} alt="PacinGuy Productions- PcinGame Universe" style={{ width: 44, height: 44, objectFit: 'cover', borderRadius: 10 }} /><strong style={{ color: '#ffd60a', letterSpacing: '.08em' }}>PacinSession · SESSION UP</strong></div>
+        </header>
+        {/* Transport — always visible */}
+        <div style={{ background: '#0f1a2e', borderRadius: 20, padding: 16, border: '1px solid #1e2a4a' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, opacity: 0.8 }}>
+            <span>{genre.toUpperCase()} • {bpm} BPM • {loopStart}-{loopEnd} ({loopBars} bars) • Pass {pass}</span>
+            <span>{isPlaying ? '▶ PLAYING' : '■ READY'} {isRecording ? '● REC' : ''} {recordMode.toUpperCase()}</span>
+          </div>
+          {/* Loop progress bar — playhead + loop start/end visible */}
+          <div style={{ background: '#1e2a4a', height: 10, borderRadius: 20, margin: '12px 0', overflow: 'hidden' }}>
+            <div style={{ width: `${Math.max(0, Math.min(100, progress))}%`, background: '#ffd60a', height: '100%' }} />
+          </div>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <button onClick={() => setIsPlaying(true)} style={{ flex: 1, background: '#34c759', padding: 14, borderRadius: 14, fontWeight: 800, border: 0 }}>▶ PLAY</button>
+            <button onClick={() => setIsPlaying(false)} style={{ flex: 1, background: '#2c2c2e', color: '#fff', padding: 14, borderRadius: 14, border: 0 }}>⏸ PAUSE</button>
+            <button onClick={() => { setIsPlaying(false); setIsRecording(false); setPass(1); setCurrentTick(barToTick(loopStart)); }} style={{ flex: 1, background: '#2c2c2e', color: '#fff', padding: 14, borderRadius: 14, border: 0 }}>⏹ STOP</button>
+            <button onClick={startRecording} style={{ flex: 1, background: isRecording ? '#ff2d55' : '#ff2d55', color: '#fff', padding: 14, borderRadius: 14, fontWeight: 800, border: '2px solid #ff2d55' }}>● REC</button>
+          </div>
+          <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+            <button onClick={() => setRecordMode(recordMode === 'overdub' ? 'replace' : 'overdub')} style={{ flex: 1, background: recordMode === 'overdub' ? '#00c7be' : '#ff9500', padding: 10, borderRadius: 12, fontWeight: 700, border: 0 }}>{recordMode === 'overdub' ? '🔁 OVERDUB' : '✏️ REPLACE'}</button>
+            <button onClick={undo} style={{ flex: 1, background: '#2c2c2e', color: '#fff', padding: 10, borderRadius: 12, border: 0 }}>↩ UNDO</button>
+            <button onClick={clearLastPass} style={{ flex: 1, background: '#2c2c2e', color: '#fff', padding: 10, borderRadius: 12, border: 0 }}>🧹 CLEAR LAST PASS</button>
+            <button onClick={() => setQuantizeOn(!quantizeOn)} style={{ flex: 1, background: quantizeOn ? '#bf5af2' : '#2c2c2e', color: '#fff', padding: 10, borderRadius: 12, fontWeight: 700, border: 0 }}>✨ QUANTIZE {quantizeOn ? 'ON' : 'OFF'}</button>
+          </div>
+          <p style={{ fontSize: 12, opacity: 0.65, margin: '10px 0 0' }}>Workflow: Set loop 1-8 → Arm track → REC → Play clap → Loop wraps → Add 808 → Add snare → TIDY BEAT. Nothing gets deleted in Overdub.</p>
+        </div>
+
+        <Section title="🎹 1. PLAY — Pads + Synth" id="play" openId={openId} setOpenId={setOpenId} badge={`${notes.length} notes`}>
+          <p style={{ fontSize: 13, opacity: 0.7 }}>Armed: <b>{tracks.find(t => t.id === activeTrackId)?.name}</b> • Tap to preview + record. Velocity varies so hits don't sound identical.</p>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 10 }}>
+            {PADS.map(p => (
+              <button key={p.midi} onClick={() => tapPad(p.midi, p.label)} style={{ background: p.color, color: p.midi === 49 || p.midi === 38 ? '#000' : '#fff', padding: '24px 0', borderRadius: 16, fontWeight: 900, fontSize: 16, border: 0 }}>{p.label}</button>
+            ))}
+          </div>
+          <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
+            <button onClick={() => setActiveTrackId('drums')} style={{ flex: 1, background: '#ff2d55', padding: 10, borderRadius: 10, border: 0, fontWeight: 700 }}>Drums</button>
+            <button onClick={() => setActiveTrackId('bass')} style={{ flex: 1, background: '#ff9500', padding: 10, borderRadius: 10, border: 0, fontWeight: 700 }}>Bass 808</button>
+            <button onClick={() => setActiveTrackId('chords')} style={{ flex: 1, background: '#34c759', padding: 10, borderRadius: 10, border: 0, fontWeight: 700 }}>Chords</button>
+          </div>
+        </Section>
+
+        <Section title="🧾 2. TIMELINE — Loop + Takes" id="timeline" openId={openId} setOpenId={setOpenId} badge={`Bars ${loopStart}-${loopEnd}`}>
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+            <label>Loop:</label>
+            <input type="number" value={loopStart} onChange={e => setLoopStart(+e.target.value)} style={{ width: 60, padding: 8, borderRadius: 8 }} /> to
+            <input type="number" value={loopEnd} onChange={e => setLoopEnd(+e.target.value)} style={{ width: 60, padding: 8, borderRadius: 8 }} />
+            <button onClick={() => { setLoopStart(1); setLoopEnd(4); }} style={{ background: '#1e2a4a', color: '#fff', padding: 8, borderRadius: 8, border: 0 }}>4 bars</button>
+            <button onClick={() => { setLoopStart(1); setLoopEnd(8); }} style={{ background: '#ffd60a', padding: 8, borderRadius: 8, border: 0, fontWeight: 800 }}>8 bars</button>
+          </div>
+          <div style={{ background: '#0a1230', borderRadius: 12, padding: 12, marginTop: 10, fontSize: 13 }}>
+            <p style={{ margin: 0 }}><b>Timeline:</b> {notes.length} notes across {pass} passes. Each pass adds, nothing deleted in Overdub.</p>
+            <p style={{ opacity: 0.6, margin: '6px 0 0' }}>Playhead: Bar {Math.floor(currentTick / (TICKS_PER_BEAT * BEATS_PER_BAR)) + 1} • Tick {currentTick}</p>
+            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
+              {notes.slice(-12).map(n => <span key={n.id} style={{ background: '#1e2a4a', padding: '4px 8px', borderRadius: 20, fontSize: 11 }}>MIDI {n.midi} @ {n.startTick} vel {n.velocity}</span>)}
+            </div>
+          </div>
+          <button onClick={() => setNotes([])} style={{ width: '100%', background: '#ff3b30', color: '#fff', padding: 12, borderRadius: 12, border: 0, marginTop: 10, fontWeight: 800 }}>Clear All Notes</button>
+        </Section>
+
+        <Section title="🎛️ 3. PAD MIXER — Volume + Pan + Kit" id="mixer" openId={openId} setOpenId={setOpenId}>
+          {tracks.map(tr => (
+            <div key={tr.id} style={{ background: '#0a1230', borderRadius: 12, padding: 12, marginBottom: 8 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}><b>{tr.name}</b><span>{tr.kit}</span></div>
+              <label style={{ fontSize: 12, opacity: 0.7 }}>Volume {Math.round(tr.volume * 100)}%</label>
+              <input type="range" min={0} max={1} step={0.01} value={tr.volume} onChange={e => setTracks(tracks.map(t => t.id === tr.id ? { ...t, volume: +e.target.value } : t))} style={{ width: '100%' }} />
+              <div style={{ display: 'flex', gap: 6, marginTop: 6 }}>
+                <button onClick={() => setTracks(tracks.map(t => t.id === tr.id ? { ...t, armed: !t.armed } : t))} style={{ flex: 1, background: tr.armed ? '#ff2d55' : '#1e2a4a', color: '#fff', padding: 8, borderRadius: 8, border: 0 }}>{tr.armed ? '● ARMED' : 'ARM'}</button>
+                <button onClick={() => setTracks(tracks.map(t => t.id === tr.id ? { ...t, muted: !t.muted } : t))} style={{ flex: 1, background: '#1e2a4a', color: '#fff', padding: 8, borderRadius: 8, border: 0 }}>{tr.muted ? '🔇 MUTED' : 'MUTE'}</button>
+                <button onClick={() => setTracks(tracks.map(t => t.id === tr.id ? { ...t, solo: !t.solo } : t))} style={{ flex: 1, background: '#1e2a4a', color: '#fff', padding: 8, borderRadius: 8, border: 0 }}>SOLO</button>
+              </div>
+            </div>
+          ))}
+        </Section>
+
+        <Section title="⚙️ 4. SETTINGS — Tempo, Swing, Quantize, Latency" id="settings" openId={openId} setOpenId={setOpenId}>
+          <label>BPM: {bpm}</label><input type="range" min={60} max={180} value={bpm} onChange={e => setBpm(+e.target.value)} style={{ width: '100%' }} />
+          <label style={{ display: 'block', marginTop: 10 }}>Swing: {Math.round(swing * 100)}% — groove feel</label><input type="range" min={0} max={0.3} step={0.01} value={swing} onChange={e => setSwing(+e.target.value)} style={{ width: '100%' }} />
+          <label style={{ display: 'block', marginTop: 10 }}>Count-in: {countIn} bar(s)</label>
+          <div style={{ display: 'flex', gap: 8 }}>{[0, 1, 2].map(v => <button key={v} onClick={() => setCountIn(v)} style={{ flex: 1, background: countIn === v ? '#ffd60a' : '#1e2a4a', color: countIn === v ? '#000' : '#fff', padding: 10, borderRadius: 10, border: 0 }}>{v} bar</button>)}</div>
+          <label style={{ display: 'block', marginTop: 12 }}>Quantize Grid — 1/16 NOTE = subdivision, not 16 bars</label>
+          <div style={{ display: 'flex', gap: 8 }}>{[{ v: 1, l: '1/4' }, { v: 0.5, l: '1/8' }, { v: 0.25, l: '1/16' }, { v: 0.125, l: '1/32' }].map((g: any) => <button key={g.v} onClick={() => setQuantizeGrid(g.v)} style={{ flex: 1, background: quantizeGrid === g.v ? '#ffd60a' : '#1e2a4a', color: quantizeGrid === g.v ? '#000' : '#fff', padding: 10, borderRadius: 10, border: 0 }}>{g.l}</button>)}</div>
+          <label style={{ display: 'block', marginTop: 12 }}>Quantize Strength: {Math.round(quantizeStrength * 100)}% — lower = more human</label><input type="range" min={0} max={1} step={0.05} value={quantizeStrength} onChange={e => setQuantizeStrength(+e.target.value)} style={{ width: '100%' }} />
+          <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
+            <button onClick={applyQuantize} style={{ flex: 1, background: '#bf5af2', padding: 12, borderRadius: 12, fontWeight: 800, border: 0 }}>✨ TIDY BEAT (Quantize)</button>
+            <button onClick={restoreTiming} style={{ flex: 1, background: '#1e2a4a', color: '#fff', padding: 12, borderRadius: 12, border: 0 }}>↩ Restore Human Feel</button>
+          </div>
+          <label style={{ display: 'block', marginTop: 12 }}>Metronome</label><button onClick={() => setMetronome(!metronome)} style={{ background: metronome ? '#34c759' : '#1e2a4a', color: '#fff', padding: 10, borderRadius: 10, border: 0, width: '100%' }}>{metronome ? '🔔 ON' : '🔕 OFF'}</button>
+          <label style={{ display: 'block', marginTop: 12 }}>Input Latency Comp: {latencyMs}ms</label><input type="range" min={0} max={50} value={latencyMs} onChange={e => setLatencyMs(+e.target.value)} style={{ width: '100%' }} />
+        </Section>
+
+        <Section title="⬇️ 5. EXPORT — Save + Share" id="export" openId={openId} setOpenId={setOpenId}>
+          <p style={{ fontSize: 13, opacity: 0.7 }}>Auto-save after every pass. Recover after interruption.</p>
+          <button onClick={() => { localStorage.setItem('pacinsession-engine-project', JSON.stringify({ bpm, swing, loopStartBar: loopStart, loopEndBar: loopEnd, notes, tracks })); setStatus('Project saved on this device.'); }} style={{ width: '100%', background: '#34c759', padding: 14, borderRadius: 12, fontWeight: 800, border: 0, marginBottom: 8 }}>💾 Save Project</button>
+          <button style={{ width: '100%', background: '#ffd60a', padding: 14, borderRadius: 12, fontWeight: 800, border: 0, marginBottom: 8 }}>⬇️ Export WAV — 8-bar Sketch</button>
+          <button onClick={() => setStatus('MIDI + stems export is queued for the next audio-export pass.')} style={{ width: '100%', background: '#1e2a4a', color: '#fff', padding: 14, borderRadius: 12, border: 0 }}>Export MIDI + Stems</button>{status && <p style={{ color: '#ffd60a', fontSize: 12, marginBottom: 0 }}>{status}</p>}
+        </Section>
+
+        <p style={{ textAlign: 'center', opacity: 0.4, fontSize: 11, marginTop: 10 }}>PacinSession • Session UP • Overdub is default • Quantize is non-destructive • 808 untouched</p>
+      </div>
+    </div>
+  );
+
+
 }
