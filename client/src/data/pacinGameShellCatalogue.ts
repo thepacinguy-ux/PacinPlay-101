@@ -23,7 +23,7 @@ const logos: Record<string, string> = {
   "pacin-kub": "/manus-storage/109640_3b861bbc.jpg",
   "pacin-poker": PACINPOKER_LOGO, "pacin-dojo": PACIN3_LOGO, "pacin-solitaire": PACINSOLITAIRE_LOGO, "pacin-gin": PACINGIN_LOGO, "pacin-spades": PACINSPADES_LOGO, "pacin-cantina": PACINCANTINA_LOGO, "pacin-jack": PACINJACK_LOGO, "pacin-king": PACINKING_LOGO, "pacin-jong": PACINJONG_LOGO,
   "pacin-patch": PACINPATCH_LOGO, "pacin-pets": PACINPETS_LOGO, "pacin-rally": PACIN_RALLY_ICON, "pacin-yard": PACINYARD_LOGO, "pacin-flow": PACINFLOW_LOGO, "pacin-people": PACINPEOPLE_LOGO, "pacin-pulse": PACINPULSE_LOGO, "pacin-breathe": PACINBREATHE_LOGO, "pacin-garden": PACINGARDEN_LOGO, "pacin-fit": PACINFIT_LOGO, "pacin-peace": PACINPEACE_LOGO, "pacin-gyro": PACINGY_LOGO, "pacin-roots": PACINROOTS_LOGO,
-  "pacin-track": PACINTRACK_LOGO, "pacin-wave": PACINWAVE_LOGO, "pacin-processor": PACINPROCESSOR_LOGO, "pacin-vault": PACINVAULT_LOGO, "pacin-log": PACINLOG_LOGO, "pacin-chain": PACINCHAIN_LOGO, "pacin-gari": PACINGARI_LOGO, "pacin-memo": PACINMEMO_LOGO, "pacin-scribe": PACINSCRIBE_LOGO, "pacin-gear": PACINGEAR_LOGO, "pacin-doll": PACINPEOPLE_LOGO, "pacin-car": PACINCAR_LOGO, "pacin-session": PACINSESSION_LOGO, "pacin-trivia": PACINTRIVIA_LOGO,
+  "pacin-track": PACINTRACK_LOGO, "pacin-wave": PACINWAVE_LOGO, "pacin-processor": PACINPROCESSOR_LOGO, "pacin-vault": PACINVAULT_LOGO, "pacin-log": PACINLOG_LOGO, "pacin-chain": PACINCHAIN_LOGO, "pacin-gari": PACINGARI_LOGO, "pacin-memo": PACINMEMO_LOGO, "pacin-scribe": PACINSCRIBE_LOGO, "pacin-gear": PACINGEAR_LOGO, "pacin-doll": PACINPEOPLE_LOGO, "pacin-car": PACINCAR_LOGO, "pacin-session": PACINSESSION_LOGO, "pacin-trivia": PACINTRIVIA_LOGO, "pacin-production": "/manus-storage/110698_43446f43.jpg",
 };
 const desc = (name: string, text: string) => `${name}: ${text}`;
 const row = (id: string, name: string, category: ShellCategoryId, route: string, icon: string, tags: string, text: string, placements?: ShellCategoryId[]) => ({ id, name, subtitle: PACIN_MODULE_COPY[name]?.subtitle ?? "", primaryCategory: category, categoryPlacements: placements ?? [category], launchTarget: id.replace("pacin-", ""), route, icon, tags: tags.split(","), description: PACIN_MODULE_COPY[name]?.description ?? desc(name, text), status: "active" as const, parentModuleId: null, ...(logos[id] ? { image: logos[id] } : {}) });
@@ -90,7 +90,7 @@ export const PACIN_SHELL_MODULES: ShellModule[] = [
   row("pacin-peace", "PacinPeace", "life-wellness", "/peace", "☮", "health,peace,calm", "choose no-score reflection."),
   row("pacin-gyro", "PacinGyro", "life-wellness", "/gy", "◉", "health,motion,balance", "use balance and orientation practice."),
   row("pacin-roots", "PacinRoots", "life-wellness", "/roots", "🌳", "health,family,tree,history,stories", "build and explore a family tree."),
-  // Workshop / Create 12 unique records; Doodle is cross-listed above.
+  // Workshop / Create 15 unique records; Doodle is cross-listed above.
   row("pacin-track", "PacinTrack", "workshop-create", "/track", "▣", "money,habits,track,budget", "track money, habits, mileage, and projects."),
   row("pacin-wave", "PacinWave", "workshop-create", "/wave", "♫", "audio,recording,music", "record, layer, and mix four tracks."),
   row("pacin-processor", "PacinProcessor", "workshop-create", "/processor", "▤", "writing,documents,word,notepad,doc,rtf", "write and format documents."),
@@ -105,6 +105,7 @@ export const PACIN_SHELL_MODULES: ShellModule[] = [
   row("pacin-car", "PacinCar", "workshop-create", "/car", "🚗", "garage,driving,maker", "build a garage workspace."),
   row("pacin-session", "PacinSession", "workshop-create", "/session", "🎧", "workshop,focus,creative,session", "plan, run, and save a focused creative work session on this device."),
   row("pacin-trivia", "PacinTrivia", "mind-puzzle", "/trivia", "🧠", "mind,trivia,knowledge,local", "answer ten shuffled trivia questions across seven categories with a local best score."),
+  row("pacin-production", "PacinProduction", "workshop-create", "/production", "📖", "workshop,creative,publishing,comic,design", "create multi-page comics, storybooks, zines, and activity books with local editing and export."),
 ];
 
 export const PACIN_SHELL_PUMMELL_CHILD = { id: "pacin-pummell", name: "PacinPummell", description: "Smash waves inside PacinDrop.", parentModuleId: "pacin-drop", route: "/pummell" } as const;

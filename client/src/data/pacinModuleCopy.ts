@@ -68,6 +68,7 @@ export const PACIN_MODULE_COPY: Record<string, PacinModuleCopy> = {
   "PacinDoll": { subtitle: "Doll Maker", description: "Make your own doll. Choose features, outfits, and styles, design a doll, and save your character." },
   "PacinCar": { subtitle: "Garage Dashboard", description: "Manage your garage: track vehicles, service records, fuel, and maintenance reminders. This is a practical workspace, not a racing game." },
   "PacinSession": { subtitle: "Focused Creative Workspace", description: "Plan one useful block of time with an intention, task list, timer, and local notes. PacinSession is a standalone Workshop module and is not part of PacinRoots." },
+  "PacinProduction": { subtitle: "Creative Publishing Studio", description: "Create multi-page comics, storybooks, zines, and activity books with templates, text, drawing, images, speech bubbles, and local browser exports." },
   "PacinDoodle": { subtitle: "Doodle Pad", description: "Doodle pad. Draw, sketch, and save your doodles." },
   "PacinDRONE": { subtitle: "Drone Flight", description: "Virtual drone flight. Fly, steer, and explore flight challenges." },
   "PacinTRUCK": { subtitle: "Truck Driving", description: "Virtual truck driving. Drive routes, park, and complete deliveries." },
