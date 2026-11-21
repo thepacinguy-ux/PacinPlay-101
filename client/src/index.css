@@ -4948,3 +4948,40 @@ html[data-pacingame-menu-open] .p-global-menu-body { overflow-y: auto; }
   .shell-free-grid,
   .shell-dashboard-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Final appeal polish: show the full editable Operator Message and start the ticker cleanly. */
+.shell-dashboard-marquee {
+  align-items: flex-start;
+  overflow: visible;
+}
+.shell-dashboard-marquee textarea {
+  height: auto;
+  min-height: 2.7em;
+  max-height: none;
+  overflow: visible;
+  white-space: normal;
+  line-clamp: none;
+  -webkit-line-clamp: unset;
+  field-sizing: content;
+  overflow-wrap: anywhere;
+}
+.pacin-guy-ticker {
+  box-sizing: border-box;
+  padding-left: 12px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.pacin-guy-ticker-track { padding-left: 12px; }
+
+@media (max-width: 400px) {
+  .operator-toolbar-top > button:nth-child(-n + 3) { flex: 1 1 0; }
+  .operator-toolbar-top > button:nth-child(4) {
+    flex: 0 1 78px;
+    width: 78px;
+    padding-inline: 2px;
+  }
+  .operator-toolbar-top > button.operator-toolbar-hide {
+    flex: 0 0 40px;
+    width: 40px;
+  }
+}
