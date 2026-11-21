@@ -8,9 +8,9 @@ describe("PacinPortal PWA and Offline Configuration", () => {
     expect(fs.existsSync(manifestPath)).toBe(true);
     const content = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
     expect(content).toMatchObject({
-      name: "PacinGame",
+      name: "PacinGuy Universe",
       short_name: "PacinGame",
-      start_url: "/",
+      start_url: "/dashboard",
       display: "standalone",
       background_color: "#0A0F2A",
       theme_color: "#0A0F2A",
@@ -25,7 +25,8 @@ describe("PacinPortal PWA and Offline Configuration", () => {
     const manifestPath = path.resolve(process.cwd(), "client/public/manifest.webmanifest");
     expect(fs.existsSync(manifestPath)).toBe(true);
     const content = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
-    expect(content.name).toBe("PacinGame");
+    expect(content.name).toBe("PacinGuy Universe");
+    expect(content.start_url).toBe("/dashboard");
     expect(content.theme_color).toBe("#0A0F2A");
     expect(content.icons.every((icon: { src: string; type: string }) => icon.src === "/manus-storage/107493_7cec6f8b.jpg" && icon.type === "image/jpeg")).toBe(true);
   });

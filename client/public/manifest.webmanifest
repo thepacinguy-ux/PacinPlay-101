@@ -1,8 +1,8 @@
 {
-  "name": "PacinGame",
+  "name": "PacinGuy Universe",
   "short_name": "PacinGame",
   "description": "PacinGuy Universe operator modules",
-  "start_url": "/",
+  "start_url": "/dashboard",
   "display": "standalone",
   "background_color": "#0A0F2A",
   "theme_color": "#0A0F2A",

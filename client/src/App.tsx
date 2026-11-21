@@ -222,6 +222,7 @@ function Router() {
       <PWAInstallManager />
       <Switch>
         <Route path={"/"} component={RootHome} />
+        <Route path={"/dashboard"} component={RootHome} />
         <Route path={"/store"} component={PacinStore} />
         <Route path={"/catalog-review"} component={PacinCatalogReview} />
         <Route path={"/revamp-lab"} component={PacinRevampLab} />
