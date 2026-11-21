@@ -16,8 +16,8 @@ describe("PacinPortal PWA and Offline Configuration", () => {
       theme_color: "#0A0F2A",
     });
     expect(content.icons).toEqual([
-      expect.objectContaining({ src: "/manus-storage/107493_7cec6f8b.jpg", type: "image/jpeg", purpose: "any maskable" }),
-      expect.objectContaining({ src: "/manus-storage/107493_7cec6f8b.jpg", type: "image/jpeg", purpose: "any maskable" }),
+      expect.objectContaining({ src: "/pacin-game-icon-512.png", type: "image/png", purpose: "any maskable" }),
+      expect.objectContaining({ src: "/pacin-game-icon-512.png", type: "image/png", purpose: "any maskable" }),
     ]);
   });
 
@@ -28,7 +28,7 @@ describe("PacinPortal PWA and Offline Configuration", () => {
     expect(content.name).toBe("PacinGuy Universe");
     expect(content.start_url).toBe("/dashboard");
     expect(content.theme_color).toBe("#0A0F2A");
-    expect(content.icons.every((icon: { src: string; type: string }) => icon.src === "/manus-storage/107493_7cec6f8b.jpg" && icon.type === "image/jpeg")).toBe(true);
+    expect(content.icons.every((icon: { src: string; type: string }) => icon.src === "/pacin-game-icon-512.png" && icon.type === "image/png")).toBe(true);
   });
 
   it("includes the requested PacinPortal head metadata", () => {
@@ -36,11 +36,11 @@ describe("PacinPortal PWA and Offline Configuration", () => {
     const html = fs.readFileSync(indexPath, "utf-8");
     expect(html).toContain("<title>PacinGame</title>");
     expect(html).toContain('name="theme-color" content="#0A0F2A"');
-    expect(html).toContain('rel="icon" type="image/jpeg" href="/manus-storage/107493_7cec6f8b.jpg"');
+    expect(html).toContain('rel="icon" type="image/png" href="/pacin-game-icon-512.png"');
     expect(html).toContain('rel="apple-touch-icon"');
     expect(html).toContain('rel="manifest" href="/manifest.json"');
     expect(html).toContain('id="pacin-splash"');
-    expect(html).toContain('/manus-storage/107493_7cec6f8b.jpg');
+    expect(html).toContain('/pacin-game-icon-512.png');
   });
 
   it("includes sw.js service worker script in public directory", () => {
