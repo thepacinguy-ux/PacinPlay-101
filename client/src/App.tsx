@@ -109,10 +109,10 @@ import {
 import AboutUs from "./pages/AboutUs";
 import LoadoutPage from "./pages/LoadoutPage";
 import GlobalControlDock from "./components/GlobalControlDock";
+import OperatorToolbar from "./components/OperatorToolbar";
 import { SoundProvider } from "./contexts/SoundContext";
 import { HapticsProvider } from "./contexts/HapticsContext";
 import OperatorGuide from "./components/OperatorGuide";
-import GlobalFloatingNav from "./components/GlobalFloatingNav";
 import PacinGuyTicker from "./components/PacinGuyTicker";
 import BottomMarquee from "./components/BottomMarquee";
 import PacinGameShellV4 from "./pages/PacinGameShellV4";
@@ -217,13 +217,9 @@ function Router() {
   return (
     <>
       <PacinGuyTicker />
+      <OperatorToolbar />
       <GlobalControlDock />
       <PWAInstallManager />
-      <GlobalFloatingNav
-        onOpenMenu={() =>
-          window.dispatchEvent(new CustomEvent("pacingame:open-global-menu"))
-        }
-      />
       <Switch>
         <Route path={"/"} component={RootHome} />
         <Route path={"/store"} component={PacinStore} />

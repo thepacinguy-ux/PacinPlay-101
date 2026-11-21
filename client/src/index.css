@@ -4802,3 +4802,114 @@ html[data-pacingame-menu-open] .p-global-menu-body { overflow-y: auto; }
   transform: none !important;
 }
 .pacin-global-control.pacin-global-back span { position: static; }
+
+/* Attachment-compatible OperatorToolbar. It uses Wouter and keeps the existing full menu available. */
+.operator-toolbar-top {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 64px;
+  padding: 10px 12px;
+  box-sizing: border-box;
+  background: #0A1628;
+  border-bottom: 1px solid #1E3A5F;
+}
+.operator-toolbar-top > button,
+.operator-toolbar-floating button {
+  min-height: 44px;
+  border: 1px solid #2A4A6B;
+  border-radius: 12px;
+  background: #13294A;
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+}
+.operator-toolbar-top > button { flex: 1 1 0; padding: 0 10px; }
+.operator-toolbar-top .operator-toolbar-hide {
+  flex: 0 0 auto;
+  border-color: transparent;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 12px;
+}
+.operator-toolbar-floating {
+  position: fixed;
+  z-index: 1001;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 30px;
+  background: rgba(10,22,40,.94);
+  box-shadow: 0 8px 24px rgba(0,0,0,.4);
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+.operator-toolbar-floating > span { color: #94a3b8; font-size: 18px; }
+.operator-toolbar-floating button {
+  width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 22px;
+  font-size: 18px;
+}
+.operator-toolbar-floating .operator-toolbar-dock {
+  width: auto;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 18px;
+  background: #00C853;
+  font-size: 12px;
+}
+.operator-toolbar-menu {
+  position: absolute;
+  top: 60px;
+  right: 12px;
+  z-index: 200;
+  min-width: 210px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 10px 30px rgba(0,0,0,.3);
+}
+.operator-toolbar-menu button {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 12px 16px;
+  border: 0;
+  border-bottom: 1px solid #e2e8f0;
+  border-radius: 0;
+  background: #fff;
+  color: #0A1931;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.operator-toolbar-menu button:last-child { border-bottom: 0; }
+.operator-toolbar-restore {
+  position: fixed;
+  right: 12px;
+  bottom: calc(92px + env(safe-area-inset-bottom));
+  z-index: 1002;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 22px;
+  background: #0A1628;
+  color: #fff;
+  font-size: 18px;
+  box-shadow: 0 4px 16px rgba(0,0,0,.4);
+  cursor: pointer;
+}
+@media (max-width: 560px) {
+  .operator-toolbar-top { gap: 5px; padding-inline: 8px; }
+  .operator-toolbar-top > button { padding-inline: 5px; font-size: 11px; }
+  .operator-toolbar-top .operator-toolbar-hide { display: none; }
+}
