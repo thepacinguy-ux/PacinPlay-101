@@ -137,7 +137,6 @@ function ShellModuleImage({
   }, [imageSource]);
   return (
     <span className={`shell-module-art${loading ? " is-loading" : ""}`}>
-      <span className="shell-module-art-spinner" aria-hidden="true" />
       <img
         className={className}
         src={imageSource}
@@ -210,15 +209,8 @@ function ShellAssetGate({
       window.clearTimeout(timeout);
     };
   }, [sources, attempt]);
-  const isPreparing = status === "loading";
   return (
     <>
-      {isPreparing && (
-        <div className="shell-asset-preparing" role="status" aria-live="polite">
-          <span className="shell-loading-spinner" aria-hidden="true" />
-          <span>Loading module artwork in the background…</span>
-        </div>
-      )}
       {children}
     </>
   );
@@ -594,7 +586,7 @@ function DashboardView({
         />
         <div>
           <strong>PacinGame</strong>
-          <small>Drag to move · ◀ ▶ to move · Tap to open</small>
+        <small>Open a module or choose Edit to reorder your free modules.</small>
         </div>
         <button
           type="button"
@@ -1000,7 +992,6 @@ function ShellModuleCard({
             <Clock3 size={11} /> Recently opened · {labelDate(recent.openedAt)}
           </small>
         )}
-        {disabled && <em>Coming Soon</em>}
       </button>
       <div className="shell-card-bottom">
         <div className="shell-tag-row">
@@ -1100,7 +1091,7 @@ function ClassicPill({
 export default function PacinGameShellV4() {
   const [, navigate] = useLocation();
   const [tab, setTab] = useState<ShellTab>(() =>
-    readJson(TAB_KEY, "home" as ShellTab)
+    "dashboard"
   );
   const [category, setCategory] = useState<ShellCategoryId | "all">(() =>
     readJson(CATEGORY_KEY, "all" as ShellCategoryId | "all")
@@ -1235,7 +1226,10 @@ export default function PacinGameShellV4() {
     () =>
       favorites
         .map(id => PACIN_SHELL_MODULES.find(module => module.id === id))
-        .filter((module): module is ShellModule => Boolean(module))
+        .filter(
+          (module): module is ShellModule =>
+            module !== undefined && module.status === "active"
+        )
         .sort(compareModuleNames),
     [favorites]
   );
@@ -1247,7 +1241,7 @@ export default function PacinGameShellV4() {
     []
   );
   const libraryModules = useMemo(() => {
-    let result = PACIN_SHELL_MODULES.filter(
+    let result = PACIN_SHELL_MODULES.filter(module => module.status === "active").filter(
       module =>
         category === "all" || module.categoryPlacements.includes(category)
     ).filter(module => matches(module, librarySearch));
@@ -1269,7 +1263,8 @@ export default function PacinGameShellV4() {
   }, [category, librarySearch, recentMap, sort]);
   const searchResults = useMemo(
     () =>
-      PACIN_SHELL_MODULES.filter(module => matches(module, search)).sort(
+      PACIN_SHELL_MODULES.filter(module => module.status === "active")
+        .filter(module => matches(module, search)).sort(
         compareModuleNames
       ),
     [search]
@@ -1278,8 +1273,10 @@ export default function PacinGameShellV4() {
     () =>
       PACIN_SHELL_CATEGORIES.map(item => ({
         category: item,
-        modules: PACIN_SHELL_MODULES.filter(module =>
-          module.categoryPlacements.includes(item.id)
+        modules: PACIN_SHELL_MODULES.filter(
+          module =>
+            module.status === "active" &&
+            module.categoryPlacements.includes(item.id)
         ).sort(compareModuleNames),
       })),
     []
@@ -1293,6 +1290,7 @@ export default function PacinGameShellV4() {
     () =>
       PACIN_SHELL_MODULES.filter(
         module =>
+          module.status === "active" &&
           !favorites.includes(module.id) &&
           matches(module, favoriteManageSearch)
       ).sort(compareModuleNames),
@@ -1304,10 +1302,7 @@ export default function PacinGameShellV4() {
     window.setTimeout(() => setNotice(""), 4500);
   };
   const openModule = (module: ShellModule) => {
-    if (module.status !== "active") {
-      announce(`${module.name} is coming soon.`);
-      return;
-    }
+    if (module.status !== "active") return;
     const openedAt = new Date().toISOString();
     setRecents(current =>
       [
@@ -1446,11 +1441,15 @@ export default function PacinGameShellV4() {
     const onShellNavigation = (event: Event) => {
       const target = (
         event as CustomEvent<
-          "home" | "library" | "search" | "settings" | "classics"
+          "dashboard" | "home" | "library" | "search" | "settings" | "classics"
         >
       ).detail;
       if (target === "classics") {
         setClassicsOpen(true);
+        return;
+      }
+      if (target === "dashboard") {
+        setShellTab("dashboard");
         return;
       }
       if (target === "home") {
@@ -1926,6 +1925,13 @@ export default function PacinGameShellV4() {
                     <X size={17} />
                   </button>
                 </label>
+                <button
+                  type="button"
+                  className="shell-dashboard-cta"
+                  onClick={() => setShellTab("dashboard")}
+                >
+                  ⊞ DASHBOARD — Open Your 11 Modules →
+                </button>
                 {search ? (
                   <>
                     <div className="shell-result-heading">
@@ -1951,18 +1957,18 @@ export default function PacinGameShellV4() {
                         />
                       ))}
                     </div>
-                    {searchResults.length === 0 && (
+                      {searchResults.length === 0 && (
                       <div className="shell-empty">
                         <Search size={24} />
                         <p>
-                          No matching module yet. Try: writing, chess, draw,
-                          family tree, money.
+                          No modules found — tap Dashboard to see all 11
                         </p>
                         <button
                           type="button"
-                          onClick={() => setShellTab("library")}
+                          className="shell-dashboard-cta"
+                          onClick={() => setShellTab("dashboard")}
                         >
-                          BROWSE ALL MODULES
+                          ⊞ DASHBOARD — Open Your 11 Modules →
                         </button>
                       </div>
                     )}
