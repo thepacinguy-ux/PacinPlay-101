@@ -1,313 +1,145 @@
-// PacinDoll.tsx — V3 COMPLETE REVAMP — canonical /doll module
-// FIXES: One skin everywhere, Front camera default, Human sliders, Hair follows head, No giant torso
-import React, { useRef, useEffect, useState, useCallback } from 'react';
+// START — PacinDoll.tsx — V4 FULL FILE — DELETE V3
+import React, { useState, useRef } from 'react';
+import { PACINPEOPLE_LOGO } from '@/const';
+type D = { skin: string; name: string; build: number; head: number; hair: string; hc: string; hl: number; eye: string; top: string; tc: string; bot: string; bc: string; pose: string; view: string; wire: string; bg: string };
+const SKINS: [string, string][] = [['Porcelain','#FFE8D6'],['Fair','#F5D5B8'],['Light Med','#E8BE92'],['Medium','#C99A6E'],['Tan','#A97A4E'],['Deep','#7A4E2A'],['Rich Deep','#4A2E18'],['Ebony','#2E1A0E']];
+const HAIRS = ['Bald','Short','Straight','Wavy','Curly','Coily','Braids','Locs','Bun','Ponytail','Mohawk'];
+const HC = ['#111111','#3B2416','#6B4426','#A67C4E','#D94F30','#E8B4B8','#8B5CF6','#2563EB'];
+const TOPS = ['Wireframe Only','T-Shirt','Hoodie','Jacket','Tank'];
+const BOTS = ['Wireframe Only','Jeans','Shorts','Joggers','Leggings','Cargo'];
+const POSES: [string, string][] = [['stand','Stand'],['wave','Wave'],['dance','Dance'],['think','Think'],['jump','Jump']];
+const BASE: D = { skin:'#E8BE92', name:'Light Med', build:.5, head:1, hair:'Curly', hc:'#3B2416', hl:1, eye:'#5C3A1A', top:'Hoodie', tc:'#FF7A00', bot:'Jeans', bc:'#2563EB', pose:'stand', view:'both', wire:'#00C7BE', bg:'#0A1230' };
 
-type Doll = {
-  skin: string; skinName: string;
-  height: number; build: number; headSize: number;
-  torsoLen: number; legLen: number; armLen: number;
-  hairStyle: string; hairColor: string; hairLen: number;
-  eyeColor: string; eyeSize: number;
-  top: string; topColor: string; bottom: string; bottomColor: string; shoes: string;
-  pose: string; viewMode: 'wire' | 'solid' | 'both'; wireColor: string; bg: string;
-};
-const SKINS = [
-  { name: 'Porcelain', c: '#FFE8D6' }, { name: 'Fair', c: '#F5D5B8' }, { name: 'Light Med', c: '#E8BE92' },
-  { name: 'Medium', c: '#C99A6E' }, { name: 'Tan', c: '#A97A4E' }, { name: 'Deep', c: '#7A4E2A' },
-  { name: 'Rich Deep', c: '#4A2E18' }, { name: 'Ebony', c: '#2E1A0E' },
-];
-const HAIRS = ['Bald', 'Short', 'Straight', 'Wavy', 'Curly', 'Coily', 'Braids', 'Locs', 'Bun', 'Ponytail', 'Mohawk'];
-const HAIR_COLORS = ['#111111', '#3B2416', '#6B4426', '#A67C4E', '#D94F30', '#E8B4B8', '#8B5CF6', '#2563EB', '#00C7BE'];
-const TOPS = ['Wireframe Only', 'T-Shirt', 'Hoodie', 'Jacket', 'Tank', 'Sweater'];
-const BOTTOMS = ['Wireframe Only', 'Jeans', 'Shorts', 'Joggers', 'Leggings', 'Cargo'];
-const POSES = [
-  { id: 'stand', label: '🧍 Stand', desc: 'Arms down, facing you' },
-  { id: 'wave', label: '👋 Wave', desc: 'Right arm up' },
-  { id: 'dance', label: '🕺 Dance', desc: 'Arms out' },
-  { id: 'think', label: '🤔 Think', desc: 'Hand to chin' },
-  { id: 'jump', label: '🦘 Jump', desc: 'Arms up' },
-];
-const BASE: Doll = { skin: '#E8BE92', skinName: 'Light Med', height: 1, build: 0.5, headSize: 1, torsoLen: 1, legLen: 1, armLen: 1, hairStyle: 'Curly', hairColor: '#3B2416', hairLen: 1, eyeColor: '#5C3A1A', eyeSize: 1, top: 'Hoodie', topColor: '#FF7A00', bottom: 'Jeans', bottomColor: '#2563EB', shoes: 'Sneakers', pose: 'stand', viewMode: 'both', wireColor: '#00C7BE', bg: '#0A1230' };
+export default function PacinDoll(){
+  const [d,setD]=useState<D>(BASE);
+  const [rot,setRot]=useState(0);
+  const [zoom,setZoom]=useState(1);
+  const [drag,setDrag]=useState<number|null>(null);
+  const [saved,setSaved]=useState<{n:string;doll:D}[]>([]);
+  const [toast,setToast]=useState('');
+  const [s1,setS1]=useState(true); const [s2,setS2]=useState(false); const [s3,setS3]=useState(false); const [s4,setS4]=useState(false); const [s5,setS5]=useState(false); const [s6,setS6]=useState(false);
+  const ref=useRef<SVGSVGElement>(null);
+  const up=(p:Partial<D>)=>setD(v=>({...v,...p}));
+  const show=(t:string)=>{setToast(t);setTimeout(()=>setToast(''),2200);};
+  const sq=Math.cos(rot*Math.PI/180);
+  const aR=d.pose==='wave'?-155:d.pose==='dance'?-55:d.pose==='think'?-120:d.pose==='jump'?-150:-8;
+  const aL=d.pose==='dance'?55:d.pose==='jump'?150:8;
+  const sp=d.pose==='dance'?16:7;
+  const W=d.wire, SK=d.skin, solid=d.view!=='wire', wire=d.view!=='solid';
+  const F=solid?SK:'none', S=wire?W:'none';
+  const hl=d.hl===0?14:d.hl===1?26:40;
+  const bw=52+d.build*22;
 
-export default function PacinDoll() {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [doll, setDoll] = useState<Doll>(BASE);
-  // CAMERA — FIXED: Always start FRONT, centered, full body. Never back view.
-  const [rotY, setRotY] = useState(0);
-  const [rotX, setRotX] = useState(0);
-  const [zoom, setZoom] = useState(1);
-  const [drag, setDrag] = useState<{ x: number; y: number } | null>(null);
-  const [saved, setSaved] = useState<{ name: string; doll: Doll }[]>([]);
-  const [toast, setToast] = useState('');
-  const [openBody, setOpenBody] = useState(true);
-  const [openFace, setOpenFace] = useState(false);
-  const [openHair, setOpenHair] = useState(false);
-  const [openOutfit, setOpenOutfit] = useState(false);
-  const [openPose, setOpenPose] = useState(false);
-  const [openView, setOpenView] = useState(false);
-  const [openSaved, setOpenSaved] = useState(false);
-  const [autoSpin, setAutoSpin] = useState(false);
-
-  const set = (p: Partial<Doll>) => setDoll(d => ({ ...d, ...p }));
-  const show = (t: string) => { setToast(t); setTimeout(() => setToast(''), 2200); };
-
-  // ---------- RENDER — ONE SKIN, ONE HEAD, HAIR FOLLOWS HEAD ----------
-  const draw = useCallback(() => {
-    const cv = canvasRef.current; if (!cv) return;
-    const ctx = cv.getContext('2d'); if (!ctx) return;
-    const W = cv.width, H = cv.height;
-    ctx.clearRect(0, 0, W, H);
-    // BG + ground — soft, not harsh
-    const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, doll.bg); g.addColorStop(1, '#050510');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    ctx.strokeStyle = 'rgba(255,255,255,0.12)';
-    for (let i = -6; i <= 6; i++) { ctx.beginPath(); ctx.moveTo(W / 2 + i * 52, H * 0.90); ctx.lineTo(W / 2 + i * 22, H); ctx.stroke(); }
-    // Stage circle
-    ctx.beginPath(); ctx.ellipse(W / 2, H * 0.90, 170 * zoom, 20 * zoom, 0, 0, Math.PI * 2); ctx.strokeStyle = doll.wireColor; ctx.globalAlpha = 0.45; ctx.stroke(); ctx.globalAlpha = 1;
-
-    // PROPORTIONS — LOCKED so torso can NEVER swallow head (the bug in screenshot)
-    const cx = W / 2, cy = H * 0.50, s = 175 * zoom; // smaller scale = full body always visible
-    const cosY = Math.cos(rotY), sinY = Math.sin(rotY), cosX = Math.cos(rotX), sinX = Math.sin(rotX);
-    const proj = (x: number, y: number, z: number): [number, number] => {
-      const x1 = x * cosY + z * sinY; const z1 = -x * sinY + z * cosY;
-      const y1 = y * cosX - z1 * sinX; const z2 = y * sinX + z1 * cosX;
-      const p = 1 + z2 * 0.001;
-      return [cx + x1 * s * p, cy + y1 * s * p];
+  const doExport=()=>{
+    const svg=ref.current; if(!svg) return;
+    const xml=new XMLSerializer().serializeToString(svg);
+    const img=new Image();
+    img.onload=()=>{
+      const c=document.createElement('canvas'); c.width=720; c.height=900;
+      const x=c.getContext('2d')!; x.fillStyle=d.bg; x.fillRect(0,0,720,900); x.drawImage(img,0,0,720,900);
+      const a=document.createElement('a'); a.download='pacindoll-'+d.name+'-'+d.pose+'.jpg'; a.href=c.toDataURL('image/jpeg',0.92); a.click(); show('Exported JPEG');
     };
-    const line = (a: [number, number, number], b: [number, number, number], color: string, w = 1.4) => {
-      const [x1, y1] = proj(...a); const [x2, y2] = proj(...b);
-      ctx.strokeStyle = color; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
-    };
-    // Solid fill helper — ALWAYS uses doll.skin for body parts. No split.
-    const fillEllipse = (c: [number, number, number], rx: number, ry: number, fill: string, wire: string) => {
-      const [x, y] = proj(...c);
-      ctx.beginPath(); ctx.ellipse(x, y, rx * s, ry * s, 0, 0, Math.PI * 2);
-      if (doll.viewMode !== 'wire') { ctx.fillStyle = fill; ctx.globalAlpha = 0.98; ctx.fill(); ctx.globalAlpha = 1; }
-      if (doll.viewMode !== 'solid') { ctx.strokeStyle = wire; ctx.lineWidth = 1; ctx.stroke(); }
-    };
-    const fillRect3D = (c1: [number, number, number], c2: [number, number, number], fill: string) => {
-      if (doll.viewMode === 'wire') return;
-      const [x1, y1] = proj(...c1); const [x2, y2] = proj(...c2);
-      ctx.fillStyle = fill; ctx.globalAlpha = 0.96; ctx.fillRect(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1)); ctx.globalAlpha = 1;
-    };
-
-    const WIRE = doll.wireColor;
-    const SKIN = doll.skin; // SINGLE SOURCE — every body part uses this
-    const bw = 0.22 + doll.build * 0.10; // torso half-width — SMALLER, no giant torso
-    const shoulderY = -0.52 * doll.torsoLen;
-    const hipY = 0.02;
-    const kneeY = 0.38 * doll.legLen;
-    const footY = 0.78 * doll.legLen;
-    const headCenterY = shoulderY - 0.18 - 0.20 * doll.headSize; // head ABOVE torso, never inside it
-    const headR = 0.19 * doll.headSize;
-
-    // Pose
-    let rHand: [number, number, number] = [bw + 0.12, 0.22, 0];
-    let lHand: [number, number, number] = [-bw - 0.12, 0.22, 0];
-    let rElbow: [number, number, number] = [bw + 0.10, -0.12, 0];
-    let lElbow: [number, number, number] = [-bw - 0.10, -0.12, 0];
-    if (doll.pose === 'wave') { rHand = [bw + 0.24, -0.68, 0.06]; rElbow = [bw + 0.16, -0.28, 0]; }
-    if (doll.pose === 'dance') { rHand = [bw + 0.34, -0.15, 0]; lHand = [-bw - 0.34, -0.15, 0]; rElbow = [bw + 0.24, -0.05, 0]; lElbow = [-bw - 0.24, -0.05, 0]; }
-    if (doll.pose === 'think') { rHand = [0.08, -0.52, 0.18]; rElbow = [bw + 0.10, -0.28, 0.05]; }
-    if (doll.pose === 'jump') { rHand = [bw + 0.30, -0.82, 0]; lHand = [-bw - 0.30, -0.82, 0]; }
-
-    // --- LEGS FIRST (behind torso) ---
-    const legSpread = doll.pose === 'dance' ? 0.16 : 0.10;
-    line([-bw + 0.04, hipY, 0], [-legSpread, kneeY, 0], WIRE, 1.2); line([bw - 0.04, hipY, 0], [legSpread, kneeY, 0], WIRE, 1.2);
-    line([-legSpread, kneeY, 0], [-legSpread, footY, 0], WIRE, 1.2); line([legSpread, kneeY, 0], [legSpread, footY, 0], WIRE, 1.2);
-    // Legs solid — SKIN, not black / white split
-    fillRect3D([-bw + 0.04, hipY, 0.01], [-legSpread + 0.05, kneeY, 0.01], SKIN);
-    fillRect3D([bw - 0.04, hipY, 0.01], [legSpread - 0.05, kneeY, 0.01], SKIN);
-    // Bottoms overlay if chosen — covers legs, not torso
-    if (doll.bottom !== 'Wireframe Only') {
-      fillRect3D([-bw + 0.03, hipY - 0.02, 0.02], [bw - 0.03, kneeY + 0.10, 0.02], doll.bottomColor);
-      const [bx, by] = proj(0, (hipY + kneeY) / 2, 0.03); ctx.fillStyle = '#fff'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(doll.bottom.toUpperCase(), bx, by);
-    }
-    // Feet — SKIN
-    fillEllipse([-legSpread, footY + 0.03, 0.05], 0.06, 0.035, SKIN, WIRE);
-    fillEllipse([legSpread, footY + 0.03, 0.05], 0.06, 0.035, SKIN, WIRE);
-
-    // --- ARMS (behind torso slightly) ---
-    line([-bw, shoulderY, 0], lElbow, WIRE); line([bw, shoulderY, 0], rElbow, WIRE);
-    line(lElbow, lHand, WIRE); line(rElbow, rHand, WIRE);
-    // Arms solid — SKIN
-    fillEllipse(lElbow, 0.045, 0.045, SKIN, WIRE); fillEllipse(rElbow, 0.045, 0.045, SKIN, WIRE);
-    fillEllipse(lHand, 0.055, 0.06, SKIN, WIRE); fillEllipse(rHand, 0.055, 0.06, SKIN, WIRE);
-
-    // --- TORSO — CAPPED SIZE, CENTERED, NEVER COVERS HEAD ---
-    // Torso as rounded rect in 3D: 4 corners
-    const tTop = shoulderY, tBot = hipY + 0.02;
-    fillRect3D([-bw, tTop, 0.01], [bw, tBot, 0.01], doll.top === 'Wireframe Only' ? SKIN : doll.topColor);
-    // Torso outline + mesh
-    line([-bw, tTop, 0], [bw, tTop, 0], WIRE); line([-bw, tBot, 0], [bw, tBot, 0], WIRE);
-    line([-bw, tTop, 0], [-bw, tBot, 0], WIRE); line([bw, tTop, 0], [bw, tBot, 0], WIRE);
-    for (let i = 1; i < 4; i++) { const y = tTop + (tBot - tTop) * (i / 4); line([-bw, y, 0], [bw, y, 0], WIRE, 0.6); }
-    if (doll.top !== 'Wireframe Only') {
-      const [tx, ty] = proj(0, (tTop + tBot) / 2, 0.02); ctx.fillStyle = '#fff'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(doll.top.toUpperCase(), tx, ty);
-    }
-
-    // --- NECK — SKIN, connects torso to head ---
-    fillRect3D([-0.06, tTop - 0.08, 0], [0.06, tTop + 0.01, 0], SKIN);
-    line([-0.06, tTop - 0.08, 0], [-0.06, tTop, 0], WIRE); line([0.06, tTop - 0.08, 0], [0.06, tTop, 0], WIRE);
-
-    // --- HEAD — SINGLE SKIN, CENTERED, ABOVE TORSO ---
-    fillEllipse([0, headCenterY, 0], headR, headR * 1.18, SKIN, WIRE);
-    // Head mesh lines — subtle
-    line([0, headCenterY - headR * 1.18, 0], [0, headCenterY + headR * 1.18, 0], WIRE, 0.5);
-    line([-headR * 0.75, headCenterY, 0], [headR * 0.75, headCenterY, 0], WIRE, 0.5);
-    // Eyes — BOTH same eye color, symmetric, on FRONT (z positive)
-    const eyeY = headCenterY - 0.02;
-    fillEllipse([-headR * 0.38, eyeY, headR * 0.9], 0.055 * doll.eyeSize, 0.07 * doll.eyeSize, doll.eyeColor, WIRE);
-    fillEllipse([headR * 0.38, eyeY, headR * 0.9], 0.055 * doll.eyeSize, 0.07 * doll.eyeSize, doll.eyeColor, WIRE);
-    // Eye highlights
-    const [ex1, ey1] = proj(-headR * 0.38, eyeY, headR * 0.95); const [ex2, ey2] = proj(headR * 0.38, eyeY, headR * 0.95);
-    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ex1 + 2, ey1 - 2, 2, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.arc(ex2 + 2, ey2 - 2, 2, 0, Math.PI * 2); ctx.fill();
-    // Brows + mouth — simple, symmetric
-    line([-headR * 0.55, eyeY - 0.11, headR * 0.9], [-headR * 0.15, eyeY - 0.12, headR * 0.9], WIRE, 1.2);
-    line([headR * 0.15, eyeY - 0.12, headR * 0.9], [headR * 0.55, eyeY - 0.11, headR * 0.9], WIRE, 1.2);
-    line([-0.05, headCenterY + 0.09, headR * 0.85], [0.05, headCenterY + 0.09, headR * 0.85], WIRE, 1.2);
-
-    // --- HAIR — FOLLOWS HEAD — Drawn as cap ON head, same center, rotates with head ---
-    if (doll.hairStyle !== 'Bald') {
-      const hairTopY = headCenterY - headR * 1.15;
-      const [hx, hy] = proj(0, hairTopY, 0);
-      const hr = headR * s * 1.02;
-      ctx.beginPath(); ctx.arc(hx, hy + hr * 0.25, hr, Math.PI, 0); ctx.closePath();
-      ctx.fillStyle = doll.hairColor; ctx.globalAlpha = doll.viewMode === 'wire' ? 0.35 : 0.98; ctx.fill(); ctx.globalAlpha = 1;
-      ctx.strokeStyle = WIRE; ctx.lineWidth = 1; ctx.stroke();
-      // Style details — all anchored to head center, so they move with head
-      if (doll.hairStyle === 'Mohawk') { ctx.fillStyle = doll.hairColor; ctx.fillRect(hx - 7, hy - 28, 14, 26); }
-      if (doll.hairStyle === 'Bun') { ctx.beginPath(); ctx.arc(hx, hy - 14, 13, 0, Math.PI * 2); ctx.fillStyle = doll.hairColor; ctx.fill(); }
-      if (doll.hairStyle === 'Ponytail') { ctx.fillStyle = doll.hairColor; const len = doll.hairLen === 0 ? 18 : doll.hairLen === 1 ? 32 : 48; ctx.fillRect(hx + hr * 0.7, hy + 6, 9, len); }
-      if (['Braids', 'Locs', 'Curly', 'Coily', 'Wavy', 'Straight'].includes(doll.hairStyle)) {
-        const count = doll.hairStyle === 'Braids' || doll.hairStyle === 'Locs' ? 5 : 3;
-        const len = doll.hairLen === 0 ? 12 : doll.hairLen === 1 ? 22 : 38;
-        for (let i = 0; i < count; i++) {
-          const ox = hx - hr * 0.7 + (i * hr * 1.4) / Math.max(1, count - 1);
-          ctx.fillStyle = doll.hairColor; ctx.fillRect(ox - 3, hy + 4, 6, len);
-        }
-      }
-    }
-
-    // Labels — bottom, never overlapping doll
-    ctx.fillStyle = 'rgba(255,255,255,0.95)'; ctx.font = '700 11px sans-serif'; ctx.textAlign = 'left';
-    ctx.fillText(`FRONT VIEW • Drag to rotate • ${doll.skinName} • ${doll.hairStyle}`, 12, 20);
-    ctx.fillText(`${doll.top} / ${doll.bottom} • ${doll.pose.toUpperCase()}`, 12, H - 12);
-  }, [doll, rotY, rotX, zoom]);
-
-  useEffect(() => { draw(); }, [draw]);
-  useEffect(() => { if (!autoSpin) return; const id = setInterval(() => setRotY(r => r + 0.03), 60); return () => clearInterval(id); }, [autoSpin]);
-
-  const onDown = (e: React.PointerEvent) => { (e.target as HTMLElement).setPointerCapture(e.pointerId); setDrag({ x: e.clientX, y: e.clientY }); };
-  const onMove = (e: React.PointerEvent) => { if (!drag) return; setRotY(r => r + (e.clientX - drag.x) * 0.01); setRotX(r => Math.max(-0.5, Math.min(0.5, r + (e.clientY - drag.y) * 0.005))); setDrag({ x: e.clientX, y: e.clientY }); };
-  const onUp = () => setDrag(null);
-  const resetCamera = () => { setRotY(0); setRotX(0); setZoom(1); show('📷 Camera reset — Front, centered, full body'); };
-
-  const exportJPEG = () => {
-    const cv = canvasRef.current; if (!cv) return;
-    const a = document.createElement('a'); a.download = `pacindoll-${doll.skinName}-${doll.pose}.jpg`; a.href = cv.toDataURL('image/jpeg', 0.92); a.click(); show('📸 Exported JPEG');
+    img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml);
   };
-  const savePerson = () => { const n = prompt('Name this person:', `Person ${saved.length + 1}`); if (!n) return; setSaved(s => [...s, { name: n, doll: { ...doll } }]); show(`💾 Saved — ${n}`); };
-  const resetAll = () => { if (!confirm('Reset to clean wireframe?')) return; setDoll(BASE); resetCamera(); show('✨ Reset to clean wireframe'); };
+  const save=()=>{ const n=prompt('Name this person:','Person '+(saved.length+1)); if(!n) return; setSaved(v=>[...v,{n,doll:{...d}}]); show('Saved - '+n); };
+  const reset=()=>{ if(!confirm('Reset?')) return; setD(BASE); setRot(0); setZoom(1); show('Reset'); };
 
-  return (
-    <div style={{ maxWidth: 760, margin: '0 auto', background: '#0A1230', color: '#fff', minHeight: '100vh', paddingBottom: 110, fontFamily: 'inherit' }}>
-      <div style={{ background: '#FF7A00', color: '#000', padding: '12px 14px', position: 'sticky', top: 0, zIndex: 50 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div><div style={{ fontSize: 11, letterSpacing: 2, fontWeight: 900 }}>PACINDOLL • V3 REVAMP</div><div style={{ fontSize: 20, fontWeight: 900 }}>🧍 PacinDoll — Make A Person</div></div>
-          <span style={{ fontSize: 28 }}>🐲</span>
-        </div>
-        <p style={{ fontSize: 12, margin: '6px 0 0' }}>Clean wireframe. One skin. Front view. No robot joints. No split colors. No giant torso.</p>
-        <div style={{ display: 'flex', gap: 6, marginTop: 10, flexWrap: 'wrap' }}>
-          <button onClick={exportJPEG} style={{ ...topBtn, background: '#000', color: '#fff' }}>📸 Export JPEG</button>
-          <button onClick={savePerson} style={topBtn}>💾 Save Person</button>
-          <button onClick={resetCamera} style={topBtn}>📷 Reset Camera</button>
-          <button onClick={resetAll} style={{ ...topBtn, background: '#FF3B30', color: '#fff' }}>🧼 Reset All</button>
-        </div>
+  // Arm + Leg as groups so hands / feet move with them
+  const Arm=(side:-1|1,ang:number)=>{
+    const x=180+side*bw;
+    return <g transform={`rotate(${ang} ${x} 300)`}>
+      <path d={`M ${x} 300 L ${x+side*8} 400 L ${x+side*6} 470`} stroke={S} strokeWidth={2} fill="none" />
+      <ellipse cx={x+side*4} cy={352} rx={16} ry={42} fill={F} stroke={S} strokeWidth={1.2} />
+      <ellipse cx={x+side*7} cy={432} rx={13} ry={36} fill={F} stroke={S} strokeWidth={1.2} />
+      <circle cx={x+side*7} cy={400} r={10} fill={F} stroke={S} strokeWidth={1.2} />
+      <g fill={F} stroke={S} strokeWidth={1}>
+        {[ -12,-6,0,6,12].map((o,i)=><rect key={i} x={x+side*7+o-3} y={470} width={6} height={22-i*2} rx={3} />)}
+      </g>
+      <ellipse cx={x+side*7} cy={472} rx={14} ry={10} fill={F} stroke={S} strokeWidth={1.2} />
+    </g>;
+  };
+  const Leg=(side:-1|1)=>{
+    const x=180+side*sp*1.4;
+    return <g>
+      <ellipse cx={x} cy={560} rx={20} ry={52} fill={F} stroke={S} strokeWidth={1.2} />
+      <ellipse cx={x} cy={660} rx={15} ry={44} fill={F} stroke={S} strokeWidth={1.2} />
+      <circle cx={x} cy={610} r={11} fill={F} stroke={S} strokeWidth={1.2} />
+      <path d={`M ${x-14} 710 L ${x+22} 710 L ${x+22} 724 L ${x-16} 724 Z`} fill={F} stroke={S} strokeWidth={1.2} />
+    </g>;
+  };
+
+  return <div style={{maxWidth:760,margin:'0 auto',background:'#0A1230',color:'#fff',minHeight:'100vh',paddingBottom:110}}>
+    <div style={{background:'#FF7A00',color:'#000',padding:'12px 14px',position:'sticky',top:0,zIndex:50}}>
+      <div style={{display:'flex',alignItems:'center',gap:10}}><img src={PACINPEOPLE_LOGO} alt="PacinGuy Productions- PcinGame Universe" style={{width:42,height:42,objectFit:'contain',borderRadius:10,background:'#fff'}} /><div><div style={{fontSize:11,letterSpacing:2,fontWeight:900}}>PACINDOLL • V4</div><div style={{fontSize:11,fontWeight:800}}>PacinDoll</div></div></div>
+      <div style={{fontSize:20,fontWeight:900}}>PacinDoll — Make A Person</div>
+      <p style={{fontSize:12,margin:'6px 0 0'}}>Detailed wireframe. One skin. No floating buttons. No HOODIE / JEANS labels.</p>
+      <div style={{display:'flex',gap:6,marginTop:10,flexWrap:'wrap'}}>
+        <button onClick={doExport} style={tb}>Export JPEG</button>
+        <button onClick={save} style={tb}>Save Person</button>
+        <button onClick={()=>{setRot(0);setZoom(1);}} style={tb}>Reset Camera</button>
+        <button onClick={reset} style={{...tb,background:'#FF3B30',color:'#fff'}}>Reset All</button>
       </div>
-
-      {/* STAGE — Always shows FULL body, centered */}
-      <div style={{ padding: '12px 12px 0' }}>
-        <div style={{ background: '#111C44', borderRadius: 20, padding: 10, border: '1px solid #1E2A5A' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
-            <b>🎭 3D Stage — Full Body, Facing You</b>
-            <div style={{ display: 'flex', gap: 4 }}>
-              <button onClick={() => { setRotY(0); setRotX(0); }} style={miniBtn}>Front</button>
-              <button onClick={() => setRotY(Math.PI / 2)} style={miniBtn}>Side</button>
-              <button onClick={() => setRotY(Math.PI)} style={miniBtn}>Back</button>
-              <button onClick={() => setAutoSpin(!autoSpin)} style={{ ...miniBtn, background: autoSpin ? '#FF7A00' : '#1E2A5A', color: autoSpin ? '#000' : '#fff' }}>{autoSpin ? '⏸️ Stop' : '🔄 Spin'}</button>
-            </div>
-          </div>
-          <canvas ref={canvasRef} width={720} height={640} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerLeave={onUp} style={{ width: '100%', height: 'auto', borderRadius: 14, touchAction: 'none', cursor: 'grab', marginTop: 8, display: 'block' }} />
-          <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginTop: 8 }}><span style={{ fontSize: 12, fontWeight: 800 }}>Zoom</span><input type="range" min={0.7} max={1.3} step={0.05} value={zoom} onChange={e => setZoom(Number(e.target.value))} style={{ flex: 1 }} /><b>{Math.round(zoom * 100)}%</b><button onClick={resetCamera} style={miniBtn}>Center Doll</button></div>
-          <p style={{ fontSize: 11, color: '#AAB', margin: '6px 0 0' }}>If doll ever looks cut off, tap <b>Center Doll</b>. It returns to Front, full body.</p>
-        </div>
-      </div>
-
-      {/* BODY — Human sliders only */}
-      <Section title="🧍 Body — Human Sliders (No Robot Joints)" open={openBody} set={setOpenBody}>
-        <Slider label={`Height — ${Math.round(doll.height * 100)}%`} val={doll.height} min={0.9} max={1.1} step={0.01} onChange={v => set({ height: v })} />
-        <Slider label={`Build — ${doll.build < 0.33 ? 'Slim' : doll.build < 0.66 ? 'Medium' : 'Broad'}`} val={doll.build} min={0} max={1} step={0.01} onChange={v => set({ build: v })} />
-        <Slider label={`Head Size — ${Math.round(doll.headSize * 100)}%`} val={doll.headSize} min={0.9} max={1.15} step={0.01} onChange={v => set({ headSize: v })} />
-        <Slider label={`Torso — ${Math.round(doll.torsoLen * 100)}%`} val={doll.torsoLen} min={0.9} max={1.1} step={0.01} onChange={v => set({ torsoLen: v })} />
-        <Slider label={`Legs — ${Math.round(doll.legLen * 100)}%`} val={doll.legLen} min={0.9} max={1.1} step={0.01} onChange={v => set({ legLen: v })} />
-        <Slider label={`Arms — ${Math.round(doll.armLen * 100)}%`} val={doll.armLen} min={0.9} max={1.1} step={0.01} onChange={v => set({ armLen: v })} />
-        <p style={{ fontSize: 11, color: '#AAB' }}>Ranges are locked so proportions can never break. No RHipZ / RKnee / RAnkle.</p>
-      </Section>
-
-      <Section title="👤 Face + Skin — One Skin Everywhere" open={openFace} set={setOpenFace}>
-        <b style={{ fontSize: 13 }}>Skin — Pick one, it applies to head, arms, hands, legs, feet.</b>
-        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>{SKINS.map(s => <button key={s.name} onClick={() => set({ skin: s.c, skinName: s.name })} style={{ width: 38, height: 38, background: s.c, border: doll.skin === s.c ? '3px solid #FF7A00' : '1px solid #555', borderRadius: 999 }} title={s.name} />)}</div>
-        <div style={{ fontSize: 12, color: '#AAB', marginTop: 4 }}>Now: {doll.skinName} • All body parts = {doll.skinName}</div>
-        <div style={{ display: 'flex', gap: 6, marginTop: 10, alignItems: 'center' }}><span style={{ fontSize: 12 }}>Eyes:</span>{['#5C3A1A', '#2E4A2E', '#2563EB', '#111111', '#8B5CF6'].map(c => <button key={c} onClick={() => set({ eyeColor: c })} style={{ width: 26, height: 26, background: c, border: doll.eyeColor === c ? '3px solid #FF7A00' : '1px solid #555', borderRadius: 999 }} />)}</div>
-        <Slider label={`Eye Size — ${Math.round(doll.eyeSize * 100)}%`} val={doll.eyeSize} min={0.8} max={1.4} step={0.05} onChange={v => set({ eyeSize: v })} />
-      </Section>
-
-      <Section title="💇 Hair — Follows Head" open={openHair} set={setOpenHair}>
-        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>{HAIRS.map(h => <button key={h} onClick={() => set({ hairStyle: h })} style={{ background: doll.hairStyle === h ? '#FF7A00' : '#1E2A5A', color: doll.hairStyle === h ? '#000' : '#fff', border: 0, borderRadius: 999, padding: '8px 10px', fontSize: 12, fontWeight: 700 }}>{h}</button>)}</div>
-        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>{HAIR_COLORS.map(c => <button key={c} onClick={() => set({ hairColor: c })} style={{ width: 28, height: 28, background: c, border: doll.hairColor === c ? '3px solid #fff' : '1px solid #555', borderRadius: 999 }} />)}</div>
-        <Slider label={`Hair Length — ${doll.hairLen === 0 ? 'Short' : doll.hairLen === 1 ? 'Medium' : 'Long'}`} val={doll.hairLen} min={0} max={2} step={1} onChange={v => set({ hairLen: v })} />
-      </Section>
-
-      <Section title="👕 Outfit" open={openOutfit} set={setOpenOutfit}>
-        <b style={{ fontSize: 13 }}>Top</b><div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 6 }}>{TOPS.map(t => <button key={t} onClick={() => set({ top: t })} style={{ background: doll.top === t ? '#FF7A00' : '#1E2A5A', color: doll.top === t ? '#000' : '#fff', border: 0, borderRadius: 999, padding: '8px 10px', fontSize: 12 }}>{t}</button>)}</div>
-        <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>{['#FF7A00', '#2563EB', '#FFD60A', '#00C7BE', '#FF3B30', '#111111', '#FFFFFF'].map(c => <button key={c} onClick={() => set({ topColor: c })} style={{ width: 26, height: 26, background: c, border: doll.topColor === c ? '3px solid #fff' : '1px solid #555', borderRadius: 999 }} />)}</div>
-        <b style={{ fontSize: 13, display: 'block', marginTop: 12 }}>Bottom</b><div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 6 }}>{BOTTOMS.map(b => <button key={b} onClick={() => set({ bottom: b })} style={{ background: doll.bottom === b ? '#FF7A00' : '#1E2A5A', color: doll.bottom === b ? '#000' : '#fff', border: 0, borderRadius: 999, padding: '8px 10px', fontSize: 12 }}>{b}</button>)}</div>
-        <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>{['#2563EB', '#111111', '#6B4426', '#FF3B30', '#00C7BE'].map(c => <button key={c} onClick={() => set({ bottomColor: c })} style={{ width: 26, height: 26, background: c, border: doll.bottomColor === c ? '3px solid #fff' : '1px solid #555', borderRadius: 999 }} />)}</div>
-      </Section>
-
-      <Section title="🕺 Pose" open={openPose} set={setOpenPose}>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>{POSES.map(p => <button key={p.id} onClick={() => set({ pose: p.id })} style={{ background: doll.pose === p.id ? '#FF7A00' : '#1E2A5A', color: doll.pose === p.id ? '#000' : '#fff', border: 0, borderRadius: 12, padding: 10, textAlign: 'left' }}><b>{p.label}</b><br /><span style={{ fontSize: 11 }}>{p.desc}</span></button>)}</div>
-      </Section>
-
-      <Section title="👁️ View" open={openView} set={setOpenView}>
-        <div style={{ display: 'flex', gap: 6 }}>{(['wire', 'solid', 'both'] as const).map(v => <button key={v} onClick={() => set({ viewMode: v })} style={{ flex: 1, background: doll.viewMode === v ? '#FF7A00' : '#1E2A5A', color: doll.viewMode === v ? '#000' : '#fff', border: 0, borderRadius: 999, padding: '10px 0', fontWeight: 800 }}>{v === 'wire' ? '🕸️ Wire' : v === 'solid' ? '🧍 Solid' : '✨ Wire + Solid'}</button>)}</div>
-        <div style={{ display: 'flex', gap: 6, marginTop: 8, alignItems: 'center' }}><span style={{ fontSize: 12 }}>Wire Colour:</span>{['#00C7BE', '#FF7A00', '#FFD60A', '#FFFFFF'].map(c => <button key={c} onClick={() => set({ wireColor: c })} style={{ width: 26, height: 26, background: c, border: doll.wireColor === c ? '3px solid #fff' : '1px solid #555', borderRadius: 999 }} />)}</div>
-      </Section>
-
-      <Section title={`💾 Saved People (${saved.length})`} open={openSaved} set={setOpenSaved}>
-        {saved.length === 0 ? <p style={{ fontSize: 13, color: '#AAB' }}>No saved people yet.</p> : saved.map((s, i) => <div key={i} style={{ display: 'flex', gap: 6, alignItems: 'center', background: '#0A1230', borderRadius: 10, padding: '8px 10px', marginTop: 6 }}><b>{s.name}</b><span style={{ fontSize: 12, color: '#AAB' }}>{s.doll.skinName} • {s.doll.hairStyle}</span><button onClick={() => setDoll({ ...s.doll })} style={miniBtn}>Load</button><button onClick={() => setSaved(saved.filter((_, j) => j !== i))} style={{ ...miniBtn, background: '#FF3B30', color: '#fff' }}>Delete</button></div>)}
-      </Section>
-
-      <div style={{ position: 'fixed', bottom: 0, left: 0, right: 0, background: '#0A1230', padding: '10px 10px max(10px,env(safe-area-inset-bottom))', display: 'flex', gap: 6, zIndex: 60, maxWidth: 760, margin: '0 auto', borderTop: '2px solid #1E2A5A' }}>
-        <button onClick={() => setRotY(r => r - 0.6)} style={bottomBtn}>⟲ Left</button>
-        <button onClick={() => setRotY(r => r + 0.6)} style={bottomBtn}>Right ⟳</button>
-        <button onClick={exportJPEG} style={{ ...bottomBtn, background: '#FF7A00', color: '#000' }}>📸 Export JPEG</button>
-        <button onClick={savePerson} style={{ ...bottomBtn, background: '#00C7BE', color: '#000' }}>💾 Save</button>
-      </div>
-      {toast && <div style={{ position: 'fixed', bottom: 90, left: 16, right: 16, background: '#111', color: '#fff', padding: '12px 14px', borderRadius: 12, zIndex: 90, textAlign: 'center', fontWeight: 700 }}>{toast}</div>}
     </div>
-  );
-}
-function Section({ title, open, set, children }: { title: string; open: boolean; set: (v: boolean) => void; children: React.ReactNode }) {
-  return <div style={{ background: '#111C44', margin: '10px 12px 0', borderRadius: 16, border: '1px solid #1E2A5A', overflow: 'hidden' }}>
-    <button onClick={() => set(!open)} style={{ width: '100%', background: open ? '#1E2A5A' : '#111C44', color: '#fff', border: 0, padding: '14px 12px', display: 'flex', justifyContent: 'space-between', fontWeight: 900, fontSize: 14, textAlign: 'left' }}><span>{title}</span><span>{open ? '▲ Collapse' : '▼ Expand'}</span></button>
-    {open && <div style={{ padding: 12 }}>{children}</div>}
+
+    <div style={{padding:'12px 12px 0'}}>
+      <div style={{background:'#111C44',borderRadius:20,padding:10}}>
+        <div style={{display:'flex',justifyContent:'space-between',flexWrap:'wrap',gap:6}}><b>3D Stage — Drag To Rotate</b><div style={{display:'flex',gap:4}}>
+          <button onClick={()=>setRot(0)} style={mb}>Front</button>
+          <button onClick={()=>setRot(45)} style={mb}>Side</button>
+          <button onClick={()=>setRot(-45)} style={mb}>Other Side</button>
+        </div></div>
+        <svg ref={ref} viewBox="0 0 360 760" onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);setDrag(e.clientX);}} onPointerMove={e=>{if(drag===null)return;setRot(r=>Math.max(-60,Math.min(60,r+(e.clientX-drag)*0.3)));setDrag(e.clientX);}} onPointerUp={()=>setDrag(null)} style={{width:'100%',height:'auto',borderRadius:14,background:d.bg,touchAction:'none',cursor:'grab',marginTop:8}}>
+          <ellipse cx={180} cy={740} rx={110} ry={12} fill="none" stroke={W} strokeOpacity={0.4} />
+          <g transform={`translate(${180*(1-sq)} 0) scale(${sq} 1) translate(${180*(sq-1)/sq} 0)`}>
+            <g transform={`scale(${zoom}) translate(0 ${(1-zoom)*20})`}>
+              {Leg(-1)}{Leg(1)}{Arm(-1,aL)}{Arm(1,aR)}
+              <path d={`M ${180-bw} 300 Q 180 288 ${180+bw} 300 L ${180+bw-6} 520 Q 180 532 ${180-bw+6} 520 Z`} fill={d.top==='Wireframe Only'?F:d.tc} stroke={S} strokeWidth={1.5} />
+              {[330,370,410,450,490].map(y=><line key={y} x1={180-bw+6} y1={y} x2={180+bw-6} y2={y} stroke={S} strokeWidth={0.8} />)}
+              {[0,1,2,3].map(i=><line key={i} x1={180-bw+14+i*16} y1={305} x2={180-bw+14+i*16} y2={518} stroke={S} strokeWidth={0.6} />)}
+              <path d={`M ${180-bw+8} 520 L ${180+bw-8} 520 L ${180+bw-10} 600 L ${180-bw+10} 600 Z`} fill={d.bot==='Wireframe Only'?F:d.bc} stroke={S} strokeWidth={1.5} />
+              <rect x={180-16} y={278} width={32} height={28} fill={F} stroke={S} strokeWidth={1.2} />
+              <g transform={`scale(${d.head}) translate(${180*(1-d.head)/d.head} ${150*(1-d.head)/d.head})`}>
+                <ellipse cx={180} cy={180} rx={58} ry={68} fill={F} stroke={S} strokeWidth={1.5} />
+                <ellipse cx={180} cy={180} rx={30} ry={68} fill="none" stroke={S} strokeWidth={0.6} />
+                <line x1={122} y1={180} x2={238} y2={180} stroke={S} strokeWidth={0.6} />
+                <line x1={180} y1={112} x2={180} y2={248} stroke={S} strokeWidth={0.6} />
+                <ellipse cx={160} cy={178} rx={10} ry={13} fill={d.eye} stroke={S} strokeWidth={1} />
+                <ellipse cx={200} cy={178} rx={10} ry={13} fill={d.eye} stroke={S} strokeWidth={1} />
+                <circle cx={163} cy={174} r={2.5} fill="#fff" /><circle cx={203} cy={174} r={2.5} fill="#fff" />
+                <path d="M 145 152 Q 160 144 175 152" stroke={S} strokeWidth={1.5} fill="none" />
+                <path d="M 185 152 Q 200 144 215 152" stroke={S} strokeWidth={1.5} fill="none" />
+                <path d="M 166 222 Q 180 230 194 222" stroke={S} strokeWidth={1.2} fill="none" />
+                {d.hair!=='Bald' && <g fill={d.hc} stroke={S} strokeWidth={0.8}>
+                  <path d="M 118 165 Q 118 105 180 105 Q 242 105 242 165 Q 238 132 180 132 Q 122 132 118 165 Z" />
+                  {d.hair==='Bun' && <circle cx={180} cy={102} r={16} />}
+                  {d.hair==='Mohawk' && <rect x={172} y={82} width={16} height={28} rx={6} />}
+                  {d.hair==='Ponytail' && <rect x={228} y={140} width={10} height={hl} rx={5} />}
+                  {['Braids','Locs','Curly','Coily','Wavy','Straight'].includes(d.hair) && [0,1,2,3,4].map(i=><rect key={i} x={132+i*20} y={160} width={8} height={hl} rx={4} />)}
+                </g>}
+              </g>
+            </g>
+          </g>
+          <text x={12} y={22} fill="#fff" fontSize={11} fontWeight={700}>{d.name} • {d.hair} • {d.pose}</text>
+        </svg>
+        <div style={{display:'flex',gap:6,alignItems:'center',marginTop:8}}><span style={{fontSize:12}}>Zoom</span><input type="range" min={0.8} max={1.2} step={0.05} value={zoom} onChange={e=>setZoom(Number(e.target.value))} style={{flex:1}} /><b>{Math.round(zoom*100)}%</b><span style={{fontSize:12}}>Rotate</span><input type="range" min={-60} max={60} value={rot} onChange={e=>setRot(Number(e.target.value))} style={{flex:1}} /></div>
+      </div>
+    </div>
+
+    <Sec t="Body — Build + Head" o={s1} s={setS1}><Sl l={'Build — '+(d.build<.33?'Slim':d.build<.66?'Medium':'Broad')} v={d.build} min={0} max={1} st={.01} f={v=>up({build:v})} /><Sl l={'Head — '+Math.round(d.head*100)+'%'} v={d.head} min={.9} max={1.15} st={.01} f={v=>up({head:v})} /></Sec>
+    <Sec t="Face + Skin — One Skin Everywhere" o={s2} s={setS2}><div style={{display:'flex',gap:6,flexWrap:'wrap'}}>{SKINS.map(s=><button key={s[0]} onClick={()=>up({skin:s[1],name:s[0]})} title={s[0]} style={{width:36,height:36,background:s[1],border:d.skin===s[1]?'3px solid #FF7A00':'1px solid #555',borderRadius:999}} />)}</div><div style={{fontSize:12,color:'#AAB',marginTop:4}}>Now: {d.name}</div><div style={{display:'flex',gap:6,marginTop:8}}>Eye: {['#5C3A1A','#2E4A2E','#2563EB','#111111','#8B5CF6'].map(c=><button key={c} onClick={()=>up({eye:c})} style={{width:26,height:26,background:c,border:d.eye===c?'3px solid #FF7A00':'1px solid #555',borderRadius:999}} />)}</div></Sec>
+    <Sec t="Hair — Follows Head" o={s3} s={setS3}><div style={{display:'flex',gap:6,flexWrap:'wrap'}}>{HAIRS.map(h=><button key={h} onClick={()=>up({hair:h})} style={{background:d.hair===h?'#FF7A00':'#1E2A5A',color:d.hair===h?'#000':'#fff',border:0,borderRadius:999,padding:'8px 10px',fontSize:12}}>{h}</button>)}</div><div style={{display:'flex',gap:6,marginTop:8,flexWrap:'wrap'}}>{HC.map(c=><button key={c} onClick={()=>up({hc:c})} style={{width:26,height:26,background:c,border:d.hc===c?'3px solid #fff':'1px solid #555',borderRadius:999}} />)}</div><Sl l={'Length — '+['Short','Medium','Long'][d.hl]} v={d.hl} min={0} max={2} st={1} f={v=>up({hl:v})} /></Sec>
+    <Sec t="Outfit" o={s4} s={setS4}><b>Top</b><div style={{display:'flex',gap:6,flexWrap:'wrap',marginTop:6}}>{TOPS.map(t=><button key={t} onClick={()=>up({top:t})} style={{background:d.top===t?'#FF7A00':'#1E2A5A',color:d.top===t?'#000':'#fff',border:0,borderRadius:999,padding:'8px 10px',fontSize:12}}>{t}</button>)}</div><div style={{display:'flex',gap:6,marginTop:8}}>{['#FF7A00','#2563EB','#FFD60A','#00C7BE','#FF3B30','#111111','#FFFFFF'].map(c=><button key={c} onClick={()=>up({tc:c})} style={{width:26,height:26,background:c,border:d.tc===c?'3px solid #fff':'1px solid #555',borderRadius:999}} />)}</div><b style={{display:'block',marginTop:10}}>Bottom</b><div style={{display:'flex',gap:6,flexWrap:'wrap',marginTop:6}}>{BOTS.map(t=><button key={t} onClick={()=>up({bot:t})} style={{background:d.bot===t?'#FF7A00':'#1E2A5A',color:d.bot===t?'#000':'#fff',border:0,borderRadius:999,padding:'8px 10px',fontSize:12}}>{t}</button>)}</div><div style={{display:'flex',gap:6,marginTop:8}}>{['#2563EB','#111111','#6B4426','#FF3B30','#00C7BE'].map(c=><button key={c} onClick={()=>up({bc:c})} style={{width:26,height:26,background:c,border:d.bc===c?'3px solid #fff':'1px solid #555',borderRadius:999}} />)}</div></Sec>
+    <Sec t="Pose" o={s5} s={setS5}><div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:6}}>{POSES.map(p=><button key={p[0]} onClick={()=>up({pose:p[0]})} style={{background:d.pose===p[0]?'#FF7A00':'#1E2A5A',color:d.pose===p[0]?'#000':'#fff',border:0,borderRadius:12,padding:10}}>{p[1]}</button>)}</div></Sec>
+    <Sec t="View" o={s6} s={setS6}><div style={{display:'flex',gap:6}}>{['wire','solid','both'].map(v=><button key={v} onClick={()=>up({view:v})} style={{flex:1,background:d.view===v?'#FF7A00':'#1E2A5A',color:d.view===v?'#000':'#fff',border:0,borderRadius:999,padding:'10px 0',fontWeight:800}}>{v}</button>)}</div><div style={{display:'flex',gap:6,marginTop:8}}>Wire: {['#00C7BE','#FF7A00','#FFD60A','#FFFFFF'].map(c=><button key={c} onClick={()=>up({wire:c})} style={{width:26,height:26,background:c,border:d.wire===c?'3px solid #fff':'1px solid #555',borderRadius:999}} />)}</div></Sec>
+
+    <div style={{margin:'10px 12px',background:'#111C44',borderRadius:14,padding:12}}><b>Saved People ({saved.length})</b>{saved.length===0?<p style={{fontSize:13,color:'#AAB'}}>No saved people yet.</p>:saved.map((s,i)=><div key={i} style={{display:'flex',gap:6,alignItems:'center',marginTop:6}}><b>{s.n}</b><button onClick={()=>setD({...s.doll})} style={mb}>Load</button><button onClick={()=>setSaved(saved.filter((_,j)=>j!==i))} style={{...mb,background:'#FF3B30'}}>Delete</button></div>)}</div>
+    <div style={{position:'fixed',bottom:0,left:0,right:0,background:'#0A1230',padding:'10px',display:'flex',gap:6,maxWidth:760,margin:'0 auto',borderTop:'2px solid #1E2A5A'}}><button onClick={()=>setRot(r=>r-15)} style={bb}>Left</button><button onClick={()=>setRot(r=>r+15)} style={bb}>Right</button><button onClick={doExport} style={{...bb,background:'#FF7A00',color:'#000'}}>Export JPEG</button><button onClick={save} style={{...bb,background:'#00C7BE',color:'#000'}}>Save</button></div>
+    {toast && <div style={{position:'fixed',bottom:90,left:16,right:16,background:'#111',color:'#fff',padding:12,borderRadius:12,textAlign:'center',fontWeight:700}}>{toast}</div>}
   </div>;
 }
-function Slider({ label, val, min, max, step, onChange }: { label: string; val: number; min: number; max: number; step: number; onChange: (v: number) => void }) {
-  return <label style={{ display: 'block', fontSize: 13, fontWeight: 700, marginTop: 10 }}>{label}<input type="range" min={min} max={max} step={step} value={val} onChange={e => onChange(Number(e.target.value))} style={{ width: '100%' }} /></label>;
-}
-const topBtn: React.CSSProperties = { background: '#fff', color: '#111', border: 0, borderRadius: 999, padding: '10px 12px', fontWeight: 800, fontSize: 13 };
-const miniBtn: React.CSSProperties = { background: '#1E2A5A', color: '#fff', border: 0, borderRadius: 999, padding: '8px 10px', fontWeight: 800, fontSize: 12 };
-const bottomBtn: React.CSSProperties = { flex: 1, background: '#1E2A5A', color: '#fff', border: 0, borderRadius: 999, padding: '13px 0', fontWeight: 800, fontSize: 13 };
+function Sec({t,o,s,children}:{t:string;o:boolean;s:(v:boolean)=>void;children:React.ReactNode}){ return <div style={{background:'#111C44',margin:'10px 12px 0',borderRadius:16,border:'1px solid #1E2A5A',overflow:'hidden'}}><button onClick={()=>s(!o)} style={{width:'100%',background:'#1E2A5A',color:'#fff',border:0,padding:'14px 12px',display:'flex',justifyContent:'space-between',fontWeight:900}}><span>{t}</span><span>{o?'▲':'▼'}</span></button>{o && <div style={{padding:12}}>{children}</div>}</div>; }
+function Sl({l,v,min,max,st,f}:{l:string;v:number;min:number;max:number;st:number;f:(v:number)=>void}){ return <label style={{display:'block',fontSize:13,fontWeight:700,marginTop:10}}>{l}<input type="range" min={min} max={max} step={st} value={v} onChange={e=>f(Number(e.target.value))} style={{width:'100%'}} /></label>; }
+const tb:React.CSSProperties={background:'#fff',color:'#111',border:0,borderRadius:999,padding:'10px 12px',fontWeight:800,fontSize:13};
+const mb:React.CSSProperties={background:'#1E2A5A',color:'#fff',border:0,borderRadius:999,padding:'8px 10px',fontWeight:800,fontSize:12};
+const bb:React.CSSProperties={flex:1,background:'#1E2A5A',color:'#fff',border:0,borderRadius:999,padding:'13px 0',fontWeight:800,fontSize:13};
+// END
