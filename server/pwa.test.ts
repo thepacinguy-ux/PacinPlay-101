@@ -50,5 +50,7 @@ describe("PacinPortal PWA and Offline Configuration", () => {
     expect(code).toContain("install");
     expect(code).toContain("activate");
     expect(code).toContain("fetch");
+    expect(code).toContain('pacingame-kinetic-cache-v5');
+    expect(code).toContain('CACHE_URLS');
   });
 });

@@ -1,5 +1,5 @@
-// PACINGAME KINETIC OFFLINE CACHE PROTOCOL V4
-const CACHE_NAME = "pacingame-kinetic-cache-v4";
+// PACINGAME KINETIC OFFLINE CACHE PROTOCOL V5
+const CACHE_NAME = "pacingame-kinetic-cache-v5";
 const APP_SHELL = [
   "/",
   "/dashboard",
@@ -7,6 +7,26 @@ const APP_SHELL = [
   "/manifest.json",
   "/manus-storage/107493_7cec6f8b.jpg",
 ];
+
+function isCacheableUrl(rawUrl) {
+  const url = new URL(rawUrl, self.location.origin);
+  return url.origin === self.location.origin &&
+    !url.pathname.startsWith("/api/") &&
+    !url.pathname.startsWith("/trpc");
+}
+
+async function cacheRuntimeUrls(urls) {
+  const cache = await caches.open(CACHE_NAME);
+  await Promise.all(urls.filter(isCacheableUrl).map(async (rawUrl) => {
+    try {
+      const request = new Request(rawUrl, { method: "GET", credentials: "same-origin" });
+      const response = await fetch(request, { cache: "no-store" });
+      if (response.ok && response.type === "basic") await cache.put(request, response.clone());
+    } catch {
+      // Individual optional assets must not block the rest of the offline cache.
+    }
+  }));
+}
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -30,6 +50,9 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("message", (event) => {
   if (event.data?.type === "SKIP_WAITING") self.skipWaiting();
+  if (event.data?.type === "CACHE_URLS" && Array.isArray(event.data.urls)) {
+    event.waitUntil(cacheRuntimeUrls(event.data.urls));
+  }
 });
 
 self.addEventListener("fetch", (event) => {
