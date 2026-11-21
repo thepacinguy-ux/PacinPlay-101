@@ -1,5 +1,5 @@
 // START — PacinDoll.tsx — V4 FULL FILE — DELETE V3
-import React, { useState, useRef } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { PACINPEOPLE_LOGO } from '@/const';
 type D = { skin: string; name: string; build: number; head: number; hair: string; hc: string; hl: number; eye: string; top: string; tc: string; bot: string; bc: string; pose: string; view: string; wire: string; bg: string };
 const SKINS: [string, string][] = [['Porcelain','#FFE8D6'],['Fair','#F5D5B8'],['Light Med','#E8BE92'],['Medium','#C99A6E'],['Tan','#A97A4E'],['Deep','#7A4E2A'],['Rich Deep','#4A2E18'],['Ebony','#2E1A0E']];
@@ -9,18 +9,33 @@ const TOPS = ['Wireframe Only','T-Shirt','Hoodie','Jacket','Tank'];
 const BOTS = ['Wireframe Only','Jeans','Shorts','Joggers','Leggings','Cargo'];
 const POSES: [string, string][] = [['stand','Stand'],['wave','Wave'],['dance','Dance'],['think','Think'],['jump','Jump']];
 const BASE: D = { skin:'#E8BE92', name:'Light Med', build:.5, head:1, hair:'Curly', hc:'#3B2416', hl:1, eye:'#5C3A1A', top:'Hoodie', tc:'#FF7A00', bot:'Jeans', bc:'#2563EB', pose:'stand', view:'both', wire:'#00C7BE', bg:'#0A1230' };
+const SAVED_PEOPLE_KEY = 'pacingame:pacindoll:saved-people:v1';
+
+function readSavedPeople(): {n:string;doll:D}[] {
+  try {
+    const raw = window.localStorage.getItem(SAVED_PEOPLE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
 
 export default function PacinDoll(){
   const [d,setD]=useState<D>(BASE);
   const [rot,setRot]=useState(0);
   const [zoom,setZoom]=useState(1);
   const [drag,setDrag]=useState<number|null>(null);
-  const [saved,setSaved]=useState<{n:string;doll:D}[]>([]);
+  const [saved,setSaved]=useState<{n:string;doll:D}[]>(readSavedPeople);
   const [toast,setToast]=useState('');
   const [s1,setS1]=useState(true); const [s2,setS2]=useState(false); const [s3,setS3]=useState(false); const [s4,setS4]=useState(false); const [s5,setS5]=useState(false); const [s6,setS6]=useState(false);
   const ref=useRef<SVGSVGElement>(null);
   const up=(p:Partial<D>)=>setD(v=>({...v,...p}));
   const show=(t:string)=>{setToast(t);setTimeout(()=>setToast(''),2200);};
+  useEffect(()=>{
+    try { window.localStorage.setItem(SAVED_PEOPLE_KEY, JSON.stringify(saved)); }
+    catch { /* local-only storage can be unavailable in private/restricted contexts */ }
+  },[saved]);
   const sq=Math.cos(rot*Math.PI/180);
   const aR=d.pose==='wave'?-155:d.pose==='dance'?-55:d.pose==='think'?-120:d.pose==='jump'?-150:-8;
   const aL=d.pose==='dance'?55:d.pose==='jump'?150:8;
@@ -41,7 +56,7 @@ export default function PacinDoll(){
     };
     img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml);
   };
-  const save=()=>{ const n=prompt('Name this person:','Person '+(saved.length+1)); if(!n) return; setSaved(v=>[...v,{n,doll:{...d}}]); show('Saved - '+n); };
+  const save=()=>{ const n=prompt('Name this person:','Person '+(saved.length+1)); if(!n) return; setSaved(v=>[...v,{n:n.trim(),doll:{...d}}]); show('Saved on this device - '+n.trim()); };
   const reset=()=>{ if(!confirm('Reset?')) return; setD(BASE); setRot(0); setZoom(1); show('Reset'); };
 
   // Arm + Leg as groups so hands / feet move with them
@@ -132,7 +147,7 @@ export default function PacinDoll(){
     <Sec t="Pose" o={s5} s={setS5}><div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:6}}>{POSES.map(p=><button key={p[0]} onClick={()=>up({pose:p[0]})} style={{background:d.pose===p[0]?'#FF7A00':'#1E2A5A',color:d.pose===p[0]?'#000':'#fff',border:0,borderRadius:12,padding:10}}>{p[1]}</button>)}</div></Sec>
     <Sec t="View" o={s6} s={setS6}><div style={{display:'flex',gap:6}}>{['wire','solid','both'].map(v=><button key={v} onClick={()=>up({view:v})} style={{flex:1,background:d.view===v?'#FF7A00':'#1E2A5A',color:d.view===v?'#000':'#fff',border:0,borderRadius:999,padding:'10px 0',fontWeight:800}}>{v}</button>)}</div><div style={{display:'flex',gap:6,marginTop:8}}>Wire: {['#00C7BE','#FF7A00','#FFD60A','#FFFFFF'].map(c=><button key={c} onClick={()=>up({wire:c})} style={{width:26,height:26,background:c,border:d.wire===c?'3px solid #fff':'1px solid #555',borderRadius:999}} />)}</div></Sec>
 
-    <div style={{margin:'10px 12px',background:'#111C44',borderRadius:14,padding:12}}><b>Saved People ({saved.length})</b>{saved.length===0?<p style={{fontSize:13,color:'#AAB'}}>No saved people yet.</p>:saved.map((s,i)=><div key={i} style={{display:'flex',gap:6,alignItems:'center',marginTop:6}}><b>{s.n}</b><button onClick={()=>setD({...s.doll})} style={mb}>Load</button><button onClick={()=>setSaved(saved.filter((_,j)=>j!==i))} style={{...mb,background:'#FF3B30'}}>Delete</button></div>)}</div>
+    <div style={{margin:'10px 12px',background:'#111C44',borderRadius:14,padding:12}}><b>Saved People ({saved.length})</b><p style={{fontSize:11,color:'#AAB',margin:'4px 0 0'}}>Saved on this device only — no account or cloud sync.</p>{saved.length===0?<p style={{fontSize:13,color:'#AAB'}}>No saved people yet.</p>:saved.map((s,i)=><div key={`${s.n}-${i}`} style={{display:'flex',gap:6,alignItems:'center',marginTop:6}}><b style={{flex:1,minWidth:0,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{s.n}</b><button onClick={()=>setD({...s.doll})} style={mb}>Load</button><button onClick={()=>setSaved(v=>v.filter((_,j)=>j!==i))} style={{...mb,background:'#FF3B30'}}>Delete</button></div>)}</div>
     <div style={{position:'fixed',bottom:0,left:0,right:0,background:'#0A1230',padding:'10px',display:'flex',gap:6,maxWidth:760,margin:'0 auto',borderTop:'2px solid #1E2A5A'}}><button onClick={()=>setRot(r=>r-15)} style={bb}>Left</button><button onClick={()=>setRot(r=>r+15)} style={bb}>Right</button><button onClick={doExport} style={{...bb,background:'#FF7A00',color:'#000'}}>Export JPEG</button><button onClick={save} style={{...bb,background:'#00C7BE',color:'#000'}}>Save</button></div>
     {toast && <div style={{position:'fixed',bottom:90,left:16,right:16,background:'#111',color:'#fff',padding:12,borderRadius:12,textAlign:'center',fontWeight:700}}>{toast}</div>}
   </div>;
