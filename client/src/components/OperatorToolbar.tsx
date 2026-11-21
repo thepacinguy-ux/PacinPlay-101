@@ -33,6 +33,14 @@ export default function OperatorToolbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [position, setPosition] = useState<Position>(readPosition);
   const drag = useRef<{ dx: number; dy: number; dragging: boolean } | null>(null);
+  const [dotPos, setDotPos] = useState<Position>(() => {
+    try {
+      return JSON.parse(window.localStorage.getItem("@toolbar_dot_pos") || '{"x":0,"y":0}') as Position;
+    } catch {
+      return { x: 0, y: 0 };
+    }
+  });
+  const dotDrag = useRef({ startX: 0, startY: 0, origX: 0, origY: 0, moved: false, dragging: false });
   const longPress = useRef<number | null>(null);
 
   useEffect(() => {
@@ -41,6 +49,9 @@ export default function OperatorToolbar() {
   useEffect(() => {
     window.localStorage.setItem(POSITION_KEY, JSON.stringify(position));
   }, [position]);
+  useEffect(() => {
+    window.localStorage.setItem("@toolbar_dot_pos", JSON.stringify(dotPos));
+  }, [dotPos]);
   useEffect(() => () => {
     if (longPress.current !== null) window.clearTimeout(longPress.current);
   }, []);
@@ -90,6 +101,39 @@ export default function OperatorToolbar() {
     clearLongPress();
     event.currentTarget.releasePointerCapture?.(event.pointerId);
   };
+  const startDotDrag = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    const defaultX = Math.max(0, window.innerWidth - 60);
+    const defaultY = Math.max(0, window.innerHeight - 140);
+    const origX = dotPos.x === 0 && dotPos.y === 0 ? defaultX : dotPos.x;
+    const origY = dotPos.x === 0 && dotPos.y === 0 ? defaultY : dotPos.y;
+    dotDrag.current = {
+      startX: event.clientX,
+      startY: event.clientY,
+      origX,
+      origY,
+      moved: false,
+      dragging: true,
+    };
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+  };
+  const moveDotDrag = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    const current = dotDrag.current;
+    if (!current.dragging) return;
+    const deltaX = event.clientX - current.startX;
+    const deltaY = event.clientY - current.startY;
+    if (!current.moved && Math.hypot(deltaX, deltaY) > 8) current.moved = true;
+    if (!current.moved) return;
+    setDotPos({
+      x: Math.max(0, Math.min(window.innerWidth - 56, current.origX + deltaX)),
+      y: Math.max(0, Math.min(window.innerHeight - 56, current.origY + deltaY)),
+    });
+  };
+  const endDotDrag = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    const moved = dotDrag.current.moved;
+    dotDrag.current.dragging = false;
+    event.currentTarget.releasePointerCapture?.(event.pointerId);
+    if (!moved) setHidden(false);
+  };
   const openFullMenu = () => {
     setMenuOpen(false);
     window.dispatchEvent(new CustomEvent("pacingame:open-global-menu"));
@@ -100,12 +144,52 @@ export default function OperatorToolbar() {
   };
 
   if (hidden) {
+    const hasCustomDotPosition = dotPos.x !== 0 || dotPos.y !== 0;
+    const dotStyle = hasCustomDotPosition
+      ? {
+          left: dotPos.x,
+          top: dotPos.y,
+          right: "auto",
+          bottom: "auto",
+          width: 48,
+          height: 48,
+          borderRadius: 24,
+          background: "#0A1628",
+          color: "#fff",
+          fontSize: 20,
+          zIndex: 100,
+          touchAction: "none" as const,
+          cursor: "grab",
+        }
+      : {
+          left: "auto",
+          top: "auto",
+          right: 12,
+          bottom: "calc(92px + env(safe-area-inset-bottom))",
+          width: 48,
+          height: 48,
+          borderRadius: 24,
+          background: "#0A1628",
+          color: "#fff",
+          fontSize: 20,
+          zIndex: 100,
+          touchAction: "none" as const,
+          cursor: "grab",
+        };
     return (
       <button
         type="button"
         aria-label="Show toolbar"
         className="operator-toolbar-restore"
-        onClick={() => setHidden(false)}
+        title="Drag to move · Tap to show toolbar"
+        style={dotStyle}
+        onPointerDown={startDotDrag}
+        onPointerMove={moveDotDrag}
+        onPointerUp={endDotDrag}
+        onPointerCancel={event => {
+          dotDrag.current.dragging = false;
+          event.currentTarget.releasePointerCapture?.(event.pointerId);
+        }}
       >
         ⊞
       </button>
