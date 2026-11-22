@@ -9,4 +9,10 @@ describe("PacinPlay branding", () => {
     expect(html).toContain("<title>PacinPlay</title>");
     expect(html).not.toContain("Turn-Based Chess Game for WhatsApp");
   });
+
+  it("uses the local PacinPlay logo for the app thumbnail", () => {
+    const html = readFileSync(new URL("client/index.html", root), "utf8");
+    expect(process.env.VITE_APP_LOGO).toBe("/pacinplay-icon.png");
+    expect(html).toContain('href="/pacinplay-icon.png"');
+  });
 });
