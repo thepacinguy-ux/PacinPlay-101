@@ -9,7 +9,7 @@ type Difficulty = "EASY" | "MEDIUM" | "HARD" | "EXPERT-RYGAN";
 type Player = { seat: Seat; name: string; avatar: string; wind: string; difficulty?: Difficulty; hand: Tile[]; melds: Tile[][]; discards: Tile[]; score: number; riichi: boolean; dealer: boolean };
 type Phase = "setup" | "draw" | "discard" | "calls" | "win" | "drawn";
 
-const ALT = "PacinGuy Productions- PcinGame Universe";
+const ALT = "PacinPlay";
 const SEATS: Seat[] = ["bottom", "right", "top", "left"];
 const WINDS = ["East", "South", "West", "North"];
 const DIFFICULTIES: Difficulty[] = ["EASY", "MEDIUM", "HARD", "EXPERT-RYGAN"];
@@ -33,7 +33,7 @@ function createPlayers(): Player[] { return SEATS.map((seat, index) => ({ seat, 
 function deal(players: Player[], wall: Tile[]) { const next: Player[] = players.map(p => ({ ...p, hand: [] as Tile[], melds: [] as Tile[][], discards: [], riichi: false })); let cursor = 0; for (let round = 0; round < 3; round++) for (const p of next) p.hand.push(...wall.slice(cursor, cursor + 4)), cursor += 4; for (const p of next) p.hand.push(wall[cursor++]); next[0].hand.push(wall[cursor++]); return { players: next, wall: wall.slice(cursor), deadWall: wall.slice(-14) }; }
 function sortHand(hand: Tile[]) { return [...hand].sort((a, b) => `${a.kind}${a.value}`.localeCompare(`${b.kind}${b.value}`)); }
 
-function ModuleShell({ children, title = "PacinJong" }: { children: React.ReactNode; title?: string }) { const [, navigate] = useLocation(); return <main className="module-safe-screen"><section className="module-card jong-game-shell"><header className="module-card-header"><button className="jong-back" onClick={() => navigate("/jong")} aria-label="Back to PacinJong">←</button><img src={PACINJONG_LOGO} alt="PacinGuy Productions- PcinGame Universe" /><div><small>PARTY · 4 SEATS · LOCAL-FIRST</small><h1>{title}</h1></div></header>{children}</section></main>; }
+function ModuleShell({ children, title = "PacinJong" }: { children: React.ReactNode; title?: string }) { const [, navigate] = useLocation(); return <main className="module-safe-screen"><section className="module-card jong-game-shell"><header className="module-card-header"><button className="jong-back" onClick={() => navigate("/jong")} aria-label="Back to PacinJong">←</button><img src={PACINJONG_LOGO} alt="PacinPlay" /><div><small>PARTY · 4 SEATS · LOCAL-FIRST</small><h1>{title}</h1></div></header>{children}</section></main>; }
 
 export function JongDetail() { const [, navigate] = useLocation(); return <ModuleShell><p>Four-player Riichi-style Mahjong table. Play one local seat against three timed Virtual Opponents from start to finish.</p><div className="jong-feature-list"><span>136 tiles · 4 wall sections · dead wall</span><span>Pon · Chi · Kan · Ron · Tsumo · Riichi</span><span>East round · 25,000 starting points</span></div><div className="module-actions"><button onClick={() => navigate("/party/jong/table")}>▶ START 4-PLAYER TABLE</button><button onClick={() => navigate("/party/jong/solitaire")}>SOLITAIRE BOARDS</button><button onClick={() => navigate("/party/jong/design")}>TILE DESIGN</button></div></ModuleShell>; }
 

@@ -16,10 +16,10 @@ export default function PacingOsHeader({ moduleKey, status, backTo = "/", onRese
 
   return (
     <header className="pacing-os-header">
-      <button type="button" className="pacing-os-back" onClick={() => navigate(backTo)} aria-label="Back to PacinGuy Universe">
+      <button type="button" className="pacing-os-back" onClick={() => navigate(backTo)} aria-label="Back to PacinPlay Universe">
         <ArrowLeft size={16} />
       </button>
-      {logoSrc ? <img className="pacing-os-logo" src={logoSrc} alt="PacinGuy Productions- PcinGame Universe" /> : <span className="pacing-os-hex" style={{ borderColor: module.col, color: module.col }} aria-hidden="true">{module.sym}</span>}
+      {logoSrc ? <img className="pacing-os-logo" src={logoSrc} alt="PacinPlay" /> : <span className="pacing-os-hex" style={{ borderColor: module.col, color: module.col }} aria-hidden="true">{module.sym}</span>}
       <div className="pacing-os-header-text">
         <strong>{module.k.toUpperCase()} // {module.cat}</strong>
         <span>PACINGUY OS · TACTICAL MODULE · v1.4.2 · SECURE</span>

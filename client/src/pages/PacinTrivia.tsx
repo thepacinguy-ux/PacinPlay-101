@@ -190,7 +190,7 @@ const DATA: Record<Category, Item[]> = {
     { name: "Frozen film", value: 2013, unit: "year", label: "movie", fact: "Frozen features Elsa and Anna." },
     { name: "Finding Nemo film", value: 2003, unit: "year", label: "movie", fact: "Finding Nemo is by Pixar." },
     { name: "Shrek film", value: 2001, unit: "year", label: "movie", fact: "Shrek won the first Best Animated Feature Oscar." },
-    { name: "PacinGame first module", value: 2026, unit: "year", label: "game in this app", fact: "PacinGame is your home for all Pacin modules." },
+    { name: "PacinPlay first module", value: 2026, unit: "year", label: "game in this app", fact: "PacinPlay is your home for all Pacin modules." },
   ],
   "Mathematics & Logic": [
     // Math uses value as the answer to a calculation question generated below.
@@ -414,7 +414,7 @@ export const PacinTrivia = (props: any) => {
       <div className="flex items-center justify-between mb-4 bg-black/40 p-3 rounded-2xl border border-white/10">
         <div className="flex items-center gap-3">
           <button onClick={back} aria-label="Back" className="w-10 h-10 bg-black border border-[#8B5CF6]/30 rounded-xl flex items-center justify-center text-lg">←</button>
-          <img className="pacin-trivia-logo" src={PACINTRIVIA_LOGO} alt="PacinGuy Productions- PcinGame Universe" />
+          <img className="pacin-trivia-logo" src={PACINTRIVIA_LOGO} alt="PacinPlay" />
           <div>
             <h2 className="text-[#8B5CF6] font-black text-lg leading-none">PacinTrivia</h2>
             <p className="text-[10px] opacity-60 tracking-widest mt-1 uppercase">Mind &amp; Puzzle • 275 Qs / Category • Best: {best}</p>

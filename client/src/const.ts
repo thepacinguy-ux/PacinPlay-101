@@ -16,17 +16,17 @@ export const PACINORBIT_LOGO = "/manus-storage/PacinOrbit_CARTOON_FINAL_eb118e5f
 
 export const PACICHESS_LOGO = "/manus-storage/107388_eef1eefa.jpg";
 export const PACINGPOLY_LOGO = PACIN_POLY_ICON;
-// Final flat 2D Rygan + PacinGame artwork; do not replace with retired or 3D marks.
-export const PACINGAME_CANONICAL_LOGO = "/manus-storage/107493_7cec6f8b.jpg";
-export const PACINGAME_LOGO = PACINGAME_CANONICAL_LOGO;
-export const PACINGAME_HUB_ART = PACINGAME_CANONICAL_LOGO;
+// Final supplied Rygan + PacinPlay artwork; keep the app identity local and offline-safe.
+export const PACINPLAY_CANONICAL_LOGO = "/pacinplay-icon.png";
+export const PACINPLAY_LOGO = PACINPLAY_CANONICAL_LOGO;
+export const PACINPLAY_HUB_ART = PACINPLAY_CANONICAL_LOGO;
 export const PACINPOLY_HUB_ART = "/manus-storage/89888_145a7d3b.jpg";
 export const MYMY123_HUB_ART = PACIN_RALLY_ICON;
 export const PACINGUY_PRODUCTIONS_LOGO = "/manus-storage/88671_c6d8b5c9.jpg";
 export const PACINGUY_PRODUCTIONS_HEADER_LOGO = "/manus-storage/107119_bb56a68a.jpg";
 export const PACINGUY_PRODUCTIONS_VIDEO = "/manus-storage/90151_67c7e69d.mp4";
 export const PACINGUY_PRODUCTIONS_GIF = "/manus-storage/90152_1afea829.gif";
-export const PACINGUY_CREDIT = "brought to you by the creative minds at PacinGuy Productions";
+export const PACINGUY_CREDIT = "brought to you by the creative minds at PacinPlay";
 export const PACINGY_LOGO = "/manus-storage/107389_fd939e43.jpg";
 
 // Start the Manus OAuth login. Call this from an event handler or effect at the

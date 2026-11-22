@@ -3,7 +3,7 @@ import { aggregateTrackEntries, formatTimecardDuration, loadTimecard, loadTrackE
 import { readFileSync } from "node:fs";
 
 const appSource = readFileSync(new URL("../client/src/App.tsx", import.meta.url), "utf8");
-const hubSource = readFileSync(new URL("../client/src/pages/PacinGameHub.tsx", import.meta.url), "utf8");
+const hubSource = readFileSync(new URL("../client/src/pages/PacinPlayHub.tsx", import.meta.url), "utf8");
 const pageSource = readFileSync(new URL("../client/src/pages/PacinTrack.tsx", import.meta.url), "utf8");
 
 describe("PacinTrack local-first contracts", () => {

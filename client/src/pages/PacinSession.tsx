@@ -1200,12 +1200,12 @@ export default function PacinSession() {
             fontWeight: 800,
           }}
         >
-          ← PacinGame
+          ← PacinPlay
         </button>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <img
             src={PACINSESSION_LOGO}
-            alt="PacinGuy Productions- PcinGame Universe"
+            alt="PacinPlay"
             style={{
               width: 44,
               height: 44,

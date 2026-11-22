@@ -4,7 +4,7 @@ import path from "node:path";
 const projectRoot = path.resolve(import.meta.dirname, "..");
 const buildRoot = path.join(projectRoot, "dist", "public");
 const sourceHtmlPath = path.join(buildRoot, "index.html");
-const outputPath = path.join("/home/ubuntu", "PacinGame-Ecosystem-Hub-index.html");
+const outputPath = path.join("/home/ubuntu", "PacinPlay-Ecosystem-Hub-index.html");
 const assetOrigin = process.env.PACIN_ASSET_ORIGIN || "https://turnchess-4hwcv8a4.manus.space";
 const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const mimeFor = (url) => {
@@ -21,10 +21,10 @@ for (const assetUrl of compiledAssets) {
   const asset = fs.readFileSync(assetPath);
   const escapedUrl = escapeRegExp(assetUrl);
   if (assetUrl.endsWith(".css")) {
-    html = html.replace(new RegExp(`<link[^>]*href="${escapedUrl}"[^>]*>`, "g"), () => `<style data-pacingame-inline="true">${asset.toString("utf8")}</style>`);
+    html = html.replace(new RegExp(`<link[^>]*href="${escapedUrl}"[^>]*>`, "g"), () => `<style data-pacinplay-inline="true">${asset.toString("utf8")}</style>`);
   } else if (assetUrl.endsWith(".js")) {
     const safeScript = asset.toString("utf8").replace(/<\/script/gi, "<\\/script");
-    html = html.replace(new RegExp(`<script[^>]*src="${escapedUrl}"[^>]*><\\/script>`, "g"), () => `<script data-pacingame-inline="true">${safeScript}</script>`);
+    html = html.replace(new RegExp(`<script[^>]*src="${escapedUrl}"[^>]*><\\/script>`, "g"), () => `<script data-pacinplay-inline="true">${safeScript}</script>`);
   }
 }
 
@@ -37,7 +37,7 @@ for (const assetUrl of managedImageUrls) {
     bytes = Buffer.from(await response.arrayBuffer());
   } else {
     const filename = path.basename(assetUrl).replace(/_[a-f0-9]+\.([a-z0-9]+)$/i, ".$1");
-    const localCandidates = [filename, filename.replace("pacinggame", "pacingame")];
+    const localCandidates = [filename, filename.replace("pacinggame", "pacinplay")];
     const localPath = localCandidates.map((candidate) => path.join("/home/ubuntu/webdev-static-assets", candidate)).find((candidate) => fs.existsSync(candidate));
     if (!localPath) throw new Error(`Unable to download ${assetUrl}: ${response.status}; local fallback missing for ${filename}`);
     bytes = fs.readFileSync(localPath);

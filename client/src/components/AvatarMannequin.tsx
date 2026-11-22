@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Avatar } from "./avatarSpecs";
 
 export type AvatarAnimation = "idle" | "walk" | "tpose" | "victory" | "action";
-const ALT_TEXT = "PacinGuy Productions- PcinGame Universe";
+const ALT_TEXT = "PacinPlay";
 
 export function AvatarMannequin({ a, anim = "idle", width = 420, height = 560, interactive = true }: { a: Avatar; anim?: AvatarAnimation; width?: number; height?: number; interactive?: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);

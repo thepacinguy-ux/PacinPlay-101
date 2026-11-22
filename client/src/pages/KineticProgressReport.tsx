@@ -41,7 +41,7 @@ export default function KineticProgressReport() {
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;
-    anchor.download = `pacingame-operator-metrics-${timeframe}-${new Date().toISOString().slice(0, 10)}.txt`;
+    anchor.download = `pacinplay-operator-metrics-${timeframe}-${new Date().toISOString().slice(0, 10)}.txt`;
     document.body.appendChild(anchor);
     anchor.click();
     anchor.remove();
@@ -52,7 +52,7 @@ export default function KineticProgressReport() {
 
   const resetMetrics = () => {
     if (!window.confirm("WARNING: This will wipe the local Operator identity and reset this session timer. Proceed?")) return;
-    window.localStorage.removeItem("pacingame:user-profile:v1");
+    window.localStorage.removeItem("pacinplay:user-profile:v1");
     const nextProfile = readUserProfile();
     setProfile(nextProfile);
     setOperatorName(nextProfile.name);
@@ -104,7 +104,7 @@ export default function KineticProgressReport() {
 
       <section className="progress-panel progress-directive"><div className="progress-affirmation">&gt; Operator {operatorName || "UNKNOWN"}. The metrics perimeter is active.</div><div className="progress-directive-box"><span className="progress-label">TACTICAL DIRECTIVE</span><p>{report.directive}</p></div><div className="progress-action-bar"><button type="button" className="progress-download" onClick={downloadReport}><Download size={16} /> Request text dossier</button><button type="button" className="progress-reset" onClick={resetMetrics}><RefreshCw size={15} /> Hard reset data</button></div>{resetMessage && <div className="progress-reset-message" role="status">{resetMessage}</div>}<Link href="/" className="progress-return">Return to Main Menu <ChevronRight size={15} /></Link></section>
 
-      <footer className="progress-footer">PacinGame · Operator Metrics & Kinetic Progress Report · Reflective training feedback, not medical advice</footer>
+      <footer className="progress-footer">PacinPlay · Operator Metrics & Kinetic Progress Report · Reflective training feedback, not medical advice</footer>
     </main>
   );
 }

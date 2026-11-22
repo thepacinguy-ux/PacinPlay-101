@@ -21,7 +21,7 @@ const MODULE_MAP: Record<string, string> = {
   pacin_projects: "PacinProduction",
   pacin_session: "PacinSession",
   pacin_scribe: "PacinScribe",
-  pacin_game: "PacinGame",
+  pacin_game: "PacinPlay",
   pacin_drum: "PacinDrum",
   pacin_doodle: "PacinDoodle",
   pacin_roots: "PacinRoots",

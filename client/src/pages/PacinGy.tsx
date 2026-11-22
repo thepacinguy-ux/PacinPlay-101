@@ -101,7 +101,7 @@ export default function PacinGy() {
   return <main className="pacin-gy-page">
     <PacingOsHeader moduleKey="PacinGy" status={sensorMessage} onReset={reset} />
     <section className="pacin-gy-panel">
-      <div className="pacin-gy-brand"><img src={PACINGY_LOGO} alt="PacinGuy Productions- PcinGame Universe" /><div><b>PacinGy · Balance Lab</b><span>Flat vs Perpendicular · proportional feedback</span></div></div>
+      <div className="pacin-gy-brand"><img src={PACINGY_LOGO} alt="PacinPlay" /><div><b>PacinGy · Balance Lab</b><span>Flat vs Perpendicular · proportional feedback</span></div></div>
       <div className="pacin-gy-mode-row"><button type="button" className={mode === "flat" ? "active" : ""} onClick={() => setMode("flat")}>FLAT</button><button type="button" className={mode === "perpendicular" ? "active" : ""} onClick={() => setMode("perpendicular")}>PERPENDICULAR</button></div>
       <div className="pacin-gy-level" aria-label="Balance level"><div className="pacin-gy-crosshair"><div className="pacin-gy-bubble" style={bubbleStyle}>●</div></div><div className="pacin-gy-readout"><b>{formatReading(reading)}</b><span>{active ? `ACTIVE · ${timeLeft}s` : "READY · X / Y / TOTAL DEVIATION"}</span></div></div>
       <div className="pacin-gy-actions"><button type="button" onClick={enableSensor}><Smartphone size={14} /> ENABLE SENSOR</button><button type="button" onClick={start} disabled={active}><Play size={14} /> {active ? "RUNNING" : "START 30s RUN"}</button></div>

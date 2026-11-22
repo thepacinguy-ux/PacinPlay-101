@@ -4,7 +4,7 @@ import { useLocation } from "wouter";
 type ShellTarget = "dashboard" | "search";
 
 function dispatchShellTarget(target: ShellTarget) {
-  window.dispatchEvent(new CustomEvent("pacingame:shell-nav", { detail: target }));
+  window.dispatchEvent(new CustomEvent("pacinplay:shell-nav", { detail: target }));
 }
 
 function parentPath(current: string) {
@@ -54,7 +54,7 @@ export default function GlobalFloatingNav({ onOpenMenu }: { onOpenMenu: () => vo
         <span aria-hidden="true">←</span>
         <b>Back</b>
       </button>
-      <button type="button" className="pacin-global-control pacin-global-menu" onClick={onOpenMenu} aria-label="Open PacinGame menu">
+      <button type="button" className="pacin-global-control pacin-global-menu" onClick={onOpenMenu} aria-label="Open PacinPlay menu">
         <span aria-hidden="true">☰</span>
         <b>Menu</b>
       </button>

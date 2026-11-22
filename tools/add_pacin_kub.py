@@ -14,13 +14,13 @@ s=s.replace('<Route path={"/pacinjack"} component={PacinJack} />','<Route path={
 p.write_text(s)
 
 # Shell catalogue: direct logo, module row, plus image in logo map.
-p=root/'client/src/data/pacinGameShellCatalogue.ts'; s=p.read_text()
+p=root/'client/src/data/pacinPlayShellCatalogue.ts'; s=p.read_text()
 s=s.replace('"pacin-doodle": PACINDOODLE_LOGO,','"pacin-doodle": PACINDOODLE_LOGO,\n  "pacin-kub": "/manus-storage/109640_3b861bbc.jpg",')
 s=s.replace('row("pacin-doodle", "PacinDoodle", "mind-puzzle", "/doodle", "✏️", "mind,draw,art,animation", "draw and create animations.", ["mind-puzzle", "workshop-create"]),','row("pacin-doodle", "PacinDoodle", "mind-puzzle", "/doodle", "✏️", "mind,draw,art,animation", "draw and create animations.", ["mind-puzzle", "workshop-create"]),\n  row("pacin-kub", "PacinKub", "mind-puzzle", "/kub", "🀙", "mind,tiles,groups,runs,table", "play classic numbered-tile groups and runs with local players and Virtual Opponents."),')
 p.write_text(s)
 
 # Shell free toolbar / dashboard copy.
-p=root/'client/src/pages/PacinGameShellV4.tsx'; s=p.read_text()
+p=root/'client/src/pages/PacinPlayShellV4.tsx'; s=p.read_text()
 s=s.replace('const FREE_TOOLBAR_IDS = ["pacin-chess", "pacin-pop", "pacin-doodle", "pacin-track", "pacin-grid", "pacin-scribe", "pacin-solitaire", "pacin-roots", "pacin-leap", "pacin-riposte"];','const FREE_TOOLBAR_IDS = ["pacin-chess", "pacin-pop", "pacin-doodle", "pacin-track", "pacin-grid", "pacin-scribe", "pacin-solitaire", "pacin-roots", "pacin-leap", "pacin-riposte", "pacin-kub"];')
 s=s.replace('Free to Play · 10 Free Modules','Free to Play · 11 Free Modules').replace('Your 10 Modules','Your 11 Modules').replace('{freeModules.length}/10','{freeModules.length}/11')
 p.write_text(s)

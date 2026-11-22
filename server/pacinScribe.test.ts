@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { analyzeScribeStroke, PACIN_SCRIBE_COLORS, PACIN_SCRIBE_FEATURES, PACIN_SCRIBE_LETTERS, PACIN_SCRIBE_SIZES } from "../client/src/pages/PacinScribe";
 
 const appSource = readFileSync(new URL("../client/src/App.tsx", import.meta.url), "utf8");
-const hubSource = readFileSync(new URL("../client/src/pages/PacinGameHub.tsx", import.meta.url), "utf8");
+const hubSource = readFileSync(new URL("../client/src/pages/PacinPlayHub.tsx", import.meta.url), "utf8");
 const constSource = readFileSync(new URL("../client/src/const.ts", import.meta.url), "utf8");
 const pageSource = readFileSync(new URL("../client/src/pages/PacinScribe.tsx", import.meta.url), "utf8");
 

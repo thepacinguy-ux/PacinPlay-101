@@ -1,4 +1,4 @@
-// PacinGame — FINAL 10-bundle manager
+// PacinPlay — FINAL 10-bundle manager
 // 69 slots · 68 unique modules · PacinDoodle cross-listed without double charge.
 import { PACIN_BUNDLES } from "@shared/pacinBundleCatalogue";
 

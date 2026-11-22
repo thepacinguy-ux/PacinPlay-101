@@ -4,17 +4,17 @@ import { useLocation } from "wouter";
 import { useSound } from "@/contexts/SoundContext";
 import { useHaptics } from "@/contexts/HapticsContext";
 import { useTheme, type Theme } from "@/contexts/ThemeContext";
-import { PACINGAME_LOGO } from "@/const";
+import { PACINPLAY_LOGO } from "@/const";
 
 type DockPosition = { left: number; top: number };
 type Alignment = { ox: number; oy: number; scale: number };
 const POSITION_KEY = "pacin_global_control_position";
-const PLAYING_KEY = "pacingame:global-playing";
-const ALIGNMENT_KEY = "pacingame:stylus-alignment";
-const AUTOSAVE_KEY = "pacingame:global-autosave";
+const PLAYING_KEY = "pacinplay:global-playing";
+const ALIGNMENT_KEY = "pacinplay:stylus-alignment";
+const AUTOSAVE_KEY = "pacinplay:global-autosave";
 const FAB_SIZE = 52;
 const EDGE = 0;
-const PACINGAME_PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.pacinguy.universe";
+const PACINPLAY_PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.pacinguy.pacinplay";
 const THEMES: ReadonlyArray<{ id: Theme; label: string; icon: typeof Sun }> = [
   { id: "light", label: "Bright", icon: Sun },
   { id: "dark", label: "Dark", icon: Moon },
@@ -46,7 +46,7 @@ function clampPosition(position: DockPosition): DockPosition {
 }
 
 function emitShellNavigation(target: "home" | "library" | "search" | "settings" | "classics") {
-  window.dispatchEvent(new CustomEvent("pacingame:shell-nav", { detail: target }));
+  window.dispatchEvent(new CustomEvent("pacinplay:shell-nav", { detail: target }));
 }
 
 export default function GlobalControlDock() {
@@ -87,13 +87,13 @@ export default function GlobalControlDock() {
 
   useEffect(() => {
     const openFromGlobalNav = () => setOpen(true);
-    window.addEventListener("pacingame:open-global-menu", openFromGlobalNav);
-    return () => window.removeEventListener("pacingame:open-global-menu", openFromGlobalNav);
+    window.addEventListener("pacinplay:open-global-menu", openFromGlobalNav);
+    return () => window.removeEventListener("pacinplay:open-global-menu", openFromGlobalNav);
   }, []);
 
   useEffect(() => {
-    document.documentElement.toggleAttribute("data-pacingame-menu-open", open);
-    return () => document.documentElement.removeAttribute("data-pacingame-menu-open");
+    document.documentElement.toggleAttribute("data-pacinplay-menu-open", open);
+    return () => document.documentElement.removeAttribute("data-pacinplay-menu-open");
   }, [open]);
 
   useEffect(() => {
@@ -121,9 +121,9 @@ export default function GlobalControlDock() {
 
   const [position, setPosition] = useState<DockPosition | null>(() => readPosition());
   useEffect(() => { if (position) window.localStorage.setItem(POSITION_KEY, JSON.stringify(position)); }, [position]);
-  useEffect(() => { window.localStorage.setItem(ALIGNMENT_KEY, JSON.stringify(alignment)); window.dispatchEvent(new CustomEvent("pacingame:alignment-change", { detail: alignment })); }, [alignment]);
-  useEffect(() => { window.localStorage.setItem(AUTOSAVE_KEY, String(autoSave)); window.dispatchEvent(new CustomEvent("pacingame:autosave-change", { detail: autoSave })); }, [autoSave]);
-  useEffect(() => { if (!autoSave) return; const timer = window.setInterval(() => window.dispatchEvent(new CustomEvent("pacingame:save-current", { detail: { reason: "global-autosave" } })), 30000); return () => window.clearInterval(timer); }, [autoSave]);
+  useEffect(() => { window.localStorage.setItem(ALIGNMENT_KEY, JSON.stringify(alignment)); window.dispatchEvent(new CustomEvent("pacinplay:alignment-change", { detail: alignment })); }, [alignment]);
+  useEffect(() => { window.localStorage.setItem(AUTOSAVE_KEY, String(autoSave)); window.dispatchEvent(new CustomEvent("pacinplay:autosave-change", { detail: autoSave })); }, [autoSave]);
+  useEffect(() => { if (!autoSave) return; const timer = window.setInterval(() => window.dispatchEvent(new CustomEvent("pacinplay:save-current", { detail: { reason: "global-autosave" } })), 30000); return () => window.clearInterval(timer); }, [autoSave]);
   useEffect(() => {
     const onResize = () => setPosition((current) => current ? clampPosition(current) : current);
     window.addEventListener("resize", onResize);
@@ -153,10 +153,10 @@ export default function GlobalControlDock() {
   };
 
   const style = position ? { left: `${position.left}px`, top: `${position.top}px`, right: "auto", bottom: "auto" } : undefined;
-  const saveCurrent = () => window.dispatchEvent(new CustomEvent("pacingame:save-current"));
+  const saveCurrent = () => window.dispatchEvent(new CustomEvent("pacinplay:save-current"));
   const openInstallPage = () => {
     setOpen(false);
-    window.dispatchEvent(new CustomEvent("pacingame:install-app"));
+    window.dispatchEvent(new CustomEvent("pacinplay:install-app"));
   };
   const updateAlignment = (key: keyof Alignment, value: number) => setAlignment((current) => ({ ...current, [key]: value }));
   const resetAlignment = () => setAlignment({ ox: 0, oy: 0, scale: 100 });
@@ -170,7 +170,7 @@ export default function GlobalControlDock() {
     setPlaying((current) => {
       const next = !current;
       window.localStorage.setItem(PLAYING_KEY, String(next));
-      window.dispatchEvent(new CustomEvent("pacingame:toggle-play", { detail: next }));
+      window.dispatchEvent(new CustomEvent("pacinplay:toggle-play", { detail: next }));
       return next;
     });
   };
@@ -211,12 +211,12 @@ export default function GlobalControlDock() {
   }, [wakeLocked]);
 
   return (
-    <aside className={`p-global-dock${open ? " is-open" : ""}`} style={style} aria-label="Global PacinGame controls">
+    <aside className={`p-global-dock${open ? " is-open" : ""}`} style={style} aria-label="Global PacinPlay controls">
       <span id="pGlobalFab" hidden aria-hidden="true" />
       {open && <div id="pGlobalMenu" className="p-global-menu" role="menu">
         <header className="p-global-menu-header">
-          <img src={PACINGAME_LOGO} alt="PacinGuy Productions- PcinGame Universe" />
-          <strong>PacinGame</strong>
+          <img src={PACINPLAY_LOGO} alt="PacinPlay" />
+          <strong>PacinPlay</strong>
           <button type="button" className="p-global-close" onClick={() => setOpen(false)} aria-label="Close menu"><X size={18} /></button>
         </header>
 

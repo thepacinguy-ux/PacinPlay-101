@@ -110,8 +110,8 @@ export default function PacinFitClean() {
     <div className="relative h-[100dvh] w-full overflow-hidden bg-[#020A06] text-white">
       <header className="absolute left-0 right-0 top-0 z-50 flex h-12 items-center justify-between border-b border-[#143D2E] bg-[#0B1E16] px-4">
         <div className="flex items-center gap-2">
-          <button type="button" onClick={() => navigate("/")} aria-label="Back to PacinGame Universe" className="grid h-6 w-6 place-items-center rounded-full bg-[#FF8C00] text-[10px] font-bold text-black">P</button>
-          <span className="font-bold text-sm tracking-widest">PACINGAME</span>
+          <button type="button" onClick={() => navigate("/")} aria-label="Back to PacinPlay" className="grid h-6 w-6 place-items-center rounded-full bg-[#FF8C00] text-[10px] font-bold text-black">P</button>
+          <span className="font-bold text-sm tracking-widest">PACINPLAY</span>
           <span className="ml-2 text-[10px] text-white/40">v8.7 CLEAN · NO OLD CONTENT</span>
         </div>
         <div className="hidden text-[9px] text-white/30 sm:block">COLLECTION READY · AUDIO SYNC</div>

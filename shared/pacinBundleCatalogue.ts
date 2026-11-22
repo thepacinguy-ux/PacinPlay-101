@@ -1,4 +1,4 @@
-// PacinGame — FINAL 10-BUNDLE CATALOGUE
+// PacinPlay — FINAL 10-BUNDLE CATALOGUE
 // 69 slots, 68 unique modules. PacinDoodle is intentionally cross-listed.
 // PacinPummell is nested under PacinDrop; PacinFIT is nested under PacinARK.
 import { PACIN_MODULES } from "./pacinOperatorCatalogue";

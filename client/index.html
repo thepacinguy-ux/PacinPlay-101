@@ -6,14 +6,14 @@
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <title>PacinGame</title>
+    <title>PacinPlay</title>
     <meta name="theme-color" content="#0A0F2A" />
-    <meta name="application-name" content="PacinGame" />
-    <link rel="icon" type="image/png" href="/pacin-game-icon-512.png" />
-    <link rel="apple-touch-icon" href="/pacin-game-icon-512.png" />
+    <meta name="application-name" content="PacinPlay" />
+    <link rel="icon" type="image/png" href="/pacinplay-icon.png" />
+    <link rel="apple-touch-icon" href="/pacinplay-icon.png" />
     <link rel="manifest" href="/manifest.json" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="PacinGame" />
+    <meta name="apple-mobile-web-app-title" content="PacinPlay" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <style>
       #pacin-splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#0A1A3A;color:#fff;transition:opacity 180ms ease;padding:24px}
@@ -35,7 +35,7 @@
         window.addEventListener('load', () => {
           navigator.serviceWorker.register('/sw.js')
             .then(reg => {
-              console.log('PacinGame ServiceWorker registered with scope:', reg.scope);
+              console.log('PacinPlay ServiceWorker registered with scope:', reg.scope);
               return navigator.serviceWorker.ready;
             })
             .then(reg => {
@@ -44,18 +44,18 @@
                 .filter(url => url.startsWith(window.location.origin));
               reg.active?.postMessage({ type: 'CACHE_URLS', urls });
             })
-            .catch(err => console.error('PacinGame ServiceWorker registration failed:', err));
+            .catch(err => console.error('PacinPlay ServiceWorker registration failed:', err));
         });
       }
     </script>
   </head>
 
   <body>
-    <div id="pacin-splash" role="status" aria-live="polite" aria-label="PacinGame loading">
+    <div id="pacin-splash" role="status" aria-live="polite" aria-label="PacinPlay loading">
       <div class="pacin-splash-card">
-        <img src="/pacin-game-icon-512.png" alt="PacinGame" />
-        <div class="pacin-splash-title">PacinGame</div>
-        <div class="pacin-splash-status">Loading PacinGame<span class="pacin-splash-dots" aria-hidden="true"></span></div>
+        <img src="/pacinplay-icon.png" alt="PacinPlay" />
+        <div class="pacin-splash-title">PacinPlay</div>
+        <div class="pacin-splash-status">Loading PacinPlay<span class="pacin-splash-dots" aria-hidden="true"></span></div>
         <div class="pacin-splash-track" aria-hidden="true"><span class="pacin-splash-progress"></span></div>
       </div>
     </div>

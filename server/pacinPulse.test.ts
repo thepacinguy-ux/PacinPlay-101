@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { PACIN_PULSE_CONFIG, PACIN_PULSE_FREQUENCIES, PACIN_PULSE_RESONANCE, PACIN_PULSE_PHOTOBIOMODULATION, SIGNATURE_PULSES, formatPulseTime, pacinPulseCanAccess } from "../client/src/pages/PacinPulse";
 import { readFileSync } from "node:fs";
 
-const hubSource = readFileSync(new URL("../client/src/pages/PacinGameHub.tsx", import.meta.url), "utf8");
+const hubSource = readFileSync(new URL("../client/src/pages/PacinPlayHub.tsx", import.meta.url), "utf8");
 
 describe("PacinPulse frequency contract", () => {
   it("defines the three supplied modulation states and 432Hz carrier pairing", () => {

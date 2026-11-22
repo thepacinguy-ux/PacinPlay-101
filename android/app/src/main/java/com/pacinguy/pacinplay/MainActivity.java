@@ -1,4 +1,4 @@
-package com.pacinguy.universe;
+package com.pacinguy.pacinplay;
 
 import android.content.SharedPreferences;
 import android.os.Bundle;

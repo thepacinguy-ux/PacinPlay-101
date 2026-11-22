@@ -1,4 +1,4 @@
-export const HOCKEY_DOCK_STORAGE_KEY = "pacingame:hockey:operator-dock";
+export const HOCKEY_DOCK_STORAGE_KEY = "pacinplay:hockey:operator-dock";
 export const HOCKEY_DOCK_SIZE = { width: 270, height: 58 } as const;
 
 export type DockPosition = { x: number; y: number };

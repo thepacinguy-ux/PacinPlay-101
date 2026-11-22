@@ -5,7 +5,7 @@ import { MARQUEE_CONTENT } from "./PacinGuyTicker";
 // BROUGHT TO YOU BY THE CREATIVE MINDS AT PACINGUY PRODUCTIONS
 export default function BottomMarquee() {
   return (
-    <div id="thinBottomMarquee" className="pacin-guy-ticker pacin-guy-ticker-bottom" aria-label="PacinGuy Productions- PcinGame Universe bottom communication marquee">
+    <div id="thinBottomMarquee" className="pacin-guy-ticker pacin-guy-ticker-bottom" aria-label="PacinPlay bottom communication marquee">
       <div className="pacin-guy-ticker-fade" aria-hidden="true" />
       <div className="pacin-guy-ticker-track">
         {[0, 1].map((copy) => (

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
-const EXPECTED_ALT = "PacinGuy Productions- PcinGame Universe";
+const EXPECTED_ALT = "PacinPlay";
 const sourceRoot = new URL("../client/src/", import.meta.url);
 
 function sourceFiles(directory: string): string[] {
@@ -13,7 +13,7 @@ function sourceFiles(directory: string): string[] {
 }
 
 describe("global app image alt text", () => {
-  it("uses the exact PacinGuy Productions / PcinGame Universe label for every JSX image", () => {
+  it("uses the exact PacinPlay / PacinPlay label for every JSX image", () => {
     const files = sourceFiles(sourceRoot.pathname);
     const violations: string[] = [];
     const staticAlt = /\balt\s*=\s*(["'])(.*?)\1/g;

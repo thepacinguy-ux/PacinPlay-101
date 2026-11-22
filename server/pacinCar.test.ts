@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 
 const app = readFileSync(new URL("../client/src/App.tsx", import.meta.url), "utf8");
 const car = readFileSync(new URL("../client/src/pages/PacinCar.tsx", import.meta.url), "utf8");
-const hub = readFileSync(new URL("../client/src/pages/PacinGameHub.tsx", import.meta.url), "utf8");
+const hub = readFileSync(new URL("../client/src/pages/PacinPlayHub.tsx", import.meta.url), "utf8");
 
 describe("PacinCar 6ix Hustle Driving", () => {
   it("registers the PacinCar page and Arcade route", () => {

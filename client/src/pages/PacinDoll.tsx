@@ -12,7 +12,7 @@ const EXPRESSIONS = ['Smile','Neutral','Wink','Surprised'];
 const BACKGROUNDS = ['#0A1230','#FFF3E0','#E8F5E9','#E3F2FD','#F3E5F5','#1A1A2E'];
 const FRAMINGS = ['Full Body','Half Body','Close Up'];
 const BASE: D = { skin:'#E8BE92', name:'Light Med', build:.5, head:1, hair:'Curly', hc:'#3B2416', hl:1, eye:'#5C3A1A', top:'Hoodie', tc:'#FF7A00', bot:'Jeans', bc:'#2563EB', pose:'stand', expression:'Smile', framing:'Full Body', view:'both', wire:'#00C7BE', bg:'#0A1230' };
-const SAVED_PEOPLE_KEY = 'pacingame:pacindoll:saved-people:v1';
+const SAVED_PEOPLE_KEY = 'pacinplay:pacindoll:saved-people:v1';
 const SAVED_DOLL_KEY = '@wellness_doll';
 const SAVED_SELFIES_KEY = '@wellness_selfies';
 
@@ -111,7 +111,7 @@ export default function PacinDoll(){
 
   return <div style={{maxWidth:760,margin:'0 auto',background:'#0A1230',color:'#fff',minHeight:'100vh',paddingBottom:110}}>
     <div style={{background:'#FF7A00',color:'#000',padding:'12px 14px',position:'sticky',top:0,zIndex:50}}>
-      <div style={{display:'flex',alignItems:'center',gap:10}}><img src={PACINPEOPLE_LOGO} alt="PacinGuy Productions- PcinGame Universe" style={{width:42,height:42,objectFit:'contain',borderRadius:10,background:'#fff'}} /><div><div style={{fontSize:11,letterSpacing:2,fontWeight:900}}>PACINDOLL • V4</div><div style={{fontSize:11,fontWeight:800}}>PacinDoll</div></div></div>
+      <div style={{display:'flex',alignItems:'center',gap:10}}><img src={PACINPEOPLE_LOGO} alt="PacinPlay" style={{width:42,height:42,objectFit:'contain',borderRadius:10,background:'#fff'}} /><div><div style={{fontSize:11,letterSpacing:2,fontWeight:900}}>PACINDOLL • V4</div><div style={{fontSize:11,fontWeight:800}}>PacinDoll</div></div></div>
       <div style={{fontSize:20,fontWeight:900}}>PacinDoll — Make A Person</div>
       <p style={{fontSize:12,margin:'6px 0 0'}}>Detailed wireframe. One skin. No floating buttons. No HOODIE / JEANS labels.</p>
       <div style={{display:'flex',gap:6,marginTop:10,flexWrap:'wrap'}}>

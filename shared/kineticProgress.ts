@@ -73,7 +73,7 @@ export function formatKineticProgressDownload(report = buildKineticProgressRepor
   const moduleLines = rows.map((row) => `${row.name}: deployments ${row.count} | duration ${row.time} | success ${row.pass} | fail ${row.fail}`).join("\n");
   const metricLines = report.metrics.map((metric) => `- ${metric.title}: ${metric.detail}`).join("\n");
   return [
-    "PacinGame — Kinetic Progress Report",
+    "PacinPlay — Kinetic Progress Report",
     "Operator Metrics Protocol",
     `Operator designation: ${operatorName || "UNKNOWN"}`,
     `Timeframe: ${timeframe.toUpperCase()}`,

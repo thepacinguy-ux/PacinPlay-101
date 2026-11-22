@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 
 const page = readFileSync(new URL("../client/src/pages/PacinPeople.tsx", import.meta.url), "utf8");
 const app = readFileSync(new URL("../client/src/App.tsx", import.meta.url), "utf8");
-const hub = readFileSync(new URL("../client/src/pages/PacinGameHub.tsx", import.meta.url), "utf8");
+const hub = readFileSync(new URL("../client/src/pages/PacinPlayHub.tsx", import.meta.url), "utf8");
 const catalogue = readFileSync(new URL("../shared/pacinOperatorCatalogue.ts", import.meta.url), "utf8");
 
  describe("PacinPeople Life & Wellness module", () => {
@@ -22,6 +22,6 @@ const catalogue = readFileSync(new URL("../shared/pacinOperatorCatalogue.ts", im
     expect(page).toContain("PACINPEOPLE_LOGO");
     expect(page).toContain("PacinPeople");
     expect(page).toContain('href="/people"');
-    expect(page).toContain('alt="PacinGuy Productions- PcinGame Universe"');
+    expect(page).toContain('alt="PacinPlay"');
   });
 });

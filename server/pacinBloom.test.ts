@@ -5,7 +5,7 @@ import { PACING_OS_MODULE_MAP, PACING_OS_SPECIAL_MODULES, getPacingOsModule } fr
 const root = new URL("../", import.meta.url);
 const bloom = readFileSync(new URL("client/src/components/PacinBloomBox.tsx", root), "utf8");
 
-describe("PacinGuy Bloom Edition", () => {
+describe("PacinPlay Bloom Edition", () => {
   it("keeps the canonical 57-module core and adds only the routed PacinGy wellness extension", () => {
     expect(PACING_OS_MODULE_MAP).toHaveLength(57);
     expect(PACING_OS_SPECIAL_MODULES.PacinGy).toMatchObject({ cat: "LIFE & WELLNESS", col: "#00FF88", bloom: "✿" });

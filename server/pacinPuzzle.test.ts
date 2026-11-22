@@ -87,7 +87,7 @@ describe("PacinPuzzle Cognitive Puzzle Matrix engine", () => {
   it("registers the separate offline route and supplied artwork", () => {
     const app = readFileSync(new URL("../client/src/App.tsx", import.meta.url), "utf8");
     const page = readFileSync(new URL("../client/src/pages/PacinPuzzle.tsx", import.meta.url), "utf8");
-    const hub = readFileSync(new URL("../client/src/pages/PacinGameHub.tsx", import.meta.url), "utf8");
+    const hub = readFileSync(new URL("../client/src/pages/PacinPlayHub.tsx", import.meta.url), "utf8");
     const styles = readFileSync(new URL("../client/src/index.css", import.meta.url), "utf8");
     expect(app).toContain('path={"/puzzle"}');
     expect(page).toContain("PACINPUZZLE_LOGO");

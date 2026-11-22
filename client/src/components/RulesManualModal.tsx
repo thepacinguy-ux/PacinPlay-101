@@ -6,12 +6,12 @@ interface RulesManualModalProps {
 
 export default function RulesManualModal({ onClose }: RulesManualModalProps) {
   return (
-    <div className="hub-profile-overlay" role="dialog" aria-modal="true" aria-label="PacinGame Rules Manual">
+    <div className="hub-profile-overlay" role="dialog" aria-modal="true" aria-label="PacinPlay Rules Manual">
       <div className="hub-profile-card rules-manual-card">
         <div className="flex items-center justify-between pb-3 border-b border-neutral-200 mb-4">
           <div className="flex items-center gap-2 font-black text-lg">
             <BookOpen size={22} className="text-orange-600" />
-            <span>PACINGAME RULES MANUAL</span>
+            <span>PACINPLAY RULES MANUAL</span>
           </div>
           <button type="button" className="hub-profile-close" onClick={onClose} aria-label="Close manual">×</button>
         </div>

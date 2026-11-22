@@ -288,13 +288,13 @@ export default function OfflineGame() {
     <main className="app-shell game-page offline-game-page">
       <div className="memphis-field" aria-hidden="true"><i className="shape shape-circle" /><i className="shape shape-triangle" /><i className="shape shape-lilac" /><i className="shape shape-squiggle">〰</i><i className="shape shape-lines" /><i className="shape shape-dots">•••</i></div>
       <section className="game-topbar">
-        <Link href="/" className="brand-mark" aria-label="PacinChess home"><img className="brand-mark-image" src={PACINGUY_PRODUCTIONS_LOGO} alt="PacinGuy Productions- PcinGame Universe" /></Link>
+        <Link href="/" className="brand-mark" aria-label="PacinChess home"><img className="brand-mark-image" src={PACINGUY_PRODUCTIONS_LOGO} alt="PacinPlay" /></Link>
         <div className="topbar-copy"><p className="eyebrow">Offline practice</p><strong>{opponentProfile.name}</strong></div>
         <span className="offline-pill"><WifiOff size={15} /> No network</span>
       </section>
 
       <section className="offline-intro">
-        <div><p className="eyebrow"><Sparkles size={15} /> PacinGuy Practice Protocol</p><h1>Practice anywhere.</h1><p>Play against all 10 PacinChess personalities even when your phone has no signal. Your current practice match is saved on this device.</p></div>
+        <div><p className="eyebrow"><Sparkles size={15} /> PacinPlay Practice Protocol</p><h1>Practice anywhere.</h1><p>Play against all 10 PacinChess personalities even when your phone has no signal. Your current practice match is saved on this device.</p></div>
         <div className="offline-save-note"><ShieldCheck size={18} /><span>Saved locally in this browser</span></div>
       </section>
 

@@ -96,8 +96,8 @@ export default function PacinJack() {
   return <main className="pacinjack-page">
     <div className="pacinjack-shell">
       <header className="pacinjack-header pacinjack-v3-topbar">
-        <button className="pacinjack-icon-button" onClick={() => navigate("/")} aria-label="Back to PacinGame hub"><ArrowLeft size={17} /></button>
-        <img src={PACINJACK_LOGO} alt="PacinGuy Productions- PcinGame Universe" />
+        <button className="pacinjack-icon-button" onClick={() => navigate("/")} aria-label="Back to PacinPlay hub"><ArrowLeft size={17} /></button>
+        <img src={PACINJACK_LOGO} alt="PacinPlay" />
         <div className="pacinjack-brand"><h1>PacinJack</h1><p>CASINO GREEN FELT · PLAY CHIPS ONLY</p></div>
         <div className="pacinjack-total"><span>{unitLabel} TOTAL</span><strong>{state.totalChips.toLocaleString()}</strong></div>
         <div className="pacinjack-mode-toggle" aria-label="PacinJack mode">
@@ -110,7 +110,7 @@ export default function PacinJack() {
 
       <section className="pacinjack-table pacinjack-felt" style={{ "--jack-accent": design.accent } as React.CSSProperties}>
         <div className="pacinjack-inner-arc" aria-hidden="true" />
-        <div className="pacinjack-watermark"><img src={PACINJACK_LOGO} alt="PacinGuy Productions- PcinGame Universe" /></div>
+        <div className="pacinjack-watermark"><img src={PACINJACK_LOGO} alt="PacinPlay" /></div>
         <DealerZone state={state} design={design} mode={mode} tipCount={tipCount} luckBoost={luckBoost} onTip={tipDealer} onPileTap={tapChipPile} chipTrickTaps={chipTrickTaps} />
         <div className="pacinjack-seat-arc" style={{ gridTemplateColumns: `repeat(${state.seatCount}, minmax(88px, 1fr))` }}>
           {state.seats.map((seat) => <SeatComponent key={seat.id} seat={seat} design={design} active={state.activeSeat === seat.id} phase={state.phase} mode={mode} opponentMenu={opponentMenu === seat.id} onToggle={() => toggleSeat(seat.id)} onClaimOperator={() => claimOperator(seat.id)} onOpenOpponentMenu={() => setOpponentMenu(seat.id)} onClaimOpponent={(name) => claimOpponent(seat.id, name)} onRemove={() => removeSeat(seat.id)} onBet={(bet) => setBet(seat.id, bet)} onAddChip={(value) => addChip(seat.id, value)} onClearBet={() => clearBet(seat.id)} />)}

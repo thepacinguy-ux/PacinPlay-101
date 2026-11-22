@@ -64,7 +64,7 @@
 - [x] Rename the app and visible game branding to PaciChess.
 - [x] Update page title, invitation text, and local storage namespace to PaciChess.
 - [x] Replace the current text chess glyph treatment with solid, polished, high-contrast pieces.
-- [x] Align piece colors and visual accents with the PacinGuy orange-and-black identity.
+- [x] Align piece colors and visual accents with the PacinPlay orange-and-black identity.
 - [x] Verify the refreshed board at mobile and desktop sizes.
 - [x] Run checks and save the completed PaciChess version.
 
@@ -161,11 +161,11 @@
 - [x] Update offline practice mode, online AI game, and shared match UI with the new features.
 - [x] Run automated tests, build verification, and responsive screenshot checks.
 
-## PacinGuy Productions Credit Branding
+## PacinPlay Credit Branding
 
-- [x] Add the supplied PacinGuy Productions logo as a managed project asset.
+- [x] Add the supplied PacinPlay logo as a managed project asset.
 - [x] Add the exact scrolling credit line to the bottom of menu screens.
-- [x] Show the PacinGuy Productions logo on the Home and offline practice menu surfaces.
+- [x] Show the PacinPlay logo on the Home and offline practice menu surfaces.
 - [x] Embed the new logo and marquee in the standalone offline artifact.
 - [x] Verify mobile and desktop rendering, run checks, save, and deliver the updated version.
 
@@ -180,7 +180,7 @@
 ## PacingChess Rebrand & Expanded AI Roster
 
 - [x] Rebrand all user-facing titles, document headers, HTML titles, and storage namespaces from PaciChess to PacingChess.
-- [x] Slow down the PacinGuy Productions credit marquee and style the main screen with a twinkling border.
+- [x] Slow down the PacinPlay credit marquee and style the main screen with a twinkling border.
 - [x] Add Daylynn (`daylynn`) as "The Frequency Disruptor" with hyper-aggressive center complications and king attacks.
 - [x] Add Tee (`tee`) as "The Kinetic Sniper" with maximum search depth and relentless tactical initiative.
 - [x] Update automated Vitest specs, server routing, and standalone offline artifact generation.
@@ -221,15 +221,15 @@
 ## PacingPoly Rebrand & Scrolling Footer
 - [x] Copy and upload the supplied PacingPoly logo asset.
 - [x] Update Toronto Trade title and logo to PacingPoly across hosted and standalone routes.
-- [x] Add the scrolling PacinGuy Productions footer banner to the PacingPoly game interface.
+- [x] Add the scrolling PacinPlay footer banner to the PacingPoly game interface.
 - [x] Rebuild standalone artifact and verify hosted and standalone PacingPoly gameplay.
 - [x] Verify the hosted PacingPoly route and standalone artifact in the browser after the rebrand.
 - [x] Verify the rebuilt standalone PacingPoly file in the browser to confirm offline logo embedding and scrolling footer behavior.
 
-## PacinGame Ecosystem & MyMy123 Module
-- [x] Upload and register the PacinGame mascot logo asset.
+## PacinPlay Ecosystem & MyMy123 Module
+- [x] Upload and register the PacinPlay mascot logo asset.
 - [x] Implement the dark-mode brutalist MyMy123 cognitive pacing drill (1, 2, 3 sequence with the '4' saboteur trap).
-- [x] Add the PacinGame central hub allowing players to launch MyMy123, PacingChess, and PacingPoly.
+- [x] Add the PacinPlay central hub allowing players to launch MyMy123, PacingChess, and PacingPoly.
 - [x] Include Web Audio audio matrix (`playSuccessSound`, `playFailureSound`) and haptic feedback hooks.
 - [x] Verify responsive layout, test MyMy123 rally loops, and save checkpoint.
 
@@ -243,7 +243,7 @@
 
 ## PacingChess Launch Fix
 - [x] Audit Hub and App routing for PacingChess.
-- [x] Fix the PacingChess launch button on PacinGameHub.tsx to point to `/chess`.
+- [x] Fix the PacingChess launch button on PacinPlayHub.tsx to point to `/chess`.
 - [x] Test route compilation and save checkpoint.
 
 - [x] Restore compatibility exports for the legacy PacinPoly board tests without changing the new 40-node game engine.
@@ -275,7 +275,7 @@
 - [x] Restructure MyMy123 game UI to match the user's diagram (Amaya 3 boxes above, Player 3 boxes below, Trap 4 below).
 - [x] Test interactions and save final checkpoint.
 
-- [x] Correct the supplied artwork assignments so PacinGame uses the PacinGame logo, MyMy123 uses the MyMy123 logo, and PacingChess uses the new PacingChess logo.
+- [x] Correct the supplied artwork assignments so PacinPlay uses the PacinPlay logo, MyMy123 uses the MyMy123 logo, and PacingChess uses the new PacingChess logo.
 
 - [x] Verify MyMy123 rally progression and trap triggering in the browser.
 - [x] Save final checkpoint to publish the updated logos and MyMy123 layout.
@@ -317,7 +317,7 @@
 - [x] Add PacinPoly difficulty presets (Casual $2,000 KC vs Standard $1,500 KC vs Hardcore $1,000 KC).
 - [x] Add a custom avatar creator allowing players to combine any profile emoji and badge color.
 - [x] Add a PacinPoly victory ceremony celebrating the winning operator's profile avatar and net worth.
-- [x] Build a standalone offline HTML bundle for the entire PacinGame ecosystem and verify execution.
+- [x] Build a standalone offline HTML bundle for the entire PacinPlay ecosystem and verify execution.
 - [x] Save final checkpoint and deliver download link.
 
 ## PacinPoly Hardware Tokens & Free Parking
@@ -327,7 +327,7 @@
 - [x] Configure traditional Monopoly Free Parking rules with the Macro State dividend pot at Node 20.
 - [x] Run full tests, save checkpoint, and update offline bundles.
 
-## New PacinGame Modules
+## New PacinPlay Modules
 - [x] Add PacinGrid 3x3 Tic Tac Toe with supplied PacinGrid logo.
 - [x] Add PacinPerimeter Battleship-style module with supplied PacinPerimeter logo.
 - [x] Add PacePoint Connect 4 module with supplied PacePoint logo.
@@ -345,7 +345,7 @@
 - [x] Add user-selectable Fast, Medium, and Slow game speeds.
 - [x] Verify production build, TypeScript checks, and full Vitest suite.
 
-## PacinGame Ecosystem Enhancements
+## PacinPlay Ecosystem Enhancements
 - [x] Implement local-first cross-module leaderboard modal.
 - [x] Add mobile sound and vibration feedback ecosystem helpers.
 - [x] Build comprehensive six-game rules manual modal.
@@ -355,20 +355,20 @@
 
 - [x] Implement shared Oracle telemetry engine with Pace Factor ($P_F$) formula and 75 tactical hard-lock affirmations.
 - [x] Build client page `client/src/pages/KineticOracle.tsx` featuring the Macro Node (8-ball interaction) and Telemetry Debrief Report.
-- [x] Register `/oracle` route and add Kinetic Oracle card to PacinGame hub (`/`).
+- [x] Register `/oracle` route and add Kinetic Oracle card to PacinPlay hub (`/`).
 - [x] Add unit tests for telemetry calculations and Pace Factor scaling.
 - [x] Verify production build, TypeScript checks, and responsive mobile rendering.
 ## Progressive Web App (PWA) & Offline Architecture Upgrade
 
 - [x] Audit manifest, HTML shell, and storage asset references.
-- [x] Update `client/public/manifest.webmanifest` with PacinGame ecosystem branding and proper icon definitions.
+- [x] Update `client/public/manifest.webmanifest` with PacinPlay ecosystem branding and proper icon definitions.
 - [x] Create production-safe service worker `client/public/sw.js` with static shell precaching and offline navigation fallback.
 - [x] Add service-worker registration and network-status indicator to `client/index.html` and `client/src/App.tsx`.
 - [x] Add offline support verification tests, run checks and production build, and checkpoint.
 ## Kinetic Oracle Artwork Integration
 
 - [x] Upload supplied Kinetic Oracle artwork asset (`90185.jpg`) via webdev static storage.
-- [x] Feature the new artwork on the Kinetic Oracle module page (`/oracle`) and the PacinGame ecosystem hub card (`/`).
+- [x] Feature the new artwork on the Kinetic Oracle module page (`/oracle`) and the PacinPlay ecosystem hub card (`/`).
 - [x] Run automated tests, production build, and save published checkpoint.
 ## PacePoint Local PvP & Customization
 
@@ -404,9 +404,9 @@
 - [x] Implement shared deterministic matching-game rules for Easy, Medium, and Hard levels with emoji and image pairs.
 - [x] Add unit tests for deck construction, pair matching, mismatch reset, move counts, and level completion.
 - [x] Build and register a mobile-first Matching Game module with the supplied artwork and standard emojis.
-- [x] Add a prominent offline play/download icon and install guidance to the PacinGame main screen.
+- [x] Add a prominent offline play/download icon and install guidance to the PacinPlay main screen.
 - [x] Verify responsive gameplay, asset loading, PWA entry point, tests, production build, and publish checkpoint.
-- [x] Fix PacinGame hub mobile header overflow so utility controls remain accessible on narrow screens.
+- [x] Fix PacinPlay hub mobile header overflow so utility controls remain accessible on narrow screens.
 
 - [x] Investigate and fix PacinPoly crash during AI turn and verify dice display.
 
@@ -430,19 +430,19 @@
 
 - [x] Remove the PacinGrid words-of-affirmation wellness module and harden AI turns.
 
-- [x] Replace loading-screen branding with PacinGuy Productions assets.
+- [x] Replace loading-screen branding with PacinPlay assets.
 
-- [x] Integrate PacinGuy Productions animated GIF into loading scenes and footer branding.
+- [x] Integrate PacinPlay animated GIF into loading scenes and footer branding.
 
 - [x] Revise PacinPoly mobile layout to match supplied reference format.
 
-- [x] Verify all PacinGame modules on mobile and desktop layouts before publishing.
+- [x] Verify all PacinPlay modules on mobile and desktop layouts before publishing.
 
-- [x] Add prominent offline download/install access to the main PacinGame screen.
-- [x] Fix PacinGame hub mobile header overflow so utility controls remain accessible on narrow screens.
+- [x] Add prominent offline download/install access to the main PacinPlay screen.
+- [x] Fix PacinPlay hub mobile header overflow so utility controls remain accessible on narrow screens.
 ## Memory Lock 16-Image Matching Update
 
-- [x] Expand supplied matching content to 16 image/emoji pair slots, using managed PacinGame assets where available.
+- [x] Expand supplied matching content to 16 image/emoji pair slots, using managed PacinPlay assets where available.
 - [x] Change levels to Easy 4 pairs, Medium 8 pairs, and Hard 16 pairs with matching responsive grid behavior.
 - [x] Preserve mismatch reset, move/pair counters, win state, offline route, and deterministic unit coverage.
 - [x] Run TypeScript checks, tests, production build, and mobile/desktop screenshots before checkpoint.
@@ -468,9 +468,9 @@
 - [x] Convert all local and managed image references to embedded base64 data URIs.
 - [x] Remove external `/assets` and `/manus-storage` image dependencies from the standalone artifact.
 - [x] Validate the file and attach it for download.
-## Full PacinGame Hub Standalone Export
+## Full PacinPlay Hub Standalone Export
 
-- [x] Build the main PacinGame Ecosystem Hub entry instead of the offline chess-only entry.
+- [x] Build the main PacinPlay Ecosystem Hub entry instead of the offline chess-only entry.
 - [x] Include all module cards and labels, including PacinGleich and Kinetic Oracle.
 - [x] Inline the complete hub JavaScript/CSS bundle and all image assets as base64 data URIs.
 - [x] Validate no `/assets` or `/manus-storage` image paths remain and attach the standalone `index.html`.
@@ -484,7 +484,7 @@
 - [x] Verify mobile gameplay, reduced-motion behavior, tests, production build, and published checkpoint.
 ## PacinRiposte Character, Audio & Outcome Revision
 
-- [x] Remap current Electro Jen to Mighty MyMy, Ry the PacinGuy to Devastating Daylynn, and Daylynn to Tenacious Tee.
+- [x] Remap current Electro Jen to Mighty MyMy, Ry the PacinPlay to Devastating Daylynn, and Daylynn to Tenacious Tee.
 - [x] Apply a darker hair treatment to Kay Gee while preserving the supplied character artwork.
 - [x] Add lightweight local Kung Fu-style strike and block sound cues with an audio toggle or graceful fallback.
 - [x] Add distinct congratulations win and Devastating loss outcome graphics/copy.
@@ -494,7 +494,7 @@
 - [x] Upload the supplied PacinPong logo through managed static storage.
 - [x] Implement deterministic portrait air-hockey physics with neon-green bottom and crimson top paddles, puck acceleration, wall bounce, and scoring.
 - [x] Add simultaneous multi-touch/pointer paddle controls with touch-action protection and accessible fallback controls.
-- [x] Build and register PacinPong as the next PacinGame module with the supplied logo and offline-safe route.
+- [x] Build and register PacinPong as the next PacinPlay module with the supplied logo and offline-safe route.
 - [x] Add unit tests for paddle bounds, collisions, scoring, velocity increase, reset, and two-player input ownership.
 - [x] Verify portrait mobile gameplay, desktop layout, tests, production build, and published checkpoint.
 
@@ -512,7 +512,7 @@
 - [x] Add five selectable adversary tiers: The Sludge, Jalisa Gee, Demmy, Apex Prime, and Tee.
 - [x] Add local play controls, AI opponent selection, move hints, restart flow, and visible game status.
 - [x] Add compressed board-state sharing for WhatsApp invitations and receiving-state URL hydration.
-- [x] Register PacinGrounds in the PacinGame hub with offline-safe routing and artwork.
+- [x] Register PacinGrounds in the PacinPlay hub with offline-safe routing and artwork.
 - [x] Add deterministic unit tests, responsive visual verification, production build, and checkpoint.
 
 ## PacinGrounds Local Pass-and-Play Fix
@@ -545,12 +545,12 @@
 
 ## PacinRiposte Logo Update
 - [x] Upload the supplied PacinRiposte logo through managed static storage.
-- [x] Replace PacinRiposte logo references on the module page and PacinGame hub card without changing game logic.
+- [x] Replace PacinRiposte logo references on the module page and PacinPlay hub card without changing game logic.
 - [x] Verify responsive logo rendering, tests, production build, and checkpoint.
 
 ## PacePoint and PacinPerimeter Logo Update
 - [x] Upload the supplied PacePoint and PacinPerimeter logos through managed static storage.
-- [x] Replace PacePoint and PacinPerimeter logo references on their module screens and PacinGame hub cards without changing gameplay logic.
+- [x] Replace PacePoint and PacinPerimeter logo references on their module screens and PacinPlay hub cards without changing gameplay logic.
 - [x] Verify both logo updates at responsive widths, with tests, production build, and checkpoint.
 
 ## New Module: PacinPresidents
@@ -558,7 +558,7 @@
 - [x] Implement deterministic 52-card dealing for 2–7 operators, single and multi-card legal strikes, passes, 2-card system overrides, and turn progression.
 - [x] Add hierarchy roles, round completion, and best-asset taxation between the Sovereign and Sludge operators.
 - [x] Build the mobile-first card table with operator count selection, AI badges, selectable hand, active pile, strike/pass controls, and event log.
-- [x] Register PacinPresidents in the PacinGame hub with an offline-safe route and supplied branding.
+- [x] Register PacinPresidents in the PacinPlay hub with an offline-safe route and supplied branding.
 - [x] Add deterministic unit tests for dealing, strike validation, passes, overrides, roles, taxation, and terminal states.
 - [x] Verify responsive gameplay, full regression suite, production build, and checkpoint.
 
@@ -569,10 +569,10 @@
 - [x] Add existing AI opponent profiles with distinct decision styles and learner-mode Tactical Advisor guidance.
 - [x] Add Psychological Telemetry tells with safe timed expression animations for AI nodes and operator overrides.
 - [x] Build the mobile-first poker table, setup controls, community cards, hand cards, action bar, event log, and offline-safe route.
-- [x] Register PacinPoker in the PacinGame hub and add deterministic tests, responsive visual verification, full regression suite, production build, and checkpoint.
+- [x] Register PacinPoker in the PacinPlay hub and add deterministic tests, responsive visual verification, full regression suite, production build, and checkpoint.
 
 ## Home Screen Share Link
-- [x] Add a visible Share App link/button to the PacinGame home screen that shares or copies the current site URL for another device.
+- [x] Add a visible Share App link/button to the PacinPlay home screen that shares or copies the current site URL for another device.
 - [x] Add a safe clipboard fallback and user-visible copied/shared state without requiring login or external services.
 - [x] Verify the share control on mobile and desktop and include it in the final regression/build checks.
 
@@ -589,13 +589,13 @@
 - [x] Add regression tests for report data, safe wording, routing helper behavior, responsive visual verification, full test suite, production build, and checkpoint.
 
 ## Home Navigation Progress Report Button
-- [x] Add a prominent Kinetic Progress Report button to the PacinGame home-screen top navigation linking to /progress.
+- [x] Add a prominent Kinetic Progress Report button to the PacinPlay home-screen top navigation linking to /progress.
 - [x] Make the new navigation control responsive and preserve the existing share/install/offline actions.
 - [x] Verify the navigation update together with pending PacinPoker terminology checks, tests, build, and checkpoint.
 
-## PacinGame PWA Branding Update
-- [x] Convert and register the supplied PacinGame logo as managed 192px and 512px PWA icons.
-- [x] Update manifest.json, favicon, Apple touch icon, theme color, and document title to the requested PacinGame metadata.
+## PacinPlay PWA Branding Update
+- [x] Convert and register the supplied PacinPlay logo as managed 192px and 512px PWA icons.
+- [x] Update manifest.json, favicon, Apple touch icon, theme color, and document title to the requested PacinPlay metadata.
 - [x] Remove any visible Manus-facing branding from application-rendered UI without unsafe runtime DOM deletion.
 - [x] Add metadata/icon regression coverage and verify install links, responsive branding, tests, production build, and checkpoint.
 
@@ -604,7 +604,7 @@
 - [x] Implement a deterministic 19x19 maze with walls, kinetic nodes, system overrides, wrap tunnels, and collectible capital.
 - [x] Add operator swipe/keyboard movement, four saboteurs, collision handling, overload mode, integrity, reset positions, and terminal defeat state.
 - [x] Build the mobile-first PacinPath canvas screen with HUD, terminal log, accessible directional controls, and game reset.
-- [x] Register PacinPath in the PacinGame hub with an offline-safe route and supplied branding.
+- [x] Register PacinPath in the PacinPlay hub with an offline-safe route and supplied branding.
 - [x] Add deterministic unit tests for movement, walls, collection, overload, collisions, wrap tunnels, reset, and terminal state.
 - [x] Verify responsive gameplay, full regression suite, production build, and checkpoint.
 
@@ -613,10 +613,10 @@
 - [x] Implement four tappable quadrants: Dream/Desire, Positive, Now, and Real, bounded by the Truth perimeter.
 - [x] Activate the central node after all four locks and run the 16-second 4-4-4 breathing cycle.
 - [x] Build a mobile-first accessible screen with large touch targets, keyboard support, terminal log, status, reduced-motion handling, and reset.
-- [x] Register PacinPatch in the PacinGame hub with an offline-safe route and supplied branding.
+- [x] Register PacinPatch in the PacinPlay hub with an offline-safe route and supplied branding.
 - [x] Add deterministic tests for quadrant locking, idempotency, delayed activation, reset, completion state, and breathing-cycle status.
 - [x] Verify responsive interaction, full regression suite, production build, and checkpoint.
-- [x] Reorder the PacinGame modules alphabetically in the home-screen module grid.
+- [x] Reorder the PacinPlay modules alphabetically in the home-screen module grid.
 
 ## PacinPath Contrast and Predatory Mode Fix
 - [x] Brighten the PacinPath maze walls, walkable background, nodes, operator, and Saboteurs for stronger contrast.
@@ -651,7 +651,7 @@
 - [x] Save and deliver the final checkpoint.
 
 ## Hub Module Counter Boxes
-- [x] Add visible, appropriately numbered counter boxes to every PacinGame module card while preserving alphabetical module order.
+- [x] Add visible, appropriately numbered counter boxes to every PacinPlay module card while preserving alphabetical module order.
 - [x] Verify counter-box readability on mobile and desktop hub layouts, then run checks and save a checkpoint.
 
 ## PacinPatch Calm Guidance Layer
@@ -660,7 +660,7 @@
 - [x] Add regression coverage and verify responsive accessibility, then save a checkpoint.
 
 ## PacinGrounds Caribbean Hub Module
-- [x] Integrate the supplied Cricket, Dominoes, and Ludo blueprint as a new offline-ready PacinGame module.
+- [x] Integrate the supplied Cricket, Dominoes, and Ludo blueprint as a new offline-ready PacinPlay module.
 - [x] Resolve the visible-name and route conflict with the existing PacinGrounds GTA module before implementation.
 - [x] Add the supplied 93120 artwork through managed project storage and verify responsive gameplay, tests, and build.
 
@@ -944,7 +944,7 @@
 - [x] Add regression coverage, run the full suite and production build, and verify the grouped controls responsively.
 
 ## Unified Sound Controls
-- [x] Add one persisted shared Sound On/Off preference for all PacinGame modules.
+- [x] Add one persisted shared Sound On/Off preference for all PacinPlay modules.
 - [x] Add a reusable sound control to the app shell and ensure module-local audio respects the shared mute state.
 - [x] Wire all PacingChess surfaces and preserve existing module-specific audio controls and offline behavior.
 - [x] Add regression coverage, run the full suite and production build, and verify responsive sound controls.
@@ -967,14 +967,14 @@
 - [x] Keep the dock clear of the scoreboard, canvas controls, and system safe areas across mobile and desktop layouts.
 - [x] Add focused tests and verify that dragging controls does not interfere with paddle input or game state.
 
-## Supplied PacinGame HTML Integration
+## Supplied PacinPlay HTML Integration
 - [x] Map the supplied floating panels, palette options, and offline intent to the existing React ecosystem without replacing live routes.
 - [x] Preserve React-owned theme, sound, PWA, authentication, and module state while incorporating compatible visual behavior.
 - [x] Add focused regression coverage and validate the production build and responsive experience.
 
 ## PacinHockey Graphics and Supplied Code Integration
 - [x] Register the supplied PacinHockey mascot and badge graphics as managed web assets.
-- [x] Apply the supplied PacinHockey branding to the hockey route and relevant PacinGame launch surfaces.
+- [x] Apply the supplied PacinHockey branding to the hockey route and relevant PacinPlay launch surfaces.
 - [x] Integrate compatible supplied code behavior without reintroducing inline handlers or replacing existing React gameplay.
 - [x] Add focused regression coverage and validate the full app, production build, and responsive hockey presentation.
 
@@ -1019,7 +1019,7 @@
 - [x] Preserve canvas gameplay, existing draggable controls, sound/theme preferences, touch input, and offline behavior.
 - [x] Add focused regression coverage, validate desktop/mobile hockey, and save the updated checkpoint.
 
-## Standalone PacinGame HTML Export
+## Standalone PacinPlay HTML Export
 - [x] Inventory the complete hub route/module list and available managed visual assets.
 - [x] Generate a self-contained HTML hub with embedded asset data URIs and no project-relative asset dependencies.
 - [x] Preserve the hub’s module navigation, theme controls, sound preference surface, offline/install guidance, and core standalone interactions within export limits.
@@ -1124,7 +1124,7 @@
 
 ## Operator Metrics Progress Report Correction
 - [x] Integrate the supplied Operator Metrics Protocol into Kinetic Progress Report with operator identity, live session timer, lifetime timeframe views, success/failure table, and non-medical calorie estimate.
-- [x] Preserve or improve PacinGame-specific tracking, theme/sound controls, download/export, hard reset, mobile layout, and safe editable operator-name behavior.
+- [x] Preserve or improve PacinPlay-specific tracking, theme/sound controls, download/export, hard reset, mobile layout, and safe editable operator-name behavior.
 - [x] Add regression coverage, verify the report route responsively, run full tests/build, and checkpoint the correction.
 
 ## PacingPuzzle Master Engine Upgrade
@@ -1146,8 +1146,8 @@
 
 - [x] Fix PacinGraph mobile grid height so 4x4, 6x6, and 9x9 boards render as square playable fields instead of collapsing vertically.
 
-## PacinGuy Branding Normalization
-- [x] Replace visible standalone “PACIN GUY” branding with the canonical “PacinGuy” form across the hub, headers, metadata, and relevant module surfaces without renaming gameplay modules.
+## PacinPlay Branding Normalization
+- [x] Replace visible standalone “PACIN GUY” branding with the canonical “PacinPlay” form across the hub, headers, metadata, and relevant module surfaces without renaming gameplay modules.
 - [x] Run a case-sensitive branding audit, validate the combined update, verify mobile presentation, and checkpoint the result.
 
 ## PacinCards Universal Tactical Correction

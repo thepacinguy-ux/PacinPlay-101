@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { PACINARK_FREE_MODULES, PACINARK_MISSION_CATALOGUE, PACINARK_MISSIONS, PACINARK_MONETIZATION_ACTIVE, PACINARK_PRICING } from "../shared/pacinMasterRegistry";
 
 const appSource = readFileSync(new URL("../client/src/App.tsx", import.meta.url), "utf8");
-const hubSource = readFileSync(new URL("../client/src/pages/PacinGameHub.tsx", import.meta.url), "utf8");
+const hubSource = readFileSync(new URL("../client/src/pages/PacinPlayHub.tsx", import.meta.url), "utf8");
 const constSource = readFileSync(new URL("../client/src/const.ts", import.meta.url), "utf8");
 const guideSource = readFileSync(new URL("../client/src/components/OperatorGuide.tsx", import.meta.url), "utf8");
 
@@ -21,8 +21,8 @@ describe("PacinARK master vault", () => {
   it("registers the master route, logo, and hub entry", () => {
     expect(appSource).toContain('path={"/ark"}');
     expect(hubSource).toContain('name: "PacinARK"');
-    expect(hubSource).toContain('src={PACINGAME_HUB_ART}');
-    expect(hubSource).toContain('alt="PacinGuy Productions- PcinGame Universe"');
+    expect(hubSource).toContain('src={PACINPLAY_HUB_ART}');
+    expect(hubSource).toContain('alt="PacinPlay"');
     expect(constSource).toContain('PACINARK_LOGO = "/manus-storage/PacinARK-pixel_eacdc98c.jpg"');
     expect(readFileSync(new URL("../client/src/index.css", import.meta.url), "utf8")).toContain(".operator-ark-hero-icon img");
     expect(readFileSync(new URL("../client/src/pages/PacinARK.tsx", import.meta.url), "utf8")).toContain("pacinark-package-router");

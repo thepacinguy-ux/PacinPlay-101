@@ -15,7 +15,7 @@ export default function PacinOrbit() {
     <main className="module-safe-screen">
       <section className="module-card pacin-orbit-card">
         <header className="module-card-header">
-          <img src={PACINORBIT_LOGO} alt="PacinGuy Productions- PcinGame Universe" />
+          <img src={PACINORBIT_LOGO} alt="PacinPlay" />
           <div><small>ARCADE · SPACE FLIGHT · 25 LEVELS</small><h1>PacinOrbit</h1></div>
         </header>
         <p>Fly a local space run, collect stars, dodge asteroids, spend shields wisely, and unlock new ship colors as you clear boss milestones.</p>

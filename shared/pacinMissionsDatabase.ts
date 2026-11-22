@@ -1,4 +1,4 @@
-// Canonical Missions database supplied for the PacinGame 65-module catalogue.
+// Canonical Missions database supplied for the PacinPlay 65-module catalogue.
 // Short descriptions remain visible; each record expands into a full operator guide.
 
 export type MissionCategory = "ARCADE" | "BOARDROOM" | "MIND & PUZZLE" | "CARD TABLE" | "LIFE & WELLNESS" | "CORE OPERATOR";

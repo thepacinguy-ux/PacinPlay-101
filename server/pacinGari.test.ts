@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 const root = new URL("../", import.meta.url);
 const page = readFileSync(new URL("client/src/pages/PacinGari.tsx", root), "utf8");
 const app = readFileSync(new URL("client/src/App.tsx", root), "utf8");
-const hub = readFileSync(new URL("client/src/pages/PacinGameHub.tsx", root), "utf8");
+const hub = readFileSync(new URL("client/src/pages/PacinPlayHub.tsx", root), "utf8");
 const constants = readFileSync(new URL("client/src/const.ts", root), "utf8");
 const css = readFileSync(new URL("client/src/index.css", root), "utf8");
 
@@ -24,7 +24,7 @@ describe("PacinGari RyGan clock wall", () => {
     expect(page).toContain("world clock wall");
     expect(page).toContain("Mmm...");
     expect(page).toContain("Let's go!");
-    expect(page).toContain('alt="PacinGuy Productions- PcinGame Universe"');
+    expect(page).toContain('alt="PacinPlay"');
   });
 
   it("has mobile-first clock-wall styling", () => {

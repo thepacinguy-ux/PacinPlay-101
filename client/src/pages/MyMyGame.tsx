@@ -22,7 +22,7 @@ export default function MyMyGame() {
   const [mode, setMode] = useState<GameMode>(2);
   const [roundGoal, setRoundGoal] = useState<RoundGoal>(() => {
     if (typeof window === "undefined") return ROUND_GOAL;
-    const saved = Number(window.localStorage.getItem("pacingame-mymy-round-goal"));
+    const saved = Number(window.localStorage.getItem("pacinplay-mymy-round-goal"));
     return ROUND_GOAL_OPTIONS.includes(saved as RoundGoal) ? saved as RoundGoal : ROUND_GOAL;
   });
   const [amayaNumber, setAmayaNumber] = useState<number>(1);
@@ -30,7 +30,7 @@ export default function MyMyGame() {
   const [bestStreak, setBestStreak] = useState<number>(() => {
     if (typeof window === "undefined") return 0;
     try {
-      return parseInt(window.localStorage.getItem("pacingame-mymy-best") || "0", 10);
+      return parseInt(window.localStorage.getItem("pacinplay-mymy-best") || "0", 10);
     } catch {
       return 0;
     }
@@ -47,7 +47,7 @@ export default function MyMyGame() {
   const [totalDrillsCompleted, setTotalDrillsCompleted] = useState<number>(() => {
     if (typeof window === "undefined") return 0;
     try {
-      return parseInt(window.localStorage.getItem("pacingame-mymy-total-drills") || "0", 10);
+      return parseInt(window.localStorage.getItem("pacinplay-mymy-total-drills") || "0", 10);
     } catch {
       return 0;
     }
@@ -144,7 +144,7 @@ export default function MyMyGame() {
     setMode(nextMode);
     setRoundGoal(nextGoal);
     try {
-      window.localStorage.setItem("pacingame-mymy-round-goal", String(nextGoal));
+      window.localStorage.setItem("pacinplay-mymy-round-goal", String(nextGoal));
     } catch {
       // storage blocked
     }
@@ -207,14 +207,14 @@ export default function MyMyGame() {
     const newTotal = totalDrillsCompleted + 1;
     setTotalDrillsCompleted(newTotal);
     try {
-      window.localStorage.setItem("pacingame-mymy-total-drills", String(newTotal));
+      window.localStorage.setItem("pacinplay-mymy-total-drills", String(newTotal));
     } catch {
       // storage blocked
     }
     if (newStreak > bestStreak) {
       setBestStreak(newStreak);
       try {
-        window.localStorage.setItem("pacingame-mymy-best", newStreak.toString());
+        window.localStorage.setItem("pacinplay-mymy-best", newStreak.toString());
       } catch {
         // storage ignored
       }
@@ -257,10 +257,10 @@ export default function MyMyGame() {
   return (
     <main className="mymy-game-shell">
       <header className="mymy-topbar">
-        <Link href="/" className="mymy-back-link"><ArrowLeft size={16} /> PacinGame Hub</Link>
+        <Link href="/" className="mymy-back-link"><ArrowLeft size={16} /> PacinPlay Hub</Link>
         <div className="mymy-wordmark">
-          <img className="mymy-logo-img" src={MYMY123_HUB_ART} alt="PacinGuy Productions- PcinGame Universe" />
-          <span>PACINGAME <b>PACINRALLY</b></span>
+          <img className="mymy-logo-img" src={MYMY123_HUB_ART} alt="PacinPlay" />
+          <span>PACINPLAY <b>PACINRALLY</b></span>
         </div>
         <div className="mymy-topbar-actions">
           <button type="button" className="mymy-wellness-btn" onClick={() => setWellnessModalOpen(true)}>

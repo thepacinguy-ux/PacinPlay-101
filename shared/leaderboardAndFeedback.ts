@@ -7,7 +7,7 @@ export interface LeaderboardEntry {
   timestamp: number;
 }
 
-const LEADERBOARD_STORAGE_KEY = "pacingame:leaderboard:v1";
+const LEADERBOARD_STORAGE_KEY = "pacinplay:leaderboard:v1";
 let memoryStore: LeaderboardEntry[] = [];
 
 export function getLeaderboardEntries(): LeaderboardEntry[] {
@@ -56,7 +56,7 @@ export function triggerHapticFeedback(type: "light" | "medium" | "heavy" | "succ
 export function playEcosystemSound(soundType: "click" | "success" | "drop" | "dice" | "win") {
   if (typeof window === "undefined") return;
   try {
-    const enabled = localStorage.getItem("pacingame:sound") !== "false";
+    const enabled = localStorage.getItem("pacinplay:sound") !== "false";
     if (!enabled) return;
     const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     if (!AudioCtx) return;

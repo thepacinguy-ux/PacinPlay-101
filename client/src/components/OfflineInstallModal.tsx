@@ -1,7 +1,7 @@
 import { Download, ShieldCheck, Smartphone, Globe, X } from "lucide-react";
 import { playEcosystemSound, triggerHapticFeedback } from "@shared/leaderboardAndFeedback";
 
-export const PACINGUY_UNIVERSE_PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.pacinguy.universe";
+export const PACINGUY_UNIVERSE_PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.pacinguy.pacinplay";
 
 type Props = {
   onClose: () => void;
@@ -26,7 +26,7 @@ export default function OfflineInstallModal({ onClose }: Props) {
           </div>
           <div>
             <h2 className="text-lg font-black uppercase tracking-wide">Download for Device</h2>
-            <p className="text-xs text-neutral-400">PacinGame Offline PWA Installation</p>
+            <p className="text-xs text-neutral-400">PacinPlay Offline PWA Installation</p>
           </div>
         </div>
 
@@ -36,7 +36,7 @@ export default function OfflineInstallModal({ onClose }: Props) {
               <ShieldCheck size={15} /> Zero-Network Offline Operation
             </div>
             <p className="text-xs leading-relaxed text-neutral-300">
-              The service worker caches all static module assets locally. Once opened online once, PacinGame runs fully in airplane mode.
+              The service worker caches all static module assets locally. Once opened online once, PacinPlay runs fully in airplane mode.
             </p>
           </div>
 
@@ -48,7 +48,7 @@ export default function OfflineInstallModal({ onClose }: Props) {
               <li>Open this app in <b>Google Chrome</b> or <b>Apple Safari</b>.</li>
               <li>Tap the browser menu (three dots) or Share button.</li>
               <li>Select <b>"Install App"</b> or <b>"Add to Home Screen"</b>.</li>
-              <li>Launch PacinGame directly from your device home screen as a standalone app!</li>
+              <li>Launch PacinPlay directly from your device home screen as a standalone app!</li>
             </ol>
           </div>
 
@@ -67,7 +67,7 @@ export default function OfflineInstallModal({ onClose }: Props) {
               onClick={() => {
                 playEcosystemSound("success");
                 triggerHapticFeedback("success");
-                alert("PacinGame PWA cache active. You can add this page to your home screen via browser options.");
+                alert("PacinPlay PWA cache active. You can add this page to your home screen via browser options.");
                 onClose();
               }}
               className="w-full py-2.5 bg-orange-500 hover:bg-orange-600 text-black font-black uppercase tracking-wider rounded-lg text-xs shadow-md transition flex items-center justify-center gap-2 cursor-pointer"

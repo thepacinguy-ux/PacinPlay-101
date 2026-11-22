@@ -1,11 +1,11 @@
-// PACINGAME KINETIC OFFLINE CACHE PROTOCOL V5
-const CACHE_NAME = "pacingame-kinetic-cache-v5";
+// PACINPLAY KINETIC OFFLINE CACHE PROTOCOL V5
+const CACHE_NAME = "pacinplay-kinetic-cache-v5";
 const APP_SHELL = [
   "/",
   "/dashboard",
   "/index.html",
   "/manifest.json",
-  "/manus-storage/107493_7cec6f8b.jpg",
+  "/pacinplay-icon.png",
 ];
 
 function isCacheableUrl(rawUrl) {

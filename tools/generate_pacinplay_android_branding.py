@@ -25,7 +25,7 @@ for density, size in {'mdpi': 48, 'hdpi': 72, 'xhdpi': 96, 'xxhdpi': 144, 'xxxhd
     icon.save(out / 'ic_launcher_round.png', optimize=True)
     fit_square(size * 2, 0.02).save(out / 'ic_launcher_foreground.png', optimize=True)
 
-# Android splash resources: consistent PacinGame artwork on the brand navy field.
+# Android splash resources: consistent PacinPlay artwork on the brand navy field.
 splash_sizes = {
     'drawable': (480, 320),
     'drawable-land-mdpi': (480, 320),
@@ -47,4 +47,4 @@ for folder, (width, height) in splash_sizes.items():
     canvas.paste(art, ((width - art.width) // 2, (height - art.height) // 2))
     canvas.save(out / 'splash.png', optimize=True)
 
-print('Generated PacinGame launcher and splash resources from', SOURCE)
+print('Generated PacinPlay launcher and splash resources from', SOURCE)

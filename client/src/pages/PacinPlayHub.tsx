@@ -2,7 +2,7 @@ import { Link, useLocation } from "wouter";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTheme } from "@/contexts/ThemeContext";
 import { Activity, ArrowUpRight, BookOpen, Brain, CalendarDays, Check, ChevronDown, ChevronRight, CircleDot, Clock3, Coins, Compass, Crown, Download, FileText, Gamepad2, Gauge, Grid3X3, HeartPulse, MapPin, Moon, Puzzle, Radar, RefreshCw, ScanSearch, ShieldCheck, Share2, Sparkles, Spade, Sun, Swords, Table2, Target, Trophy, TreePalm, Utensils, Users, Volume2, VolumeX, Wrench, type LucideIcon } from "lucide-react";
- import { PACICHESS_LOGO, PACIN3_LOGO, PACINCARD_LOGO, PACINCONQUEST_LOGO, PACINDROP_LOGO, PACINGLEICH_LOGO, PACINGAME_HUB_ART, PACINGUY_PRODUCTIONS_HEADER_LOGO, PACINGRID_LOGO, PACINGRAPH_LOGO, PACINGPOLY_LOGO, PACIN_GROUNDS_ARBITRAGE_LOGO, PACINPATH_LOGO, PACINPATCH_LOGO, PACINPETS_LOGO, PACINPEOPLE_LOGO, PACINPERIMETER_LOGO, PACINPOKER_LOGO, PACINPONG_LOGO, PACINPUZZLE_LOGO, PACIN_RIPOSTE_LOGO, PACINHOCKEY_LOGO, PACINLEAP_LOGO, PACINYARD_LOGO, PACINFLOW_LOGO, PACINSOLITAIRE_LOGO, PACINGIN_LOGO, PACINPULSE_LOGO, PACINSPADES_LOGO, PACINMEMO_LOGO, PACINVAULT_LOGO, PACINTRACK_LOGO, PACINWAVE_LOGO, PACINPROCESSOR_LOGO, PACINPORTAL_LOGO, PACINCANTINA_LOGO, PACINLOG_LOGO, PACINPOP_LOGO, PACINDOODLE_LOGO, PACINSORT_LOGO, PACINBOUNCE_LOGO, PACINBREATHE_LOGO, PACINDRUM_LOGO, PACINARK_LOGO, PACINCHAIN_LOGO, PACINCAR_LOGO, PACINSCRIBE_LOGO, PACINAUCTION_LOGO, PACINDRONE_LOGO, PACINTRUCK_LOGO, PACINRC_LOGO, PACINHOPPER_LOGO, PACINCHEF_LOGO, PACINWORDS_LOGO, PACINSHADOW_LOGO, PACINGARDEN_LOGO, PACINGEAR_LOGO, PACINFIT_LOGO, PACINPEACE_LOGO, PACINFOOT_LOGO, PACINSLAM_LOGO, PACINPUTT_LOGO, MYMY123_HUB_ART, PACEPOINT_LOGO, PACINGY_LOGO, PACINGARI_LOGO, PACINJACK_LOGO, PACINKING_LOGO } from "@/const";
+ import { PACICHESS_LOGO, PACIN3_LOGO, PACINCARD_LOGO, PACINCONQUEST_LOGO, PACINDROP_LOGO, PACINGLEICH_LOGO, PACINPLAY_HUB_ART, PACINGUY_PRODUCTIONS_HEADER_LOGO, PACINGRID_LOGO, PACINGRAPH_LOGO, PACINGPOLY_LOGO, PACIN_GROUNDS_ARBITRAGE_LOGO, PACINPATH_LOGO, PACINPATCH_LOGO, PACINPETS_LOGO, PACINPEOPLE_LOGO, PACINPERIMETER_LOGO, PACINPOKER_LOGO, PACINPONG_LOGO, PACINPUZZLE_LOGO, PACIN_RIPOSTE_LOGO, PACINHOCKEY_LOGO, PACINLEAP_LOGO, PACINYARD_LOGO, PACINFLOW_LOGO, PACINSOLITAIRE_LOGO, PACINGIN_LOGO, PACINPULSE_LOGO, PACINSPADES_LOGO, PACINMEMO_LOGO, PACINVAULT_LOGO, PACINTRACK_LOGO, PACINWAVE_LOGO, PACINPROCESSOR_LOGO, PACINPORTAL_LOGO, PACINCANTINA_LOGO, PACINLOG_LOGO, PACINPOP_LOGO, PACINDOODLE_LOGO, PACINSORT_LOGO, PACINBOUNCE_LOGO, PACINBREATHE_LOGO, PACINDRUM_LOGO, PACINARK_LOGO, PACINCHAIN_LOGO, PACINCAR_LOGO, PACINSCRIBE_LOGO, PACINAUCTION_LOGO, PACINDRONE_LOGO, PACINTRUCK_LOGO, PACINRC_LOGO, PACINHOPPER_LOGO, PACINCHEF_LOGO, PACINWORDS_LOGO, PACINSHADOW_LOGO, PACINGARDEN_LOGO, PACINGEAR_LOGO, PACINFIT_LOGO, PACINPEACE_LOGO, PACINFOOT_LOGO, PACINSLAM_LOGO, PACINPUTT_LOGO, MYMY123_HUB_ART, PACEPOINT_LOGO, PACINGY_LOGO, PACINGARI_LOGO, PACINJACK_LOGO, PACINKING_LOGO } from "@/const";
 import ProductionCredit from "@/components/ProductionCredit";
 import PacinBloomBox from "@/components/PacinBloomBox";
 import AboutDeveloper from "@/components/AboutDeveloper";
@@ -13,7 +13,7 @@ import RulesManualModal from "@/components/RulesManualModal";
 import OfflineInstallModal from "@/components/OfflineInstallModal";
 import { getUserAvatar, readUserProfile, type UserProfile } from "@shared/userProfile";
 import { playEcosystemSound, triggerHapticFeedback } from "@shared/leaderboardAndFeedback";
-import { buildPacinGameSharePayload } from "@shared/shareLink";
+import { buildPacinPlaySharePayload } from "@shared/shareLink";
 import { PACINARK_MISSION_CATALOGUE } from "@shared/pacinMasterRegistry";
 import { MISSION_CATEGORIES, PACIN_MISSIONS, PACIN_MISSION_COUNT, PACIN_MISSION_ROUTES } from "@shared/pacinMissionsDatabase";
 import { PACIN_CATEGORIES, PACIN_OPERATOR_MODULE_COUNT, getOperatorModulesByCategory } from "@shared/pacinOperatorCatalogue";
@@ -31,7 +31,7 @@ type Sector = { id: SectorId; title: string; icon: LucideIcon; accent: string; d
 type HomeLayoutMode = "grid" | "free";
 type HomeLayout = { mode: HomeLayoutMode; order: SectorId[]; positions: Partial<Record<SectorId, { x: number; y: number }>>; sizes: Partial<Record<SectorId, { w: number; h: number }>> };
 const DEFAULT_HOME_LAYOUT: HomeLayout = { mode: "grid", order: ["arcade", "boardroom", "brain", "cards", "life", "workshop"], positions: {}, sizes: {} };
-const HOME_LAYOUT_KEY = "pacinGame_home_layout";
+const HOME_LAYOUT_KEY = "pacinPlay_home_layout";
 type BundleModule = { label: string; route?: string };
 type Bundle = { id: string; name: string; tag: string; description: string; color: string; modules: BundleModule[] };
 
@@ -180,7 +180,7 @@ const missionGroups = MISSION_CATEGORIES.map((category) => ({
   meta: missionCategoryMeta[category.name],
 }));
 
-export default function PacinGameHub() {
+export default function PacinPlayHub() {
   const [, navigate] = useLocation();
   const [leaderboardOpen, setLeaderboardOpen] = useState(false);
   const [rulesOpen, setRulesOpen] = useState(false);
@@ -189,32 +189,32 @@ export default function PacinGameHub() {
   const [openMissionId, setOpenMissionId] = useState<number | null>(null); const [collapsedHomeMissionCategories, setCollapsedHomeMissionCategories] = useState<Set<string>>(new Set());
   const [installModalOpen, setInstallModalOpen] = useState(false);
   const [aboutDeveloperOpen, setAboutDeveloperOpen] = useState(false);
-  const [soundOn, setSoundOn] = useState<boolean>(() => localStorage.getItem("pacingame:sound") !== "false");
+  const [soundOn, setSoundOn] = useState<boolean>(() => localStorage.getItem("pacinplay:sound") !== "false");
   const audioRef = useRef<AudioContext | null>(null);
   const [isMuted, setIsMuted] = useState(() => localStorage.getItem("pacin_mute") === "1");
   const [moduleSearch, setModuleSearch] = useState("");
-  const [quickSearchCollapsed, setQuickSearchCollapsed] = useState(() => localStorage.getItem("pacinGame_quick_search_collapsed") === "true");
-  const [activityCollapsed, setActivityCollapsed] = useState(() => localStorage.getItem("pacinGame_activity_collapsed") === "true");
+  const [quickSearchCollapsed, setQuickSearchCollapsed] = useState(() => localStorage.getItem("pacinPlay_quick_search_collapsed") === "true");
+  const [activityCollapsed, setActivityCollapsed] = useState(() => localStorage.getItem("pacinPlay_activity_collapsed") === "true");
   const [entitlements, setEntitlements] = useState<EntitlementState>(() => readNativeEntitlements());
   const [unlockMessage, setUnlockMessage] = useState("");
-  const [showFavsOnly, setShowFavsOnly] = useState<boolean>(() => localStorage.getItem("pacingame:favorites-only") === "true");
+  const [showFavsOnly, setShowFavsOnly] = useState<boolean>(() => localStorage.getItem("pacinplay:favorites-only") === "true");
   const [favorites, setFavorites] = useState<string[]>(() => {
     try {
-      const saved = JSON.parse(localStorage.getItem("pacingame:favorites") || "null");
+      const saved = JSON.parse(localStorage.getItem("pacinplay:favorites") || "null");
       return Array.isArray(saved) ? saved.filter((route): route is string => typeof route === "string").slice(0, 10) : ["/pop", "/car", "/portal"];
     } catch {
       return ["/pop", "/car", "/portal"];
     }
   });
-  const [vaultOpen, setVaultOpen] = useState<boolean>(() => localStorage.getItem("pacingame:operator-vault-visible") === "true");
-  const [openBundleId, setOpenBundleId] = useState<string | null>(() => localStorage.getItem("pacingame:operator-vault-open") || null);
+  const [vaultOpen, setVaultOpen] = useState<boolean>(() => localStorage.getItem("pacinplay:operator-vault-visible") === "true");
+  const [openBundleId, setOpenBundleId] = useState<string | null>(() => localStorage.getItem("pacinplay:operator-vault-open") || null);
   // Bundle and age filters remain compatibility values only; the home screen
   // always presents the complete module map.
   const selectedBundle = "all";
   const ageBand = "All";
   const [activity, setActivity] = useState<Record<string, number>>(() => {
     try {
-      const saved = JSON.parse(localStorage.getItem("pacingame:hub-activity") || "null");
+      const saved = JSON.parse(localStorage.getItem("pacinplay:hub-activity") || "null");
       return saved && typeof saved === "object" ? saved as Record<string, number> : {};
     } catch {
       return {};
@@ -225,7 +225,7 @@ export default function PacinGameHub() {
   const [booting, setBooting] = useState<ModuleItem | null>(null);
   const [collapsedSectors, setCollapsedSectors] = useState<Record<SectorId, boolean>>(() => {
     try {
-      const saved = JSON.parse(localStorage.getItem("pacingame:collapsed-sectors") || "null");
+      const saved = JSON.parse(localStorage.getItem("pacinplay:collapsed-sectors") || "null");
       return saved && typeof saved === "object" ? saved as Record<SectorId, boolean> : { arcade: false, boardroom: false, brain: false, cards: false, life: false, workshop: false };
     } catch {
       return { arcade: false, boardroom: false, brain: false, cards: false, life: false, workshop: false };
@@ -240,14 +240,14 @@ export default function PacinGameHub() {
       return DEFAULT_HOME_LAYOUT;
     }
   });
-  const [layoutLocked, setLayoutLocked] = useState(() => localStorage.getItem("pacinGame_home_layout_locked") === "true");
+  const [layoutLocked, setLayoutLocked] = useState(() => localStorage.getItem("pacinPlay_home_layout_locked") === "true");
   const [draggingSector, setDraggingSector] = useState<SectorId | null>(null);
   const [homeScrollPercent, setHomeScrollPercent] = useState(0);
   const homeScrollRef = useRef<HTMLElement>(null);
   const dragRef = useRef<{ id: SectorId; startX: number; startY: number; moved: boolean; kind: "move" | "resize"; startW?: number; startH?: number } | null>(null);
   const recentlyDraggedRef = useRef(false);
   const persistHomeLayout = (next: HomeLayout) => { localStorage.setItem(HOME_LAYOUT_KEY, JSON.stringify(next)); return next; };
-  const resetHomeLayout = () => { setHomeLayout(persistHomeLayout(DEFAULT_HOME_LAYOUT)); setLayoutLocked(false); localStorage.removeItem("pacinGame_home_layout_locked"); };
+  const resetHomeLayout = () => { setHomeLayout(persistHomeLayout(DEFAULT_HOME_LAYOUT)); setLayoutLocked(false); localStorage.removeItem("pacinPlay_home_layout_locked"); };
   const beginSectorDrag = (event: React.PointerEvent, id: SectorId) => {
     if (layoutLocked) return;
     event.preventDefault();
@@ -366,11 +366,11 @@ export default function PacinGameHub() {
     const handleToggleAll = (event: Event) => {
       const open = (event as CustomEvent<boolean>).detail === true;
       setCollapsedSectors({ arcade: !open, boardroom: !open, brain: !open, cards: !open, life: !open, workshop: !open });
-      localStorage.setItem("pacingame:collapsed-sectors", JSON.stringify({ arcade: !open, boardroom: !open, brain: !open, cards: !open, life: !open, workshop: !open }));
+      localStorage.setItem("pacinplay:collapsed-sectors", JSON.stringify({ arcade: !open, boardroom: !open, brain: !open, cards: !open, life: !open, workshop: !open }));
     };
-    window.addEventListener("pacingame:favorites-filter", handleFavoritesFilter);
-    window.addEventListener("pacingame:toggle-all", handleToggleAll);
-    return () => { window.removeEventListener("pacingame:favorites-filter", handleFavoritesFilter); window.removeEventListener("pacingame:toggle-all", handleToggleAll); };
+    window.addEventListener("pacinplay:favorites-filter", handleFavoritesFilter);
+    window.addEventListener("pacinplay:toggle-all", handleToggleAll);
+    return () => { window.removeEventListener("pacinplay:favorites-filter", handleFavoritesFilter); window.removeEventListener("pacinplay:toggle-all", handleToggleAll); };
   }, []);
   useEffect(() => {
     let cancelled = false;
@@ -408,7 +408,7 @@ export default function PacinGameHub() {
     const matchingBundle = operatorBundles.find((bundle) => bundle.modules.some((module) => module.label.toLowerCase().includes(query)));
     if (matchingBundle && matchingBundle.id !== openBundleId) {
       setOpenBundleId(matchingBundle.id);
-      localStorage.setItem("pacingame:operator-vault-open", matchingBundle.id);
+      localStorage.setItem("pacinplay:operator-vault-open", matchingBundle.id);
     }
   }, [moduleSearch, openBundleId]);
   const filteredModules = useMemo(() => {
@@ -437,7 +437,7 @@ export default function PacinGameHub() {
 
   const shareAppLink = async () => {
     const url = window.location.href;
-    const payload = buildPacinGameSharePayload(url);
+    const payload = buildPacinPlaySharePayload(url);
     try {
       if (navigator.share) {
         await navigator.share(payload);
@@ -462,7 +462,7 @@ export default function PacinGameHub() {
     tap();
     setActivity((current) => {
       const next = { ...current, [module.route]: (current[module.route] ?? 0) + 1 };
-      localStorage.setItem("pacingame:hub-activity", JSON.stringify(next));
+      localStorage.setItem("pacinplay:hub-activity", JSON.stringify(next));
       return next;
     });
     setBooting(module);
@@ -483,7 +483,7 @@ export default function PacinGameHub() {
     tap();
     setFavorites((current) => {
       const next = current.includes(module.route) ? current.filter((route) => route !== module.route) : current.length < 10 ? [...current, module.route] : current;
-      localStorage.setItem("pacingame:favorites", JSON.stringify(next));
+      localStorage.setItem("pacinplay:favorites", JSON.stringify(next));
       return next;
     });
   };
@@ -492,8 +492,8 @@ export default function PacinGameHub() {
     tap();
     setOpenBundleId((current) => {
       const next = current === bundleId ? null : bundleId;
-      if (next) localStorage.setItem("pacingame:operator-vault-open", next);
-      else localStorage.removeItem("pacingame:operator-vault-open");
+      if (next) localStorage.setItem("pacinplay:operator-vault-open", next);
+      else localStorage.removeItem("pacinplay:operator-vault-open");
       return next;
     });
   };
@@ -502,7 +502,7 @@ export default function PacinGameHub() {
     tap();
     setVaultOpen((current) => {
       const next = !current;
-      localStorage.setItem("pacingame:operator-vault-visible", String(next));
+      localStorage.setItem("pacinplay:operator-vault-visible", String(next));
       return next;
     });
   };
@@ -510,7 +510,7 @@ export default function PacinGameHub() {
   const toggleSector = (sectorId: SectorId) => {
     setCollapsedSectors((current) => {
       const next = { ...current, [sectorId]: !current[sectorId] };
-      localStorage.setItem("pacingame:collapsed-sectors", JSON.stringify(next));
+      localStorage.setItem("pacinplay:collapsed-sectors", JSON.stringify(next));
       return next;
     });
     tap();
@@ -529,19 +529,19 @@ export default function PacinGameHub() {
       <header className="operator-hub-header">
         <button type="button" className="operator-brand" onClick={() => { setAboutDeveloperOpen(true); tap(); }} aria-label="Open About Developer">
           <PacinGuyLogo />
-          <span><strong>{BRAND.appName}</strong><b>{BRAND.universeName.replace("PacinGame ", "")}</b><small>{BRAND.liveCount} MODULES</small><em>Tap for About</em></span>
+          <span><strong>{BRAND.appName}</strong><b>{BRAND.universeName.replace("PacinPlay ", "")}</b><small>{BRAND.liveCount} MODULES</small><em>Tap for About</em></span>
         </button>
         <div className="operator-tablet-title"><strong>{BRAND.appName}</strong><b>{BRAND.universeName} · {BRAND.liveCount} Modules</b><small>Select a sector to explore</small></div>
         <div className="operator-tablet-status" aria-label="System status"><strong>SYSTEM ACTIVE</strong><b>{BRAND.liveCount} MODULES ONLINE</b></div>
         <div className="operator-layout-controls" aria-label="Operator custom layout controls">
           <button type="button" onClick={() => setHomeLayout(persistHomeLayout({ ...homeLayout, mode: homeLayout.mode === "grid" ? "free" : "grid" }))}>↕ Layout: {homeLayout.mode === "grid" ? "Grid" : "Free"}</button>
-          <button type="button" onClick={() => { const next = !layoutLocked; setLayoutLocked(next); localStorage.setItem("pacinGame_home_layout_locked", String(next)); }}>{layoutLocked ? "Unlock" : "Lock"}</button>
+          <button type="button" onClick={() => { const next = !layoutLocked; setLayoutLocked(next); localStorage.setItem("pacinPlay_home_layout_locked", String(next)); }}>{layoutLocked ? "Unlock" : "Lock"}</button>
           <button type="button" onClick={resetHomeLayout}>Reset</button>
         </div>
         <div className="operator-header-actions">
           <button type="button" className="operator-utility-btn" onClick={() => { setLeaderboardOpen(true); tap(); }}><Trophy size={14} /> Leaderboard</button>
           <button type="button" className="operator-utility-btn" onClick={() => { setRulesOpen(true); tap(); }}><BookOpen size={14} /> Rules</button>
-          <button type="button" className="operator-utility-btn" onClick={() => { void refreshApp(); tap(); }} title="Refresh PacinGame and check for updates"><RefreshCw size={14} /> Refresh App</button>
+          <button type="button" className="operator-utility-btn" onClick={() => { void refreshApp(); tap(); }} title="Refresh PacinPlay and check for updates"><RefreshCw size={14} /> Refresh App</button>
           <div className="operator-theme-controls" aria-label="Background theme">
             <button type="button" className={theme === "light" ? "active" : ""} onClick={() => { setTheme?.("light"); tap(); }} aria-pressed={theme === "light"}><Sun size={14} /> Bright</button>
             <button type="button" className={theme === "dark" ? "active" : ""} onClick={() => { setTheme?.("dark"); tap(); }} aria-pressed={theme === "dark"}><Moon size={14} /> Dark</button>
@@ -551,11 +551,11 @@ export default function PacinGameHub() {
           <button type="button" className="operator-utility-btn" onClick={() => { navigate("/oracle"); tap(); }} title="Open The Kinetic Oracle"><Compass size={14} /> Kinetic Oracle</button>
           <button type="button" className="operator-utility-btn operator-share-btn" onClick={() => { void shareAppLink(); tap(); }}><Share2 size={14} /> Share App</button>
           <button type="button" className="operator-utility-btn operator-install-btn" onClick={() => { setInstallModalOpen(true); tap(); }}><Download size={14} /> Install</button>
-          <button type="button" className="operator-utility-btn" onClick={() => { setAboutDeveloperOpen(true); tap(); }} title="About Ry and PacinGame"><Users size={14} /> About</button>
-          <button type="button" className="operator-sound-btn" onClick={() => { const next = !isMuted; setIsMuted(next); localStorage.setItem("pacin_mute", next ? "1" : "0"); void playTap(); }} aria-label={isMuted ? "Enable PacinGuy audio" : "Mute PacinGuy audio"}>{isMuted ? <VolumeX size={16} /> : <Volume2 size={16} />}</button>
-          <button type="button" className="operator-sound-btn" onClick={() => { void playPacinGuyTheme(); }} aria-label="Play PacinGuy theme" title="Play PacinGuy theme">♫</button>
+          <button type="button" className="operator-utility-btn" onClick={() => { setAboutDeveloperOpen(true); tap(); }} title="About Ry and PacinPlay"><Users size={14} /> About</button>
+          <button type="button" className="operator-sound-btn" onClick={() => { const next = !isMuted; setIsMuted(next); localStorage.setItem("pacin_mute", next ? "1" : "0"); void playTap(); }} aria-label={isMuted ? "Enable PacinPlay audio" : "Mute PacinPlay audio"}>{isMuted ? <VolumeX size={16} /> : <Volume2 size={16} />}</button>
+          <button type="button" className="operator-sound-btn" onClick={() => { void playPacinGuyTheme(); }} aria-label="Play PacinPlay theme" title="Play PacinPlay theme">♫</button>
           <button type="button" className="operator-profile-btn" onClick={() => { navigate("/loadout"); tap(); }} aria-label="Open player loadout"><span style={{ borderColor: profile.badgeColor, backgroundColor: `${profile.badgeColor}28` }}>{profileAvatar.emoji}</span><b>{profile.name}</b></button>
-          <div className="operator-productions-logo"><img src={PACINGUY_PRODUCTIONS_HEADER_LOGO} alt="PacinGuy Productions- PcinGame Universe" /></div>
+          <div className="operator-productions-logo"><img src={PACINGUY_PRODUCTIONS_HEADER_LOGO} alt="PacinPlay" /></div>
         </div>
       </header>
 
@@ -564,10 +564,10 @@ export default function PacinGameHub() {
       {installModalOpen && <OfflineInstallModal onClose={() => setInstallModalOpen(false)} />}
       <AboutDeveloper open={aboutDeveloperOpen} onClose={() => setAboutDeveloperOpen(false)} />
 
-      <section className="operator-hub-top-hero" aria-label="PacinGame Market Hustle">
-        <button id="pacinArk-hero" type="button" className="operator-ark-hero" onClick={() => launchModule(pacinArkTop)} aria-label="Open PacinGame Market Hustle">
-          <span className="operator-ark-hero-icon"><img src={PACINGAME_HUB_ART} alt="PacinGuy Productions- PcinGame Universe" /></span>
-          <span className="operator-ark-hero-copy"><b>PACINGAME</b><small>Market Hustle · Driving Car · 7 Boroughs · PacinFIT nested under PacinARK · launchable</small><em>Buy low in Scarborough → Sell high in Mississauga</em></span>
+      <section className="operator-hub-top-hero" aria-label="PacinPlay Market Hustle">
+        <button id="pacinArk-hero" type="button" className="operator-ark-hero" onClick={() => launchModule(pacinArkTop)} aria-label="Open PacinPlay Market Hustle">
+          <span className="operator-ark-hero-icon"><img src={PACINPLAY_HUB_ART} alt="PacinPlay" /></span>
+          <span className="operator-ark-hero-copy"><b>PACINPLAY</b><small>Market Hustle · Driving Car · 7 Boroughs · PacinFIT nested under PacinARK · launchable</small><em>Buy low in Scarborough → Sell high in Mississauga</em></span>
           <span className="operator-ark-hero-arrow" aria-hidden="true">›</span>
           <span className="operator-ark-live">LIVE</span>
           <span className="operator-ark-road" aria-hidden="true" />
@@ -575,34 +575,34 @@ export default function PacinGameHub() {
       </section>
       <section className="operator-hub-intro"><div className="operator-kicker"><Sparkles size={14} /> {BRAND.universeName} · {BRAND.liveCount} modules</div><h1>{BRAND.appName} <span>UNIVERSE</span></h1><p>Select a sector to explore the {BRAND.universeName} module system.</p>{shareMessage && <div className="operator-share-feedback" role="status">{shareMessage}</div>}</section>
       <section className={`operator-command-strip${quickSearchCollapsed ? " is-collapsed" : ""}`} aria-label="Little Ops quick search and favorites">
-        <div className="operator-command-title"><span>🟢 LITTLE OPS · QUICK SEARCH PILL</span><b>{showFavsOnly ? "FAVORITES ONLY · " : ""}{favorites.length}/10 FAVS</b><button type="button" className="operator-layout-collapse" onClick={() => { const next = !quickSearchCollapsed; setQuickSearchCollapsed(next); localStorage.setItem("pacinGame_quick_search_collapsed", String(next)); }} aria-label={quickSearchCollapsed ? "Expand quick search" : "Collapse quick search"}>{quickSearchCollapsed ? "▲" : "▼"}</button></div>
+        <div className="operator-command-title"><span>🟢 LITTLE OPS · QUICK SEARCH PILL</span><b>{showFavsOnly ? "FAVORITES ONLY · " : ""}{favorites.length}/10 FAVS</b><button type="button" className="operator-layout-collapse" onClick={() => { const next = !quickSearchCollapsed; setQuickSearchCollapsed(next); localStorage.setItem("pacinPlay_quick_search_collapsed", String(next)); }} aria-label={quickSearchCollapsed ? "Expand quick search" : "Collapse quick search"}>{quickSearchCollapsed ? "▲" : "▼"}</button></div>
         <div className="operator-command-search"><span aria-hidden="true">⌕</span><input value={moduleSearch} onChange={(event) => setModuleSearch(event.target.value)} placeholder="Search modules: car, portal, pop, logic…" aria-label="Search modules" />{moduleSearch && <button type="button" onClick={() => setModuleSearch("")} aria-label="Clear module search">×</button>}<button type="button" onClick={() => setModuleSearch("")}>CLEAR</button></div>
         <div className="operator-favorite-row" aria-label="Favorite module shortcuts"><strong>FAV SHORTCUT:</strong>{favoriteModules.map((module) => <button key={module.route} type="button" onClick={() => launchModule(module)}>{module.name}</button>)}{favoriteModules.length === 0 && <span>No favorites yet.</span>}</div>
         {moduleSearch && <div className="operator-search-results" role="status">Found {filteredModules.length} module{filteredModules.length === 1 ? "" : "s"}<div className="operator-search-result-list">{filteredModules.map((module) => <div key={module.route} className="operator-search-result"><button type="button" onClick={() => launchModule(module)}><b className="module-name">{module.name}</b><small className="module-desc">{module.note}</small></button><button type="button" className={favorites.includes(module.route) ? "is-favorite" : ""} onClick={() => toggleFavorite(module)} aria-label={`${favorites.includes(module.route) ? "Remove" : "Add"} ${module.name} favorite`}>{favorites.includes(module.route) ? "★" : "☆"}</button></div>)}</div></div>}
         {unlockMessage && <div className="operator-unlock-status" role="status">{unlockMessage}</div>}
       </section>
       {showFavsOnly && <div className="operator-favorites-mode" role="status">⭐ FAVORITES FILTER ACTIVE · {favoriteModules.length} saved shortcuts shown below</div>}
-      {recentModules.length > 0 && <section className={`operator-activity-strip${activityCollapsed ? " is-collapsed" : ""}`} aria-label="Recent operator activity"><div><b>RECENT OPERATOR ACTIVITY</b><small>Local usage history · never uploaded</small><button type="button" className="operator-layout-collapse" onClick={() => { const next = !activityCollapsed; setActivityCollapsed(next); localStorage.setItem("pacinGame_activity_collapsed", String(next)); }} aria-label={activityCollapsed ? "Expand recent activity" : "Collapse recent activity"}>{activityCollapsed ? "▲" : "▼"}</button></div>{recentModules.map((module) => <button key={module.route} type="button" onClick={() => launchModule(module)}><b>{module.name}</b><small>{activity[module.route]} launch{activity[module.route] === 1 ? "" : "es"}</small></button>)}</section>}
+      {recentModules.length > 0 && <section className={`operator-activity-strip${activityCollapsed ? " is-collapsed" : ""}`} aria-label="Recent operator activity"><div><b>RECENT OPERATOR ACTIVITY</b><small>Local usage history · never uploaded</small><button type="button" className="operator-layout-collapse" onClick={() => { const next = !activityCollapsed; setActivityCollapsed(next); localStorage.setItem("pacinPlay_activity_collapsed", String(next)); }} aria-label={activityCollapsed ? "Expand recent activity" : "Collapse recent activity"}>{activityCollapsed ? "▲" : "▼"}</button></div>{recentModules.map((module) => <button key={module.route} type="button" onClick={() => launchModule(module)}><b>{module.name}</b><small>{activity[module.route]} launch{activity[module.route] === 1 ? "" : "es"}</small></button>)}</section>}
       <section className="pacin-v3-vault-banner" aria-label="Operator Vault"><div><strong>OPERATOR VAULT</strong><small>7 FREE BASE MODULES · LIFETIME BUNDLES</small></div><b>+ 11</b></section>
-      <section className="pacin-v3-bundle-grid" aria-label="PacinGame v3 bundles">
+      <section className="pacin-v3-bundle-grid" aria-label="PacinPlay v3 bundles">
         {BUNDLES_DISPLAY_65.filter((bundle) => bundle.id !== "PacinUniverse").map((display) => {
           const bundle = operatorBundles.find((candidate) => candidate.id === display.id);
           const moduleNames = bundle?.modules ?? [];
           const preview = moduleNames.slice(0, 3).map((entry) => allModules.find((module) => module.name === entry.label)).filter((module): module is ModuleItem => Boolean(module));
           const special = display.id === "PacinFamily" ? "PacinRoots · Family Tree + Stories" : display.id === "PacinArcade" ? "PacinOrbit · Level 1 / 25" : display.id === "PacinParty" ? "PacinJong · 25 Boards" : display.id === "PacinLearn" || display.id === "PacinCreate" ? "PacinDoodle · Also in Workshop" : display.age;
           return <article key={display.id} className="pacin-v3-bundle-card" style={{ "--bundle-accent": bundle?.color ?? "#ff8c42" } as React.CSSProperties}>
-            <button type="button" className="pacin-v3-bundle-head" onClick={() => { setVaultOpen(true); setOpenBundleId(display.id); localStorage.setItem("pacingame:operator-vault-open", display.id); }}><span><strong>{display.name}</strong><small>{display.count}/{display.count} · {display.price} · {display.age}</small></span><span aria-hidden="true">⋮</span></button>
+            <button type="button" className="pacin-v3-bundle-head" onClick={() => { setVaultOpen(true); setOpenBundleId(display.id); localStorage.setItem("pacinplay:operator-vault-open", display.id); }}><span><strong>{display.name}</strong><small>{display.count}/{display.count} · {display.price} · {display.age}</small></span><span aria-hidden="true">⋮</span></button>
             <p>{special}</p>
-            <div className="pacin-v3-preview">{preview.map((module) => <button type="button" key={module.route} onClick={() => launchModule(module)}><img src={module.image} alt="PacinGuy Productions- PcinGame Universe" /><span>{module.name}</span></button>)}</div>
+            <div className="pacin-v3-preview">{preview.map((module) => <button type="button" key={module.route} onClick={() => launchModule(module)}><img src={module.image} alt="PacinPlay" /><span>{module.name}</span></button>)}</div>
           </article>;
         })}
       </section>
       <div className="pacin-v3-bundle-footer"><strong>All 68 Bundle · $34.99 one-time · Save $16.94</strong><span>$0.52 per module · 69 slots · 1 Doodle duplicate</span></div>
-      <section className="operator-core operator-core-hero" aria-label={`Operator core with ${uniqueActiveModuleCount} active modules`}><div className="operator-core-orbit"><div className="operator-core-avatar"><img src={PACINGAME_HUB_ART} alt="PacinGuy Productions- PcinGame Universe" /></div></div><strong>SYSTEM ACTIVE</strong><span>OPERATOR CORE · {uniqueActiveModuleCount} MODULES ONLINE</span><small>Select a sector to explore</small></section>
+      <section className="operator-core operator-core-hero" aria-label={`Operator core with ${uniqueActiveModuleCount} active modules`}><div className="operator-core-orbit"><div className="operator-core-avatar"><img src={PACINPLAY_HUB_ART} alt="PacinPlay" /></div></div><strong>SYSTEM ACTIVE</strong><span>OPERATOR CORE · {uniqueActiveModuleCount} MODULES ONLINE</span><small>Select a sector to explore</small></section>
 
       <PacinBloomBox routes={Object.fromEntries(allModules.map((module) => [module.name, module.route]))} onOpen={launchBloomModule} />
 
-      <section className={`operator-sector-grid${homeLayout.mode === "free" ? " is-free" : ""}`} aria-label="PacinGame module sectors">
+      <section className={`operator-sector-grid${homeLayout.mode === "free" ? " is-free" : ""}`} aria-label="PacinPlay module sectors">
         {orderedSectors.map((sector) => {
           const SectorIcon = sector.icon;
           const isCollapsed = Boolean(collapsedSectors[sector.id]);
@@ -615,7 +615,7 @@ export default function PacinGameHub() {
               <span className="operator-sector-icon"><SectorIcon size={22} /></span><span className="operator-sector-heading-copy"><h2>{sector.title}</h2><p>{sector.description}</p></span><span className="operator-sector-toggle" aria-hidden="true">{isCollapsed ? <ChevronRight size={20} /> : <ChevronDown size={20} />}</span>
               <span className="operator-sector-drag-handle" title="Drag to move" aria-label="Drag to move" onPointerDown={(event) => { event.stopPropagation(); beginSectorDrag(event, sector.id); }}>⠿</span>
             </button>
-            {!isCollapsed && <div id={`sector-list-${sector.id}`} className="operator-module-list">{visibleModules.map((module) => { const ModuleIcon = module.icon; return <button key={module.route} type="button" className={`operator-module-btn module-row ${["PacinFoot", "PacinSlam", "PacinPutt"].includes(module.name) ? "off-brand" : ""}`} onClick={() => launchModule(module)} aria-label={`${module.number ? `Module ${module.number} of ${allModules.length}` : "New Life & Wellness module"}: ${module.name}`}><span className="operator-module-icon"><img src={module.image} alt="PacinGuy Productions- PcinGame Universe" aria-hidden="true" /><ModuleIcon className="operator-module-icon-fallback" size={15} aria-hidden="true" /></span><span className="operator-module-copy"><b className="module-name">{module.name}</b><small className="module-desc">{module.note}</small></span><span className="operator-module-status" aria-hidden="true"><Check size={12} /></span></button>; })}</div>}
+            {!isCollapsed && <div id={`sector-list-${sector.id}`} className="operator-module-list">{visibleModules.map((module) => { const ModuleIcon = module.icon; return <button key={module.route} type="button" className={`operator-module-btn module-row ${["PacinFoot", "PacinSlam", "PacinPutt"].includes(module.name) ? "off-brand" : ""}`} onClick={() => launchModule(module)} aria-label={`${module.number ? `Module ${module.number} of ${allModules.length}` : "New Life & Wellness module"}: ${module.name}`}><span className="operator-module-icon"><img src={module.image} alt="PacinPlay" aria-hidden="true" /><ModuleIcon className="operator-module-icon-fallback" size={15} aria-hidden="true" /></span><span className="operator-module-copy"><b className="module-name">{module.name}</b><small className="module-desc">{module.note}</small></span><span className="operator-module-status" aria-hidden="true"><Check size={12} /></span></button>; })}</div>}
             <div className="operator-sector-card-meta"><b>{TABLET_SECTOR_META[sector.id].count} Modules</b><span>· {TABLET_SECTOR_META[sector.id].price}</span><span aria-hidden="true">›</span></div>
             <span className="operator-sector-resize-handle" onPointerDown={(event) => beginSectorResize(event, sector.id)} title="Resize card" aria-label="Resize card">↘</span>
           </article>;
@@ -625,7 +625,7 @@ export default function PacinGameHub() {
 
       <section id="home-missions" className={`operator-home-missions${missionsOpen ? " is-open" : ""}`} aria-label="Home screen Missions catalogue">
         <button type="button" className="operator-home-missions-toggle" onClick={() => { setMissionsOpen((value) => !value); tap(); }} aria-expanded={missionsOpen} aria-controls="home-missions-content">
-          <span><BookOpen size={18} /> MISSIONS · 67 FULL MODULE GUIDES · PACINGAME UNIVERSE</span><ChevronDown size={20} className={missionsOpen ? "rotate-180" : ""} />
+          <span><BookOpen size={18} /> MISSIONS · 67 FULL MODULE GUIDES · PACINPLAY UNIVERSE</span><ChevronDown size={20} className={missionsOpen ? "rotate-180" : ""} />
         </button>
         {missionsOpen && <div id="home-missions-content" className="operator-home-missions-content">
           <div className="operator-home-missions-topbar">PACIN MISSIONS · BROUGHT TO YOU BY THE CREATIVE MINDS AT PACINGUY PRODUCTIONS · {PACIN_MISSION_COUNT} MODULES · 6 CATEGORIES</div>
@@ -678,13 +678,13 @@ export default function PacinGameHub() {
             const firstModule = moduleRows[0];
             return <article key={productId} className={`operator-entitlement-card${isOpen ? " is-open" : ""}`} style={{ "--bundle-accent": bundle?.color ?? "#0b4d2e" } as React.CSSProperties}>
               <button type="button" className="operator-entitlement-header" onClick={() => toggleOperatorBundle(bundleId)} aria-expanded={isOpen} aria-controls={`vault-${productId}`}>
-                <span className="operator-entitlement-icon">{firstModule?.image ? <img src={firstModule.image} alt="PacinGuy Productions- PcinGame Universe" /> : "✦"}</span>
+                <span className="operator-entitlement-icon">{firstModule?.image ? <img src={firstModule.image} alt="PacinPlay" /> : "✦"}</span>
                 <span className="operator-entitlement-name"><b>{product.label}</b><small>{display?.count ?? moduleRows.length} modules</small></span>
                 <b className="operator-entitlement-price">{MONETIZATION_CONFIG.FREE_LAUNCH_MODE ? "$0 FREE LAUNCH" : product.price}</b><span className="operator-entitlement-lock" aria-hidden="true">🔒</span><span className="operator-entitlement-caret" aria-hidden="true">{isOpen ? "▲" : "▼"}</span>
               </button>
               <div id={`vault-${productId}`} className="operator-entitlement-content" aria-hidden={!isOpen}>
-                <p>{bundle?.description ?? "Unlock the complete PacinGuy Universe catalogue, including future modules."}</p>
-                <div className="operator-entitlement-module-list">{moduleRows.map((module) => <button type="button" key={`${productId}-${module.name}`} onClick={() => { const routed = allModules.find((candidate) => candidate.route === module.route || candidate.name === module.name); if (routed) launchModule(routed); }}><span className="operator-entitlement-module-icon">{module.image ? <img src={module.image} alt="PacinGuy Productions- PcinGame Universe" /> : "◎"}</span><span>{module.name}</span><span>›</span></button>)}</div>
+                <p>{bundle?.description ?? "Unlock the complete PacinPlay Universe catalogue, including future modules."}</p>
+                <div className="operator-entitlement-module-list">{moduleRows.map((module) => <button type="button" key={`${productId}-${module.name}`} onClick={() => { const routed = allModules.find((candidate) => candidate.route === module.route || candidate.name === module.name); if (routed) launchModule(routed); }}><span className="operator-entitlement-module-icon">{module.image ? <img src={module.image} alt="PacinPlay" /> : "◎"}</span><span>{module.name}</span><span>›</span></button>)}</div>
                 <button type="button" className="operator-entitlement-unlock" onClick={() => { const started = nativeBilling()?.launchPurchase?.(productId) ?? false; setUnlockMessage(started ? `Opening ${product.label} lifetime checkout…` : "Open the Android build to purchase lifetime access"); }}>{MONETIZATION_CONFIG.FREE_LAUNCH_MODE ? `FREE LAUNCH · ${product.label}` : `UNLOCK ${product.label} LIFETIME · ${product.price}`}</button>
               </div>
             </article>;

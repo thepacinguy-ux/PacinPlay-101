@@ -1,4 +1,4 @@
-// Communication statements supplied for the PacinGuy operator experience.
+// Communication statements supplied for the PacinPlay operator experience.
 // Keep these as one ordered stream so every statement appears in the marquee
 // without timed replacement, flashing, or a reset between messages.
 const PACINGUY_COMMUNICATIONS = [
@@ -10,14 +10,14 @@ const PACINGUY_COMMUNICATIONS = [
   "PACINWAVE · LAYER YOUR VOICE · FIND YOUR RHYTHM",
   "PACINTRACK · SEE WHAT YOU WORK · WHERE YOU GO · WHAT YOU EARN",
   "VIRTUAL OPPONENTS READY · YOUR NEXT MOVE IS YOURS",
-  "PACINGUY PRODUCTIONS · PCINGAME UNIVERSE",
+  "PACINGUY PRODUCTIONS · PACINPLAY",
 ];
 
 export const MARQUEE_CONTENT = `${PACINGUY_COMMUNICATIONS.join(" ✦ ")} ✦`;
 
 export default function PacinGuyTicker() {
   return (
-    <div className="pacin-guy-ticker" aria-label="PacinGuy Productions- PcinGame Universe communication marquee">
+    <div className="pacin-guy-ticker" aria-label="PacinPlay communication marquee">
       <div className="pacin-guy-ticker-fade" aria-hidden="true" />
       <div className="pacin-guy-ticker-track">
         {[0, 1].map((copy) => (

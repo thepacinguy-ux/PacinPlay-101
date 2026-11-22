@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { canAttachMedia, loadMemos, saveMemos } from "../client/src/pages/PacinMemo";
 import { readFileSync } from "node:fs";
 
-const hubSource = readFileSync(new URL("../client/src/pages/PacinGameHub.tsx", import.meta.url), "utf8");
+const hubSource = readFileSync(new URL("../client/src/pages/PacinPlayHub.tsx", import.meta.url), "utf8");
 
 describe("PacinMemo local-first contracts", () => {
   it("loads valid memo arrays and safely handles empty or malformed storage", () => {

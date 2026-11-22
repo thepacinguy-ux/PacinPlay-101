@@ -51,7 +51,7 @@ export default function PacinConquest() {
   const profile = useMemo(() => readUserProfile(), []);
   const avatar = getUserAvatar(profile.avatarId);
   const [state, setState] = useState<ConquestState>(() => createPacinConquestState());
-  const [muted, setMuted] = useState(() => localStorage.getItem("pacingame:sound") === "false");
+  const [muted, setMuted] = useState(() => localStorage.getItem("pacinplay:sound") === "false");
   const [showBattle, setShowBattle] = useState(false);
   const [fortifySource, setFortifySource] = useState<string | null>(null);
   const [rolling, setRolling] = useState(false);
@@ -136,14 +136,14 @@ export default function PacinConquest() {
   return <main className="pacinconquest-enterprise">
     <aside className="pacinconquest-sidebar">
       <button className="pacinconquest-back" type="button" onClick={() => navigate("/")}><ArrowLeft size={15} /> Hub</button>
-      <div className="pacinconquest-brand"><img src={PACINCONQUEST_LOGO} alt="PacinGuy Productions- PcinGame Universe" /><h1>PacinConquest</h1><span>ENTERPRISE GLOBAL STRATEGY</span></div>
+      <div className="pacinconquest-brand"><img src={PACINCONQUEST_LOGO} alt="PacinPlay" /><h1>PacinConquest</h1><span>ENTERPRISE GLOBAL STRATEGY</span></div>
       <div className="pacinconquest-operator"><span style={{ borderColor: profile.badgeColor }}>{avatar.emoji}</span><b>OP: {profile.name.toUpperCase()}</b></div>
       <div className="pacinconquest-status"><div className="pacinconquest-status-head"><strong>{phaseLabel[state.phase]}</strong><span>{state.turn === "OP" ? "OPERATOR" : "HOSTILE VIRTUAL OPPONENT"}</span></div><div className="pacinconquest-stat-row"><b>{controlled}</b><small>BLUE CONTROL</small><b>{hostile}</b><small>RED CONTROL</small></div><div className="pacinconquest-troops">REINFORCEMENTS: <strong>{state.recruits}</strong></div></div>
       <p className="pacinconquest-help">{phaseHelp}</p>
       <div className="pacinconquest-log" aria-live="polite">{state.log.map((entry, index) => <div key={`${entry}-${index}`}>{entry}</div>)}</div>
       <button className="pacinconquest-action" type="button" disabled={state.phase === "claim" || state.turn !== "OP" || (state.phase === "recruit" && state.recruits > 0)} onClick={state.phase === "complete" ? reset : nextPhase}>{buttonLabel}</button>
       <button className="pacinconquest-reset" type="button" onClick={reset}><RotateCcw size={14} /> Reset Board</button>
-      <button className="pacinconquest-sound" type="button" onClick={() => { const next = !muted; setMuted(next); localStorage.setItem("pacingame:sound", String(!next)); }}>{muted ? <VolumeX size={14} /> : <Volume2 size={14} />} {muted ? "Sound Off" : "Sound On"}</button>
+      <button className="pacinconquest-sound" type="button" onClick={() => { const next = !muted; setMuted(next); localStorage.setItem("pacinplay:sound", String(!next)); }}>{muted ? <VolumeX size={14} /> : <Volume2 size={14} />} {muted ? "Sound Off" : "Sound On"}</button>
     </aside>
 
     <section className="pacinconquest-main">

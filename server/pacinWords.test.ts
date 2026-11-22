@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 const root = new URL("../", import.meta.url);
 const app = readFileSync(new URL("client/src/App.tsx", root), "utf8");
-const hub = readFileSync(new URL("client/src/pages/PacinGameHub.tsx", root), "utf8");
+const hub = readFileSync(new URL("client/src/pages/PacinPlayHub.tsx", root), "utf8");
 const constants = readFileSync(new URL("client/src/const.ts", root), "utf8");
 const page = readFileSync(new URL("client/src/pages/PacinWords.tsx", root), "utf8");
 const dictionary = readFileSync(new URL("client/src/pages/PacinWordsDictionary.ts", root), "utf8");

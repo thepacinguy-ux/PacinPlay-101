@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { PACIN_CATEGORIES, PACIN_MODULES, PACIN_MODULES_SORTED, PACIN_OPERATOR_MODULE_COUNT, getOperatorModulesByCategory, sortModulesAZ } from "../shared/pacinOperatorCatalogue";
 import { readFileSync } from "node:fs";
 
-const hubSource = readFileSync(new URL("../client/src/pages/PacinGameHub.tsx", import.meta.url), "utf8");
+const hubSource = readFileSync(new URL("../client/src/pages/PacinPlayHub.tsx", import.meta.url), "utf8");
 
 describe("Pacin operator catalogue", () => {
   it("keeps the supplied five categories and 60-module sequence", () => {

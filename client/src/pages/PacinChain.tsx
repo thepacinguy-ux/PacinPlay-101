@@ -225,7 +225,7 @@ export default function PacinChain() {
   return <main className="pacin-chain-page">
     <PacingOsHeader moduleKey="PacinChain" logoSrc={PACINCHAIN_LOGO} status="5.1 · one box · animated · JPEG export" onReset={resetBed} />
     <section className="pacin-chain-panel pacin-chain-one-box">
-      <header className="pacin-chain-brand"><img src={PACINCHAIN_LOGO} alt="PacinGuy Productions- PcinGame Universe" /><div><strong>PACINCHAIN // KEYCHAIN BUILDER · PRODUCTION LAB 5.1</strong><span>🌿 BLOOM OS · ACTIONS ON TOP · COLLAPSIBLE CONTROLS · LOCAL-FIRST</span></div><button type="button" onClick={() => void exportJpeg()}><Download size={15} /> JPEG</button></header>
+      <header className="pacin-chain-brand"><img src={PACINCHAIN_LOGO} alt="PacinPlay" /><div><strong>PACINCHAIN // KEYCHAIN BUILDER · PRODUCTION LAB 5.1</strong><span>🌿 BLOOM OS · ACTIONS ON TOP · COLLAPSIBLE CONTROLS · LOCAL-FIRST</span></div><button type="button" onClick={() => void exportJpeg()}><Download size={15} /> JPEG</button></header>
       <div className="pacin-chain-51-toolbar" aria-label="PacinChain 5.1 action buttons">
         <button type="button" className="pacin-chain-toolbar-green" onClick={addCherry}><Sparkles size={14} /> ADD CHERRY BLOOM</button>
         <button type="button" className="pacin-chain-toolbar-muted" onClick={() => applyStyle()} disabled={placed.length === 0}><Sparkles size={14} /> APPLY STYLE</button>

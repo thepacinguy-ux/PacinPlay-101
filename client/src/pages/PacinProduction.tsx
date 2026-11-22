@@ -398,7 +398,7 @@ export default function PacinProduction() {
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <img
               src="/manus-storage/110698_43446f43.jpg"
-              alt="PacinGuy Productions- PcinGame Universe"
+              alt="PacinPlay"
               style={{
                 width: 42,
                 height: 42,
@@ -893,7 +893,7 @@ export default function PacinProduction() {
                     setTool("select");
                   }}
                   style={{ ...common, borderRadius: 6 }}
-                  alt="PacinGuy Productions- PcinGame Universe"
+                  alt="PacinPlay"
                 />
               );
             if (e.kind === "shape")

@@ -1,9 +1,9 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-const hubSource = readFileSync(new URL("../client/src/pages/PacinGameHub.tsx", import.meta.url), "utf8");
+const hubSource = readFileSync(new URL("../client/src/pages/PacinPlayHub.tsx", import.meta.url), "utf8");
 
-describe("PacinGame Operator Hub canonical catalogue", () => {
+describe("PacinPlay Operator Hub canonical catalogue", () => {
   it("keeps one numbered catalogue entry for every canonical module", () => {
     const numbers = [...hubSource.matchAll(/number: (\d+)/g)].map((match) => Number(match[1]));
     expect(numbers).toHaveLength(57);
@@ -97,7 +97,7 @@ describe("PacinGame Operator Hub canonical catalogue", () => {
     expect(hubSource).toContain("toggleSector");
     expect(hubSource).toContain("aria-expanded={!isCollapsed}");
     expect(hubSource).toContain('aria-controls={`sector-list-${sector.id}`}');
-    expect(hubSource).toContain('localStorage.setItem("pacingame:collapsed-sectors"');
+    expect(hubSource).toContain('localStorage.setItem("pacinplay:collapsed-sectors"');
     expect(hubSource).toContain("ChevronDown");
     expect(hubSource).toContain("ChevronRight");
   });
@@ -105,14 +105,14 @@ describe("PacinGame Operator Hub canonical catalogue", () => {
   it("adds local-first Master 8 command controls without replacing the sector catalogue", () => {
     expect(hubSource).toContain('aria-label="Little Ops quick search and favorites"');
     expect(hubSource).toContain('aria-label="Search modules"');
-    expect(hubSource).toContain('localStorage.setItem("pacingame:favorites"');
-    expect(hubSource).toContain('localStorage.setItem("pacingame:hub-activity"');
+    expect(hubSource).toContain('localStorage.setItem("pacinplay:favorites"');
+    expect(hubSource).toContain('localStorage.setItem("pacinplay:hub-activity"');
     expect(hubSource).toContain('name: "PacinKids"');
     expect(hubSource).toContain('name: "PacinVanguard"');
     expect(hubSource).toContain('name: "PacinPrime"');
     expect(hubSource).not.toContain('aria-label="PacinARK master vault bundles"');
-    expect(hubSource).toContain('pacingame:favorites-only');
-    expect(hubSource).toContain('pacingame:favorites-filter');
+    expect(hubSource).toContain('pacinplay:favorites-only');
+    expect(hubSource).toContain('pacinplay:favorites-filter');
     expect(hubSource).toContain('aria-label="Recent operator activity"');
   });
 
@@ -169,8 +169,8 @@ describe("PacinGame Operator Hub canonical catalogue", () => {
     expect(hubSource).toContain('className="operator-hub-top-hero"');
     expect(hubSource).not.toContain('className="operator-productions-marquee"');
     expect(hubSource).toContain('className="operator-ark-hero"');
-    expect(hubSource).toContain('src={PACINGAME_HUB_ART}');
-    expect(hubSource).toContain('alt="PacinGuy Productions- PcinGame Universe"');
+    expect(hubSource).toContain('src={PACINPLAY_HUB_ART}');
+    expect(hubSource).toContain('alt="PacinPlay"');
     expect(hubSource).toContain('id="pacinArk-hero"');
     expect(hubSource).toContain('route: "/ark"');
   });

@@ -94,7 +94,7 @@ function FlowMiniGame() {
     <div className="pacin-trio-flow-stage">
       <div className={`pacin-trio-flow-ring ring-a ${active ? phase.l.toLowerCase() : ""}`} />
       <div className={`pacin-trio-flow-ring ring-b ${active ? phase.l.toLowerCase() : ""}`} />
-      <div className={`pacin-trio-flow-core ${active ? phase.l.toLowerCase() : ""}`}><img src={PACINFLOW_LOGO} alt="PacinGuy Productions- PcinGame Universe" /></div>
+      <div className={`pacin-trio-flow-core ${active ? phase.l.toLowerCase() : ""}`}><img src={PACINFLOW_LOGO} alt="PacinPlay" /></div>
       <strong>{active ? phase.l : "READY"}</strong>
     </div>
     <div className="pacin-trio-flow-controls">
@@ -290,8 +290,8 @@ export default function PacinTrio() {
   const meta = TAB_META[tab];
   return <main className="pacin-trio-shell">
     <section className="pacin-trio-hub" aria-label="Pacin Trio one-box hub">
-      <header className="pacin-trio-header"><button type="button" className="pacin-trio-back" onClick={() => navigate("/")}><ArrowLeft size={15} /> Hub</button><div className="pacin-trio-title"><img src={meta.logo} alt="PacinGuy Productions- PcinGame Universe" /><div><h1>Pacin Trio <span>• One Box</span></h1><p>Leap · Perimeter · Chess</p></div></div><span className="pacin-trio-badge">LOCAL READY</span></header>
-      <div className="pacin-trio-logo-row" aria-label="Pacin Trio module shortcuts">{(Object.keys(TAB_META) as TrioTab[]).map((item) => <button type="button" key={item} className={tab === item ? "active" : ""} onClick={() => setTab(item)} aria-label={`Open ${TAB_META[item].title} tab`}><img src={TAB_META[item].logo} alt="PacinGuy Productions- PcinGame Universe" /></button>)}</div>
+      <header className="pacin-trio-header"><button type="button" className="pacin-trio-back" onClick={() => navigate("/")}><ArrowLeft size={15} /> Hub</button><div className="pacin-trio-title"><img src={meta.logo} alt="PacinPlay" /><div><h1>Pacin Trio <span>• One Box</span></h1><p>Leap · Perimeter · Chess</p></div></div><span className="pacin-trio-badge">LOCAL READY</span></header>
+      <div className="pacin-trio-logo-row" aria-label="Pacin Trio module shortcuts">{(Object.keys(TAB_META) as TrioTab[]).map((item) => <button type="button" key={item} className={tab === item ? "active" : ""} onClick={() => setTab(item)} aria-label={`Open ${TAB_META[item].title} tab`}><img src={TAB_META[item].logo} alt="PacinPlay" /></button>)}</div>
       <nav className="pacin-trio-tabs" aria-label="Pacin Trio games">{(Object.keys(TAB_META) as TrioTab[]).map((item) => <button type="button" key={item} className={tab === item ? "on" : ""} onClick={() => setTab(item)} aria-selected={tab === item}>{TAB_META[item].icon} {TAB_META[item].label}</button>)}</nav>
       <div className="pacin-trio-view-head"><div><span>ACTIVE MODULE</span><h2>{meta.title}</h2></div><button type="button" className="pacin-trio-launch" onClick={() => navigate(meta.route)}><ExternalLink size={14} /> Open full module</button></div>
       {tab === "flow" && <FlowMiniGame />}

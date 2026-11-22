@@ -10,7 +10,7 @@ function readProjectFile(path: string) {
 describe("PacinKub table layout", () => {
   it("keeps PacinKub on its canonical /kub route and card-table catalogue entry", () => {
     const app = readProjectFile("client/src/App.tsx");
-    const catalogue = readProjectFile("client/src/data/pacinGameShellCatalogue.ts");
+    const catalogue = readProjectFile("client/src/data/pacinPlayShellCatalogue.ts");
 
     expect(app).toContain('import PacinKub from "./pages/PacinKub"');
     expect(app).toContain('<Route path={"/kub"} component={PacinKub} />');

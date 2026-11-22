@@ -71,7 +71,7 @@ export default function PacinVault({ userTier = "silver" as VaultTier }: { userT
 
   return <main className="pacin-vault-page">
     <section className="pacin-vault-shell">
-      <header className="pacin-vault-header"><Link href="/" className="pacin-vault-back"><ArrowLeft size={15} /> Hub</Link><img src={PACINVAULT_LOGO} alt="PacinGuy Productions- PcinGame Universe" /><div><h1>PacinVault</h1><p>Encrypted local vault · Mind &amp; Puzzle</p></div>{view !== "locked" && <button type="button" className="pacin-vault-icon-btn" onClick={() => { setView("dashboard"); setActiveItem(null); }} aria-label="Return to vault dashboard"><X size={16} /></button>}</header>
+      <header className="pacin-vault-header"><Link href="/" className="pacin-vault-back"><ArrowLeft size={15} /> Hub</Link><img src={PACINVAULT_LOGO} alt="PacinPlay" /><div><h1>PacinVault</h1><p>Encrypted local vault · Mind &amp; Puzzle</p></div>{view !== "locked" && <button type="button" className="pacin-vault-icon-btn" onClick={() => { setView("dashboard"); setActiveItem(null); }} aria-label="Return to vault dashboard"><X size={16} /></button>}</header>
       <div className="pacin-vault-body">
         <aside className="pacin-vault-advisory"><ShieldCheck size={18} /><div><b>Security advisory</b><p>Zero cloud means zero recovery. If the Master PIN is lost, encrypted entries are unrecoverable. A compromised device can still expose PINs or decrypted memory.</p></div></aside>
         {notice && <div className="pacin-vault-notice" role="status">{notice}</div>}{error && <div className="pacin-vault-error" role="alert">{error}</div>}

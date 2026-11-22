@@ -1,20 +1,20 @@
 {
-  "name": "PacinGuy Universe",
-  "short_name": "PacinGame",
-  "description": "PacinGame Universe operator modules for secure offline play",
+  "name": "PacinPlay Universe",
+  "short_name": "PacinPlay",
+  "description": "PacinPlay operator modules for secure offline play",
   "start_url": "/dashboard",
   "display": "standalone",
   "background_color": "#0A0F2A",
   "theme_color": "#0A0F2A",
   "icons": [
     {
-      "src": "/pacin-game-icon-512.png",
+      "src": "/pacinplay-icon.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "/pacin-game-icon-512.png",
+      "src": "/pacinplay-icon.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"

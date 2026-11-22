@@ -4,7 +4,7 @@ import path from "node:path";
 const projectRoot = path.resolve(import.meta.dirname, "..");
 const buildRoot = path.join(projectRoot, "dist", "offline-build");
 const sourceHtmlPath = path.join(buildRoot, "offline.html");
-const outputPath = path.join("/home/ubuntu", "PacinGame-Standalone.html");
+const outputPath = path.join("/home/ubuntu", "PacinPlay-Standalone.html");
 const assetOrigin = process.env.PACIN_ASSET_ORIGIN || "https://turnchess-4hwcv8a4.manus.space";
 const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const mimeFor = (url) => {
@@ -36,10 +36,10 @@ for (const assetUrl of compiledAssets) {
   const asset = inlineAsset(assetUrl);
   const escapedUrl = escapeRegExp(assetUrl);
   if (assetUrl.endsWith(".css")) {
-    html = html.replace(new RegExp(`<link[^>]*href="${escapedUrl}"[^>]*>`, "g"), () => `<style data-pacingame-inline="true">${asset.toString("utf8")}</style>`);
+    html = html.replace(new RegExp(`<link[^>]*href="${escapedUrl}"[^>]*>`, "g"), () => `<style data-pacinplay-inline="true">${asset.toString("utf8")}</style>`);
   } else if (assetUrl.endsWith(".js")) {
     const safeScript = asset.toString("utf8").replace(/<\/script/gi, "<\\/script");
-    html = html.replace(new RegExp(`<script[^>]*src="${escapedUrl}"[^>]*><\\/script>`, "g"), () => `<script data-pacingame-inline="true">${safeScript}</script>`);
+    html = html.replace(new RegExp(`<script[^>]*src="${escapedUrl}"[^>]*><\\/script>`, "g"), () => `<script data-pacinplay-inline="true">${safeScript}</script>`);
   }
 }
 
@@ -58,7 +58,7 @@ for (const assetUrl of managedImageUrls) {
 html = html.replace(/<link[^>]+href="https:\/\/fonts\.googleapis\.com[^"]+"[^>]*>/gi, "");
 html = html.replace(/@import\s+url\([^;]+fonts\.googleapis\.com[^;]+;?/gi, "");
 
-const inlineScriptMatch = html.match(/<script data-pacingame-inline="true"[^>]*>[\s\S]*?<\/script>/);
+const inlineScriptMatch = html.match(/<script data-pacinplay-inline="true"[^>]*>[\s\S]*?<\/script>/);
 if (inlineScriptMatch) {
   html = html.replace(inlineScriptMatch[0], "");
   const bodyCloseIndex = html.lastIndexOf("</body>");

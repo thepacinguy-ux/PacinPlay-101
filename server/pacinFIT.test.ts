@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 
 const root = new URL("../", import.meta.url);
 const appSource = readFileSync(new URL("client/src/App.tsx", root), "utf8");
-const hubSource = readFileSync(new URL("client/src/pages/PacinGameHub.tsx", root), "utf8");
+const hubSource = readFileSync(new URL("client/src/pages/PacinPlayHub.tsx", root), "utf8");
 const pageSource = readFileSync(new URL("client/src/pages/PacinFIT.tsx", root), "utf8");
 const companionSource = readFileSync(new URL("client/src/components/RedBoxCompanion.tsx", root), "utf8");
 const trainerSource = readFileSync(new URL("client/src/components/PacinFitTrainer.tsx", root), "utf8");

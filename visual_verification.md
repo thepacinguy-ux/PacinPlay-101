@@ -46,13 +46,13 @@ After selecting the white pawn on e4, DOM inspection confirmed the black pawn on
 
 The rebuilt standalone PaciChess HTML was opened over the local server and the Suggested Next Moves control expanded successfully. The standalone artifact now contains the new suggestion UI while retaining local-only operation and the embedded offline branding.
 
-## PacinGuy Productions credit verification
+## PacinPlay credit verification
 
-At 375×812, Home and offline practice both show the supplied PacinGuy Productions logo inside a bottom credit bar. The exact line “brought to you by the creative minds at PacinGuy Productions” scrolls horizontally within the clipped footer without introducing horizontal page overflow.
+At 375×812, Home and offline practice both show the supplied PacinPlay logo inside a bottom credit bar. The exact line “brought to you by the creative minds at PacinPlay” scrolls horizontally within the clipped footer without introducing horizontal page overflow.
 
-At 1280×720, the Home and offline practice menu screens both show the supplied PacinGuy Productions logo at the left of the credit bar and the exact credit line moving across the footer. The bar remains within the page width and is readable against the light background.
+At 1280×720, the Home and offline practice menu screens both show the supplied PacinPlay logo at the left of the credit bar and the exact credit line moving across the footer. The bar remains within the page width and is readable against the light background.
 
-The rebuilt standalone artifact was opened locally and inspected: the production credit appears twice in the duplicated marquee track for continuous scrolling, and the PacinGuy Productions image has a `data:image/...` source, confirming it is embedded and available offline.
-PacingChess mobile verification at 375×812: Home shows PACINGCHESS branding, the orange/gold twinkling hero frame, and the PacinGuy credit marquee; offline practice shows the PacingChess title, “all 10 PacingChess personalities” copy, a usable board, and the existing production styling without horizontal overflow.
+The rebuilt standalone artifact was opened locally and inspected: the production credit appears twice in the duplicated marquee track for continuous scrolling, and the PacinPlay image has a `data:image/...` source, confirming it is embedded and available offline.
+PacingChess mobile verification at 375×812: Home shows PACINGCHESS branding, the orange/gold twinkling hero frame, and the PacinPlay credit marquee; offline practice shows the PacingChess title, “all 10 PacingChess personalities” copy, a usable board, and the existing production styling without horizontal overflow.
 PacingChess desktop verification at 1280×720: the Home hero border is visibly orange/gold and twinkling, the PACINGCHESS labels are readable, and the offline route keeps the 10-opponent copy, PacingChess home link, board, and move-log layout balanced.
 Standalone verification after rebuilding: the local PacingChess artifact opened successfully with no server-backed request, displayed the “all 10 PacingChess personalities” copy, and its fresh opponent roster showed Daylynn and Tee alongside the existing eight opponents. The artifact title was “PacingChess — Offline Practice,” and the PacingChess home link was present.

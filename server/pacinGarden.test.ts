@@ -4,7 +4,7 @@ import { PACIN_GARDEN_SEEDS } from "../client/src/pages/PacinGarden";
 
 const root = new URL("../", import.meta.url);
 const appSource = readFileSync(new URL("client/src/App.tsx", root), "utf8");
-const hubSource = readFileSync(new URL("client/src/pages/PacinGameHub.tsx", root), "utf8");
+const hubSource = readFileSync(new URL("client/src/pages/PacinPlayHub.tsx", root), "utf8");
 const constSource = readFileSync(new URL("client/src/const.ts", root), "utf8");
 const pageSource = readFileSync(new URL("client/src/pages/PacinGarden.tsx", root), "utf8");
 

@@ -17,7 +17,7 @@ const suppliedIcon = (id: string, label: string, src: string): MatchingContent =
 
 export const MATCHING_IMAGES: MatchingContent[] = [
   suppliedIcon("pixai", "PIXAI artwork", "/manus-storage/91570_95ef2388.jpg"),
-  suppliedIcon("pacinguy-art", "PacinGuy artwork", "/manus-storage/91569_15d4ae01.jpg"),
+  suppliedIcon("pacinguy-art", "PacinPlay artwork", "/manus-storage/91569_15d4ae01.jpg"),
   suppliedIcon("afex-harvest", "The Afex Harvest artwork", "/manus-storage/91568_763cba9d.jpg"),
   suppliedIcon("obsidean", "The Obsidean Orchestra artwork", "/manus-storage/91567_b50a7c3f.jpg"),
   suppliedIcon("dishin", "Dishin with Daylynn artwork", "/manus-storage/91564_5d1d585a.jpg"),
@@ -30,7 +30,7 @@ export const MATCHING_IMAGES: MatchingContent[] = [
   suppliedIcon("princess", "Princess artwork", "/manus-storage/91557_13be57eb.jpg"),
   suppliedIcon("streamer", "Mini Streamer MyMy artwork", "/manus-storage/91558_265f7444.jpg"),
   suppliedIcon("host", "Host artwork", "/manus-storage/91559_55d76bf0.jpg"),
-  suppliedIcon("brand", "PacinGuy Productions artwork", "/manus-storage/91550_3ed39c9d.jpg"),
+  suppliedIcon("brand", "PacinPlay artwork", "/manus-storage/91550_3ed39c9d.jpg"),
   suppliedIcon("j-emblem", "J Emeanor emblem", "/manus-storage/91549_3d3d1d88.jpg"),
 ];
 

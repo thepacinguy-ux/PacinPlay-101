@@ -4,11 +4,11 @@ import { useBillingLocal, type BillingMode } from "@/hooks/useBillingLocal";
 
 type BillingSheetProps = { open: boolean; onClose: () => void; bundleId?: string; bundleName?: string; price?: string };
 const MODES: Array<{ id: BillingMode; label: string }> = [{ id: "solo", label: "👤 Solo - Just Me" }, { id: "local-pass-and-play", label: "👥 Local Pass-and-Play - Share Tablet" }, { id: "online", label: "🌐 Online - With Account" }];
-export default function BillingSheet({ open, onClose, bundleId = "pacingame-complete", bundleName = "PacinGame Complete", price = "$39.99" }: BillingSheetProps) {
+export default function BillingSheet({ open, onClose, bundleId = "pacinplay-complete", bundleName = "PacinPlay Complete", price = "$39.99" }: BillingSheetProps) {
   const billing = useBillingLocal();
   const [players, setPlayers] = useState(2); const [names, setNames] = useState<string[]>(["Player 1", "Player 2", "Player 3", "Player 4"]); const [pin, setPin] = useState(""); const [notice, setNotice] = useState("");
   if (!open) return null;
-  const confirm = async () => { if (billing.mode === "local-pass-and-play" && pin !== (localStorage.getItem("pacinGame_operator_pin") || "0000")) { setNotice("Operator confirmation required. Default PIN is 0000."); return; } await billing.purchase(bundleId, price, names.slice(0, players)); setNotice("Unlocked for this tablet - Pass-and-Play ready"); };
+  const confirm = async () => { if (billing.mode === "local-pass-and-play" && pin !== (localStorage.getItem("pacinPlay_operator_pin") || "0000")) { setNotice("Operator confirmation required. Default PIN is 0000."); return; } await billing.purchase(bundleId, price, names.slice(0, players)); setNotice("Unlocked for this tablet - Pass-and-Play ready"); };
   return <div className="pacin-billing-backdrop" role="dialog" aria-modal="true" aria-label="Billing and Pass-and-Play">
     <section className="pacin-billing-sheet"><header><div><b>BILLING · LOCAL FIRST</b><h2>{bundleName}</h2></div><button type="button" onClick={onClose} aria-label="Close billing"><X /></button></header>
       <div className="pacin-billing-modes" role="tablist" aria-label="Billing mode">{MODES.map((item) => <button key={item.id} type="button" className={billing.mode === item.id ? "active" : ""} onClick={() => billing.setMode(item.id)}>{item.label}</button>)}</div>

@@ -65,8 +65,8 @@ export default function UserProfileEditor({ onSaved, compact = false }: UserProf
         <span className="profile-preview" style={{ borderColor: badgeColor, backgroundColor: `${badgeColor}18` }} aria-label={`${name || "Player"} avatar preview`}>{selectedAvatar.emoji}</span>
       </div>
 
-      <label className="profile-name-label" htmlFor="pacingame-player-name">Display name</label>
-      <input id="pacingame-player-name" className="profile-name-input" value={name} autoComplete="nickname" onChange={(event) => setName(event.target.value.slice(0, 32))} onBlur={() => { if (!name.trim()) setName(DEFAULT_USER_PROFILE.name); }} placeholder="Enter your name" maxLength={32} />
+      <label className="profile-name-label" htmlFor="pacinplay-player-name">Display name</label>
+      <input id="pacinplay-player-name" className="profile-name-input" value={name} autoComplete="nickname" onChange={(event) => setName(event.target.value.slice(0, 32))} onBlur={() => { if (!name.trim()) setName(DEFAULT_USER_PROFILE.name); }} placeholder="Enter your name" maxLength={32} />
 
       <div className="profile-avatar-heading"><span>Choose an icon or avatar</span><small>{selectedAvatar.name} selected</small></div>
       <div className="profile-avatar-grid">

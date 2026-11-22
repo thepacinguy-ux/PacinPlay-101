@@ -20,7 +20,7 @@ function readPosition(): Position {
 }
 
 function dispatchShellTarget(target: "dashboard" | "search") {
-  window.dispatchEvent(new CustomEvent("pacingame:shell-nav", { detail: target }));
+  window.dispatchEvent(new CustomEvent("pacinplay:shell-nav", { detail: target }));
 }
 
 export default function OperatorToolbar() {
@@ -136,7 +136,7 @@ export default function OperatorToolbar() {
   };
   const openFullMenu = () => {
     setMenuOpen(false);
-    window.dispatchEvent(new CustomEvent("pacingame:open-global-menu"));
+    window.dispatchEvent(new CustomEvent("pacinplay:open-global-menu"));
   };
   const openShellTab = (target: "dashboard" | "search") => {
     setMenuOpen(false);

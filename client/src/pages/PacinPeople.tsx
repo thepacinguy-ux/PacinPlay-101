@@ -111,7 +111,7 @@ export default function PacinPeople() {
       <div style={{ background: '#0A1230', color: '#fff', padding: '12px 14px', position: 'sticky', top: 0, zIndex: 50 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div><div style={{ fontSize: 11, letterSpacing: 2, color: '#FFB6C1', fontWeight: 900 }}>PACINPEOPLE • MAKEUP PRACTICE</div><div style={{ fontSize: 20, fontWeight: 900 }}>💄 Makeup Studio — Risk-Free Play</div></div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}><img src={PACINPEOPLE_LOGO} alt="PacinGuy Productions- PcinGame Universe" style={{ width: 42, height: 42, objectFit: 'contain', borderRadius: 10, background: '#fff' }} /><Link href="/people" style={{ color: '#fff', fontSize: 11, fontWeight: 800 }}>PacinPeople</Link></div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}><img src={PACINPEOPLE_LOGO} alt="PacinPlay" style={{ width: 42, height: 42, objectFit: 'contain', borderRadius: 10, background: '#fff' }} /><Link href="/people" style={{ color: '#fff', fontSize: 11, fontWeight: 800 }}>PacinPeople</Link></div>
         </div>
         <p style={{ fontSize: 12, color: '#CBD', margin: '6px 0 0', lineHeight: 1.5 }}>Makeup is art. Try anything — Undo is free. No look is wrong. Trends are suggestions, not rules.</p>
         <div style={{ display: 'flex', gap: 6, marginTop: 10, flexWrap: 'wrap' }}>

@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 const root = new URL("../", import.meta.url);
 const pageSource = readFileSync(new URL("client/src/pages/PacinPeace.tsx", root), "utf8");
 const appSource = readFileSync(new URL("client/src/App.tsx", root), "utf8");
-const hubSource = readFileSync(new URL("client/src/pages/PacinGameHub.tsx", root), "utf8");
+const hubSource = readFileSync(new URL("client/src/pages/PacinPlayHub.tsx", root), "utf8");
 const constSource = readFileSync(new URL("client/src/const.ts", root), "utf8");
 
 describe("PacinPeace Mind module", () => {

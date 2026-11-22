@@ -13,7 +13,7 @@ import {
 } from "../shared/pacinSpades";
 
 const card = (suit: Card["suit"], rank: Card["rank"]): Card => ({ id: `${suit}-${rank}`, suit, rank, color: suit === "♥" || suit === "♦" ? "red" : "black" });
-const hubSource = readFileSync(new URL("../client/src/pages/PacinGameHub.tsx", import.meta.url), "utf8");
+const hubSource = readFileSync(new URL("../client/src/pages/PacinPlayHub.tsx", import.meta.url), "utf8");
 
 describe("PacinSpades engine", () => {
   it("creates a complete unique 52-card deck", () => {

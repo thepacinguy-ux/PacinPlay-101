@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Download, ExternalLink, RefreshCw, Share, X } from "lucide-react";
 
-export const PACINGAME_PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.pacinguy.universe";
+export const PACINPLAY_PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.pacinguy.pacinplay";
 
 type InstallPromptEvent = Event & {
   prompt: () => Promise<void>;
@@ -19,16 +19,16 @@ function isStandalone() {
 }
 
 function dispatchInstallRequest() {
-  window.dispatchEvent(new CustomEvent("pacingame:install-app"));
+  window.dispatchEvent(new CustomEvent("pacinplay:install-app"));
 }
 
-export function requestPacinGameInstall() {
+export function requestPacinPlayInstall() {
   dispatchInstallRequest();
 }
 
 export default function PWAInstallManager() {
   const [deferredPrompt, setDeferredPrompt] = useState<InstallPromptEvent | null>(null);
-  const [installed, setInstalled] = useState(() => window.localStorage.getItem("pacingame:pwa-installed") === "true" || isStandalone());
+  const [installed, setInstalled] = useState(() => window.localStorage.getItem("pacinplay:pwa-installed") === "true" || isStandalone());
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<InstallMode>(installed ? "installed" : "store");
   const [updateAvailable, setUpdateAvailable] = useState(false);
@@ -43,7 +43,7 @@ export default function PWAInstallManager() {
       setMode("prompt");
     };
     const onInstalled = () => {
-      window.localStorage.setItem("pacingame:pwa-installed", "true");
+      window.localStorage.setItem("pacinplay:pwa-installed", "true");
       setInstalled(true);
       setDeferredPrompt(null);
       setMode("installed");
@@ -66,11 +66,11 @@ export default function PWAInstallManager() {
     };
     window.addEventListener("beforeinstallprompt", onBeforeInstall);
     window.addEventListener("appinstalled", onInstalled);
-    window.addEventListener("pacingame:install-app", onRequest);
+    window.addEventListener("pacinplay:install-app", onRequest);
     return () => {
       window.removeEventListener("beforeinstallprompt", onBeforeInstall);
       window.removeEventListener("appinstalled", onInstalled);
-      window.removeEventListener("pacingame:install-app", onRequest);
+      window.removeEventListener("pacinplay:install-app", onRequest);
     };
   }, [canUsePwa, deferredPrompt, installed]);
 
@@ -102,7 +102,7 @@ export default function PWAInstallManager() {
       setDeferredPrompt(null);
       return;
     }
-    if (mode === "store") window.open(PACINGAME_PLAY_STORE_URL, "_blank", "noopener,noreferrer");
+    if (mode === "store") window.open(PACINPLAY_PLAY_STORE_URL, "_blank", "noopener,noreferrer");
   };
 
   const applyUpdate = () => {
@@ -118,12 +118,12 @@ export default function PWAInstallManager() {
         <section className="pwa-install-sheet" role="dialog" aria-modal="true" aria-labelledby="pwa-install-title" onClick={(event) => event.stopPropagation()}>
           <button type="button" className="pwa-install-close" onClick={() => setOpen(false)} aria-label="Close install instructions"><X size={18} /></button>
           <div className="pwa-install-icon"><Download size={24} /></div>
-          <span className="shell-eyebrow">PACIN GAME · SECURE LOCAL INSTALL</span>
-          <h2 id="pwa-install-title">{mode === "installed" ? "PacinGame is installed" : "Install PacinGame"}</h2>
-          {mode === "installed" ? <p>PacinGame is installed on this device and can play offline. Tap below to open the installed app.</p> : mode === "prompt" ? <p>Use the browser’s official install prompt. No APK download, unknown-source setting, account, or payment is required.</p> : mode === "ios" ? <div className="pwa-install-steps"><p>On iPhone or iPad, use Safari:</p><ol><li>Tap the <Share size={14} /> Share button.</li><li>Choose <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>, then launch PacinGame from your Home Screen.</li></ol></div> : mode === "desktop" ? <div className="pwa-install-steps"><p>Your browser did not expose a prompt yet. In Chrome or Edge:</p><ol><li>Open the browser menu <b>⋮</b>.</li><li>Choose <b>Install PacinGame Universe</b> or <b>Install app</b>.</li></ol></div> : <p>This browser cannot install the PWA directly. Use the official Google Play listing instead.</p>}
+          <span className="shell-eyebrow">PACINPLAY · SECURE LOCAL INSTALL</span>
+          <h2 id="pwa-install-title">{mode === "installed" ? "PacinPlay is installed" : "Install PacinPlay"}</h2>
+          {mode === "installed" ? <p>PacinPlay is installed on this device and can play offline. Tap below to open the installed app.</p> : mode === "prompt" ? <p>Use the browser’s official install prompt. No APK download, unknown-source setting, account, or payment is required.</p> : mode === "ios" ? <div className="pwa-install-steps"><p>On iPhone or iPad, use Safari:</p><ol><li>Tap the <Share size={14} /> Share button.</li><li>Choose <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>, then launch PacinPlay from your Home Screen.</li></ol></div> : mode === "desktop" ? <div className="pwa-install-steps"><p>Your browser did not expose a prompt yet. In Chrome or Edge:</p><ol><li>Open the browser menu <b>⋮</b>.</li><li>Choose <b>Install PacinPlay</b> or <b>Install app</b>.</li></ol></div> : <p>This browser cannot install the PWA directly. Use the official Google Play listing instead.</p>}
           <div className="pwa-install-actions">
             {(mode === "prompt" || mode === "installed" || mode === "store") && <button type="button" className="pwa-install-primary" onClick={() => void install()}>{mode === "installed" ? "OPEN APP" : mode === "store" ? "OPEN GOOGLE PLAY" : "INSTALL APP"}</button>}
-            {mode === "store" && <a href={PACINGAME_PLAY_STORE_URL} target="_blank" rel="noopener noreferrer" className="pwa-install-secondary"><ExternalLink size={15} /> Official store listing</a>}
+            {mode === "store" && <a href={PACINPLAY_PLAY_STORE_URL} target="_blank" rel="noopener noreferrer" className="pwa-install-secondary"><ExternalLink size={15} /> Official store listing</a>}
           </div>
           <small>Secure install uses HTTPS and the browser or operating system permission dialog only.</small>
         </section>

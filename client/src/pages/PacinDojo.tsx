@@ -35,7 +35,7 @@ export default function PacinDojo() {
       <section className="module-card pacin-dojo-card">
         <header className="module-card-header">
           <button type="button" className="module-inline-back" onClick={() => navigate("/")}><ArrowLeft size={15} /> Hub</button>
-          <img src={PACIN3_LOGO} alt="PacinGuy Productions- PcinGame Universe" />
+          <img src={PACIN3_LOGO} alt="PacinPlay" />
           <div><small>CARD TABLE · TRAINING DRILLS</small><h1>PacinDojo</h1></div>
         </header>
         <p>Short, replayable drills for Pacin card and board modules. Practice recall, timing, and tactical choices without entering a full-length match.</p>

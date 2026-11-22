@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.pacinguy.universe',
-  appName: 'PacinGame',
+  appId: 'com.pacinguy.pacinplay',
+  appName: 'PacinPlay',
   webDir: 'dist/public'
 };
 

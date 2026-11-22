@@ -165,7 +165,7 @@ export default function Game() {
     <main className="app-shell game-page">
       <MemphisField />
       <section className="game-topbar">
-        <Link href="/" className="brand-mark" aria-label="PacinChess home"><img className="brand-mark-image" src={PACINGUY_PRODUCTIONS_LOGO} alt="PacinGuy Productions- PcinGame Universe" /></Link>
+        <Link href="/" className="brand-mark" aria-label="PacinChess home"><img className="brand-mark-image" src={PACINGUY_PRODUCTIONS_LOGO} alt="PacinPlay" /></Link>
         <div className="topbar-copy">
           <p className="eyebrow">Game room</p>
           <strong>#{game.code}</strong>
@@ -266,7 +266,7 @@ function LoadingScene({ label }: { label: string }) {
         <div style={{ marginBottom: "1.2rem", borderRadius: "10px", overflow: "hidden", border: "2px solid rgba(255,102,0,0.5)", background: "#000" }}>
           <img
             src={PACINGUY_PRODUCTIONS_GIF}
-            alt="PacinGuy Productions- PcinGame Universe"
+            alt="PacinPlay"
             style={{ width: "100%", height: "auto", display: "block", maxHeight: "220px", objectFit: "cover" }}
           />
         </div>
@@ -275,7 +275,7 @@ function LoadingScene({ label }: { label: string }) {
           <strong style={{ fontSize: "1.05rem", color: "#fff", letterSpacing: "0.05em" }}>{label}</strong>
         </div>
         <p style={{ fontSize: "0.75rem", color: "#ff9933", margin: 0, textTransform: "uppercase", fontWeight: 700 }}>
-          PacinGuy Productions Ecosystem
+          PacinPlay Ecosystem
         </p>
       </div>
     </main>

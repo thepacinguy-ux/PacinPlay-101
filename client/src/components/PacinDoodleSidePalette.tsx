@@ -29,8 +29,8 @@ export const PACIN_DOODLE_SIDE_COLOURS = [
 ] as const;
 
 const CUSTOM_KEY = "pacinDoodle_custom_colours";
-const FAV_KEY = "pacinGame_doodle_favourites";
-const RECENT_KEY = "pacinGame_doodle_recent";
+const FAV_KEY = "pacinPlay_doodle_favourites";
+const RECENT_KEY = "pacinPlay_doodle_recent";
 const SIZE_KEY = "pacinDoodle_side_brush_size";
 const HIDE_KEY = "pacinDoodle_palette_hidden";
 const modeName = (value: string) => PACIN_DOODLE_SIDE_COLOURS.find(([, hex]) => hex === value)?.[0] ?? `Custom ${value}`;

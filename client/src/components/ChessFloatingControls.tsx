@@ -13,7 +13,7 @@ type ChessFloatingControlsProps = {
   onBoardThemeChange: (theme: BoardThemeId) => void;
 };
 
-const STORAGE_KEY = "pacingame:chess:floating-controls";
+const STORAGE_KEY = "pacinplay:chess:floating-controls";
 const PANEL_SIZE = { pieces: { width: 304, height: 380 }, boards: { width: 304, height: 420 } } as const;
 const pieceGroups: Array<{ title: string; note?: string; ids: PieceStyleId[] }> = [
   { title: "Recommended", note: "Distinct Bishop vs Pawn", ids: ["marble", "wood3", "wire", "staunton"] },

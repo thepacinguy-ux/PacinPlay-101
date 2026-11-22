@@ -28,7 +28,7 @@ describe("global consolidated controls", () => {
     expect(dock).toContain("const EDGE = 0");
   });
 
-  it("contains the supplied PacinGuy global visual language and reduced-motion fallback", () => {
+  it("contains the supplied PacinPlay global visual language and reduced-motion fallback", () => {
     expect(css).toContain(".p-global-fab");
     expect(css).toContain(".p-global-menu");
     expect(css).toContain("#2dd4cf");

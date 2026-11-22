@@ -71,10 +71,10 @@ export default function KineticOracle() {
     <main className="mini-game-shell kinetic-oracle-shell" style={{ background: "#121212", color: "#fff", minHeight: "100vh", display: "flex", flexDirection: "column" }}>
       <header className="mini-game-topbar" style={{ padding: "1rem 1.5rem", borderBottom: "1px solid rgba(255,102,0,0.2)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <button type="button" className="mini-back-btn" onClick={() => navigate("/")} style={{ background: "none", border: "none", color: "#ff6600", cursor: "pointer", display: "flex", alignItems: "center", gap: "0.5rem", fontWeight: "bold" }}>
-          <ArrowLeft size={17} /> PacinGame Hub
+          <ArrowLeft size={17} /> PacinPlay Hub
         </button>
         <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-          <img src={LOGO} alt="PacinGuy Productions- PcinGame Universe" style={{ width: "28px", height: "28px", borderRadius: "50%", objectFit: "cover" }} />
+          <img src={LOGO} alt="PacinPlay" style={{ width: "28px", height: "28px", borderRadius: "50%", objectFit: "cover" }} />
           <span style={{ fontSize: "0.85rem", fontWeight: "700", letterSpacing: "0.05em" }}>KINETIC ORACLE</span>
         </div>
         <span className="mini-game-badge" style={{ background: "rgba(255,102,0,0.15)", color: "#ff6600", padding: "0.2rem 0.5rem", borderRadius: "4px", fontSize: "0.7rem", fontWeight: "700" }}>TELEMETRY NODE</span>

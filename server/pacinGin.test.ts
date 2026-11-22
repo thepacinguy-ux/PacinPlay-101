@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createGinDeck, createGinState, discardGinCard, drawGinCard, finishGinBotTurn, knockGinRound } from "@shared/pacinGin";
 import { readFileSync } from "node:fs";
 
-const hubSource = readFileSync(new URL("../client/src/pages/PacinGameHub.tsx", import.meta.url), "utf8");
+const hubSource = readFileSync(new URL("../client/src/pages/PacinPlayHub.tsx", import.meta.url), "utf8");
 
 describe("PacinGin engine", () => {
   it("creates a complete unique deck and deals ten cards to each player", () => {

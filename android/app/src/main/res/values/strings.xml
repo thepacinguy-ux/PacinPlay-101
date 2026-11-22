@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">PacinGame</string>
-    <string name="title_activity_main">PacinGame</string>
-    <string name="package_name">com.pacinguy.universe</string>
-    <string name="custom_url_scheme">com.pacinguy.universe</string>
+    <string name="app_name">PacinPlay</string>
+    <string name="title_activity_main">PacinPlay</string>
+    <string name="package_name">com.pacinguy.pacinplay</string>
+    <string name="custom_url_scheme">com.pacinguy.pacinplay</string>
 </resources>

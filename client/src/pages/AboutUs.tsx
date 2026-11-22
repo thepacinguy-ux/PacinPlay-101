@@ -4,11 +4,11 @@ import { PACINGUY_PRODUCTIONS_HEADER_LOGO } from "@/const";
 export default function AboutUs() {
   return (
     <main className="pacin-about-shell">
-      <div className="pacin-about-marquee">PacinGuy BY THE CREATIVE MINDS AT PACINGUY PRODUCTIONS</div>
+      <div className="pacin-about-marquee">PacinPlay BY THE CREATIVE MINDS AT PACINGUY PRODUCTIONS</div>
       <header className="pacin-about-header">
         <Link href="/" className="pacin-about-back">← Universe</Link>
         <div className="pacin-about-mark" aria-hidden="true">✦</div>
-        <img src={PACINGUY_PRODUCTIONS_HEADER_LOGO} alt="PacinGuy Productions- PcinGame Universe" />
+        <img src={PACINGUY_PRODUCTIONS_HEADER_LOGO} alt="PacinPlay" />
         <h1>About <span>Us</span></h1>
       </header>
 
@@ -17,11 +17,11 @@ export default function AboutUs() {
         <div className="pacin-about-body">
           <section>
             <h2>WHO WE ARE</h2>
-            <p><b>PacinGuy Universe</b> is a creative digital avatar and game universe built by <b>PacinGuy Productions</b>. We design tools for players to play, collect, and manage local operator identities, trading cards, and story modules.</p>
+            <p><b>PacinPlay Universe</b> is a creative digital avatar and game universe built by <b>PacinPlay</b>. We design tools for players to play, collect, and manage local operator identities, trading cards, and story modules.</p>
           </section>
           <section className="pacin-about-advisory">
             <h2>CREATIVE-ASSET DISCLOSURE</h2>
-            <p>Graphics, illustrations, avatar bases, textures, patterns, trading-card layouts, background scenes, UI icons, and promotional imagery may be created with assisted generation tools and then curated, edited, and assembled by human artists at PacinGuy Productions.</p>
+            <p>Graphics, illustrations, avatar bases, textures, patterns, trading-card layouts, background scenes, UI icons, and promotional imagery may be created with assisted generation tools and then curated, edited, and assembled by human artists at PacinPlay.</p>
             <ul>
               <li>Assisted generation is a creative production aid, not a hidden real-time decision-maker inside the app.</li>
               <li>No user personal data, photos, or likeness are used to train asset-generation systems.</li>

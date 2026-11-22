@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { buildPacinGameSharePayload } from "@shared/shareLink";
+import { buildPacinPlaySharePayload } from "@shared/shareLink";
 
-describe("PacinGame share link", () => {
+describe("PacinPlay share link", () => {
   it("builds a stable payload for another device", () => {
-    expect(buildPacinGameSharePayload("https://turnchess-4hwcv8a4.manus.space/")).toEqual({
-      title: "PacinGame Ecosystem",
-      text: "Open PacinGame on another device for offline-ready play.",
+    expect(buildPacinPlaySharePayload("https://turnchess-4hwcv8a4.manus.space/")).toEqual({
+      title: "PacinPlay Ecosystem",
+      text: "Open PacinPlay on another device for offline-ready play.",
       url: "https://turnchess-4hwcv8a4.manus.space/",
     });
   });

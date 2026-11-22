@@ -5,7 +5,7 @@ import { useLocation } from "wouter";
 import { toast } from "sonner";
 import ChessPiece from "@/components/ChessPiece";
 import ProductionCredit from "@/components/ProductionCredit";
-import { PACICHESS_LOGO, PACINGAME_LOGO, PACINGUY_PRODUCTIONS_LOGO } from "@/const";
+import { PACICHESS_LOGO, PACINPLAY_LOGO, PACINGUY_PRODUCTIONS_LOGO } from "@/const";
 import { writePacingStorage } from "../../../shared/storage";
 
 const accessStorageSuffix = (code: string) => `${code}:seat`;
@@ -40,10 +40,10 @@ export default function Home() {
   return (
     <main className="app-shell landing-page">
       <div className="memphis-field" aria-hidden="true"><i className="shape shape-circle" /><i className="shape shape-triangle" /><i className="shape shape-lilac" /><i className="shape shape-squiggle">〰</i><i className="shape shape-lines" /><i className="shape shape-dots">•••</i></div>
-      <nav className="landing-nav"><a className="brand-lockup" href="/"><img className="brand-logo brand-logo-compact" src={PACINGUY_PRODUCTIONS_LOGO} alt="PacinGuy Productions- PcinGame Universe" /><span>PacinChess</span></a><span className="nav-note">PLAY. SHARE. CHECKMATE.</span></nav>
+      <nav className="landing-nav"><a className="brand-lockup" href="/"><img className="brand-logo brand-logo-compact" src={PACINGUY_PRODUCTIONS_LOGO} alt="PacinPlay" /><span>PacinChess</span></a><span className="nav-note">PLAY. SHARE. CHECKMATE.</span></nav>
       <nav className="landing-nav" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '1rem 2rem', background: '#ffffff', borderBottom: '3px solid #ff6600' }}>
         <a className="brand-lockup" href="/" style={{ display: 'flex', alignItems: 'center', gap: '0.8rem', textDecoration: 'none' }}>
-          <img className="brand-logo brand-logo-large" src={PACINGUY_PRODUCTIONS_LOGO} alt="PacinGuy Productions- PcinGame Universe" />
+          <img className="brand-logo brand-logo-large" src={PACINGUY_PRODUCTIONS_LOGO} alt="PacinPlay" />
           <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#000', textTransform: 'uppercase', letterSpacing: '0.1em' }}>PacinChess</span>
         </a>
         <span className="nav-note" style={{ color: '#ff6600', fontWeight: 700 }}>PLAY. SHARE. CHECKMATE.</span>
@@ -57,7 +57,7 @@ export default function Home() {
           <button type="button" className="create-action" style={{ marginTop: "0.7rem", background: "#ff6600", color: "#ffffff", border: "2px solid #000" }} onClick={() => setSelectedOpponent("select")} disabled={createAIGame.isPending}><Sparkles size={21} /> {createAIGame.isPending ? "Starting practice…" : "Practice vs Virtual Opponent"}<ArrowUpRight size={20} /></button>
           <button type="button" className="offline-home-action" onClick={() => navigate("/offline")}><WifiOff size={19} /> Offline practice <span>No signal needed</span></button>
           <button type="button" className="offline-home-action toronto-home-action" onClick={() => navigate("/toronto")}><MapPin size={19} /> PacinPoly <span>40-node real-estate engine</span></button>
-          <button type="button" className="offline-home-action mymy-home-action" style={{ background: '#121212', color: '#ff6600', borderColor: '#ff6600' }} onClick={() => navigate("/mymy")}><Zap size={19} /> PacinRally <span>PacinGame cognitive drill</span></button>
+          <button type="button" className="offline-home-action mymy-home-action" style={{ background: '#121212', color: '#ff6600', borderColor: '#ff6600' }} onClick={() => navigate("/mymy")}><Zap size={19} /> PacinRally <span>PacinPlay cognitive drill</span></button>
           <div className="trust-row"><span><ShieldCheck size={17} /> Your game is saved</span><span><Send size={16} /> One-tap sharing</span></div>
         </div>
         {selectedOpponent === "select" && opponents.data && (

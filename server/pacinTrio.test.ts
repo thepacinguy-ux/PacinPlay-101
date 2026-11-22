@@ -4,7 +4,7 @@ import { PACIN_MODULES_FULL } from "@shared/pacinMasterRegistry";
 import { PACIN_MODULES } from "@shared/pacinToolsRegistry";
 
 const pageSource = readFileSync(new URL("../client/src/pages/PacinTrio.tsx", import.meta.url), "utf8");
-const hubSource = readFileSync(new URL("../client/src/pages/PacinGameHub.tsx", import.meta.url), "utf8");
+const hubSource = readFileSync(new URL("../client/src/pages/PacinPlayHub.tsx", import.meta.url), "utf8");
 const cssSource = readFileSync(new URL("../client/src/index.css", import.meta.url), "utf8");
 
 describe("PacinTrio one-box module hub", () => {
@@ -27,7 +27,7 @@ describe("PacinTrio one-box module hub", () => {
     expect(pageSource).toContain("PACINLEAP_LOGO");
     expect(pageSource).toContain("PACINPERIMETER_LOGO");
     expect(pageSource).toContain("PACICHESS_LOGO");
-    expect(pageSource).toContain("PacinGuy Productions- PcinGame Universe");
+    expect(pageSource).toContain("PacinPlay");
     expect(pageSource).toContain("aria-label=\"Pacin Trio module shortcuts\"");
   });
 

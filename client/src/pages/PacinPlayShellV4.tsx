@@ -42,7 +42,7 @@ import {
   Vibrate,
   X,
 } from "lucide-react";
-import { PACINGAME_LOGO } from "@/const";
+import { PACINPLAY_LOGO } from "@/const";
 import {
   PACIN_SHELL_BUNDLE_PRICE,
   PACIN_SHELL_CATEGORIES,
@@ -53,7 +53,7 @@ import {
   type ShellCategory,
   type ShellCategoryId,
   type ShellModule,
-} from "@/data/pacinGameShellCatalogue";
+} from "@/data/pacinPlayShellCatalogue";
 import PacinFileManager from "@/components/PacinFileManager";
 
 type ShellTab = "dashboard" | "home" | "library" | "search" | "settings";
@@ -87,7 +87,7 @@ const moduleNameForId = (id: string, modules: ShellModule[]) =>
 const SHELL_IMAGE_TIMEOUT_MS = 4000;
 const SHELL_BOOT_TIMEOUT_MS = 8000;
 const SHELL_IMAGE_RETRY_DELAYS = [1000, 2000, 3000];
-const SHELL_ARTWORK_BANNER_KEY = "pacingame:shell-artwork-banner-seen";
+const SHELL_ARTWORK_BANNER_KEY = "pacinplay:shell-artwork-banner-seen";
 
 function preloadShellImage(source: string): Promise<boolean> {
   return new Promise(resolve => {
@@ -140,11 +140,11 @@ function ShellModuleImage({
       <img
         className={className}
         src={imageSource}
-        alt="PacinGuy Productions- PcinGame Universe"
+        alt="PacinPlay"
         onLoad={() => setLoading(false)}
         onError={() => {
           setLoading(false);
-          if (imageSource !== PACINGAME_LOGO) setImageSource(PACINGAME_LOGO);
+          if (imageSource !== PACINPLAY_LOGO) setImageSource(PACINPLAY_LOGO);
         }}
       />
     </span>
@@ -171,7 +171,7 @@ function ShellAssetGate({
     () =>
       Array.from(
         new Set([
-          PACINGAME_LOGO,
+          PACINPLAY_LOGO,
           ...modules
             .map(module => module.image)
             .filter((image): image is string => Boolean(image)),
@@ -569,7 +569,7 @@ function DashboardView({
     setMovingId(null);
   };
   return (
-    <section className="shell-dashboard" aria-label="PacinGame Dashboard">
+    <section className="shell-dashboard" aria-label="PacinPlay Dashboard">
       <label className="shell-dashboard-marquee">
         <span>Operator message</span>
         <textarea
@@ -581,11 +581,11 @@ function DashboardView({
       </label>
       <div className="shell-dashboard-logo-row">
         <img
-          src={PACINGAME_LOGO}
-          alt="PacinGuy Productions- PcinGame Universe"
+          src={PACINPLAY_LOGO}
+          alt="PacinPlay"
         />
         <div>
-          <strong>PacinGame</strong>
+          <strong>PacinPlay</strong>
         <small>Open a module or choose Edit to reorder your free modules.</small>
         </div>
         <button
@@ -805,7 +805,7 @@ function CategoryGrid({
             <span className="shell-home-category-image">
               <img
                 src={category.logo}
-                alt="PacinGuy Productions- PcinGame Universe"
+                alt="PacinPlay"
               />
             </span>
             <span className="shell-home-category-overlay">
@@ -826,18 +826,18 @@ function CategoryGrid({
   );
 }
 
-const FAVORITES_KEY = "pacingame:shell-v4-favorites";
-const RECENTS_KEY = "pacingame:shell-v4-recents";
-const TAB_KEY = "pacingame:shell-v4-tab";
-const CATEGORY_KEY = "pacingame:shell-v4-category";
-const VIEW_KEY = "pacingame:shell-v4-library-view";
-const SETTINGS_KEY = "pacingame:shell-v4-settings";
-const DASHBOARD_MARQUEE_KEY = "pacingame:dashboard-marquee";
-const FREE_ORDER_KEY = "pacingame:dashboard-free-order";
-const RETURN_BEHAVIOR_KEY = "pacingame:shell-return-behavior";
-const RETURN_TRANSACTION_KEY = "pacingame:return-to-main";
-const CLASSICS_KEY = "pacingame:shell-v4-classics";
-const SHELL_MODE_KEY = "pacingame:shell-mode";
+const FAVORITES_KEY = "pacinplay:shell-v4-favorites";
+const RECENTS_KEY = "pacinplay:shell-v4-recents";
+const TAB_KEY = "pacinplay:shell-v4-tab";
+const CATEGORY_KEY = "pacinplay:shell-v4-category";
+const VIEW_KEY = "pacinplay:shell-v4-library-view";
+const SETTINGS_KEY = "pacinplay:shell-v4-settings";
+const DASHBOARD_MARQUEE_KEY = "pacinplay:dashboard-marquee";
+const FREE_ORDER_KEY = "pacinplay:dashboard-free-order";
+const RETURN_BEHAVIOR_KEY = "pacinplay:shell-return-behavior";
+const RETURN_TRANSACTION_KEY = "pacinplay:return-to-main";
+const CLASSICS_KEY = "pacinplay:shell-v4-classics";
+const SHELL_MODE_KEY = "pacinplay:shell-mode";
 
 const DEFAULT_FAVORITES = [
   "pacin-processor",
@@ -1088,7 +1088,7 @@ function ClassicPill({
   );
 }
 
-export default function PacinGameShellV4() {
+export default function PacinPlayShellV4() {
   const [, navigate] = useLocation();
   const [tab, setTab] = useState<ShellTab>(() =>
     "dashboard"
@@ -1125,7 +1125,7 @@ export default function PacinGameShellV4() {
   const [dashboardMarquee, setDashboardMarquee] = useState(
     () =>
       window.localStorage.getItem(DASHBOARD_MARQUEE_KEY) ||
-      "Welcome to PacinGame · Tap a module to open it · Long-press to add to favorites ·"
+      "Welcome to PacinPlay · Tap a module to open it · Long-press to add to favorites ·"
   );
   const [removedFavorite, setRemovedFavorite] = useState<{
     module: ShellModule;
@@ -1136,21 +1136,21 @@ export default function PacinGameShellV4() {
     () => typeof window !== "undefined" && window.innerWidth >= 900
   );
   const [scale, setScale] = useState(() =>
-    Number(window.localStorage.getItem("pacingame:shell-scale") || "1")
+    Number(window.localStorage.getItem("pacinplay:shell-scale") || "1")
   );
   const [highContrast, setHighContrast] = useState(
     () =>
-      window.localStorage.getItem("pacingame:shell-high-contrast") === "true"
+      window.localStorage.getItem("pacinplay:shell-high-contrast") === "true"
   );
   const [reduceMotion, setReduceMotion] = useState(
     () =>
-      window.localStorage.getItem("pacingame:shell-reduce-motion") === "true"
+      window.localStorage.getItem("pacinplay:shell-reduce-motion") === "true"
   );
   const [soundOn, setSoundOn] = useState(
-    () => window.localStorage.getItem("pacingame:shell-sound") !== "false"
+    () => window.localStorage.getItem("pacinplay:shell-sound") !== "false"
   );
   const [hapticsOn, setHapticsOn] = useState(
-    () => window.localStorage.getItem("pacingame:shell-haptics") !== "false"
+    () => window.localStorage.getItem("pacinplay:shell-haptics") !== "false"
   );
   const [returnBehavior, setReturnBehavior] = useState<ReturnBehavior>(() => {
     const value = window.localStorage.getItem(RETURN_BEHAVIOR_KEY);
@@ -1310,7 +1310,7 @@ export default function PacinGameShellV4() {
         ...current.filter(item => item.id !== module.id),
       ].slice(0, 8)
     );
-    window.sessionStorage.setItem("pacingame:last-module", module.id);
+    window.sessionStorage.setItem("pacinplay:last-module", module.id);
     if (hapticsOn && "vibrate" in navigator) navigator.vibrate?.(8);
     navigate(module.route);
   };
@@ -1373,7 +1373,7 @@ export default function PacinGameShellV4() {
     setLibraryView("category");
     jumpToTop();
     setNotice(message);
-    const lastModuleId = window.sessionStorage.getItem("pacingame:last-module");
+    const lastModuleId = window.sessionStorage.getItem("pacinplay:last-module");
     if (behavior === "last" && lastModuleId) {
       window.requestAnimationFrame(() => {
         const card = document.querySelector<HTMLElement>(
@@ -1459,9 +1459,9 @@ export default function PacinGameShellV4() {
       if (target === "library" || target === "search" || target === "settings")
         setShellTab(target);
     };
-    window.addEventListener("pacingame:shell-nav", onShellNavigation);
+    window.addEventListener("pacinplay:shell-nav", onShellNavigation);
     return () =>
-      window.removeEventListener("pacingame:shell-nav", onShellNavigation);
+      window.removeEventListener("pacinplay:shell-nav", onShellNavigation);
   }, [reduceMotion]);
   const openClassic = (id: ClassicId) => {
     setClassicsOpen(false);
@@ -1532,7 +1532,7 @@ export default function PacinGameShellV4() {
   const updateScale = (next: number) => {
     const value = Math.max(0.9, Math.min(1.2, next));
     setScale(value);
-    window.localStorage.setItem("pacingame:shell-scale", String(value));
+    window.localStorage.setItem("pacinplay:shell-scale", String(value));
   };
   const settingsStyle = { "--shell-scale": scale } as CSSProperties;
   const screenHeader =
@@ -1540,7 +1540,7 @@ export default function PacinGameShellV4() {
       ? { title: "Dashboard", subtitle: "Orbit View · 11 Free Modules" }
       : tab === "home"
         ? {
-            title: "PacinGame",
+            title: "PacinPlay",
             subtitle: `Universe · ${PACIN_SHELL_UNIQUE_COUNT}`,
           }
         : tab === "library"
@@ -1602,17 +1602,17 @@ export default function PacinGameShellV4() {
 
   return (
     <div
-      className={`pacingame-shell-v4${highContrast ? " is-high-contrast" : ""}${reduceMotion ? " is-reduced-motion" : ""}`}
+      className={`pacinplay-shell-v4${highContrast ? " is-high-contrast" : ""}${reduceMotion ? " is-reduced-motion" : ""}`}
       style={settingsStyle}
     >
       {largeScreen && (
         <aside className="shell-sidebar">
           <div className="shell-sidebar-brand">
             <img
-              src={PACINGAME_LOGO}
-              alt="PacinGuy Productions- PcinGame Universe"
+              src={PACINPLAY_LOGO}
+              alt="PacinPlay"
             />
-            <strong>PacinGame</strong>
+            <strong>PacinPlay</strong>
             <small>
               {PACIN_SHELL_UNIQUE_COUNT} UNIQUE · {PACIN_SHELL_PLACEMENT_COUNT}{" "}
               PLACEMENTS
@@ -1646,8 +1646,8 @@ export default function PacinGameShellV4() {
         <header className="shell-header">
           <div className="shell-header-brand">
             <img
-              src={PACINGAME_LOGO}
-              alt="PacinGuy Productions- PcinGame Universe"
+              src={PACINPLAY_LOGO}
+              alt="PacinPlay"
             />
             <div>
               <h1 ref={shellHeadingRef} tabIndex={-1}>
@@ -1850,7 +1850,7 @@ export default function PacinGameShellV4() {
                         >
                           <img
                             src={item.logo}
-                            alt="PacinGuy Productions- PcinGame Universe"
+                            alt="PacinPlay"
                           />
                           <h3>{item.label}</h3>
                           <span>{modules.length} placements</span>
@@ -2010,7 +2010,7 @@ export default function PacinGameShellV4() {
                 </div>
                 <section className="shell-install-settings">
                   <div>
-                    <b>Install PacinGame</b>
+                    <b>Install PacinPlay</b>
                     <span>
                       Secure browser install for offline play on this device.
                     </span>
@@ -2019,7 +2019,7 @@ export default function PacinGameShellV4() {
                     type="button"
                     onClick={() =>
                       window.dispatchEvent(
-                        new CustomEvent("pacingame:install-app")
+                        new CustomEvent("pacinplay:install-app")
                       )
                     }
                   >
@@ -2067,7 +2067,7 @@ export default function PacinGameShellV4() {
                         onClick={() => {
                           setHighContrast(!highContrast);
                           window.localStorage.setItem(
-                            "pacingame:shell-high-contrast",
+                            "pacinplay:shell-high-contrast",
                             String(!highContrast)
                           );
                         }}
@@ -2086,7 +2086,7 @@ export default function PacinGameShellV4() {
                         onClick={() => {
                           setReduceMotion(!reduceMotion);
                           window.localStorage.setItem(
-                            "pacingame:shell-reduce-motion",
+                            "pacinplay:shell-reduce-motion",
                             String(!reduceMotion)
                           );
                         }}
@@ -2159,7 +2159,7 @@ export default function PacinGameShellV4() {
                         onClick={() => {
                           setSoundOn(!soundOn);
                           window.localStorage.setItem(
-                            "pacingame:shell-sound",
+                            "pacinplay:shell-sound",
                             String(!soundOn)
                           );
                         }}
@@ -2177,7 +2177,7 @@ export default function PacinGameShellV4() {
                         onClick={() => {
                           setHapticsOn(!hapticsOn);
                           window.localStorage.setItem(
-                            "pacingame:shell-haptics",
+                            "pacinplay:shell-haptics",
                             String(!hapticsOn)
                           );
                         }}
@@ -2210,7 +2210,7 @@ export default function PacinGameShellV4() {
                           );
                           const link = document.createElement("a");
                           link.href = URL.createObjectURL(blob);
-                          link.download = "pacingame-shell-backup.json";
+                          link.download = "pacinplay-shell-backup.json";
                           link.click();
                           URL.revokeObjectURL(link.href);
                           announce("Shell settings backup exported.");

@@ -9,8 +9,8 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 import Game from "./pages/Game";
 import AIGame from "./pages/AIGame";
 import PacinChess from "./pages/PacinChess";
-import PacinGameHub from "./pages/PacinGameHub";
-import PacinGameMasterV3 from "./pages/PacinGameMasterV3";
+import PacinPlayHub from "./pages/PacinPlayHub";
+import PacinPlayMasterV3 from "./pages/PacinPlayMasterV3";
 import OfflineGame from "./pages/OfflineGame";
 import PacinPoly from "./pages/PacinPoly";
 import PacinRally from "./pages/PacinRally";
@@ -115,7 +115,7 @@ import { HapticsProvider } from "./contexts/HapticsContext";
 import OperatorGuide from "./components/OperatorGuide";
 import PacinGuyTicker from "./components/PacinGuyTicker";
 import BottomMarquee from "./components/BottomMarquee";
-import PacinGameShellV4 from "./pages/PacinGameShellV4";
+import PacinPlayShellV4 from "./pages/PacinPlayShellV4";
 import PacinStore from "./pages/PacinStore";
 import PacinCatalogReview from "./pages/PacinCatalogReview";
 import PacinRevampLab from "./pages/PacinRevampLab";
@@ -195,9 +195,9 @@ const GUIDE_BY_ROUTE: Record<string, string> = {
 
 function RootHome() {
   const [mode] = useState(
-    () => window.localStorage.getItem("pacingame:shell-mode") || "v4"
+    () => window.localStorage.getItem("pacinplay:shell-mode") || "v4"
   );
-  return mode === "v3" ? <PacinGameMasterV3 /> : <PacinGameShellV4 />;
+  return mode === "v3" ? <PacinPlayMasterV3 /> : <PacinPlayShellV4 />;
 }
 
 function Router() {
@@ -208,7 +208,7 @@ function Router() {
       previousLocation.current !== "/" && previousLocation.current !== "";
     const isMain = location === "/" || location === "";
     if (wasModule && isMain)
-      window.sessionStorage.setItem("pacingame:return-to-main", "1");
+      window.sessionStorage.setItem("pacinplay:return-to-main", "1");
     previousLocation.current = location;
   }, [location]);
   const routeKey = location.replace(/^\//, "").split("/")[0];

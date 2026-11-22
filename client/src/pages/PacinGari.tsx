@@ -41,7 +41,7 @@ function AnalogFace({ time, large, rim, show24 }: { time: Date; large: boolean; 
       <i className="pacingari-hand minute" style={{ transform: `rotate(${minute - 90}deg)` }} />
       <i className="pacingari-hand second" style={{ transform: `rotate(${second - 90}deg)` }} />
       <b className="pacingari-pin" />
-      <img src={PACINGARI_LOGO} alt="PacinGuy Productions- PcinGame Universe" className="pacingari-face-mark" />
+      <img src={PACINGARI_LOGO} alt="PacinPlay" className="pacingari-face-mark" />
     </div>
   );
 }
@@ -49,7 +49,7 @@ function AnalogFace({ time, large, rim, show24 }: { time: Date; large: boolean; 
 function DigitalFace({ time, city, large, sleeping, onToggle }: { time: Date; city: City; large: boolean; sleeping: boolean; onToggle: () => void }) {
   return (
     <button type="button" onClick={onToggle} className={`pacingari-digital ${large ? "large" : ""}`} aria-label={`${city.label} digital clock`}>
-      {sleeping ? <><img src={PACINGARI_LOGO} alt="PacinGuy Productions- PcinGame Universe" /><small>RyGan · Mmm... Zzz</small></> : <><strong>{time.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</strong><small>{city.flag} {city.label} · RyGan awake</small></>}
+      {sleeping ? <><img src={PACINGARI_LOGO} alt="PacinPlay" /><small>RyGan · Mmm... Zzz</small></> : <><strong>{time.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</strong><small>{city.flag} {city.label} · RyGan awake</small></>}
     </button>
   );
 }
@@ -78,8 +78,8 @@ export default function PacinGari() {
   return (
     <main className="pacingari-page" style={{ background: theme.bg, color: theme.text, ["--pacingari-accent" as string]: theme.accent, ["--pacingari-card" as string]: theme.card }}>
       <header className="pacingari-header">
-        <button type="button" onClick={() => navigate("/")} className="pacingari-back" aria-label="Back to PacinGuy Universe"><ArrowLeft size={16} /></button>
-        <img src={PACINGARI_LOGO} alt="PacinGuy Productions- PcinGame Universe" />
+        <button type="button" onClick={() => navigate("/")} className="pacingari-back" aria-label="Back to PacinPlay Universe"><ArrowLeft size={16} /></button>
+        <img src={PACINGARI_LOGO} alt="PacinPlay" />
         <div><strong>PACIN GARI · RYGAN</strong><small>WORLD CLOCK WALL · LOCAL TIME TOOL</small></div>
         <button type="button" className="pacingari-sound" onClick={() => setSoundOn((value) => !value)} aria-label={soundOn ? "Mute clock voice" : "Enable clock voice"}>{soundOn ? <Volume2 size={16} /> : <VolumeX size={16} />}</button>
       </header>
@@ -91,7 +91,7 @@ export default function PacinGari() {
 
       <section className="pacingari-layout">
         <aside className="pacingari-info" style={{ background: theme.card }}>
-          <img src={PACINGARI_LOGO} alt="PacinGuy Productions- PcinGame Universe" className="pacingari-hero-logo" />
+          <img src={PACINGARI_LOGO} alt="PacinPlay" className="pacingari-hero-logo" />
           <h1>PacinGari RyGan</h1>
           <p>One calm clock wall for cities, schedules, focus blocks, and shared time awareness.</p>
           <div className="pacingari-selected"><span>SELECTED CITY</span><b>{selectedCity.flag} {selectedCity.label}</b><strong>{selectedTime.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</strong><small>{selectedCity.tz}</small></div>
@@ -100,7 +100,7 @@ export default function PacinGari() {
         </aside>
 
         <section className="pacingari-wall" style={{ background: theme.card }} aria-label="PacinGari world clock wall">
-          <div className="pacingari-watermark"><img src={PACINGARI_LOGO} alt="PacinGuy Productions- PcinGame Universe" /></div>
+          <div className="pacingari-watermark"><img src={PACINGARI_LOGO} alt="PacinPlay" /></div>
           <div className="pacingari-clock-grid">{CITIES.map((city, index) => {
             const time = new Date(now.toLocaleString("en-US", { timeZone: city.tz }));
             const isLarge = index < 3;

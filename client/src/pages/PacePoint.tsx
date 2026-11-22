@@ -112,7 +112,7 @@ export default function PacePoint() {
   };
 
   const shareWhatsApp = () => {
-    const text = encodeURIComponent(`Let's play PacinPoint (4-Point Hard-Lock) on PacinGame! Join my turn-based match: ${window.location.href}`);
+    const text = encodeURIComponent(`Let's play PacinPoint (4-Point Hard-Lock) on PacinPlay! Join my turn-based match: ${window.location.href}`);
     window.open(`https://api.whatsapp.com/send?text=${text}`, "_blank");
   };
 
@@ -124,8 +124,8 @@ export default function PacePoint() {
   return (
     <main className="mini-game-shell pacepoint-shell white-canvas-theme">
       <header className="mini-game-topbar">
-        <button type="button" className="mini-back-btn" onClick={() => navigate("/")}><ArrowLeft size={17} /> PacinGame</button>
-        <img className="mini-game-logo" src={LOGO} alt="PacinGuy Productions- PcinGame Universe" />
+        <button type="button" className="mini-back-btn" onClick={() => navigate("/")}><ArrowLeft size={17} /> PacinPlay</button>
+        <img className="mini-game-logo" src={LOGO} alt="PacinPlay" />
         <span className="mini-game-badge">OFFLINE READY</span>
       </header>
 

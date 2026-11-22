@@ -3,7 +3,7 @@ import { BRISCOLA_VALUES, CANTINA_TRACKS, DECK_MATRICES, generateDeck } from "..
 import { readFileSync } from "node:fs";
 
 const appSource = readFileSync(new URL("../client/src/App.tsx", import.meta.url), "utf8");
-const hubSource = readFileSync(new URL("../client/src/pages/PacinGameHub.tsx", import.meta.url), "utf8");
+const hubSource = readFileSync(new URL("../client/src/pages/PacinPlayHub.tsx", import.meta.url), "utf8");
 const constSource = readFileSync(new URL("../client/src/const.ts", import.meta.url), "utf8");
 const pageSource = readFileSync(new URL("../client/src/pages/PacinCantina.tsx", import.meta.url), "utf8");
 

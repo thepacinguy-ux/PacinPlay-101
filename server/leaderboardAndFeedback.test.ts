@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { getLeaderboardEntries, recordLeaderboardEntry } from "../shared/leaderboardAndFeedback";
 
-describe("PacinGame Leaderboard Helpers", () => {
+describe("PacinPlay Leaderboard Helpers", () => {
   it("records and retrieves leaderboard entries", () => {
     recordLeaderboardEntry({
       moduleName: "PacinRally",

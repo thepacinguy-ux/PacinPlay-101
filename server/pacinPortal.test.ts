@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { PACIN_PORTAL_REGISTRY } from "../shared/pacinPortal";
 
 const appSource = readFileSync(new URL("../client/src/App.tsx", import.meta.url), "utf8");
-const hubSource = readFileSync(new URL("../client/src/pages/PacinGameHub.tsx", import.meta.url), "utf8");
+const hubSource = readFileSync(new URL("../client/src/pages/PacinPlayHub.tsx", import.meta.url), "utf8");
 const pageSource = readFileSync(new URL("../client/src/pages/PacinPortal.tsx", import.meta.url), "utf8");
 const constSource = readFileSync(new URL("../client/src/const.ts", import.meta.url), "utf8");
 

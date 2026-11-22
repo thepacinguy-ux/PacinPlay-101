@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 describe("PacinSlam", () => {
   const page = readFileSync(new URL("../client/src/pages/PacinSlam.tsx", import.meta.url), "utf8");
   const app = readFileSync(new URL("../client/src/App.tsx", import.meta.url), "utf8");
-  const hub = readFileSync(new URL("../client/src/pages/PacinGameHub.tsx", import.meta.url), "utf8");
+  const hub = readFileSync(new URL("../client/src/pages/PacinPlayHub.tsx", import.meta.url), "utf8");
 
   it("implements the supplied RyGan 01 basketball hero", () => {
     expect(page).toContain("8-frame");

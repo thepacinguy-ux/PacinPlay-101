@@ -1,11 +1,11 @@
-# PacinGame Appeal Evidence Pack
+# PacinPlay Appeal Evidence Pack
 
 **Purpose:** Stability and in-app-experience evidence for an appeal concerning enforcement/repeated rejection feedback. This is a repository evidence pack only. No appeal was submitted.
 
 ## Application identity preserved
 
-- App name: **PacinGame**
-- Package identity: **`com.pacinguy.universe`**
+- App name: **PacinPlay**
+- Package identity: **`com.pacinguy.pacinplay`**
 - No app-name, package-name, or new-feature changes were made while assembling this pack.
 
 ## Before / after stability record
@@ -28,7 +28,7 @@
 - Tapping the restore dot shows the toolbar; dragging it does not reopen the toolbar.
 - Mobile content keeps bottom clearance so floating controls do not cover the module cards.
 - The Operator Message displays the complete text and wraps without ellipsis or horizontal scrolling:
-  `Welcome to PacinGame · Tap a module to open it · Long-press to add to favorites ·`
+  `Welcome to PacinPlay · Tap a module to open it · Long-press to add to favorites ·`
 - TypeScript passed.
 - Full regression passed: **97 test files / 424 tests**.
 - Production build passed.
@@ -40,7 +40,7 @@ The one release bundle produced from the current fixed source is [`app-release.a
 | Field | Verified value |
 |---|---|
 | File | `android/app/build/outputs/bundle/release/app-release.aab` |
-| Package | `com.pacinguy.universe` |
+| Package | `com.pacinguy.pacinplay` |
 | Version code | **13** |
 | Version name | **1.0.5** |
 | Size | **5.57 MiB** / 5,844,423 bytes |
@@ -65,11 +65,11 @@ The sandbox had no Android emulator or ADB runtime, so the two release-source sc
 
 ## Developer-account floating-button pattern statement
 
-Within the supplied PacinGame project and evidence context, no other app or project was identified with the same floating-button pattern. This workspace does not provide an account-wide Play Console inventory, so the developer should perform a final manual account-level confirmation before submitting the appeal. No other app was changed or added as part of this evidence pack.
+Within the supplied PacinPlay project and evidence context, no other app or project was identified with the same floating-button pattern. This workspace does not provide an account-wide Play Console inventory, so the developer should perform a final manual account-level confirmation before submitting the appeal. No other app was changed or added as part of this evidence pack.
 
 ## Paste-ready appeal paragraph
 
-PacinGame’s current release build addresses the reported in-app experience problems directly. The app now opens to the Dashboard at `/dashboard` instead of Search, uses a sticky top toolbar with Back, Fwd, Menu, Floating, and Hide controls, and keeps navigation controls from covering cards or other content. The floating toolbar is draggable, while hidden mode leaves only a small draggable `⊞` restore dot that reopens the toolbar only when tapped. The Operator Message is fully readable on narrow screens, and mobile content has sufficient bottom clearance so cards are not obscured. We verified the source with TypeScript, a full regression suite of 97 files and 424 passing tests, a successful production build, and a signed release AAB with package `com.pacinguy.universe`, version code 13, and version name 1.0.5. This pack documents stability evidence only; no appeal was submitted.
+PacinPlay’s current release build addresses the reported in-app experience problems directly. The app now opens to the Dashboard at `/dashboard` instead of Search, uses a sticky top toolbar with Back, Fwd, Menu, Floating, and Hide controls, and keeps navigation controls from covering cards or other content. The floating toolbar is draggable, while hidden mode leaves only a small draggable `⊞` restore dot that reopens the toolbar only when tapped. The Operator Message is fully readable on narrow screens, and mobile content has sufficient bottom clearance so cards are not obscured. We verified the source with TypeScript, a full regression suite of 97 files and 424 passing tests, a successful production build, and a signed release AAB with package `com.pacinguy.pacinplay`, version code 13, and version name 1.0.5. This pack documents stability evidence only; no appeal was submitted.
 
 ## Scope and exclusions
 

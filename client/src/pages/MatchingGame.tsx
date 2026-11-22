@@ -72,15 +72,15 @@ export default function MatchingGame() {
   return (
     <main className="min-h-screen bg-[#0f172a] text-white px-4 py-5 sm:px-6">
       <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 border-b border-sky-400/30 pb-4">
-        <Link href="/" className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-[0.18em] text-sky-300 hover:text-white"><ArrowLeft size={16} /> PacinGame</Link>
+        <Link href="/" className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-[0.18em] text-sky-300 hover:text-white"><ArrowLeft size={16} /> PacinPlay</Link>
         <button type="button" onClick={() => setInstallOpen(true)} className="inline-flex items-center gap-2 rounded-xl border-2 border-sky-300 bg-sky-400 px-3 py-2 text-xs font-black uppercase tracking-wider text-slate-950 shadow-[3px_3px_0_#000] active:translate-y-0.5"><Download size={15} /> Offline Play</button>
       </header>
 
       <section className="mx-auto w-full max-w-5xl pt-7 text-center">
         <div className="mx-auto mb-3 inline-flex items-center gap-2 rounded-full border border-orange-300/60 bg-orange-300/10 px-3 py-1 text-[10px] font-black uppercase tracking-[0.22em] text-orange-300"><Sparkles size={13} /> PacinGleich Protocol</div>
-        <div className="mx-auto mb-4 w-28 overflow-hidden rounded-2xl border-2 border-orange-400 bg-slate-950 shadow-[4px_4px_0_#000] sm:w-36"><img src={PACINGLEICH_LOGO} alt="PacinGuy Productions- PcinGame Universe" className="h-auto w-full" /></div>
+        <div className="mx-auto mb-4 w-28 overflow-hidden rounded-2xl border-2 border-orange-400 bg-slate-950 shadow-[4px_4px_0_#000] sm:w-36"><img src={PACINGLEICH_LOGO} alt="PacinPlay" className="h-auto w-full" /></div>
         <h1 className="text-4xl font-black uppercase tracking-tight sm:text-6xl">Pacin<span className="text-orange-400">Gleich</span></h1>
-        <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-slate-300">Pair standard emojis and the supplied PacinGuy Productions artwork across up to sixteen image slots. Flip two cards, secure the match, and clear the board with disciplined recall.</p>
+        <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-slate-300">Pair standard emojis and the supplied PacinPlay artwork across up to sixteen image slots. Flip two cards, secure the match, and clear the board with disciplined recall.</p>
       </section>
 
       <section className="mx-auto mt-6 w-full max-w-5xl rounded-2xl border-2 border-sky-300/50 bg-slate-900/80 p-4 shadow-[5px_5px_0_rgba(56,189,248,0.25)] sm:p-6">
@@ -104,7 +104,7 @@ export default function MatchingGame() {
           {deck.map((card) => {
             const visible = isVisible(card);
             return <button key={card.cardId} type="button" onClick={() => toggleCard(card)} aria-label={visible ? `Reveal ${card.label}` : "Hidden matching card"} className={`relative aspect-square min-h-[62px] overflow-hidden rounded-xl border-2 transition duration-200 sm:min-h-[78px] ${matchedIds.includes(card.id) ? "scale-[0.96] border-emerald-300 bg-emerald-400/80" : visible ? "rotate-y-180 border-sky-300 bg-slate-700" : "border-slate-600 bg-slate-800 hover:-translate-y-1 hover:border-sky-300"}`}>
-              {visible ? (card.kind === "image" ? <img src={card.src} alt="PacinGuy Productions- PcinGame Universe" className="h-full w-full object-cover" /> : <span className="text-3xl sm:text-4xl">{card.label}</span>) : <span className="text-2xl font-black text-sky-300">?</span>}
+              {visible ? (card.kind === "image" ? <img src={card.src} alt="PacinPlay" className="h-full w-full object-cover" /> : <span className="text-3xl sm:text-4xl">{card.label}</span>) : <span className="text-2xl font-black text-sky-300">?</span>}
               {matchedIds.includes(card.id) && <span className="absolute right-1 top-1 rounded-full bg-emerald-950/80 p-1 text-emerald-200"><Check size={12} /></span>}
             </button>;
           })}
