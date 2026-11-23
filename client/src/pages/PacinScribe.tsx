@@ -2,7 +2,7 @@
 // Print and school-cursive both use shared SVG stroke sources for Play and Model.
 import React, { useState, useEffect, useRef } from "react";
 import PacinModuleExportButton from "@/components/PacinModuleExportButton";
-import { getSchoolCursiveStrokes } from "../data/schoolCursiveStrokes";
+import { getZanerBloserCursive } from "../data/zanerBloserCursive";
 
 /* Public Scribe contracts retained for existing integrations. */
 export type ScribeSize = "S" | "M" | "L";
@@ -564,6 +564,7 @@ export default function PacinScribe() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const isDrawing = useRef(false);
   const tracePoints = useRef<Array<{ x: number; y: number }>>([]);
+  const traceStrokes = useRef<Array<Array<{ x: number; y: number }>>>([]);
 
   const data = ALL_LETTERS[letterKey] ?? ALL_LETTERS.A;
   const displayLabel = isUpper ? letterKey : letterKey.toLowerCase();
@@ -571,7 +572,8 @@ export default function PacinScribe() {
   const printStrokes = (isUpper ? data.printUpper : data.printLower).filter((stroke): stroke is string => typeof stroke === "string" && stroke.trim().length > 0);
   const isCursive = style === "cursive";
   const strokes = printStrokes;
-  const cursiveStrokes = getSchoolCursiveStrokes(displayLabel);
+  const cursiveGeometry = getZanerBloserCursive(displayLabel);
+  const cursiveStrokes = cursiveGeometry.strokes.map(stroke => stroke.path);
   const strokeCount = isCursive ? Math.max(1, cursiveStrokes.length) : Math.max(1, strokes.length);
   const resetKey = `${letterKey}-${isUpper ? "U" : "L"}-${style}`;
 
@@ -605,11 +607,22 @@ export default function PacinScribe() {
     setHasPlayed(true);
   };
 
+  const togglePlay = () => {
+    if (isPlaying) {
+      cancelAnimationFrame(rafRef.current);
+      setIsPlaying(false);
+      return;
+    }
+    const activeLength = isCursive ? cursiveStrokes.length : strokes.length;
+    if (hasPlayed && strokeIdx < activeLength) setIsPlaying(true);
+    else playStrokes();
+  };
+
   // Both styles play stroke-by-stroke from their shared stroke source.
   useEffect(() => {
     if (!isPlaying) return;
     const activeStrokes = isCursive ? cursiveStrokes : strokes;
-    const duration = isCursive ? 800 : SPEED_MS;
+    const duration = SPEED_MS;
     const start = performance.now();
     const tick = (now: number) => {
       const p = Math.min(1, (now - start) / duration);
@@ -639,12 +652,14 @@ export default function PacinScribe() {
     if (e.type === "pointerdown") {
       isDrawing.current = true;
       tracePoints.current = [{ x: x / 3, y: y / 3 }];
+      traceStrokes.current.push([{ x: x / 3, y: y / 3 }]);
       ctx.beginPath();
       ctx.moveTo(x, y);
       setChecked(false);
       setCheckResult(null);
     } else if (e.type === "pointermove" && isDrawing.current) {
       tracePoints.current.push({ x: x / 3, y: y / 3 });
+      traceStrokes.current[traceStrokes.current.length - 1]?.push({ x: x / 3, y: y / 3 });
       ctx.lineWidth = 6;
       ctx.lineCap = "round";
       ctx.strokeStyle = "#111";
@@ -653,6 +668,7 @@ export default function PacinScribe() {
     } else if (e.type === "pointerup") {
       isDrawing.current = false;
       tracePoints.current.push({ x: x / 3, y: y / 3 });
+      traceStrokes.current[traceStrokes.current.length - 1]?.push({ x: x / 3, y: y / 3 });
       setTraceCount(t => t + 1);
     }
   };
@@ -668,10 +684,11 @@ export default function PacinScribe() {
     setTraceFeedback("");
     setTraceCount(0);
     tracePoints.current = [];
+    traceStrokes.current = [];
   };
 
   // Real lightweight scoring: checks amount of ink, expected handwriting bounds,
-  // ink outside those bounds, and the pink-dot starting area. No path parsing.
+  // placement, first-stroke start, and ordered stroke count. It allows variation.
   const doCheck = () => {
     const points = tracePoints.current;
     if (points.length < 10) {
@@ -687,12 +704,16 @@ export default function PacinScribe() {
     const inside = points.filter(point => point.x >= 22 && point.x <= 130 && point.y >= 12 && point.y <= 168).length;
     const coverage = Math.round(Math.min(100, (inside / points.length) * 100 * Math.min(1, ((maxX - minX) * (maxY - minY)) / 9000)));
     const inkOutside = Math.round(100 - (inside / points.length) * 100);
-    const startOk = Math.hypot(points[0].x - 40, points[0].y - 140) < 34;
-    const score = Math.max(0, Math.min(100, Math.round(coverage * 0.7 + (100 - inkOutside) * 0.3 - (startOk ? 0 : 15))));
+    const targetStart = isCursive ? cursiveGeometry.strokes[0]?.start : { x: 40, y: 140 };
+    const startOk = targetStart ? Math.hypot(points[0].x - targetStart.x, points[0].y - targetStart.y) < 38 : true;
+    const expectedStrokes = isCursive ? cursiveGeometry.strokes.length : strokes.length;
+    const strokeCountOk = traceStrokes.current.length <= expectedStrokes && traceStrokes.current.length > 0;
+    const score = Math.max(0, Math.min(100, Math.round(coverage * 0.55 + (100 - inkOutside) * 0.25 + (startOk ? 15 : 0) + (strokeCountOk ? 15 : 0))));
     setTraceScore(score);
     if (coverage < 50) setTraceFeedback(`That doesn't look like ${displayLabel} yet — you covered ${coverage}% of the letter. Watch Play again and follow the pink dot 1.`);
     else if (inkOutside > 40) setTraceFeedback(`Lots of your ink is off the letter — ${inkOutside}% is outside the guide. Slow down and stay on the faint letter.`);
-    else if (!startOk) setTraceFeedback("You started in the wrong place — start on pink dot 1.");
+    else if (!startOk) setTraceFeedback(`Start at the first vector stroke's entry point near (${Math.round(targetStart?.x ?? 40)}, ${Math.round(targetStart?.y ?? 140)}), then follow the guide.`);
+    else if (!strokeCountOk) setTraceFeedback(`This model has ${expectedStrokes} ordered strokes. Lift between strokes and keep their order.`);
     else if (coverage >= 80 && inkOutside < 20) setTraceFeedback(`Great! Your ${displayLabel} is ${coverage}% on track. Try it 3x without tracing.`);
     else setTraceFeedback(`${displayLabel} is ${coverage}% covered and ${inkOutside}% outside the guide. Keep practicing slowly.`);
     setChecked(true);
@@ -877,14 +898,17 @@ export default function PacinScribe() {
         <p style={{ margin: "0 0 8px", fontSize: 13, color: "#666" }}>
           {data.sentence} • Word: <b>{data.word}</b> • Play and Model show the same letter reference.
         </p>
-        {!isCursive && <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>{(["slow", "normal", "fast"] as const).map(s => <button key={s} onClick={() => setSpeed(s)} style={{ background: speed === s ? "#FF7A00" : "#EEE9E0", border: 0, padding: "8px 14px", borderRadius: 20, fontWeight: 800, textTransform: "capitalize" }}>{s === "slow" ? "🐢 Slow" : s === "fast" ? "🐰 Fast" : "▶ Normal"}</button>)}</div>}
+        <div style={{ display: "flex", gap: 8, marginBottom: 10, flexWrap: "wrap" }}>
+          {(["slow", "normal", "fast"] as const).map(s => <button key={s} onClick={() => setSpeed(s)} style={{ background: speed === s ? "#FF7A00" : "#EEE9E0", border: 0, padding: "8px 14px", borderRadius: 20, fontWeight: 800, textTransform: "capitalize" }}>{s === "slow" ? "🐢 Slow" : s === "fast" ? "🐰 Fast" : "▶ Normal"}</button>)}
+          <span style={{ marginLeft: "auto", alignSelf: "center", fontSize: 12, color: "#666" }}>{cursiveGeometry.curriculum}</span>
+        </div>
         <div style={{ background: "#fff", borderRadius: 16, border: "1px solid #EEE", overflow: "hidden", position: "relative" }}>
           {isCursive ? <CursivePlayLetter strokes={cursiveStrokes} strokeIdx={Math.min(strokeIdx, cursiveStrokes.length)} progress={progress} /> : <PrintLetter strokes={strokes} strokeIdx={strokeIdx} progress={progress} showNumbers={showNumbers} showArrows={showArrows} showLift={showLift || showLiftDuringPlay} />}
           <div style={{ height: 6, background: "#EEE", margin: "0 12px 10px", borderRadius: 20, overflow: "hidden" }}><div style={{ width: `${isCursive ? progress * 100 : ((strokeIdx + progress) / Math.max(1, strokes.length)) * 100}%`, height: "100%", background: "#FF7A00" }} /></div>
           <div style={{ textAlign: "center", fontSize: 12, color: "#666", paddingBottom: 8 }}>{isCursive ? (cursiveStrokes.length === 1 ? "1 stroke — DO NOT LIFT" : strokeIdx < cursiveStrokes.length - 1 ? `Stroke ${strokeIdx + 1} done → LIFT → Stroke ${strokeIdx + 2}` : "Last stroke — Done!") : strokes.length === 1 ? "1 stroke — DO NOT LIFT" : strokeIdx < strokes.length - 1 ? `Stroke ${strokeIdx + 1} done → LIFT → Stroke ${strokeIdx + 2}` : "Last stroke — Done!"}</div>
         </div>
-        <button onClick={playStrokes} style={{ width: "100%", marginTop: 12, background: isPlaying ? "#111" : "#FF7A00", color: isPlaying ? "#fff" : "#000", padding: "18px 0", borderRadius: 999, fontWeight: 900, fontSize: 18, border: 0 }}>
-          {isPlaying ? `⏸ Playing ${displayLabel}...` : hasPlayed ? `↻ Play Again — ${displayLabel} (${style})` : `▶ Play ${displayLabel} (${style})`}
+        <button onClick={togglePlay} style={{ width: "100%", marginTop: 12, background: isPlaying ? "#111" : "#FF7A00", color: isPlaying ? "#fff" : "#000", padding: "18px 0", borderRadius: 999, fontWeight: 900, fontSize: 18, border: 0 }}>
+          {isPlaying ? `⏸ Pause ${displayLabel}...` : hasPlayed && progress > 0 ? `▶ Resume ${displayLabel} (${style})` : `▶ Play ${displayLabel} (${style})`}
         </button>
         {!isCursive && <div style={{ display: "flex", gap: 8, marginTop: 10 }}><button onClick={() => { if (strokeIdx < strokes.length - 1) { setStrokeIdx(strokeIdx + 1); setProgress(0); setIsPlaying(false); } }} disabled={strokeIdx >= strokes.length - 1} style={{ flex: 1, background: "#E8E3DA", padding: "12px 0", borderRadius: 999, fontWeight: 800, border: 0, opacity: strokeIdx >= strokes.length - 1 ? 0.35 : 1 }}>Next Stroke →</button><button onClick={() => setShowNumbers(!showNumbers)} style={{ flex: 1, background: showNumbers ? "#00BFA6" : "#E8E3DA", padding: "12px 0", borderRadius: 999, fontWeight: 800, border: 0 }}>Numbers {showNumbers ? "ON" : "OFF"}</button><button onClick={() => setShowArrows(!showArrows)} style={{ flex: 1, background: showArrows ? "#00BFA6" : "#E8E3DA", padding: "12px 0", borderRadius: 999, fontWeight: 800, border: 0 }}>Arrows {showArrows ? "ON" : "OFF"}</button></div>}
         <p style={{ textAlign: "center", fontSize: 13, color: "#666", margin: "10px 0 0" }}>{isCursive ? "School-cursive Play traces the same paths shown in the Model below." : "🔴 Pink dot = Start • Follow black arrow • Lift between strokes"}</p>
@@ -896,6 +920,7 @@ export default function PacinScribe() {
         <div style={{ position: "relative", height: 150, marginTop: 8 }}>{isCursive ? <CursiveLetter strokes={cursiveStrokes} /> : <PrintLetter strokes={strokes} strokeIdx={strokes.length} progress={1} showNumbers={false} showArrows={false} showLift={false} compact />}</div>
         <div style={{ fontWeight: 900, fontSize: 18 }}>{displayPair} — {data.word}</div>
         <div style={{ fontSize: 12, color: "#666" }}>Play and Model use the same rendered character for this letter and style.</div>
+        {isCursive && <div style={{ fontSize: 11, color: "#666", marginTop: 6 }}>{cursiveGeometry.strokes.length} ordered vector strokes · {cursiveGeometry.connections.medial.exit} · {cursiveGeometry.connections.end.exit}</div>}
         <div style={{ background: "#E6F9F0", borderRadius: 12, padding: "8px 10px", marginTop: 8, fontSize: 12, fontWeight: 700, color: "#006644" }}>✓ GUARANTEE: Play = Model • Same character: {displayLabel} • {style}</div>
       </div>
 

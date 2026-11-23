@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { ALL_LETTERS, analyzeScribeStroke, PACIN_SCRIBE_COLORS, PACIN_SCRIBE_FEATURES, PACIN_SCRIBE_LETTERS, PACIN_SCRIBE_SIZES } from "../client/src/pages/PacinScribe";
 import { CURSIVE_ALPHABET, getCursiveChar } from "../client/src/data/cursiveAlphabet";
 import { SCHOOL_CURSIVE_STROKES, getSchoolCursiveStrokes } from "../client/src/data/schoolCursiveStrokes";
+import { ZANER_BLOUSER_CURSIVE, ZANER_BLOUSER_GUIDES, getZanerBloserCursive } from "../client/src/data/zanerBloserCursive";
 
 const appSource = readFileSync(new URL("../client/src/App.tsx", import.meta.url), "utf8");
 const hubSource = readFileSync(new URL("../client/src/pages/PacinPlayHub.tsx", import.meta.url), "utf8");
@@ -57,10 +58,23 @@ describe("PacinScribe module", () => {
     expect(pageSource).not.toContain("Cursive reference — numbered strokes");
     expect(pageSource).not.toContain("111516_5c9ec9f8.jpg");
     expect(pageSource).toContain("ScribeLetterErrorBoundary");
-    expect(getSchoolCursiveStrokes("R")[0]).toContain("C 60 18 82 12 98 26");
-    expect(getSchoolCursiveStrokes("R")).toHaveLength(3);
+    expect(getSchoolCursiveStrokes("R")[0]).toContain("M 22 52 C 10 34 30 16 56 18");
+    expect(getSchoolCursiveStrokes("R")).toHaveLength(4);
     for (const key of "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz") {
       expect(getSchoolCursiveStrokes(key).length, `${key} true cursive`).toBeGreaterThan(0);
+    }
+  });
+
+  it("keeps Zaner-Bloser geometry and stroke metadata separate from the UI", () => {
+    expect(Object.keys(ZANER_BLOUSER_CURSIVE)).toHaveLength(62);
+    expect(ZANER_BLOUSER_GUIDES).toMatchObject({ headline: 20, xHeight: 80, baseline: 140, descender: 180 });
+    for (const key of "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz") {
+      const geometry = getZanerBloserCursive(key);
+      expect(geometry.curriculum).toContain("Zaner-Bloser");
+      expect(geometry.strokes.length).toBeGreaterThan(0);
+      expect(geometry.strokes[0]).toMatchObject({ order: 1, start: expect.any(Object), end: expect.any(Object), direction: expect.any(String) });
+      expect(geometry.bounds.maxX).toBeGreaterThan(geometry.bounds.minX);
+      expect(geometry.connections.begin.entry).toBe("entry-swoop");
     }
   });
 
