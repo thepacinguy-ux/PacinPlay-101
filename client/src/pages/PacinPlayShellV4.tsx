@@ -55,6 +55,7 @@ import {
   type ShellModule,
 } from "@/data/pacinPlayShellCatalogue";
 import PacinFileManager from "@/components/PacinFileManager";
+import LazyModuleThumbnail from "@/components/LazyModuleThumbnail";
 
 type ShellTab = "dashboard" | "home" | "library" | "search" | "settings";
 type LibraryView = "category" | "all";
@@ -84,136 +85,31 @@ const compareModuleNames = (a: ShellModule, b: ShellModule) =>
     });
 const moduleNameForId = (id: string, modules: ShellModule[]) =>
   modules.find(module => module.id === id)?.name || id;
-const SHELL_IMAGE_TIMEOUT_MS = 4000;
-const SHELL_BOOT_TIMEOUT_MS = 8000;
-const SHELL_IMAGE_RETRY_DELAYS = [1000, 2000, 3000];
-const SHELL_ARTWORK_BANNER_KEY = "pacinplay:shell-artwork-banner-seen";
-
-function preloadShellImage(source: string): Promise<boolean> {
-  return new Promise(resolve => {
-    const image = new Image();
-    let settled = false;
-    const finish = (loaded: boolean) => {
-      if (settled) return;
-      settled = true;
-      window.clearTimeout(timer);
-      resolve(loaded);
-    };
-    const timer = window.setTimeout(
-      () => finish(false),
-      SHELL_IMAGE_TIMEOUT_MS
-    );
-    image.onload = () => finish(true);
-    image.onerror = () => finish(false);
-    image.src = source;
-  });
-}
-
-async function preloadShellImageWithRetry(source: string): Promise<boolean> {
-  for (
-    let attempt = 0;
-    attempt <= SHELL_IMAGE_RETRY_DELAYS.length;
-    attempt += 1
-  ) {
-    if (await preloadShellImage(source)) return true;
-    const delay = SHELL_IMAGE_RETRY_DELAYS[attempt];
-    if (delay) await new Promise(resolve => window.setTimeout(resolve, delay));
-  }
-  return false;
-}
-
 function ShellModuleImage({
   source,
+  alt,
+  fallback,
   className,
 }: {
   source: string;
+  alt: string;
+  fallback: ReactNode;
   className?: string;
 }) {
-  const [imageSource, setImageSource] = useState(source);
-  const [loading, setLoading] = useState(true);
-  useEffect(() => setImageSource(source), [source]);
-  useEffect(() => {
-    setLoading(true);
-  }, [imageSource]);
   return (
-    <span className={`shell-module-art${loading ? " is-loading" : ""}`}>
-      <img
-        className={className}
-        src={imageSource}
-        alt="PacinPlay"
-        onLoad={() => setLoading(false)}
-        onError={() => {
-          setLoading(false);
-          if (imageSource !== PACINPLAY_LOGO) setImageSource(PACINPLAY_LOGO);
-        }}
-      />
-    </span>
+    <LazyModuleThumbnail
+      source={source}
+      alt={alt}
+      fallback={fallback}
+      className={className}
+    />
   );
 }
 
-function ShellAssetGate({
-  modules,
-  children,
-}: {
-  modules: ShellModule[];
-  children: ReactNode;
-}) {
-  const [status, setStatus] = useState<"loading" | "ready">(() =>
-    typeof window !== "undefined" &&
-    window.sessionStorage.getItem(SHELL_ARTWORK_BANNER_KEY) === "1"
-      ? "ready"
-      : "loading"
-  );
-  const [failedImages, setFailedImages] = useState(0);
-  const [attempt, setAttempt] = useState(0);
-  const [timedOut, setTimedOut] = useState(false);
-  const sources = useMemo(
-    () =>
-      Array.from(
-        new Set([
-          PACINPLAY_LOGO,
-          ...modules
-            .map(module => module.image)
-            .filter((image): image is string => Boolean(image)),
-          ...PACIN_SHELL_CATEGORIES.map(category => category.logo),
-        ])
-      ),
-    [modules]
-  );
-  useEffect(() => {
-    let cancelled = false;
-    setStatus("loading");
-    setFailedImages(0);
-    setTimedOut(false);
-    const timeout = window.setTimeout(() => {
-      if (cancelled) return;
-      setTimedOut(true);
-      window.sessionStorage.setItem(SHELL_ARTWORK_BANNER_KEY, "1");
-      setStatus("ready");
-    }, SHELL_BOOT_TIMEOUT_MS);
-    Promise.allSettled(
-      sources.map(source => preloadShellImageWithRetry(source))
-    ).then(settled => {
-      if (cancelled) return;
-      window.clearTimeout(timeout);
-      setFailedImages(
-        settled.filter(result => result.status === "fulfilled" && !result.value)
-          .length +
-          settled.filter(result => result.status === "rejected").length
-      );
-      window.sessionStorage.setItem(SHELL_ARTWORK_BANNER_KEY, "1");
-      setStatus("ready");
-    });
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timeout);
-    };
-  }, [sources, attempt]);
-  return (
-    <>
-      {children}
-    </>
-  );
+function ShellAssetGate({ children }: { modules?: ShellModule[]; children: ReactNode }) {
+  // Kept as a compatibility wrapper for the shell composition. It no longer
+  // preloads every remote image before rendering text.
+  return <>{children}</>;
 }
 
 function FavoritesBar({
@@ -280,7 +176,7 @@ function FavoritesBar({
               >
                 <span className="shell-fav-image">
                   {module.image ? (
-                    <ShellModuleImage source={module.image!} />
+                    <ShellModuleImage source={module.image!} alt={module.name} fallback={module.icon} />
                   ) : (
                     module.icon
                   )}
@@ -338,7 +234,7 @@ const FREE_TOOLBAR_IDS = [
   "pacin-solitaire",
   "pacin-track",
 ];
-const DASHBOARD_PACIN_DOODLE_LOGO = "/manus-storage/109602_caa0c419.jpg";
+const DASHBOARD_PACIN_DOODLE_LOGO = "/manus-storage/109602_caa0c419_fdf9a1cf.webp";
 
 function FreeToolbar({
   modules,
@@ -376,7 +272,7 @@ function FreeToolbar({
           >
             <span>
               {module.image ? (
-                <ShellModuleImage source={module.image!} />
+                <ShellModuleImage source={module.image!} alt={module.name} fallback={module.icon} />
               ) : (
                 module.icon
               )}
@@ -441,7 +337,7 @@ function DashboardGridTile({
       >
         <span>
           {dashboardImage ? (
-            <ShellModuleImage source={dashboardImage!} />
+            <ShellModuleImage source={dashboardImage!} alt={module.name} fallback={module.icon} />
           ) : (
             module.icon
           )}
@@ -705,7 +601,7 @@ function DashboardView({
                 >
                   <span>
                     {module.image ? (
-                      <ShellModuleImage source={module.image!} />
+                      <ShellModuleImage source={module.image!} alt={module.name} fallback={module.icon} />
                     ) : (
                       module.icon
                     )}
@@ -959,7 +855,7 @@ function ShellModuleCard({
       <div className="shell-card-topline">
         <span className="shell-card-icon">
           {module.image ? (
-            <ShellModuleImage source={module.image!} />
+            <ShellModuleImage source={module.image!} alt={module.name} fallback={module.icon} />
           ) : (
             module.icon
           )}
@@ -2476,7 +2372,7 @@ export default function PacinPlayShellV4() {
                 >
                   <span>
                     {module.image ? (
-                      <ShellModuleImage source={module.image!} />
+                      <ShellModuleImage source={module.image!} alt={module.name} fallback={module.icon} />
                     ) : (
                       module.icon
                     )}
@@ -2567,7 +2463,7 @@ export default function PacinPlayShellV4() {
                     <div className="shell-favorite-manage-row" key={module.id}>
                       <span className="shell-favorite-manage-image">
                         {module.image ? (
-                          <ShellModuleImage source={module.image!} />
+                          <ShellModuleImage source={module.image!} alt={module.name} fallback={module.icon} />
                         ) : (
                           module.icon
                         )}
@@ -2613,7 +2509,7 @@ export default function PacinPlayShellV4() {
                     <div className="shell-favorite-manage-row" key={module.id}>
                       <span className="shell-favorite-manage-image">
                         {module.image ? (
-                          <ShellModuleImage source={module.image!} />
+                          <ShellModuleImage source={module.image!} alt={module.name} fallback={module.icon} />
                         ) : (
                           module.icon
                         )}

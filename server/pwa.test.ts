@@ -53,7 +53,9 @@ describe("PacinPlay PWA and Offline Configuration", () => {
     expect(code).toContain("install");
     expect(code).toContain("activate");
     expect(code).toContain("fetch");
-    expect(code).toContain('pacinplay-kinetic-cache-v5');
+    expect(code).toContain('pacinplay-kinetic-cache-v6');
+    expect(code).toContain('pacinplay-thumbnails-v1');
+    expect(code).toContain('MAX_THUMBNAILS');
     expect(code).toContain('CACHE_URLS');
   });
 });

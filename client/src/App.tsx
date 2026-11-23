@@ -1,94 +1,94 @@
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import NotFound from "@/pages/NotFound";
 import { Route, Switch, useLocation } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { initApp } from "./lib/purchaseCheck";
 import { ThemeProvider } from "./contexts/ThemeContext";
-import Game from "./pages/Game";
-import AIGame from "./pages/AIGame";
-import PacinChess from "./pages/PacinChess";
+const Game = lazy(() => import("./pages/Game"));
+const AIGame = lazy(() => import("./pages/AIGame"));
+const PacinChess = lazy(() => import("./pages/PacinChess"));
 import PacinPlayHub from "./pages/PacinPlayHub";
 import PacinPlayMasterV3 from "./pages/PacinPlayMasterV3";
-import OfflineGame from "./pages/OfflineGame";
-import PacinPoly from "./pages/PacinPoly";
-import PacinRally from "./pages/PacinRally";
-import PacinGrid from "./pages/PacinGrid";
-import PacinPerimeter from "./pages/PacinPerimeter";
-import PacinPoint from "./pages/PacinPoint";
-import KineticOracle from "./pages/KineticOracle";
-import MatchingGame from "./pages/MatchingGame";
-import PacinRiposte from "./pages/PacinRiposte";
-import PacinPong from "./pages/PacinPong";
-import PacinLeap from "./pages/PacinLeap";
-import PacinGrounds from "./pages/PacinGrounds";
-import PacinPoker from "./pages/PacinPoker";
-import KineticProgressReport from "./pages/KineticProgressReport";
-import PacinPath from "./pages/PacinPath";
-import PacinPatch from "./pages/PacinPatch";
-import PacinGroundsCaribbean from "./pages/PacinGroundsCaribbean";
-import PacinHockey from "./pages/PacinHockey";
-import PacinPets from "./pages/PacinPets";
-import PacinPuzzle from "./pages/PacinCrypt";
-import PacinDrop from "./pages/PacinDrop";
-import PacinPummell from "./pages/PacinPummell";
-import Pacin3 from "./pages/Pacin3";
-import PacinGraph from "./pages/PacinGraph";
-import PacinTrio from "./pages/PacinTrio";
-import PacinConquest from "./pages/PacinConquest";
-import PacinFlow from "./pages/PacinFlow";
-import PacinGari from "./pages/PacinGari";
-import PacinSolitaire from "./pages/PacinSolitaire";
-import PacinGin from "./pages/PacinGin";
-import PacinPulse from "./pages/PacinPulse";
-import PacinSpades from "./pages/PacinSpades";
-import PacinMemo from "./pages/PacinMemo";
-import PacinVault from "./pages/PacinVault";
-import PacinTrack from "./pages/PacinTrack";
-import PacinWave from "./pages/PacinWave";
-import PacinPortal from "./pages/PacinPortal";
-import PacinCantina from "./pages/PacinCantina";
-import PacinLog from "./pages/PacinLog";
-import PacinPop from "./pages/PacinPop";
-import PacinDoodle from "./pages/PacinDoodle";
-import PacinSort from "./pages/PacinSort";
-import PacinBounce from "./pages/PacinBounce";
-import PacinBreathe from "./pages/PacinBreathe";
-import PacinDrum from "./pages/PacinDrum";
-import PacinARK from "./pages/PacinARK";
-import PacinCar from "./pages/PacinCar";
-import PacinScribe from "./pages/PacinScribe";
-import PacinAuction from "./pages/PacinAuction";
-import PacinDrone from "./pages/PacinDrone";
-import PacinTruck from "./pages/PacinTruck";
-import PacinRC from "./pages/PacinRC";
-import PacinHopper from "./pages/PacinHopper";
-import PacinChef from "./pages/PacinChef";
-import PacinWords from "./pages/PacinWords";
-import PacinShadow from "./pages/PacinShadow";
-import PacinChain from "./pages/PacinChain";
-import PacinGarden from "./pages/PacinGarden";
-import PacinGear from "./pages/PacinGear";
-import PacinFIT from "./pages/PacinFIT";
-import PacinPeace from "./pages/PacinPeace";
-import PacinGy from "./pages/PacinGy";
-import PacinPutt from "./pages/PacinPutt";
-import PacinSlam from "./pages/PacinSlam";
-import PacinFoot from "./pages/PacinFoot";
-import PacinPeople from "./pages/PacinPeople";
-import PacinDoll from "./pages/PacinDoll";
-import PacinRoots from "./pages/PacinRoots";
-import PacinSession from "./pages/PacinSession";
-import PacinProduction from "./pages/PacinProduction";
-import PacinCalm from "./pages/PacinCalm";
-import PacinJack from "./pages/PacinJack";
-import PacinKing from "./pages/PacinKing";
-import PacinKub from "./pages/PacinKub";
-import PacinProcessor from "./pages/PacinProcessor";
-import PacinTrivia from "./pages/PacinTrivia";
-import PacinDojo from "./pages/PacinDojo";
-import PacinOrbit from "./pages/PacinOrbit";
+const OfflineGame = lazy(() => import("./pages/OfflineGame"));
+const PacinPoly = lazy(() => import("./pages/PacinPoly"));
+const PacinRally = lazy(() => import("./pages/PacinRally"));
+const PacinGrid = lazy(() => import("./pages/PacinGrid"));
+const PacinPerimeter = lazy(() => import("./pages/PacinPerimeter"));
+const PacinPoint = lazy(() => import("./pages/PacinPoint"));
+const KineticOracle = lazy(() => import("./pages/KineticOracle"));
+const MatchingGame = lazy(() => import("./pages/MatchingGame"));
+const PacinRiposte = lazy(() => import("./pages/PacinRiposte"));
+const PacinPong = lazy(() => import("./pages/PacinPong"));
+const PacinLeap = lazy(() => import("./pages/PacinLeap"));
+const PacinGrounds = lazy(() => import("./pages/PacinGrounds"));
+const PacinPoker = lazy(() => import("./pages/PacinPoker"));
+const KineticProgressReport = lazy(() => import("./pages/KineticProgressReport"));
+const PacinPath = lazy(() => import("./pages/PacinPath"));
+const PacinPatch = lazy(() => import("./pages/PacinPatch"));
+const PacinGroundsCaribbean = lazy(() => import("./pages/PacinGroundsCaribbean"));
+const PacinHockey = lazy(() => import("./pages/PacinHockey"));
+const PacinPets = lazy(() => import("./pages/PacinPets"));
+const PacinPuzzle = lazy(() => import("./pages/PacinCrypt"));
+const PacinDrop = lazy(() => import("./pages/PacinDrop"));
+const PacinPummell = lazy(() => import("./pages/PacinPummell"));
+const Pacin3 = lazy(() => import("./pages/Pacin3"));
+const PacinGraph = lazy(() => import("./pages/PacinGraph"));
+const PacinTrio = lazy(() => import("./pages/PacinTrio"));
+const PacinConquest = lazy(() => import("./pages/PacinConquest"));
+const PacinFlow = lazy(() => import("./pages/PacinFlow"));
+const PacinGari = lazy(() => import("./pages/PacinGari"));
+const PacinSolitaire = lazy(() => import("./pages/PacinSolitaire"));
+const PacinGin = lazy(() => import("./pages/PacinGin"));
+const PacinPulse = lazy(() => import("./pages/PacinPulse"));
+const PacinSpades = lazy(() => import("./pages/PacinSpades"));
+const PacinMemo = lazy(() => import("./pages/PacinMemo"));
+const PacinVault = lazy(() => import("./pages/PacinVault"));
+const PacinTrack = lazy(() => import("./pages/PacinTrack"));
+const PacinWave = lazy(() => import("./pages/PacinWave"));
+const PacinPortal = lazy(() => import("./pages/PacinPortal"));
+const PacinCantina = lazy(() => import("./pages/PacinCantina"));
+const PacinLog = lazy(() => import("./pages/PacinLog"));
+const PacinPop = lazy(() => import("./pages/PacinPop"));
+const PacinDoodle = lazy(() => import("./pages/PacinDoodle"));
+const PacinSort = lazy(() => import("./pages/PacinSort"));
+const PacinBounce = lazy(() => import("./pages/PacinBounce"));
+const PacinBreathe = lazy(() => import("./pages/PacinBreathe"));
+const PacinDrum = lazy(() => import("./pages/PacinDrum"));
+const PacinARK = lazy(() => import("./pages/PacinARK"));
+const PacinCar = lazy(() => import("./pages/PacinCar"));
+const PacinScribe = lazy(() => import("./pages/PacinScribe"));
+const PacinAuction = lazy(() => import("./pages/PacinAuction"));
+const PacinDrone = lazy(() => import("./pages/PacinDrone"));
+const PacinTruck = lazy(() => import("./pages/PacinTruck"));
+const PacinRC = lazy(() => import("./pages/PacinRC"));
+const PacinHopper = lazy(() => import("./pages/PacinHopper"));
+const PacinChef = lazy(() => import("./pages/PacinChef"));
+const PacinWords = lazy(() => import("./pages/PacinWords"));
+const PacinShadow = lazy(() => import("./pages/PacinShadow"));
+const PacinChain = lazy(() => import("./pages/PacinChain"));
+const PacinGarden = lazy(() => import("./pages/PacinGarden"));
+const PacinGear = lazy(() => import("./pages/PacinGear"));
+const PacinFIT = lazy(() => import("./pages/PacinFIT"));
+const PacinPeace = lazy(() => import("./pages/PacinPeace"));
+const PacinGy = lazy(() => import("./pages/PacinGy"));
+const PacinPutt = lazy(() => import("./pages/PacinPutt"));
+const PacinSlam = lazy(() => import("./pages/PacinSlam"));
+const PacinFoot = lazy(() => import("./pages/PacinFoot"));
+const PacinPeople = lazy(() => import("./pages/PacinPeople"));
+const PacinDoll = lazy(() => import("./pages/PacinDoll"));
+const PacinRoots = lazy(() => import("./pages/PacinRoots"));
+const PacinSession = lazy(() => import("./pages/PacinSession"));
+const PacinProduction = lazy(() => import("./pages/PacinProduction"));
+const PacinCalm = lazy(() => import("./pages/PacinCalm"));
+const PacinJack = lazy(() => import("./pages/PacinJack"));
+const PacinKing = lazy(() => import("./pages/PacinKing"));
+const PacinKub = lazy(() => import("./pages/PacinKub"));
+const PacinProcessor = lazy(() => import("./pages/PacinProcessor"));
+const PacinTrivia = lazy(() => import("./pages/PacinTrivia"));
+const PacinDojo = lazy(() => import("./pages/PacinDojo"));
+const PacinOrbit = lazy(() => import("./pages/PacinOrbit"));
 import {
   JongDetail as PlayableJongDetail,
   JongSolitaire as PlayableJongSolitaire,
@@ -106,8 +106,8 @@ import {
   OrbitLevelSelect,
   OrbitColors,
 } from "./pages/PacinModuleScreens";
-import AboutUs from "./pages/AboutUs";
-import LoadoutPage from "./pages/LoadoutPage";
+const AboutUs = lazy(() => import("./pages/AboutUs"));
+const LoadoutPage = lazy(() => import("./pages/LoadoutPage"));
 import GlobalControlDock from "./components/GlobalControlDock";
 import OperatorToolbar from "./components/OperatorToolbar";
 import { SoundProvider } from "./contexts/SoundContext";
@@ -116,9 +116,9 @@ import OperatorGuide from "./components/OperatorGuide";
 import PacinGuyTicker from "./components/PacinGuyTicker";
 import BottomMarquee from "./components/BottomMarquee";
 import PacinPlayShellV4 from "./pages/PacinPlayShellV4";
-import PacinStore from "./pages/PacinStore";
-import PacinCatalogReview from "./pages/PacinCatalogReview";
-import PacinRevampLab from "./pages/PacinRevampLab";
+const PacinStore = lazy(() => import("./pages/PacinStore"));
+const PacinCatalogReview = lazy(() => import("./pages/PacinCatalogReview"));
+const PacinRevampLab = lazy(() => import("./pages/PacinRevampLab"));
 import PWAInstallManager from "./components/PWAInstallManager";
 
 const GUIDE_BY_ROUTE: Record<string, string> = {
@@ -220,7 +220,8 @@ function Router() {
       <OperatorToolbar />
       <GlobalControlDock />
       <PWAInstallManager />
-      <Switch>
+      <Suspense fallback={<div className="route-loading" role="status">Opening module…</div>}>
+        <Switch>
         <Route path={"/"} component={RootHome} />
         <Route path={"/dashboard"} component={RootHome} />
         <Route path={"/store"} component={PacinStore} />
@@ -338,7 +339,8 @@ function Router() {
         <Route path={"/404"} component={NotFound} />
         {/* Final fallback route */}
         <Route component={NotFound} />
-      </Switch>
+        </Switch>
+      </Suspense>
       {guideModule && <OperatorGuide moduleId={guideModule} />}
       <BottomMarquee />
     </>
