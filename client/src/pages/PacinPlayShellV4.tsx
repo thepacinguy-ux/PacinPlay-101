@@ -481,10 +481,14 @@ function DashboardPreviewSheet({
   module,
   onClose,
   onOpen,
+  favorite,
+  onToggleFavorite,
 }: {
   module: ShellModule;
   onClose: () => void;
   onOpen: (module: ShellModule) => void;
+  favorite: boolean;
+  onToggleFavorite: (module: ShellModule) => void;
 }) {
   const startYRef = useRef(0);
   const copy = DASHBOARD_PREVIEW_COPY[module.name];
@@ -521,7 +525,22 @@ function DashboardPreviewSheet({
             <h2>{module.name}</h2>
             <p>{module.subtitle}</p>
           </div>
-          <button type="button" onClick={onClose} aria-label="Close preview">×</button>
+          <div className="shell-dashboard-preview-heading-actions">
+            <button
+              type="button"
+              className={`shell-dashboard-preview-favorite${favorite ? " is-favorite" : ""}`}
+              onClick={event => {
+                event.stopPropagation();
+                onToggleFavorite(module);
+              }}
+              aria-label={favorite ? `Unfavorite ${module.name}` : `Favorite ${module.name}`}
+              aria-pressed={favorite}
+            >
+              <Star size={14} fill={favorite ? "currentColor" : "none"} />
+              {favorite ? "♥ Favorited" : "♡ Favorite"}
+            </button>
+            <button type="button" onClick={onClose} aria-label="Close preview">×</button>
+          </div>
         </div>
         {copy && (
           <>
@@ -592,6 +611,8 @@ function DashboardView({
 }) {
   const [showPicker, setShowPicker] = useState(false);
   const [previewModule, setPreviewModule] = useState<ShellModule | null>(null);
+  const [dashboardFilter, setDashboardFilter] = useState<"all" | "favorites">("all");
+  const [dashboardSearch, setDashboardSearch] = useState("");
   const freeModules = FREE_TOOLBAR_IDS
     .map(id => modules.find(module => module.id === id))
     .filter((module): module is ShellModule => Boolean(module));
@@ -600,6 +621,11 @@ function DashboardView({
     .filter((module): module is ShellModule => Boolean(module))
     .sort(compareModuleNames)
     .slice(0, 10);
+  const filteredModules = freeModules.filter(module => {
+    const matchesSearch = module.name.toLowerCase().includes(dashboardSearch.trim().toLowerCase());
+    const matchesFilter = dashboardFilter === "all" || favorites.includes(module.id);
+    return matchesSearch && matchesFilter;
+  });
   return (
     <section className="shell-dashboard" aria-label="PacinPlay Dashboard">
       <label className="shell-dashboard-marquee">
@@ -621,15 +647,63 @@ function DashboardView({
           <small>Tap a module to launch it instantly.</small>
         </div>
       </div>
+      <div className="shell-dashboard-search-row">
+        <label className="shell-dashboard-search" htmlFor="dashboard-module-search">
+          <Search size={17} aria-hidden="true" />
+          <input
+            id="dashboard-module-search"
+            type="search"
+            value={dashboardSearch}
+            onChange={event => setDashboardSearch(event.target.value)}
+            placeholder="Search modules..."
+            aria-label="Search modules"
+          />
+          {dashboardSearch && (
+            <button
+              type="button"
+              onClick={() => setDashboardSearch("")}
+              aria-label="Clear module search"
+            >
+              <X size={16} />
+            </button>
+          )}
+        </label>
+        <div className="shell-dashboard-filter-pills" role="group" aria-label="Module filter">
+          <button
+            type="button"
+            className={dashboardFilter === "all" ? "is-active" : ""}
+            onClick={() => setDashboardFilter("all")}
+            aria-pressed={dashboardFilter === "all"}
+          >
+            All
+          </button>
+          <button
+            type="button"
+            className={dashboardFilter === "favorites" ? "is-active" : ""}
+            onClick={() => setDashboardFilter("favorites")}
+            aria-pressed={dashboardFilter === "favorites"}
+          >
+            ♥ Favorites
+          </button>
+        </div>
+      </div>
       <div className="shell-dashboard-section-heading">
         <strong>🟢 Your 11 Modules</strong>
-        <span>{freeModules.length}/11</span>
+        <span>{filteredModules.length}/11</span>
       </div>
-      <DashboardTextFirstList
-        modules={freeModules}
-        onOpen={onOpen}
-        onPreview={setPreviewModule}
-      />
+      {filteredModules.length > 0 ? (
+        <DashboardTextFirstList
+          modules={filteredModules}
+          onOpen={onOpen}
+          onPreview={setPreviewModule}
+        />
+      ) : (
+        <div className="shell-dashboard-filter-empty">
+          {dashboardFilter === "favorites" && favorites.length === 0
+            ? "No favorites yet. Long-press a module for preview, then tap ♡"
+            : "No modules match your search."}
+        </div>
+      )}
       <div className="shell-dashboard-section-heading">
         <strong>⭐ My Favorites</strong>
         <span>{favoriteModules.length}/10</span>
@@ -726,6 +800,8 @@ function DashboardView({
           module={previewModule}
           onClose={() => setPreviewModule(null)}
           onOpen={onOpen}
+          favorite={favorites.includes(previewModule.id)}
+          onToggleFavorite={onToggleFavorite}
         />
       )}
       <p className="shell-dashboard-hint">
@@ -1126,9 +1202,12 @@ export default function PacinPlayShellV4() {
   const [favoriteManageSearch, setFavoriteManageSearch] = useState("");
   const [categoryCustomizeOpen, setCategoryCustomizeOpen] = useState(false);
   const [dashboardMarquee, setDashboardMarquee] = useState(
-    () =>
-      window.localStorage.getItem(DASHBOARD_MARQUEE_KEY) ||
-      "Welcome to PacinPlay · Tap a module to open it · Long-press to add to favorites ·"
+    () => {
+      const saved = window.localStorage.getItem(DASHBOARD_MARQUEE_KEY) || "";
+      return saved && !/add to favorites/i.test(saved)
+        ? saved
+        : "Tap a module to open it - Long-press for preview";
+    }
   );
   const [removedFavorite, setRemovedFavorite] = useState<{
     module: ShellModule;

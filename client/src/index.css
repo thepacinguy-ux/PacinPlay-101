@@ -4321,13 +4321,26 @@ html[data-pacinplay-menu-open] .shell-jump-top{display:none!important}
 .shell-dashboard-preview-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .shell-dashboard-preview-heading h2 { margin: 0; color: #fff; font-size: 22px; }
 .shell-dashboard-preview-heading p { margin: 4px 0 0; color: #a9fff0; font-size: 12px; }
-.shell-dashboard-preview-heading button { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid #4d6f91; border-radius: 10px; background: #102b4d; color: #fff; font-size: 24px; line-height: 1; }
+.shell-dashboard-preview-heading-actions { display: flex; align-items: center; gap: 7px; flex: 0 0 auto; }
+.shell-dashboard-preview-heading-actions > button:last-child { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid #4d6f91; border-radius: 10px; background: #102b4d; color: #fff; font-size: 24px; line-height: 1; }
+.shell-dashboard-preview-favorite { display: inline-flex; align-items: center; gap: 5px; min-height: 36px; padding: 0 9px; border: 1px solid #4d6f91; border-radius: 10px; background: #102b4d; color: #d7e4ef; font-size: 11px; font-weight: 800; white-space: nowrap; }
+.shell-dashboard-preview-favorite.is-favorite { border-color: #ffb44a; background: #3b2b18; color: #ffd28a; }
 .shell-dashboard-preview-sheet section { margin-top: 14px; }
 .shell-dashboard-preview-sheet h3 { margin: 0 0 4px; color: #20cbb7; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
 .shell-dashboard-preview-sheet section p, .shell-dashboard-preview-sheet ol { margin: 0; color: #d7e4ef; font-size: 13px; line-height: 1.45; }
 .shell-dashboard-preview-sheet ol { display: grid; gap: 3px; padding-left: 22px; }
 .shell-dashboard-preview-tip { margin: 14px 0 0; padding: 10px 12px; border-left: 3px solid #ff8c1a; border-radius: 0 9px 9px 0; background: #162d4a; color: #ffe2ae; font-size: 12px; line-height: 1.4; }
 .shell-dashboard-preview-play { width: 100%; min-height: 52px; margin-top: 16px; border: 1px solid #ffb44a; border-radius: 12px; background: #ff8c1a; color: #111827; font-weight: 950; font-size: 14px; }
+.shell-dashboard-search-row { display: flex; align-items: center; gap: 10px; margin: 16px 0 12px; }
+.shell-dashboard-search { display: flex; align-items: center; gap: 8px; flex: 1 1 auto; min-width: 0; min-height: 42px; padding: 0 11px; border: 1px solid #315879; border-radius: 12px; background: #102b4d; color: #a9bed3; }
+.shell-dashboard-search input { min-width: 0; flex: 1; border: 0; outline: 0; background: transparent; color: #fff; font: inherit; font-size: 13px; }
+.shell-dashboard-search input::placeholder { color: #a9bed3; }
+.shell-dashboard-search > button { display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 8px; background: #1b3b60; color: #fff; }
+.shell-dashboard-filter-pills { display: flex; gap: 6px; flex: 0 0 auto; }
+.shell-dashboard-filter-pills button { min-height: 34px; padding: 0 10px; border: 1px solid #315879; border-radius: 999px; background: #0c203a; color: #c7d8e7; font-size: 12px; font-weight: 800; white-space: nowrap; }
+.shell-dashboard-filter-pills button.is-active { border-color: #20cbb7; background: #20cbb7; color: #071426; }
+.shell-dashboard-filter-empty { padding: 18px 14px; border: 1px dashed #4d6f91; border-radius: 12px; background: #0c203a; color: #c7d8e7; font-size: 13px; line-height: 1.4; text-align: center; }
+@media (max-width: 560px) { .shell-dashboard-search-row { align-items: stretch; flex-direction: column; }.shell-dashboard-filter-pills { width: 100%; }.shell-dashboard-filter-pills button { flex: 1; } }
 @media (max-width: 600px) { .shell-dashboard-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; } .shell-dashboard-tile { height: 146px; min-height: 146px; border-radius: 13px; } .shell-dashboard-reused-tile { height: 164px; min-height: 164px; } .shell-dashboard-tile-icon, .shell-dashboard-tile-icon img { width: 88px; height: 88px; flex-basis: 88px; } .shell-dashboard-tile b { font-size: 12px; } }
 
 /* Five-tab mobile navigation: fixed-width, single-line, never horizontally scrollable. */

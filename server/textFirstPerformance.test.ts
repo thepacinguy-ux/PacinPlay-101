@@ -21,6 +21,13 @@ describe("Hybrid 1-Tap text-first loading", () => {
     expect(shell).toContain("What It Is");
     expect(shell).toContain("How To Play");
     expect(shell).toContain("shell-dashboard-preview-art");
+    expect(shell).toContain('placeholder="Search modules..."');
+    expect(shell).toContain('className="shell-dashboard-filter-pills"');
+    expect(shell).toContain('No favorites yet. Long-press a module for preview, then tap ♡');
+    expect(shell).toContain('♡ Favorite');
+    expect(shell).toContain('♥ Favorited');
+    expect(shell).toContain("Tap a module to open it - Long-press for preview");
+    expect(shell).not.toContain("Long-press to add to favorites");
     const orderedIds = [
       "pacin-chess",
       "pacin-doodle",
