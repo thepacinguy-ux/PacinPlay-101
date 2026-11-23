@@ -2,7 +2,7 @@
 // Print and school-cursive both use shared SVG stroke sources for Play and Model.
 import React, { useState, useEffect, useRef } from "react";
 import PacinModuleExportButton from "@/components/PacinModuleExportButton";
-import { getZanerBloserCursive } from "../data/zanerBloserCursive";
+import { getZanerBloserCursive, getZanerBloserWordGeometry } from "../data/zanerBloserCursive";
 
 /* Public Scribe contracts retained for existing integrations. */
 export type ScribeSize = "S" | "M" | "L";
@@ -520,6 +520,17 @@ function CursivePlayLetter({ strokes, strokeIdx, progress }: { strokes: string[]
   return <CursiveStrokeCanvas strokes={strokes} strokeIdx={strokeIdx} progress={progress} />;
 }
 
+function CustomWordGuide({ geometry }: { geometry: ReturnType<typeof getZanerBloserWordGeometry> }) {
+  return <svg viewBox={`0 0 ${geometry.width} ${geometry.height}`} preserveAspectRatio="xMinYMid meet" style={{ width: "100%", height: 220, display: "block", background: "#fff" }}>
+    <line x1="0" y1={geometry.guides.headline} x2={geometry.width} y2={geometry.guides.headline} stroke="#F9A8A8" strokeWidth="1" strokeDasharray="6 6" />
+    <line x1="0" y1={geometry.guides.xHeight} x2={geometry.width} y2={geometry.guides.xHeight} stroke="#93C5FD" strokeWidth="1" strokeDasharray="6 6" />
+    <line x1="0" y1={geometry.guides.baseline} x2={geometry.width} y2={geometry.guides.baseline} stroke="#666" strokeWidth="1.5" />
+    <line x1="0" y1={geometry.guides.descender} x2={geometry.width} y2={geometry.guides.descender} stroke="#93C5FD" strokeWidth="1" strokeDasharray="6 6" />
+    {geometry.segments.map((segment, index) => <path key={`word-guide-${index}`} d={segment.path} fill="none" stroke={segment.kind === "join" ? "#64B5A8" : "#FFE0B2"} strokeWidth={segment.kind === "join" ? 8 : geometry.guides.guideStrokeWidth} strokeLinecap="round" strokeLinejoin="round" opacity={0.78} />)}
+    {geometry.segments.map((segment, index) => <path key={`word-stroke-${index}`} d={segment.path} fill="none" stroke={segment.kind === "join" ? "#178C78" : "#111"} strokeWidth={segment.kind === "join" ? 3 : geometry.guides.strokeWidth} strokeLinecap="round" strokeLinejoin="round" />)}
+  </svg>;
+}
+
 function PrintLetter({ strokes, strokeIdx, progress, showNumbers, showArrows, showLift, compact = false }: { strokes: string[]; strokeIdx: number; progress: number; showNumbers: boolean; showArrows: boolean; showLift: boolean; compact?: boolean }) {
   return <svg viewBox="0 0 200 180" style={{ width: "100%", height: compact ? 150 : 210, display: "block" }}><line x1="0" y1="20" x2="200" y2="20" stroke="#F9A8A8" strokeWidth="1" strokeDasharray="6 6" /><line x1="0" y1="80" x2="200" y2="80" stroke="#93C5FD" strokeWidth="1" strokeDasharray="6 6" /><line x1="0" y1="140" x2="200" y2="140" stroke="#666" strokeWidth="1.5" />{strokes.map((d, i) => <path key={`guide${i}`} d={d} fill="none" stroke="#FFE0B2" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" opacity={0.7} />)}{strokes.slice(0, strokeIdx).map((d, i) => <path key={`done${i}`} d={d} fill="none" stroke="#FF7A00" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />)}{strokes[strokeIdx] && <path d={strokes[strokeIdx]} fill="none" stroke="#FF7A00" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" strokeDasharray={1000} strokeDashoffset={1000 * (1 - progress)} pathLength={1000} />}{showNumbers && strokes[strokeIdx] && <g><circle cx="35" cy="138" r="11" fill="#FF2D8A" stroke="#fff" strokeWidth="2.5" /><text x="35" y="142" textAnchor="middle" fontSize="12" fontWeight="800" fill="#fff">{strokeIdx + 1}</text></g>}{showArrows && progress > 0.02 && progress < 1 && <polygon points="100,70 116,78 100,86" fill="#111" />}{showLift && <text x="100" y="165" textAnchor="middle" fontSize="11" fontWeight="800" fill="#FF2D8A">✋ LIFT</text>}</svg>;
 }
@@ -529,6 +540,8 @@ export default function PacinScribe() {
   const [letterKey, setLetterKey] = useState("R"); // Start on R from your screenshot
   const [isUpper, setIsUpper] = useState(true);
   const [style, setStyle] = useState<"print" | "cursive">("print"); // Print or Cursive — operator chooses
+  const [customWordInput, setCustomWordInput] = useState("practice");
+  const [customWord, setCustomWord] = useState("practice");
   const [speed, setSpeed] = useState<"slow" | "normal" | "fast">("normal");
   const [strokeIdx, setStrokeIdx] = useState(0); // Which Print stroke is playing now
   const [progress, setProgress] = useState(0); // 0-1 for current stroke
@@ -574,6 +587,7 @@ export default function PacinScribe() {
   const strokes = printStrokes;
   const cursiveGeometry = getZanerBloserCursive(displayLabel);
   const cursiveStrokes = cursiveGeometry.strokes.map(stroke => stroke.path);
+  const customWordGeometry = getZanerBloserWordGeometry(customWord);
   const strokeCount = isCursive ? Math.max(1, cursiveStrokes.length) : Math.max(1, strokes.length);
   const resetKey = `${letterKey}-${isUpper ? "U" : "L"}-${style}`;
 
@@ -889,6 +903,32 @@ export default function PacinScribe() {
       <p style={{ textAlign: "center", fontSize: 12, opacity: 0.72, margin: "4px 0 0" }}>
         Cursive alphabet: {CURSIVE_REFERENCE_SEQUENCE}
       </p>
+
+      {/* ============ CUSTOM WORD — CONNECTED VECTOR GUIDE ============ */}
+      <section style={{ background: "#FFFDF5", color: "#000", borderRadius: 20, padding: 14, marginTop: 12 }}>
+        <h3 style={{ margin: "0 0 4px" }}>✍️ Make your own connected word</h3>
+        <p style={{ margin: "0 0 10px", fontSize: 13, color: "#666" }}>
+          Type a word to generate joined Zaner-Bloser-style vector strokes with entry, carry-in, and exit joins.
+        </p>
+        <div style={{ display: "flex", gap: 8, alignItems: "stretch" }}>
+          <input
+            value={customWordInput}
+            onChange={event => setCustomWordInput(event.target.value.replace(/[^A-Za-z0-9]/g, "").slice(0, 18))}
+            onKeyDown={event => { if (event.key === "Enter") setCustomWord(customWordInput || "practice"); }}
+            aria-label="Custom cursive word"
+            placeholder="Type a word"
+            style={{ flex: 1, minWidth: 0, border: "1px solid #CBD5E1", borderRadius: 12, padding: "12px 14px", fontSize: 17, fontWeight: 700 }}
+          />
+          <button onClick={() => setCustomWord(customWordInput || "practice")} style={{ background: "#00BFA6", border: 0, borderRadius: 12, padding: "0 16px", fontWeight: 900 }}>Generate</button>
+        </div>
+        <div style={{ marginTop: 10, borderRadius: 14, border: "1px solid #EEE", overflowX: "auto", background: "#fff" }}>
+          <CustomWordGuide geometry={customWordGeometry} />
+        </div>
+        <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap", marginTop: 8, fontSize: 12, color: "#666" }}>
+          <span><b>{customWordGeometry.word || "—"}</b> · {customWordGeometry.letters.length} letters</span>
+          <span>{customWordGeometry.joinCount} connected join{customWordGeometry.joinCount === 1 ? "" : "s"} · trace left to right</span>
+        </div>
+      </section>
 
       {/* ============ PLAY EXAMPLE — FONT CURSIVE / PRINT STROKES ============ */}
       <div style={{ background: "#FFFDF5", color: "#000", borderRadius: 20, padding: 14, marginTop: 12 }}>

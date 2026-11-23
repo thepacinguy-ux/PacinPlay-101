@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { ALL_LETTERS, analyzeScribeStroke, PACIN_SCRIBE_COLORS, PACIN_SCRIBE_FEATURES, PACIN_SCRIBE_LETTERS, PACIN_SCRIBE_SIZES } from "../client/src/pages/PacinScribe";
 import { CURSIVE_ALPHABET, getCursiveChar } from "../client/src/data/cursiveAlphabet";
 import { SCHOOL_CURSIVE_STROKES, getSchoolCursiveStrokes } from "../client/src/data/schoolCursiveStrokes";
-import { ZANER_BLOUSER_CURSIVE, ZANER_BLOUSER_GUIDES, getZanerBloserCursive } from "../client/src/data/zanerBloserCursive";
+import { ZANER_BLOUSER_CURSIVE, ZANER_BLOUSER_GUIDES, getZanerBloserCursive, getZanerBloserWordGeometry } from "../client/src/data/zanerBloserCursive";
 
 const appSource = readFileSync(new URL("../client/src/App.tsx", import.meta.url), "utf8");
 const hubSource = readFileSync(new URL("../client/src/pages/PacinPlayHub.tsx", import.meta.url), "utf8");
@@ -88,5 +88,15 @@ describe("PacinScribe module", () => {
     expect(result?.velocity).toBeGreaterThan(0);
     expect(result?.pressure).toBeGreaterThan(0);
     expect(result?.disclaimer).toContain("not personality analysis");
+  });
+
+  it("generates connected vector guides for custom words", () => {
+    const geometry = getZanerBloserWordGeometry("Rat");
+    expect(geometry.word).toBe("Rat");
+    expect(geometry.letters).toEqual(["R", "a", "t"]);
+    expect(geometry.joinCount).toBe(2);
+    expect(geometry.segments.filter(segment => segment.kind === "join")).toHaveLength(2);
+    expect(geometry.width).toBeGreaterThan(200);
+    expect(geometry.segments.every(segment => segment.path.startsWith("M "))).toBe(true);
   });
 });

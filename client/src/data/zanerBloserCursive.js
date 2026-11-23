@@ -105,5 +105,76 @@ export function getZanerBloserPairGeometry(pair) {
   return letters.map(getZanerBloserCursive);
 }
 
+function translatePath(path, dx, dy = 0) {
+  const values = (path.match(NUMBER_PATTERN) || []).map(Number);
+  let numberIndex = 0;
+  return path.replace(NUMBER_PATTERN, () => {
+    const value = values[numberIndex++];
+    const translated = numberIndex % 2 === 1 ? value + dx : value + dy;
+    return Number(translated.toFixed(2));
+  });
+}
+
+/**
+ * Lay out a typed word as connected guide segments. Each letter keeps its
+ * original vector geometry; only its x-position is changed. Join segments are
+ * generated from the prior exit point to the next entry point so the guide is
+ * not a row of disconnected glyphs.
+ */
+export function getZanerBloserWordGeometry(word) {
+  const letters = String(word || "")
+    .split("")
+    .filter(letter => ZANER_BLOUSER_CURSIVE[letter]);
+  const segments = [];
+  let cursor = 10;
+  let previousExit = null;
+
+  letters.forEach((letter, letterIndex) => {
+    const geometry = getZanerBloserCursive(letter);
+    const width = Math.max(34, geometry.bounds.maxX - geometry.bounds.minX);
+    const dx = cursor - geometry.bounds.minX;
+    const entry = geometry.strokes[0]?.start || { x: geometry.bounds.minX, y: ZANER_BLOUSER_GUIDES.baseline };
+    const lastStroke = geometry.strokes[geometry.strokes.length - 1];
+    const exit = lastStroke?.end || { x: geometry.bounds.maxX, y: ZANER_BLOUSER_GUIDES.baseline };
+    const translatedEntry = { x: entry.x + dx, y: entry.y };
+    const translatedExit = { x: exit.x + dx, y: exit.y };
+
+    if (previousExit) {
+      const midX = (previousExit.x + translatedEntry.x) / 2;
+      segments.push({
+        kind: "join",
+        letter: `${letters[letterIndex - 1]}→${letter}`,
+        order: segments.length + 1,
+        path: `M ${previousExit.x.toFixed(2)} ${previousExit.y.toFixed(2)} C ${midX.toFixed(2)} ${ZANER_BLOUSER_GUIDES.baseline.toFixed(2)} ${midX.toFixed(2)} ${translatedEntry.y.toFixed(2)} ${translatedEntry.x.toFixed(2)} ${translatedEntry.y.toFixed(2)}`,
+        start: previousExit,
+        end: translatedEntry,
+      });
+    }
+
+    geometry.strokes.forEach(stroke => {
+      segments.push({
+        kind: "letter",
+        letter,
+        order: segments.length + 1,
+        path: translatePath(stroke.path, dx),
+        start: { x: stroke.start.x + dx, y: stroke.start.y },
+        end: { x: stroke.end.x + dx, y: stroke.end.y },
+      });
+    });
+    previousExit = translatedExit;
+    cursor += width + 18;
+  });
+
+  return {
+    word: letters.join(""),
+    letters,
+    width: Math.max(200, cursor + 10),
+    height: ZANER_BLOUSER_GUIDES.descender,
+    guides: ZANER_BLOUSER_GUIDES,
+    segments,
+    joinCount: Math.max(0, letters.length - 1),
+  };
+}
+
 export const ZANER_BLOUSER_LETTER_KEYS = Object.freeze(LETTER_KEYS);
 export const ZANER_BLOUSER_DIGIT_KEYS = Object.freeze(DIGIT_KEYS);
