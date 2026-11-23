@@ -5,6 +5,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import PacinModuleExportButton from "@/components/PacinModuleExportButton";
 import { getCursiveChar } from "../data/cursiveAlphabet";
+import { getCursiveStrokes } from "../data/cursiveStrokes";
 
 /* Public Scribe contracts retained for existing integrations. */
 export type ScribeSize = "S" | "M" | "L";
@@ -518,6 +519,10 @@ function CursiveLetter({ letter, animated = false }: { letter: string; animated?
   return <div className={animated ? "cursive-letter cursive-letter-animated" : "cursive-letter"} style={{ width: "100%", height: "100%", minHeight: 150 }}><svg viewBox="0 0 200 200" width="100%" height="100%"><line x1="0" y1="60" x2="200" y2="60" stroke="#7db4d6" /><line x1="0" y1="110" x2="200" y2="110" stroke="#e08a9a" /><line x1="0" y1="160" x2="200" y2="160" stroke="#7db4d6" /><text x="100" y="140" textAnchor="middle" fontFamily="'Caveat', cursive" fontSize="130" fontWeight="700" fill="#111">{char}</text></svg></div>;
 }
 
+function CursivePlayLetter({ strokes, strokeIdx, progress }: { strokes: string[]; strokeIdx: number; progress: number }) {
+  return <svg viewBox="0 0 200 180" style={{ width: "100%", height: 210, display: "block" }}><line x1="0" y1="20" x2="200" y2="20" stroke="#F9A8A8" strokeWidth="1" strokeDasharray="6 6" /><line x1="0" y1="80" x2="200" y2="80" stroke="#93C5FD" strokeWidth="1" strokeDasharray="6 6" /><line x1="0" y1="140" x2="200" y2="140" stroke="#666" strokeWidth="1.5" />{strokes.map((d, i) => <path key={`cursive-guide-${i}`} d={d} fill="none" stroke="#FFE0B2" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" opacity={0.58} />)}{strokes.map((d, i) => <path key={`cursive-play-${i}`} d={d} fill="none" stroke="#111" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" pathLength={1000} strokeDasharray={1000} strokeDashoffset={i < strokeIdx ? 0 : i === strokeIdx ? 1000 * (1 - progress) : 1000} />)}<circle cx="42" cy="138" r="11" fill="#FF2D8A" stroke="#fff" strokeWidth="2.5" /><text x="42" y="142" textAnchor="middle" fontSize="12" fontWeight="800" fill="#fff">{strokeIdx + 1}</text></svg>;
+}
+
 function PrintLetter({ strokes, strokeIdx, progress, showNumbers, showArrows, showLift, compact = false }: { strokes: string[]; strokeIdx: number; progress: number; showNumbers: boolean; showArrows: boolean; showLift: boolean; compact?: boolean }) {
   return <svg viewBox="0 0 200 180" style={{ width: "100%", height: compact ? 150 : 210, display: "block" }}><line x1="0" y1="20" x2="200" y2="20" stroke="#F9A8A8" strokeWidth="1" strokeDasharray="6 6" /><line x1="0" y1="80" x2="200" y2="80" stroke="#93C5FD" strokeWidth="1" strokeDasharray="6 6" /><line x1="0" y1="140" x2="200" y2="140" stroke="#666" strokeWidth="1.5" />{strokes.map((d, i) => <path key={`guide${i}`} d={d} fill="none" stroke="#FFE0B2" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" opacity={0.7} />)}{strokes.slice(0, strokeIdx).map((d, i) => <path key={`done${i}`} d={d} fill="none" stroke="#FF7A00" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />)}{strokes[strokeIdx] && <path d={strokes[strokeIdx]} fill="none" stroke="#FF7A00" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" strokeDasharray={1000} strokeDashoffset={1000 * (1 - progress)} pathLength={1000} />}{showNumbers && strokes[strokeIdx] && <g><circle cx="35" cy="138" r="11" fill="#FF2D8A" stroke="#fff" strokeWidth="2.5" /><text x="35" y="142" textAnchor="middle" fontSize="12" fontWeight="800" fill="#fff">{strokeIdx + 1}</text></g>}{showArrows && progress > 0.02 && progress < 1 && <polygon points="100,70 116,78 100,86" fill="#111" />}{showLift && <text x="100" y="165" textAnchor="middle" fontSize="11" fontWeight="800" fill="#FF2D8A">✋ LIFT</text>}</svg>;
 }
@@ -539,6 +544,8 @@ export default function PacinScribe() {
   const [traceCount, setTraceCount] = useState(0);
   const [checked, setChecked] = useState(false);
   const [checkResult, setCheckResult] = useState<"good" | "check" | null>(null);
+  const [traceScore, setTraceScore] = useState<number | null>(null);
+  const [traceFeedback, setTraceFeedback] = useState("");
   const [selectedIssue, setSelectedIssue] = useState<string | null>(null);
   const [stars, setStars] = useState<Record<string, boolean>>(() => {
     try {
@@ -559,6 +566,7 @@ export default function PacinScribe() {
   const rafRef = useRef(0);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const isDrawing = useRef(false);
+  const tracePoints = useRef<Array<{ x: number; y: number }>>([]);
 
   const data = ALL_LETTERS[letterKey] ?? ALL_LETTERS.A;
   const displayLabel = isUpper ? letterKey : letterKey.toLowerCase();
@@ -566,7 +574,8 @@ export default function PacinScribe() {
   const printStrokes = (isUpper ? data.printUpper : data.printLower).filter((stroke): stroke is string => typeof stroke === "string" && stroke.trim().length > 0);
   const isCursive = style === "cursive";
   const strokes = printStrokes;
-  const strokeCount = isCursive ? 1 : Math.max(1, strokes.length);
+  const cursiveStrokes = getCursiveStrokes(displayLabel);
+  const strokeCount = isCursive ? Math.max(1, cursiveStrokes.length) : Math.max(1, strokes.length);
   const cursiveChar = getCursiveChar(displayLabel);
   const resetKey = `${letterKey}-${isUpper ? "U" : "L"}-${style}`;
 
@@ -579,6 +588,8 @@ export default function PacinScribe() {
     setHasPlayed(false);
     setChecked(false);
     setCheckResult(null);
+    setTraceScore(null);
+    setTraceFeedback("");
     setSelectedIssue(null);
     setTraceCount(0);
     const c = canvasRef.current;
@@ -598,31 +609,25 @@ export default function PacinScribe() {
     setHasPlayed(true);
   };
 
-  // Play is a whole-character fade/draw-in for Cursive; Print keeps stroke-by-stroke play.
+  // Both styles now play stroke-by-stroke. Cursive Play uses only the new catalogue;
+  // Caveat remains the static reference Model.
   useEffect(() => {
-    if (!isPlaying || isCursive) return;
+    if (!isPlaying) return;
+    const activeStrokes = isCursive ? cursiveStrokes : strokes;
+    const duration = isCursive ? 800 : SPEED_MS;
     const start = performance.now();
     const tick = (now: number) => {
-      const p = Math.min(1, (now - start) / SPEED_MS);
+      const p = Math.min(1, (now - start) / duration);
       setProgress(p);
       if (p < 1) rafRef.current = requestAnimationFrame(tick);
-      else if (strokeIdx < strokes.length - 1) {
+      else if (strokeIdx < activeStrokes.length - 1) {
         setStrokeIdx(strokeIdx + 1);
         setProgress(0);
       } else setIsPlaying(false);
     };
     rafRef.current = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafRef.current);
-  }, [isPlaying, isCursive, strokeIdx, SPEED_MS, strokes.length]);
-
-  useEffect(() => {
-    if (!isPlaying || !isCursive) return;
-    const timer = window.setTimeout(() => {
-      setProgress(1);
-      setIsPlaying(false);
-    }, 1200);
-    return () => window.clearTimeout(timer);
-  }, [isPlaying, isCursive]);
+  }, [isPlaying, isCursive, strokeIdx, SPEED_MS, strokes.length, cursiveStrokes.length]);
 
   const showLift = !isCursive && strokes.length > 1 && strokeIdx < strokes.length - 1 && progress > 0.95 && !isPlaying;
   const showLiftDuringPlay = !isCursive && strokes.length > 1 && strokeIdx < strokes.length - 1 && progress > 0.98;
@@ -638,11 +643,13 @@ export default function PacinScribe() {
     if (!ctx) return;
     if (e.type === "pointerdown") {
       isDrawing.current = true;
+      tracePoints.current = [{ x: x / 3, y: y / 3 }];
       ctx.beginPath();
       ctx.moveTo(x, y);
       setChecked(false);
       setCheckResult(null);
     } else if (e.type === "pointermove" && isDrawing.current) {
+      tracePoints.current.push({ x: x / 3, y: y / 3 });
       ctx.lineWidth = 6;
       ctx.lineCap = "round";
       ctx.strokeStyle = "#111";
@@ -650,6 +657,7 @@ export default function PacinScribe() {
       ctx.stroke();
     } else if (e.type === "pointerup") {
       isDrawing.current = false;
+      tracePoints.current.push({ x: x / 3, y: y / 3 });
       setTraceCount(t => t + 1);
     }
   };
@@ -661,20 +669,39 @@ export default function PacinScribe() {
     }
     setChecked(false);
     setCheckResult(null);
+    setTraceScore(null);
+    setTraceFeedback("");
     setTraceCount(0);
+    tracePoints.current = [];
   };
 
-  // Check — operator taps what they see in their trace, we give tips for THAT issue. Honest, not fake AI.
+  // Real lightweight scoring: checks amount of ink, expected handwriting bounds,
+  // ink outside those bounds, and the pink-dot starting area. No path parsing.
   const doCheck = () => {
-    if (traceCount === 0) {
+    const points = tracePoints.current;
+    if (points.length < 10) {
+      setTraceScore(0);
+      setTraceFeedback("You barely drew anything — try tracing the full letter slowly.");
       setCheckResult("check");
       setChecked(true);
       return;
     }
+    const xs = points.map(point => point.x);
+    const ys = points.map(point => point.y);
+    const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+    const inside = points.filter(point => point.x >= 22 && point.x <= 130 && point.y >= 12 && point.y <= 168).length;
+    const coverage = Math.round(Math.min(100, (inside / points.length) * 100 * Math.min(1, ((maxX - minX) * (maxY - minY)) / 9000)));
+    const inkOutside = Math.round(100 - (inside / points.length) * 100);
+    const startOk = Math.hypot(points[0].x - 40, points[0].y - 140) < 34;
+    const score = Math.max(0, Math.min(100, Math.round(coverage * 0.7 + (100 - inkOutside) * 0.3 - (startOk ? 0 : 15))));
+    setTraceScore(score);
+    if (coverage < 50) setTraceFeedback(`That doesn't look like ${displayLabel} yet — you covered ${coverage}% of the letter. Watch Play again and follow the pink dot 1.`);
+    else if (inkOutside > 40) setTraceFeedback(`Lots of your ink is off the letter — ${inkOutside}% is outside the guide. Slow down and stay on the faint letter.`);
+    else if (!startOk) setTraceFeedback("You started in the wrong place — start on pink dot 1.");
+    else if (coverage >= 80 && inkOutside < 20) setTraceFeedback(`Great! Your ${displayLabel} is ${coverage}% on track. Try it 3x without tracing.`);
+    else setTraceFeedback(`${displayLabel} is ${coverage}% covered and ${inkOutside}% outside the guide. Keep practicing slowly.`);
     setChecked(true);
-    // If operator hasn't selected an issue, we ask them to pick what looks wrong — this teaches self-check
-    if (!selectedIssue) setCheckResult("check");
-    else setCheckResult("check");
+    setCheckResult(score >= 80 ? "good" : "check");
   };
 
   return (
@@ -833,8 +860,9 @@ export default function PacinScribe() {
         </button>
       </div>
       {isCursive && (
-        <div style={{ marginTop: 8, padding: "10px 12px", borderRadius: 12, background: "#fff1f2", color: "#9f1239", fontSize: 13, fontWeight: 800, textAlign: "center" }}>
-          Cursive uses the Caveat reference alphabet — no stroke paths are used.
+        <div style={{ marginTop: 8, padding: 10, borderRadius: 12, background: "#fffdf5", color: "#111", textAlign: "center" }}>
+          <div style={{ fontSize: 13, fontWeight: 800, marginBottom: 8 }}>Cursive reference — numbered strokes from the supplied handwriting chart</div>
+          <img src="/manus-storage/111516_5c9ec9f8.jpg" alt="Cursive handwriting reference chart" style={{ display: "block", width: "100%", maxHeight: 260, objectFit: "contain", borderRadius: 8 }} />
         </div>
       )}
       <p
@@ -858,19 +886,19 @@ export default function PacinScribe() {
           👀 WATCH FIRST — How to write {displayLabel} • {style} • {strokeCount} stroke{strokeCount > 1 ? "s" : ""}
         </h3>
         <p style={{ margin: "0 0 8px", fontSize: 13, color: "#666" }}>
-          {data.sentence} • Word: <b>{data.word}</b> • Play and Model render the same character.
+          {data.sentence} • Word: <b>{data.word}</b> • Play and Model show the same letter reference.
         </p>
         {!isCursive && <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>{(["slow", "normal", "fast"] as const).map(s => <button key={s} onClick={() => setSpeed(s)} style={{ background: speed === s ? "#FF7A00" : "#EEE9E0", border: 0, padding: "8px 14px", borderRadius: 20, fontWeight: 800, textTransform: "capitalize" }}>{s === "slow" ? "🐢 Slow" : s === "fast" ? "🐰 Fast" : "▶ Normal"}</button>)}</div>}
         <div style={{ background: "#fff", borderRadius: 16, border: "1px solid #EEE", overflow: "hidden", position: "relative" }}>
-          {isCursive ? <CursiveLetter letter={cursiveChar} animated={isPlaying || progress > 0} /> : <PrintLetter strokes={strokes} strokeIdx={strokeIdx} progress={progress} showNumbers={showNumbers} showArrows={showArrows} showLift={showLift || showLiftDuringPlay} />}
+          {isCursive ? <CursivePlayLetter strokes={cursiveStrokes} strokeIdx={Math.min(strokeIdx, cursiveStrokes.length - 1)} progress={progress} /> : <PrintLetter strokes={strokes} strokeIdx={strokeIdx} progress={progress} showNumbers={showNumbers} showArrows={showArrows} showLift={showLift || showLiftDuringPlay} />}
           <div style={{ height: 6, background: "#EEE", margin: "0 12px 10px", borderRadius: 20, overflow: "hidden" }}><div style={{ width: `${isCursive ? progress * 100 : ((strokeIdx + progress) / Math.max(1, strokes.length)) * 100}%`, height: "100%", background: "#FF7A00" }} /></div>
-          <div style={{ textAlign: "center", fontSize: 12, color: "#666", paddingBottom: 8 }}>{isCursive ? "Whole-letter draw-in — same character as Model" : strokes.length === 1 ? "1 stroke — DO NOT LIFT" : strokeIdx < strokes.length - 1 ? `Stroke ${strokeIdx + 1} done → LIFT → Stroke ${strokeIdx + 2}` : "Last stroke — Done!"}</div>
+          <div style={{ textAlign: "center", fontSize: 12, color: "#666", paddingBottom: 8 }}>{isCursive ? (cursiveStrokes.length === 1 ? "1 stroke — DO NOT LIFT" : strokeIdx < cursiveStrokes.length - 1 ? `Stroke ${strokeIdx + 1} done → LIFT → Stroke ${strokeIdx + 2}` : "Last stroke — Done!") : strokes.length === 1 ? "1 stroke — DO NOT LIFT" : strokeIdx < strokes.length - 1 ? `Stroke ${strokeIdx + 1} done → LIFT → Stroke ${strokeIdx + 2}` : "Last stroke — Done!"}</div>
         </div>
         <button onClick={playStrokes} style={{ width: "100%", marginTop: 12, background: isPlaying ? "#111" : "#FF7A00", color: isPlaying ? "#fff" : "#000", padding: "18px 0", borderRadius: 999, fontWeight: 900, fontSize: 18, border: 0 }}>
           {isPlaying ? `⏸ Playing ${displayLabel}...` : hasPlayed ? `↻ Play Again — ${displayLabel} (${style})` : `▶ Play ${displayLabel} (${style})`}
         </button>
         {!isCursive && <div style={{ display: "flex", gap: 8, marginTop: 10 }}><button onClick={() => { if (strokeIdx < strokes.length - 1) { setStrokeIdx(strokeIdx + 1); setProgress(0); setIsPlaying(false); } }} disabled={strokeIdx >= strokes.length - 1} style={{ flex: 1, background: "#E8E3DA", padding: "12px 0", borderRadius: 999, fontWeight: 800, border: 0, opacity: strokeIdx >= strokes.length - 1 ? 0.35 : 1 }}>Next Stroke →</button><button onClick={() => setShowNumbers(!showNumbers)} style={{ flex: 1, background: showNumbers ? "#00BFA6" : "#E8E3DA", padding: "12px 0", borderRadius: 999, fontWeight: 800, border: 0 }}>Numbers {showNumbers ? "ON" : "OFF"}</button><button onClick={() => setShowArrows(!showArrows)} style={{ flex: 1, background: showArrows ? "#00BFA6" : "#E8E3DA", padding: "12px 0", borderRadius: 999, fontWeight: 800, border: 0 }}>Arrows {showArrows ? "ON" : "OFF"}</button></div>}
-        <p style={{ textAlign: "center", fontSize: 13, color: "#666", margin: "10px 0 0" }}>{isCursive ? "Caveat cursive character — no stroke-path parsing" : "🔴 Pink dot = Start • Follow black arrow • Lift between strokes"}</p>
+        <p style={{ textAlign: "center", fontSize: 13, color: "#666", margin: "10px 0 0" }}>{isCursive ? "Black path = numbered Play strokes • Caveat character below is the static Model" : "🔴 Pink dot = Start • Follow black arrow • Lift between strokes"}</p>
       </div>
 
       {/* ============ MODEL — EXACT SAME CHARACTER / PRINT DATA ============ */}
@@ -971,15 +999,16 @@ export default function PacinScribe() {
           >
             <div
               style={{
-                background: traceCount === 0 ? "#FFE0B2" : "#E6F9F0",
+                background: traceScore !== null && traceScore >= 80 ? "#E6F9F0" : "#FFE0B2",
                 padding: "12px 14px",
                 fontWeight: 800,
               }}
             >
-              {traceCount === 0
+              {traceScore === 0
                 ? "⚠️ You have not traced yet. Trace first, then tap Check."
-                : `✓ Checked: ${displayLabel} (${style}) — Traced ${traceCount}x. Now pick what looks off:`}
+                : `✓ Checked: ${displayLabel} (${style}) — Score ${traceScore ?? 0}%.`}
             </div>
+            {traceScore !== null && traceScore > 0 && <div style={{ background: "#fff", padding: "12px 14px", fontWeight: 700, lineHeight: 1.45 }}>{traceFeedback}</div>}
             {traceCount > 0 && (
               <div style={{ background: "#fff", padding: 12 }}>
                 <div
@@ -990,8 +1019,7 @@ export default function PacinScribe() {
                     marginBottom: 8,
                   }}
                 >
-                  TAP WHAT LOOKS WRONG IN YOUR LETTER — WE WILL GIVE YOU THE
-                  FIX:
+                  OPTIONAL SELF-CHECK — PICK WHAT LOOKS WRONG FOR A SPECIFIC TIP:
                 </div>
                 {data.tips.map((t, i) => (
                   <button

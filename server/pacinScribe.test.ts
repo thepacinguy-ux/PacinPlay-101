@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { ALL_LETTERS, analyzeScribeStroke, PACIN_SCRIBE_COLORS, PACIN_SCRIBE_FEATURES, PACIN_SCRIBE_LETTERS, PACIN_SCRIBE_SIZES } from "../client/src/pages/PacinScribe";
 import { CURSIVE_ALPHABET, getCursiveChar } from "../client/src/data/cursiveAlphabet";
+import { CURSIVE_STROKES, getCursiveStrokes } from "../client/src/data/cursiveStrokes";
 
 const appSource = readFileSync(new URL("../client/src/App.tsx", import.meta.url), "utf8");
 const hubSource = readFileSync(new URL("../client/src/pages/PacinPlayHub.tsx", import.meta.url), "utf8");
@@ -41,13 +42,16 @@ describe("PacinScribe module", () => {
       expect(data.printLower.length, `${key} Print lower`).toBeGreaterThan(0);
     }
     expect(Object.keys(CURSIVE_ALPHABET)).toHaveLength(62);
+    expect(Object.keys(CURSIVE_STROKES)).toHaveLength(62);
     for (const key of Object.keys(CURSIVE_ALPHABET)) {
       expect(getCursiveChar(key), `${key} Cursive`).toBe(key);
+      expect(getCursiveStrokes(key).length, `${key} Play strokes`).toBeGreaterThan(0);
     }
     expect(pageSource).toContain("Caveat");
     expect(pageSource).toContain("cursive-letter-animated");
     expect(pageSource).not.toContain(".match(");
     expect(pageSource).not.toContain("cursiveUpper");
+    expect(pageSource).toContain("111516_5c9ec9f8.jpg");
     expect(pageSource).toContain("ScribeLetterErrorBoundary");
   });
 
