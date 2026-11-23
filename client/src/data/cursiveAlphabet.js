@@ -1,0 +1,18 @@
+export const CURSIVE_FONT_URL = "https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&display=swap";
+
+// Exact character set used by the supplied cursive reference.
+export const CURSIVE_ALPHABET = {
+  A:'A', a:'a', B:'B', b:'b', C:'C', c:'c', D:'D', d:'d',
+  E:'E', e:'e', F:'F', f:'f', G:'G', g:'g', H:'H', h:'h',
+  I:'I', i:'i', J:'J', j:'j', K:'K', k:'k', L:'L', l:'l',
+  M:'M', m:'m', N:'N', n:'n', O:'O', o:'o', P:'P', p:'p',
+  Q:'Q', q:'q', R:'R', r:'r', S:'S', s:'s', T:'T', t:'t',
+  U:'U', u:'u', V:'V', v:'v', W:'W', w:'w', X:'X', x:'x',
+  Y:'Y', y:'y', Z:'Z', z:'z',
+  '0':'0','1':'1','2':'2','3':'3','4':'4','5':'5','6':'6','7':'7','8':'8','9':'9'
+};
+
+export function getCursiveChar(letter) {
+  if (!letter) return '';
+  return CURSIVE_ALPHABET[letter] ?? letter;
+}
