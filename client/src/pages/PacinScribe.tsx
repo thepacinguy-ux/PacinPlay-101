@@ -859,12 +859,6 @@ export default function PacinScribe() {
           ✍️ Cursive — Like Image 1
         </button>
       </div>
-      {isCursive && (
-        <div style={{ marginTop: 8, padding: 10, borderRadius: 12, background: "#fffdf5", color: "#111", textAlign: "center" }}>
-          <div style={{ fontSize: 13, fontWeight: 800, marginBottom: 8 }}>Cursive reference — numbered strokes from the supplied handwriting chart</div>
-          <img src="/manus-storage/111516_5c9ec9f8.jpg" alt="Cursive handwriting reference chart" style={{ display: "block", width: "100%", maxHeight: 260, objectFit: "contain", borderRadius: 8 }} />
-        </div>
-      )}
       <p
         style={{
           textAlign: "center",

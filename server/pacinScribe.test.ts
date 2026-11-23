@@ -51,8 +51,11 @@ describe("PacinScribe module", () => {
     expect(pageSource).toContain("cursive-letter-animated");
     expect(pageSource).not.toContain(".match(");
     expect(pageSource).not.toContain("cursiveUpper");
-    expect(pageSource).toContain("111516_5c9ec9f8.jpg");
+    expect(pageSource).not.toContain("Cursive reference — numbered strokes");
+    expect(pageSource).not.toContain("111516_5c9ec9f8.jpg");
     expect(pageSource).toContain("ScribeLetterErrorBoundary");
+    expect(getCursiveStrokes("R")[0]).not.toContain("M 42 140 C 44 100");
+    expect(getCursiveStrokes("R")[0]).toContain("C 50 68 46 42 62 28");
   });
 
   it("returns light motor metrics instead of personality diagnoses", () => {
