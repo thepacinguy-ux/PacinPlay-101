@@ -1,6 +1,6 @@
-export const CURSIVE_FONT_URL = "https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&display=swap";
-
-// Exact character set used by the supplied cursive reference.
+// Exact 52-letter character set used by the supplied school-cursive reference.
+// Shape data lives in schoolCursiveStrokes.js; this map remains the stable
+// character contract for Scribe integrations.
 export const CURSIVE_ALPHABET = {
   A:'A', a:'a', B:'B', b:'b', C:'C', c:'c', D:'D', d:'d',
   E:'E', e:'e', F:'F', f:'f', G:'G', g:'g', H:'H', h:'h',

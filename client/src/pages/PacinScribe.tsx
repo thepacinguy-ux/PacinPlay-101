@@ -1,9 +1,8 @@
 // PacinScribe.tsx — Play === Model, Guaranteed. + Check + Tips
-// Print uses its stroke arrays; Cursive Play and Model share one Caveat glyph.
+// Print and school-cursive both use shared SVG stroke sources for Play and Model.
 import React, { useState, useEffect, useRef } from "react";
 import PacinModuleExportButton from "@/components/PacinModuleExportButton";
-import { getCursiveChar } from "../data/cursiveAlphabet";
-import { getCursiveStrokes } from "../data/cursiveStrokes";
+import { getSchoolCursiveStrokes } from "../data/schoolCursiveStrokes";
 
 /* Public Scribe contracts retained for existing integrations. */
 export type ScribeSize = "S" | "M" | "L";
@@ -62,9 +61,7 @@ export const analyzeScribeStroke = (points: StrokePoint[]) => {
   };
 };
 
-// ============ 1. LETTER CONTENT + FONT-BASED CURSIVE ============
-// Print uses SVG paths for tracing. Cursive intentionally has no path data:
-// the reference alphabet is rendered as real Caveat characters.
+// ============ 1. LETTER CONTENT + SCHOOL CURSIVE SVG ============
 type LetterData = {
   printUpper: string[];
   printLower: string[];
@@ -511,17 +508,16 @@ const SCRIBE_PICKER_KEYS = Object.keys(ALL_LETTERS).sort((a, b) => {
   return a.localeCompare(b, undefined, { numeric: true });
 });
 const CURSIVE_REFERENCE_SEQUENCE = "Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm Nn Oo Pp Qq Rr Ss Tt Uu Vv Ww Xx Yy Zz 0 1 2 3 4 5 6 7 8 9";
-function CursiveGlyph({ letter, animated = false }: { letter: string; animated?: boolean }) {
-  const char = getCursiveChar(letter);
-  return <div className={animated ? "cursive-letter cursive-letter-animated" : "cursive-letter"} style={{ width: "100%", height: "100%", minHeight: 150 }}><svg viewBox="0 0 200 200" width="100%" height="100%"><line x1="0" y1="60" x2="200" y2="60" stroke="#7db4d6" /><line x1="0" y1="110" x2="200" y2="110" stroke="#e08a9a" /><line x1="0" y1="160" x2="200" y2="160" stroke="#7db4d6" /><text x="100" y="140" textAnchor="middle" fontFamily="'Caveat', cursive" fontSize="130" fontWeight="700" fill="#111">{char}</text></svg></div>;
+function CursiveStrokeCanvas({ strokes, strokeIdx, progress, compact = false }: { strokes: string[]; strokeIdx: number; progress: number; compact?: boolean }) {
+  return <svg viewBox="0 0 200 180" style={{ width: "100%", height: compact ? 150 : 210, display: "block" }}><line x1="0" y1="20" x2="200" y2="20" stroke="#F9A8A8" strokeWidth="1" strokeDasharray="6 6" /><line x1="0" y1="80" x2="200" y2="80" stroke="#93C5FD" strokeWidth="1" strokeDasharray="6 6" /><line x1="0" y1="140" x2="200" y2="140" stroke="#666" strokeWidth="1.5" />{strokes.map((d, i) => <path key={`school-cursive-guide-${i}`} d={d} fill="none" stroke="#FFE0B2" strokeWidth="11" strokeLinecap="round" strokeLinejoin="round" opacity={0.62} />)}{strokes.map((d, i) => <path key={`school-cursive-stroke-${i}`} d={d} fill="none" stroke="#111" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" pathLength={1000} strokeDasharray={1000} strokeDashoffset={i < strokeIdx ? 0 : i === strokeIdx ? 1000 * (1 - progress) : 1000} />)}{strokeIdx < strokes.length && <g><circle cx="35" cy="138" r="11" fill="#FF2D8A" stroke="#fff" strokeWidth="2.5" /><text x="35" y="142" textAnchor="middle" fontSize="12" fontWeight="800" fill="#fff">{strokeIdx + 1}</text></g>}</svg>;
 }
-function CursiveLetter({ letter, animated = false }: { letter: string; animated?: boolean }) {
-  return <CursiveGlyph letter={letter} animated={animated} />;
+function CursiveLetter({ strokes }: { strokes: string[] }) {
+  return <CursiveStrokeCanvas strokes={strokes} strokeIdx={strokes.length} progress={1} compact />;
 }
-function CursivePlayLetter({ letter, animated = false }: { letter: string; animated?: boolean }) {
-  // Play and Model intentionally use the same Caveat glyph. The animation is
-  // a whole-letter reveal, so Play can never drift into a print-style R.
-  return <CursiveGlyph letter={letter} animated={animated} />;
+function CursivePlayLetter({ strokes, strokeIdx, progress }: { strokes: string[]; strokeIdx: number; progress: number }) {
+  // Play and Model intentionally share this exact path catalogue. Play only
+  // changes strokeDashoffset, preserving the same school-cursive geometry.
+  return <CursiveStrokeCanvas strokes={strokes} strokeIdx={strokeIdx} progress={progress} />;
 }
 
 function PrintLetter({ strokes, strokeIdx, progress, showNumbers, showArrows, showLift, compact = false }: { strokes: string[]; strokeIdx: number; progress: number; showNumbers: boolean; showArrows: boolean; showLift: boolean; compact?: boolean }) {
@@ -575,9 +571,8 @@ export default function PacinScribe() {
   const printStrokes = (isUpper ? data.printUpper : data.printLower).filter((stroke): stroke is string => typeof stroke === "string" && stroke.trim().length > 0);
   const isCursive = style === "cursive";
   const strokes = printStrokes;
-  const cursiveStrokes = getCursiveStrokes(displayLabel);
+  const cursiveStrokes = getSchoolCursiveStrokes(displayLabel);
   const strokeCount = isCursive ? Math.max(1, cursiveStrokes.length) : Math.max(1, strokes.length);
-  const cursiveChar = getCursiveChar(displayLabel);
   const resetKey = `${letterKey}-${isUpper ? "U" : "L"}-${style}`;
 
   // Reset on ANY change — letter, case, style. This guarantees Play matches chosen letter.
@@ -610,8 +605,7 @@ export default function PacinScribe() {
     setHasPlayed(true);
   };
 
-  // Both styles now play stroke-by-stroke. Cursive Play uses only the new catalogue;
-  // Caveat remains the static reference Model.
+  // Both styles play stroke-by-stroke from their shared stroke source.
   useEffect(() => {
     if (!isPlaying) return;
     const activeStrokes = isCursive ? cursiveStrokes : strokes;
@@ -885,7 +879,7 @@ export default function PacinScribe() {
         </p>
         {!isCursive && <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>{(["slow", "normal", "fast"] as const).map(s => <button key={s} onClick={() => setSpeed(s)} style={{ background: speed === s ? "#FF7A00" : "#EEE9E0", border: 0, padding: "8px 14px", borderRadius: 20, fontWeight: 800, textTransform: "capitalize" }}>{s === "slow" ? "🐢 Slow" : s === "fast" ? "🐰 Fast" : "▶ Normal"}</button>)}</div>}
         <div style={{ background: "#fff", borderRadius: 16, border: "1px solid #EEE", overflow: "hidden", position: "relative" }}>
-          {isCursive ? <CursivePlayLetter letter={displayLabel} animated={isPlaying} /> : <PrintLetter strokes={strokes} strokeIdx={strokeIdx} progress={progress} showNumbers={showNumbers} showArrows={showArrows} showLift={showLift || showLiftDuringPlay} />}
+          {isCursive ? <CursivePlayLetter strokes={cursiveStrokes} strokeIdx={Math.min(strokeIdx, cursiveStrokes.length)} progress={progress} /> : <PrintLetter strokes={strokes} strokeIdx={strokeIdx} progress={progress} showNumbers={showNumbers} showArrows={showArrows} showLift={showLift || showLiftDuringPlay} />}
           <div style={{ height: 6, background: "#EEE", margin: "0 12px 10px", borderRadius: 20, overflow: "hidden" }}><div style={{ width: `${isCursive ? progress * 100 : ((strokeIdx + progress) / Math.max(1, strokes.length)) * 100}%`, height: "100%", background: "#FF7A00" }} /></div>
           <div style={{ textAlign: "center", fontSize: 12, color: "#666", paddingBottom: 8 }}>{isCursive ? (cursiveStrokes.length === 1 ? "1 stroke — DO NOT LIFT" : strokeIdx < cursiveStrokes.length - 1 ? `Stroke ${strokeIdx + 1} done → LIFT → Stroke ${strokeIdx + 2}` : "Last stroke — Done!") : strokes.length === 1 ? "1 stroke — DO NOT LIFT" : strokeIdx < strokes.length - 1 ? `Stroke ${strokeIdx + 1} done → LIFT → Stroke ${strokeIdx + 2}` : "Last stroke — Done!"}</div>
         </div>
@@ -893,13 +887,13 @@ export default function PacinScribe() {
           {isPlaying ? `⏸ Playing ${displayLabel}...` : hasPlayed ? `↻ Play Again — ${displayLabel} (${style})` : `▶ Play ${displayLabel} (${style})`}
         </button>
         {!isCursive && <div style={{ display: "flex", gap: 8, marginTop: 10 }}><button onClick={() => { if (strokeIdx < strokes.length - 1) { setStrokeIdx(strokeIdx + 1); setProgress(0); setIsPlaying(false); } }} disabled={strokeIdx >= strokes.length - 1} style={{ flex: 1, background: "#E8E3DA", padding: "12px 0", borderRadius: 999, fontWeight: 800, border: 0, opacity: strokeIdx >= strokes.length - 1 ? 0.35 : 1 }}>Next Stroke →</button><button onClick={() => setShowNumbers(!showNumbers)} style={{ flex: 1, background: showNumbers ? "#00BFA6" : "#E8E3DA", padding: "12px 0", borderRadius: 999, fontWeight: 800, border: 0 }}>Numbers {showNumbers ? "ON" : "OFF"}</button><button onClick={() => setShowArrows(!showArrows)} style={{ flex: 1, background: showArrows ? "#00BFA6" : "#E8E3DA", padding: "12px 0", borderRadius: 999, fontWeight: 800, border: 0 }}>Arrows {showArrows ? "ON" : "OFF"}</button></div>}
-        <p style={{ textAlign: "center", fontSize: 13, color: "#666", margin: "10px 0 0" }}>{isCursive ? "Play reveals the same Caveat character shown in the Model below." : "🔴 Pink dot = Start • Follow black arrow • Lift between strokes"}</p>
+        <p style={{ textAlign: "center", fontSize: 13, color: "#666", margin: "10px 0 0" }}>{isCursive ? "School-cursive Play traces the same paths shown in the Model below." : "🔴 Pink dot = Start • Follow black arrow • Lift between strokes"}</p>
       </div>
 
       {/* ============ MODEL — EXACT SAME CHARACTER / PRINT DATA ============ */}
       <div style={{ background: "#FFFDF5", color: "#000", borderRadius: 20, padding: 14, marginTop: 12, textAlign: "center" }}>
-        <div style={{ fontSize: 11, letterSpacing: 2, color: "#999" }}>{style.toUpperCase()} / {style === "print" ? "BLOCK" : "CAVEAT CURSIVE"} MODEL — SAME AS PLAY ABOVE</div>
-        <div style={{ position: "relative", height: 150, marginTop: 8 }}>{isCursive ? <CursiveLetter letter={cursiveChar} /> : <PrintLetter strokes={strokes} strokeIdx={strokes.length} progress={1} showNumbers={false} showArrows={false} showLift={false} compact />}</div>
+        <div style={{ fontSize: 11, letterSpacing: 2, color: "#999" }}>{style.toUpperCase()} / {style === "print" ? "BLOCK" : "SCHOOL CURSIVE"} MODEL — SAME AS PLAY ABOVE</div>
+        <div style={{ position: "relative", height: 150, marginTop: 8 }}>{isCursive ? <CursiveLetter strokes={cursiveStrokes} /> : <PrintLetter strokes={strokes} strokeIdx={strokes.length} progress={1} showNumbers={false} showArrows={false} showLift={false} compact />}</div>
         <div style={{ fontWeight: 900, fontSize: 18 }}>{displayPair} — {data.word}</div>
         <div style={{ fontSize: 12, color: "#666" }}>Play and Model use the same rendered character for this letter and style.</div>
         <div style={{ background: "#E6F9F0", borderRadius: 12, padding: "8px 10px", marginTop: 8, fontSize: 12, fontWeight: 700, color: "#006644" }}>✓ GUARANTEE: Play = Model • Same character: {displayLabel} • {style}</div>
@@ -932,7 +926,7 @@ export default function PacinScribe() {
             overflow: "hidden",
           }}
         >
-          {isCursive ? <div style={{ position: "absolute", inset: 0, pointerEvents: "none" }}><CursiveLetter letter={cursiveChar} /></div> : <svg viewBox="0 0 200 180" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none" }}><line x1="0" y1="20" x2="200" y2="20" stroke="#F9A8A8" strokeWidth="1" strokeDasharray="6 6" /><line x1="0" y1="80" x2="200" y2="80" stroke="#93C5FD" strokeWidth="1" strokeDasharray="6 6" /><line x1="0" y1="140" x2="200" y2="140" stroke="#666" strokeWidth="1.5" />{strokes.map((d, i) => <g key={`guide${i}`}><path d={d} fill="none" stroke="#FFE0B2" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" /><circle cx="35" cy="138" r="11" fill="#FF2D8A" stroke="#fff" strokeWidth="2.5" /><text x="35" y="142" textAnchor="middle" fontSize="12" fontWeight="800" fill="#fff">{i + 1}</text></g>)}</svg>}
+          {isCursive ? <div style={{ position: "absolute", inset: 0, pointerEvents: "none" }}><CursiveLetter strokes={cursiveStrokes} /></div> : <svg viewBox="0 0 200 180" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none" }}><line x1="0" y1="20" x2="200" y2="20" stroke="#F9A8A8" strokeWidth="1" strokeDasharray="6 6" /><line x1="0" y1="80" x2="200" y2="80" stroke="#93C5FD" strokeWidth="1" strokeDasharray="6 6" /><line x1="0" y1="140" x2="200" y2="140" stroke="#666" strokeWidth="1.5" />{strokes.map((d, i) => <g key={`guide${i}`}><path d={d} fill="none" stroke="#FFE0B2" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" /><circle cx="35" cy="138" r="11" fill="#FF2D8A" stroke="#fff" strokeWidth="2.5" /><text x="35" y="142" textAnchor="middle" fontSize="12" fontWeight="800" fill="#fff">{i + 1}</text></g>)}</svg>}
           <canvas
             ref={canvasRef}
             width={600}

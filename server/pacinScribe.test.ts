@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { ALL_LETTERS, analyzeScribeStroke, PACIN_SCRIBE_COLORS, PACIN_SCRIBE_FEATURES, PACIN_SCRIBE_LETTERS, PACIN_SCRIBE_SIZES } from "../client/src/pages/PacinScribe";
 import { CURSIVE_ALPHABET, getCursiveChar } from "../client/src/data/cursiveAlphabet";
-import { CURSIVE_STROKES, getCursiveStrokes } from "../client/src/data/cursiveStrokes";
+import { SCHOOL_CURSIVE_STROKES, getSchoolCursiveStrokes } from "../client/src/data/schoolCursiveStrokes";
 
 const appSource = readFileSync(new URL("../client/src/App.tsx", import.meta.url), "utf8");
 const hubSource = readFileSync(new URL("../client/src/pages/PacinPlayHub.tsx", import.meta.url), "utf8");
@@ -35,31 +35,33 @@ describe("PacinScribe module", () => {
     expect(pageSource).toContain("size: ScribeSize");
   });
 
-  it("provides Print strokes for every A-Z letter and digit and font Cursive for all 62 characters", () => {
+  it("provides Print strokes and true school-cursive stroke paths for the full alphabet and digits", () => {
     expect(Object.keys(ALL_LETTERS)).toHaveLength(36);
     for (const [key, data] of Object.entries(ALL_LETTERS)) {
       expect(data.printUpper.length, `${key} Print upper`).toBeGreaterThan(0);
       expect(data.printLower.length, `${key} Print lower`).toBeGreaterThan(0);
     }
     expect(Object.keys(CURSIVE_ALPHABET)).toHaveLength(62);
-    expect(Object.keys(CURSIVE_STROKES)).toHaveLength(62);
+    expect(Object.keys(SCHOOL_CURSIVE_STROKES)).toHaveLength(62);
     for (const key of Object.keys(CURSIVE_ALPHABET)) {
       expect(getCursiveChar(key), `${key} Cursive`).toBe(key);
-      expect(getCursiveStrokes(key).length, `${key} Play strokes`).toBeGreaterThan(0);
+      expect(getSchoolCursiveStrokes(key).length, `${key} school-cursive strokes`).toBeGreaterThan(0);
     }
-    expect(pageSource).toContain("Caveat");
-    expect(pageSource).toContain("cursive-letter-animated");
-    expect(pageSource).toContain("function CursiveGlyph");
-    expect(pageSource).toContain("CursivePlayLetter letter={displayLabel}");
-    expect(pageSource).not.toContain("CursivePlayLetter strokes=");
-    expect(pageSource).not.toContain("cursive-play-");
+    expect(pageSource).toContain("function CursiveStrokeCanvas");
+    expect(pageSource).toContain("CursivePlayLetter strokes={cursiveStrokes}");
+    expect(pageSource).toContain("CursiveLetter strokes={cursiveStrokes}");
+    expect(pageSource).not.toContain("Caveat");
+    expect(pageSource).not.toContain("cursive-letter-animated");
     expect(pageSource).not.toContain(".match(");
     expect(pageSource).not.toContain("cursiveUpper");
     expect(pageSource).not.toContain("Cursive reference — numbered strokes");
     expect(pageSource).not.toContain("111516_5c9ec9f8.jpg");
     expect(pageSource).toContain("ScribeLetterErrorBoundary");
-    expect(getCursiveStrokes("R")[0]).not.toContain("M 42 140 C 44 100");
-    expect(getCursiveStrokes("R")[0]).toContain("C 50 68 46 42 62 28");
+    expect(getSchoolCursiveStrokes("R")[0]).toContain("C 56 34 72 16 94 24");
+    expect(getSchoolCursiveStrokes("R")).toHaveLength(2);
+    for (const key of "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz") {
+      expect(getSchoolCursiveStrokes(key).length, `${key} true cursive`).toBeGreaterThan(0);
+    }
   });
 
   it("returns light motor metrics instead of personality diagnoses", () => {
