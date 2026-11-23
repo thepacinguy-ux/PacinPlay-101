@@ -1401,17 +1401,25 @@ export default function PacinPlayShellV4() {
     window.setTimeout(() => setNotice(""), 4500);
   };
   const runBackup = (silent = false) => {
-    const backup = createPacinPlayBackup();
-    const itemCount = countPacinPlayBackupItems(backup);
-    const timestamp = backup.createdAt;
-    window.localStorage.setItem(BACKUP_LATEST_KEY, JSON.stringify(backup));
-    window.localStorage.setItem(BACKUP_META_KEY, timestamp);
-    setLastBackup(timestamp);
-    const fileName = downloadPacinPlayBackup(backup);
-    if (!silent) {
-      announce(`Backup saved! ${itemCount} items backed up - ${new Date(timestamp).toLocaleString()} - ${fileName}`);
+    if (!silent) announce("Creating backup...");
+    try {
+      const backup = createPacinPlayBackup();
+      const itemCount = countPacinPlayBackupItems(backup);
+      const timestamp = backup.createdAt;
+      window.localStorage.setItem(BACKUP_LATEST_KEY, JSON.stringify(backup));
+      window.localStorage.setItem(BACKUP_META_KEY, timestamp);
+      setLastBackup(timestamp);
+      const fileName = downloadPacinPlayBackup(backup);
+      if (!silent) {
+        announce(`Backup saved! ${itemCount} items backed up - ${new Date(timestamp).toLocaleString()} - ${fileName}`);
+      }
+      return { backup, itemCount, fileName };
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      announce(`Backup failed: ${message}`);
+      if (silent) console.error("PacinPlay auto-backup failed", error);
+      return null;
     }
-    return { backup, itemCount, fileName };
   };
   const restoreBackupFromFile = () => {
     const input = document.createElement("input");

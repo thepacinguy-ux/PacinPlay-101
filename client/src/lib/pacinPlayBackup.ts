@@ -53,13 +53,18 @@ export function backupBlob(backup: PacinPlayBackup): Blob {
 
 export function downloadPacinPlayBackup(backup: PacinPlayBackup): string {
   const blob = backupBlob(backup);
-  const url = URL.createObjectURL(blob);
+  const url = window.URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
   link.download = backupFileName(new Date(backup.createdAt));
   link.rel = "noopener";
+  link.style.display = "none";
+  document.body.appendChild(link);
   link.click();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  window.setTimeout(() => {
+    link.remove();
+    window.URL.revokeObjectURL(url);
+  }, 1000);
   return link.download;
 }
 

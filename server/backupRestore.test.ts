@@ -18,6 +18,10 @@ describe("BOX 5 backup and restore", () => {
     expect(backup).toContain("window.localStorage");
     expect(backup).toContain("window.sessionStorage");
     expect(backup).toContain("downloadPacinPlayBackup");
+    expect(backup).toContain("document.body.appendChild(link)");
+    expect(backup).toContain("window.URL.revokeObjectURL");
+    expect(shell).toContain('announce("Creating backup...")');
+    expect(shell).toContain("Backup failed:");
   });
 
   it("provides module-only exports for the three requested modules", () => {
