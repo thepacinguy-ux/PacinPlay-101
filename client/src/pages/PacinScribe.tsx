@@ -78,6 +78,16 @@ type LetterData = {
   tips: { if: string; tip: string }[];
 };
 
+class ScribeLetterErrorBoundary extends React.Component<React.PropsWithChildren, { hasError: boolean }> {
+  state = { hasError: false };
+  static getDerivedStateFromError() { return { hasError: true }; }
+  componentDidCatch(error: unknown) { console.error("PacinScribe letter player error", error); }
+  render() {
+    if (this.state.hasError) return <div style={{ padding: 20, borderRadius: 16, background: "#fff1f2", color: "#9f1239", fontWeight: 800 }}>This letter player hit an error. Choose another letter or switch styles to continue.</div>;
+    return this.props.children;
+  }
+}
+
 // Canvas: 0 0 200 180 — Top 20, Mid 80, Baseline 140, Descender 165
 const LETTERS: Record<string, LetterData> = {
   R: {
@@ -92,7 +102,7 @@ const LETTERS: Record<string, LetterData> = {
       "M 40 80 C 60 80, 90 80, 95 100 L 95 140", // 2: Small shoulder
     ],
     cursiveUpper: [
-      "M 35 140 C 32 100, 35 50, 40 20 C 42 15, 50 18, 58 30 C 75 55, 100 60, 110 55 C 118 50, 115 35, 100 28 C 80 20, 55 25, 40 35 L 38 140 C 50 135, 70 125, 85 110 C 95 100, 105 90, 110 80",
+      "M 35 140 C 32 100, 35 50, 40 20 C 42 15, 50 18, 58 30 C 75 55, 100 60, 110 55 C 118 50, 115 35, 100 28 C 80 20, 55 25, 40 35 L 38 140 C 50 135, 70 125, 85 110 C 95 100, 105 90, 110 80 L 125 140",
     ],
     cursiveLower: [
       "M 40 140 C 40 115, 40 95, 42 82 C 45 78, 52 80, 55 88 C 60 105, 70 120, 85 130",
@@ -637,6 +647,21 @@ const LETTERS: Record<string, LetterData> = {
   },
 };
 
+const DIGIT_PATHS: Record<string, string> = {
+  "0": "M 70 20 C 35 20, 30 55, 35 95 C 40 140, 100 145, 105 85 C 110 40, 95 20, 70 20",
+  "1": "M 48 45 L 70 20 L 70 140",
+  "2": "M 38 48 C 45 15, 100 12, 108 48 C 112 75, 70 90, 38 140 L 110 140",
+  "3": "M 38 35 C 80 5, 115 25, 82 78 C 120 82, 118 140, 55 140 C 42 140, 34 130, 32 120",
+  "4": "M 95 140 L 95 20 L 35 100 L 115 100",
+  "5": "M 105 20 L 42 20 L 38 78 C 75 62, 108 78, 105 112 C 102 145, 48 150, 32 120",
+  "6": "M 100 25 C 55 10, 28 55, 35 112 C 40 150, 102 150, 105 105 C 108 68, 45 65, 35 100",
+  "7": "M 32 20 L 112 20 L 55 140",
+  "8": "M 70 80 C 30 80, 28 20, 70 20 C 112 20, 110 80, 70 80 C 25 80, 28 140, 70 140 C 112 140, 115 80, 70 80",
+  "9": "M 105 140 C 115 85, 108 25, 70 20 C 28 15, 25 75, 65 85 C 100 95, 108 55, 105 20",
+};
+const DIGIT_DATA: Record<string, LetterData> = Object.fromEntries(Object.entries(DIGIT_PATHS).map(([digit, path]) => [digit, { printUpper: [path], printLower: [path], cursiveUpper: [path], cursiveLower: [path], word: digit, sentence: `${digit} in cursive practice.`, tips: [] }]));
+export const ALL_LETTERS: Record<string, LetterData> = { ...LETTERS, ...DIGIT_DATA };
+
 // ============ 2. APP — ONE COLUMN, REACHABLE, NO FLOATING BUTTONS ============
 export default function PacinScribe() {
   const [letterKey, setLetterKey] = useState("R"); // Start on R from your screenshot
@@ -676,16 +701,13 @@ export default function PacinScribe() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const isDrawing = useRef(false);
 
-  const data = LETTERS[letterKey];
-  // SINGLE SOURCE: Play and Model use THIS array. Cannot disagree.
-  const strokes =
-    style === "print"
-      ? isUpper
-        ? data.printUpper
-        : data.printLower
-      : isUpper
-        ? data.cursiveUpper
-        : data.cursiveLower;
+  const data = ALL_LETTERS[letterKey] ?? ALL_LETTERS.A;
+  const printStrokes = (isUpper ? data.printUpper : data.printLower).filter((stroke): stroke is string => typeof stroke === "string" && stroke.trim().length > 0);
+  const cursiveStrokes = (isUpper ? data.cursiveUpper : data.cursiveLower).filter((stroke): stroke is string => typeof stroke === "string" && stroke.trim().length > 0);
+  const cursiveReady = cursiveStrokes.length > 0;
+  // SINGLE SOURCE: Play and Model use THIS array. Cursive safely falls back to Print.
+  const strokes = style === "cursive" && cursiveReady ? cursiveStrokes : printStrokes;
+  const cursiveFallback = style === "cursive" && !cursiveReady;
   const displayLabel = isUpper ? letterKey : letterKey.toLowerCase();
   const displayPair = `${letterKey}${letterKey.toLowerCase()}`;
   const resetKey = `${letterKey}-${isUpper ? "U" : "L"}-${style}`;
@@ -756,8 +778,9 @@ export default function PacinScribe() {
   };
   const pen = getPen();
   // Start point of current stroke — first coordinate of its path
+  const safeStrokeIdx = Math.min(strokeIdx, Math.max(0, strokes.length - 1));
   const startOfCurrent = (() => {
-    const m = strokes[strokeIdx].match(/M\s([\d.]+)\s([\d.]+)/);
+    const m = (strokes[safeStrokeIdx] || "").match(/M\s([\d.]+)\s([\d.]+)/);
     return m ? { x: Number(m[1]), y: Number(m[2]) } : { x: 35, y: 140 };
   })();
 
@@ -820,6 +843,7 @@ export default function PacinScribe() {
   };
 
   return (
+    <ScribeLetterErrorBoundary>
     <div
       style={{
         background: "#0A1A4D",
@@ -887,7 +911,7 @@ export default function PacinScribe() {
           justifyContent: "center",
         }}
       >
-        {Object.keys(LETTERS).map(k => (
+        {Object.keys(ALL_LETTERS).map(k => (
           <button
             key={k}
             onClick={() => setLetterKey(k)}
@@ -973,6 +997,11 @@ export default function PacinScribe() {
           ✍️ Cursive — Like Image 1
         </button>
       </div>
+      {cursiveFallback && (
+        <div style={{ marginTop: 8, padding: "10px 12px", borderRadius: 12, background: "#fff1f2", color: "#9f1239", fontSize: 13, fontWeight: 800, textAlign: "center" }}>
+          Cursive for this letter is not ready yet — showing Print strokes safely.
+        </div>
+      )}
       <p
         style={{
           textAlign: "center",
@@ -1095,7 +1124,7 @@ export default function PacinScribe() {
             <path
               key={resetKey + "-" + strokeIdx}
               ref={pathRef}
-              d={strokes[strokeIdx]}
+              d={strokes[safeStrokeIdx] || ""}
               fill="none"
               stroke="#FF7A00"
               strokeWidth="5"
@@ -1433,7 +1462,7 @@ export default function PacinScribe() {
               />
             ))}
             {strokes.map((d, i) => {
-              const m = d.match(/M\s([\d.]+)\s([\d.]+)/);
+              const m = (d || "").match(/M\s([\d.]+)\s([\d.]+)/);
               const x = m ? Number(m[1]) : 35;
               const y = m ? Number(m[2]) : 140;
               return (
@@ -1709,5 +1738,6 @@ export default function PacinScribe() {
         </button>
       </div>
     </div>
+    </ScribeLetterErrorBoundary>
   );
 }

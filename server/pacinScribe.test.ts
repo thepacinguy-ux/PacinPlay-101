@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { analyzeScribeStroke, PACIN_SCRIBE_COLORS, PACIN_SCRIBE_FEATURES, PACIN_SCRIBE_LETTERS, PACIN_SCRIBE_SIZES } from "../client/src/pages/PacinScribe";
+import { ALL_LETTERS, analyzeScribeStroke, PACIN_SCRIBE_COLORS, PACIN_SCRIBE_FEATURES, PACIN_SCRIBE_LETTERS, PACIN_SCRIBE_SIZES } from "../client/src/pages/PacinScribe";
 
 const appSource = readFileSync(new URL("../client/src/App.tsx", import.meta.url), "utf8");
 const hubSource = readFileSync(new URL("../client/src/pages/PacinPlayHub.tsx", import.meta.url), "utf8");
@@ -31,6 +31,21 @@ describe("PacinScribe module", () => {
     expect(pageSource).toContain("PIN TO GRID");
     expect(pageSource).toContain("SAVE TO VAULT");
     expect(pageSource).toContain("size: ScribeSize");
+  });
+
+  it("provides Print and Cursive strokes for every A-Z letter and digit", () => {
+    expect(Object.keys(ALL_LETTERS)).toHaveLength(36);
+    for (const [key, data] of Object.entries(ALL_LETTERS)) {
+      expect(data.printUpper.length, `${key} Print upper`).toBeGreaterThan(0);
+      expect(data.printLower.length, `${key} Print lower`).toBeGreaterThan(0);
+      expect(data.cursiveUpper.length, `${key} Cursive upper`).toBeGreaterThan(0);
+      expect(data.cursiveLower.length, `${key} Cursive lower`).toBeGreaterThan(0);
+      expect(data.cursiveUpper.every(path => typeof path === "string" && path.length > 0)).toBe(true);
+      expect(data.cursiveLower.every(path => typeof path === "string" && path.length > 0)).toBe(true);
+    }
+    expect(ALL_LETTERS.R.cursiveUpper[0]).toContain("L 125 140");
+    expect(pageSource).toContain("Cursive for this letter is not ready yet");
+    expect(pageSource).toContain("ScribeLetterErrorBoundary");
   });
 
   it("returns light motor metrics instead of personality diagnoses", () => {
