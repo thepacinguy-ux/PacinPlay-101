@@ -13,7 +13,14 @@ describe("Hybrid 1-Tap text-first loading", () => {
     expect(shell).toContain("<b>{module.name}</b>");
     expect(shell).toContain("function DashboardTextFirstList");
     expect(shell).toContain('className="shell-dashboard-list-row"');
-    expect(shell).toContain("onClick={() => onOpen(module)}");
+    expect(shell).toContain("function DashboardTextFirstRow");
+    expect(shell).toContain("onPreview(module)");
+    expect(shell).toContain("}, 400);");
+    expect(shell).toContain("function DashboardPreviewSheet");
+    expect(shell).toContain("PLAY {module.name} →");
+    expect(shell).toContain("What It Is");
+    expect(shell).toContain("How To Play");
+    expect(shell).toContain("shell-dashboard-preview-art");
     const orderedIds = [
       "pacin-chess",
       "pacin-doodle",
