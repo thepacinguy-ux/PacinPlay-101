@@ -7,7 +7,7 @@ const hub = readFileSync(new URL("../client/src/pages/PacinPlayHub.tsx", import.
 
 describe("PacinCar 6ix Hustle Driving", () => {
   it("registers the PacinCar page and Arcade route", () => {
-    expect(app).toContain('import PacinCar from "./pages/PacinCar"');
+    expect(app).toContain('const PacinCar = lazy(() => import("./pages/PacinCar"))');
     expect(app).toContain('<Route path={"/car"} component={PacinCar} />');
     expect(hub).toContain('name: "PacinCar"');
     expect(hub).toContain('route: "/car"');

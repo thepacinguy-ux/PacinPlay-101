@@ -46,8 +46,8 @@ describe("PacinPop, PacinDoodle, and PacinSort contracts", () => {
     expect(hubSource).toContain('route: "/pop"');
     expect(hubSource).toContain('route: "/doodle"');
     expect(hubSource).toContain('route: "/sort"');
-    expect(constSource).toContain('PACINPOP_LOGO = "/manus-storage/101911_e61258b8.jpg"');
-    expect(constSource).toContain('PACINDOODLE_LOGO = "/manus-storage/101838_95574cc6.jpg"');
-    expect(constSource).toContain('PACINSORT_LOGO = "/manus-storage/102047_29b485f6.jpg"');
+    expect(constSource).toContain('PACINPOP_LOGO = "/manus-storage/101911_e61258b8_bb62928b.webp"');
+    expect(constSource).toContain('PACINDOODLE_LOGO = "/manus-storage/101838_95574cc6_d53ca3b6.webp"');
+    expect(constSource).toContain('PACINSORT_LOGO = "/manus-storage/102047_29b485f6_b4d21bc3.webp"');
   });
 });

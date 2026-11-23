@@ -39,7 +39,7 @@ describe("PacinFlow module contract", () => {
 
   it("uses the supplied PacinFlow artwork and v4.2 focus-stage controls", () => {
     const constants = readFileSync(new URL("../client/src/const.ts", import.meta.url), "utf8");
-    expect(constants).toContain("102532_2323df10.jpg");
+    expect(constants).toContain("102532_2323df10");
     expect(constants).toContain("export const PACINFLOW_FOCUS_ART = PACINFLOW_LOGO");
     expect(constants).toContain("PACINFLOW_TASK_LOCKED_ART");
     expect(constants).toContain("PACINFLOW_YOGA_LOCKED_ART");

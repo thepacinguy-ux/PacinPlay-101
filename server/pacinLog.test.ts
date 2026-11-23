@@ -30,7 +30,7 @@ describe("PacinLog local-first contracts", () => {
     expect(hubSource).toContain('name: "PacinLog"');
     expect(hubSource).toContain('route: "/log"');
     expect(hubSource).toContain("PACINLOG_LOGO");
-    expect(constSource).toContain('PACINLOG_LOGO = "/manus-storage/102045_21630b65.jpg"');
+    expect(constSource).toContain('PACINLOG_LOGO = "/manus-storage/102045_21630b65_89d62c8c.webp"');
     expect(pageSource).toContain("PacinLog // OPERATOR LOG");
     expect(pageSource).toContain("PACIN_LOG_STORAGE_KEY");
     expect(pageSource).toContain("ARCHIVE FRAGMENT");

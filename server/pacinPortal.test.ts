@@ -28,7 +28,7 @@ describe("PacinPortal arcade module", () => {
     expect(hubSource).toContain('name: "PacinPortal"');
     expect(hubSource).toContain('route: "/portal"');
     expect(hubSource).toContain("PACINPORTAL_LOGO");
-    expect(constSource).toContain("101926_abf125d5.jpg");
+    expect(constSource).toContain("101926_abf125d5");
   });
 
   it("provides all three supplied simulation views and local PIN protection", () => {

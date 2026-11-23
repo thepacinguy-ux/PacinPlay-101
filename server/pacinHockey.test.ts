@@ -28,8 +28,8 @@ describe("PacinHockey engine", () => {
   it("uses the supplied orange mascot badge and mascot branding", () => {
     const constants = readFileSync(new URL("../client/src/const.ts", import.meta.url), "utf8");
     const page = readFileSync(new URL("../client/src/pages/PacinHockey.tsx", import.meta.url), "utf8");
-    expect(constants).toContain("101909_8f059489.jpg");
-    expect(constants).toContain("pacin-hockey-mascot_abc973dd.jpg");
+    expect(constants).toContain("101909_8f059489");
+    expect(constants).toContain("pacin-hockey-mascot_abc973dd");
     expect(page).toContain("PACINHOCKEY_MASCOT");
     expect(page).toContain("PacinPlay");
   });

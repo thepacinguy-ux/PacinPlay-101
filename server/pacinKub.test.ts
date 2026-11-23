@@ -12,7 +12,7 @@ describe("PacinKub table layout", () => {
     const app = readProjectFile("client/src/App.tsx");
     const catalogue = readProjectFile("client/src/data/pacinPlayShellCatalogue.ts");
 
-    expect(app).toContain('import PacinKub from "./pages/PacinKub"');
+    expect(app).toContain('const PacinKub = lazy(() => import("./pages/PacinKub"))');
     expect(app).toContain('<Route path={"/kub"} component={PacinKub} />');
     expect(catalogue).toContain('row("pacin-kub", "PacinKub", "card-table", "/kub"');
   });

@@ -10,7 +10,7 @@ const css = readFileSync(new URL("client/src/index.css", root), "utf8");
 
 describe("PacinGari RyGan clock wall", () => {
   it("registers the supplied managed logo and routed Life & Wellness shortcut", () => {
-    expect(constants).toContain('PACINGARI_LOGO = "/manus-storage/103475_b252f18a.jpg"');
+    expect(constants).toContain('PACINGARI_LOGO = "/manus-storage/103475_b252f18a_070dd868.webp"');
     expect(app).toContain('path={"/gari"} component={PacinGari}');
     expect(hub).toContain('name: "PacinGari"');
     expect(hub).toContain('route: "/gari"');

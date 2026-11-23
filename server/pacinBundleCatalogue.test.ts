@@ -26,8 +26,8 @@ describe("Pacin ten-bundle operator catalogue", () => {
     expect(constSource).toContain("PACINFOOT_LOGO");
     expect(constSource).toContain("PACINSLAM_LOGO");
     expect(constSource).toContain("PACINPUTT_LOGO");
-    expect(constSource).toContain("103938_4de70770.jpg");
-    expect(constSource).toContain("103937_30a6d85f.jpg");
-    expect(constSource).toContain("103936_9a955705.jpg");
+    expect(constSource).toContain("103938_4de70770");
+    expect(constSource).toContain("103937_30a6d85f");
+    expect(constSource).toContain("103936_9a955705");
   });
 });

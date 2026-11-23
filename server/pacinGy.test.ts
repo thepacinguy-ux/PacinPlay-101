@@ -9,7 +9,7 @@ const constants = readFileSync(new URL("client/src/const.ts", root), "utf8");
 
 describe("PacinGy gyro balance lab", () => {
   it("registers the route and home shortcut", () => {
-    expect(app).toContain('import PacinGy from "./pages/PacinGy"');
+    expect(app).toContain('const PacinGy = lazy(() => import("./pages/PacinGy"))');
     expect(app).toContain('<Route path={"/gy"} component={PacinGy} />');
     expect(hub).toContain("PacinGy · Gyro balance lab");
     expect(hub).toContain('route: "/gy"');
