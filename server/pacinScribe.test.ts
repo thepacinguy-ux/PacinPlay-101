@@ -57,8 +57,8 @@ describe("PacinScribe module", () => {
     expect(pageSource).not.toContain("Cursive reference — numbered strokes");
     expect(pageSource).not.toContain("111516_5c9ec9f8.jpg");
     expect(pageSource).toContain("ScribeLetterErrorBoundary");
-    expect(getSchoolCursiveStrokes("R")[0]).toContain("C 56 34 72 16 94 24");
-    expect(getSchoolCursiveStrokes("R")).toHaveLength(2);
+    expect(getSchoolCursiveStrokes("R")[0]).toContain("C 60 18 82 12 98 26");
+    expect(getSchoolCursiveStrokes("R")).toHaveLength(3);
     for (const key of "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz") {
       expect(getSchoolCursiveStrokes(key).length, `${key} true cursive`).toBeGreaterThan(0);
     }
