@@ -102,7 +102,9 @@ const LETTERS: Record<string, LetterData> = {
       "M 40 80 C 60 80, 90 80, 95 100 L 95 140", // 2: Small shoulder
     ],
     cursiveUpper: [
-      "M 35 140 C 32 100, 35 50, 40 20 C 42 15, 50 18, 58 30 C 75 55, 100 60, 110 55 C 118 50, 115 35, 100 28 C 80 20, 55 25, 40 35 L 38 140 C 50 135, 70 125, 85 110 C 95 100, 105 90, 110 80 L 125 140",
+      "M 35 140 C 32 100, 35 50, 40 20 C 42 15, 50 18, 58 30",
+      "M 58 30 C 75 55, 100 60, 110 55 C 118 50, 115 35, 100 28 C 80 20, 55 25, 40 35 L 38 80",
+      "M 38 80 C 50 90, 70 105, 85 110 C 98 115, 108 125, 125 140",
     ],
     cursiveLower: [
       "M 40 140 C 40 115, 40 95, 42 82 C 45 78, 52 80, 55 88 C 60 105, 70 120, 85 130",
@@ -661,6 +663,13 @@ const DIGIT_PATHS: Record<string, string> = {
 };
 const DIGIT_DATA: Record<string, LetterData> = Object.fromEntries(Object.entries(DIGIT_PATHS).map(([digit, path]) => [digit, { printUpper: [path], printLower: [path], cursiveUpper: [path], cursiveLower: [path], word: digit, sentence: `${digit} in cursive practice.`, tips: [] }]));
 export const ALL_LETTERS: Record<string, LetterData> = { ...LETTERS, ...DIGIT_DATA };
+const SCRIBE_PICKER_KEYS = Object.keys(ALL_LETTERS).sort((a, b) => {
+  const aDigit = /^\d$/.test(a);
+  const bDigit = /^\d$/.test(b);
+  if (aDigit !== bDigit) return aDigit ? 1 : -1;
+  return a.localeCompare(b, undefined, { numeric: true });
+});
+const CURSIVE_REFERENCE_SEQUENCE = "Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm Nn Oo Pp Qq Rr Ss Tt Uu Vv Ww Xx Yy Zz 0 1 2 3 4 5 6 7 8 9";
 
 // ============ 2. APP — ONE COLUMN, REACHABLE, NO FLOATING BUTTONS ============
 export default function PacinScribe() {
@@ -911,7 +920,7 @@ export default function PacinScribe() {
           justifyContent: "center",
         }}
       >
-        {Object.keys(ALL_LETTERS).map(k => (
+        {SCRIBE_PICKER_KEYS.map(k => (
           <button
             key={k}
             onClick={() => setLetterKey(k)}
@@ -1012,6 +1021,9 @@ export default function PacinScribe() {
       >
         Play and Model use the SAME strokes. Change Print/Cursive and BOTH
         change together.
+      </p>
+      <p style={{ textAlign: "center", fontSize: 12, opacity: 0.72, margin: "4px 0 0" }}>
+        Cursive alphabet: {CURSIVE_REFERENCE_SEQUENCE}
       </p>
 
       {/* ============ PLAY EXAMPLE — FIXED ============ */}

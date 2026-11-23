@@ -43,7 +43,7 @@ describe("PacinScribe module", () => {
       expect(data.cursiveUpper.every(path => typeof path === "string" && path.length > 0)).toBe(true);
       expect(data.cursiveLower.every(path => typeof path === "string" && path.length > 0)).toBe(true);
     }
-    expect(ALL_LETTERS.R.cursiveUpper[0]).toContain("L 125 140");
+    expect(ALL_LETTERS.R.cursiveUpper.join(" ")).toContain("125 140");
     expect(pageSource).toContain("Cursive for this letter is not ready yet");
     expect(pageSource).toContain("ScribeLetterErrorBoundary");
   });
