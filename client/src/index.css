@@ -5031,3 +5031,19 @@ html[data-pacinplay-menu-open] .p-global-menu-body { overflow-y: auto; }
     width: 40px;
   }
 }
+
+/* BOX 5 · offline Backup & Restore */
+.shell-backup-settings { margin: 0 0 1rem; padding: 1rem; border: 1px solid #20cbb7; border-radius: 16px; background: linear-gradient(135deg, #102f4b, #0b2038); color: #eef8ff; box-shadow: 0 8px 22px #0003; }
+.shell-backup-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.shell-backup-heading h3 { margin: .25rem 0 .3rem; color: #fff; font-size: 1.2rem; }
+.shell-backup-heading p { margin: 0; max-width: 46rem; color: #b7cede; font-size: .76rem; line-height: 1.4; }
+.shell-backup-heading > svg { flex: 0 0 auto; color: #20cbb7; }
+.shell-backup-actions { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: 1rem; }
+.shell-backup-actions button { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 42px; padding: .65rem .8rem; border: 1px solid #4e7897; border-radius: 10px; background: #173b5d; color: #fff; font-size: .72rem; font-weight: 900; }
+.shell-backup-actions .shell-backup-primary { border-color: #ffb44a; background: #ff8c1a; color: #111827; }
+.shell-backup-status { margin: .8rem 0 0; color: #dceaf4; font-size: .75rem; }
+.shell-backup-toggle { margin-top: .7rem; padding-top: .7rem; border-top: 1px solid #315879; }
+.shell-backup-toggle span { display: grid; gap: .15rem; }
+.shell-backup-toggle small { color: #9fb8cd; font-size: .68rem; }
+.shell-backup-note { display: block; margin-top: .55rem; color: #a9fff0; font-size: .7rem; }
+@media (max-width: 560px) { .shell-backup-actions { display: grid; grid-template-columns: 1fr; }.shell-backup-actions button { width: 100%; } }

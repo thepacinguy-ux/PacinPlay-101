@@ -56,6 +56,14 @@ import {
 } from "@/data/pacinPlayShellCatalogue";
 import PacinFileManager from "@/components/PacinFileManager";
 import LazyModuleThumbnail from "@/components/LazyModuleThumbnail";
+import {
+  backupFileName,
+  countPacinPlayBackupItems,
+  createPacinPlayBackup,
+  downloadPacinPlayBackup,
+  parsePacinPlayBackup,
+  restorePacinPlayBackup,
+} from "@/lib/pacinPlayBackup";
 
 type ShellTab = "dashboard" | "home" | "library" | "search" | "settings";
 type LibraryView = "category" | "all";
@@ -917,6 +925,9 @@ const RETURN_BEHAVIOR_KEY = "pacinplay:shell-return-behavior";
 const RETURN_TRANSACTION_KEY = "pacinplay:return-to-main";
 const CLASSICS_KEY = "pacinplay:shell-v4-classics";
 const SHELL_MODE_KEY = "pacinplay:shell-mode";
+const BACKUP_LATEST_KEY = "pacinplay:backup-latest";
+const BACKUP_META_KEY = "pacinplay:backup-meta";
+const AUTO_BACKUP_KEY = "pacinplay:auto-backup";
 
 const DEFAULT_FAVORITES = [
   "pacin-processor",
@@ -1241,6 +1252,12 @@ export default function PacinPlayShellV4() {
   const [showJumpTop, setShowJumpTop] = useState(false);
   const [returnPromptOpen, setReturnPromptOpen] = useState(false);
   const [rememberReturnChoice, setRememberReturnChoice] = useState(false);
+  const [autoBackup, setAutoBackup] = useState(
+    () => window.localStorage.getItem(AUTO_BACKUP_KEY) !== "false"
+  );
+  const [lastBackup, setLastBackup] = useState<string | null>(() =>
+    window.localStorage.getItem(BACKUP_META_KEY)
+  );
   const homeHoldRef = useRef<number | null>(null);
   const homeHeldRef = useRef(false);
   const shellHeadingRef = useRef<HTMLHeadingElement>(null);
@@ -1383,6 +1400,77 @@ export default function PacinPlayShellV4() {
     setNotice(message);
     window.setTimeout(() => setNotice(""), 4500);
   };
+  const runBackup = (silent = false) => {
+    const backup = createPacinPlayBackup();
+    const itemCount = countPacinPlayBackupItems(backup);
+    const timestamp = backup.createdAt;
+    window.localStorage.setItem(BACKUP_LATEST_KEY, JSON.stringify(backup));
+    window.localStorage.setItem(BACKUP_META_KEY, timestamp);
+    setLastBackup(timestamp);
+    const fileName = downloadPacinPlayBackup(backup);
+    if (!silent) {
+      announce(`Backup saved! ${itemCount} items backed up - ${new Date(timestamp).toLocaleString()} - ${fileName}`);
+    }
+    return { backup, itemCount, fileName };
+  };
+  const restoreBackupFromFile = () => {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = ".json,application/json";
+    input.onchange = () => {
+      const file = input.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const backup = parsePacinPlayBackup(String(reader.result || ""));
+          if (!window.confirm("Restore this backup? This will replace current content.")) return;
+          const count = restorePacinPlayBackup(backup);
+          announce(`Restore complete! ${count} items restored`);
+          window.setTimeout(() => window.location.reload(), 450);
+        } catch {
+          announce("Restore failed. Choose a valid PacinPlay backup file.");
+        }
+      };
+      reader.readAsText(file);
+    };
+    input.click();
+  };
+  const shareLatestBackup = async () => {
+    const raw = window.localStorage.getItem(BACKUP_LATEST_KEY);
+    if (!raw) {
+      announce("Create a backup first.");
+      return;
+    }
+    const file = new File([raw], backupFileName(), { type: "application/json" });
+    try {
+      if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+        await navigator.share({ title: "PacinPlay backup", text: "PacinPlay backup file", files: [file] });
+        announce("Backup shared.");
+      } else {
+        downloadPacinPlayBackup(parsePacinPlayBackup(raw));
+        announce("Backup downloaded for sharing.");
+      }
+    } catch {
+      announce("Share cancelled.");
+    }
+  };
+  useEffect(() => {
+    if (!autoBackup) return;
+    const maybeBackup = () => {
+      const last = lastBackup ? Date.parse(lastBackup) : 0;
+      if (document.visibilityState === "hidden" && Date.now() - last >= 24 * 60 * 60 * 1000) runBackup(true);
+    };
+    document.addEventListener("visibilitychange", maybeBackup);
+    const interval = window.setInterval(() => {
+      const last = lastBackup ? Date.parse(lastBackup) : 0;
+      if (Date.now() - last >= 24 * 60 * 60 * 1000) runBackup(true);
+    }, 60 * 60 * 1000);
+    return () => {
+      document.removeEventListener("visibilitychange", maybeBackup);
+      window.clearInterval(interval);
+    };
+  }, [autoBackup, lastBackup]);
   const openModule = (module: ShellModule) => {
     if (module.status !== "active") return;
     const openedAt = new Date().toISOString();
@@ -2090,6 +2178,35 @@ export default function PacinPlayShellV4() {
                     </p>
                   </div>
                 </div>
+                <section className="shell-backup-settings" aria-label="Backup & Restore">
+                  <div className="shell-backup-heading">
+                    <div>
+                      <span className="shell-eyebrow">DEVICE DATA</span>
+                      <h3>Backup &amp; Restore</h3>
+                      <p>Keep drawings, tracker entries, writings, chess saves, favorites, and preferences outside the app.</p>
+                    </div>
+                    <ShieldCheck size={24} aria-hidden="true" />
+                  </div>
+                  <div className="shell-backup-actions">
+                    <button type="button" className="shell-backup-primary" onClick={() => runBackup()}>
+                      <Download size={17} /> BACKUP NOW
+                    </button>
+                    <button type="button" onClick={restoreBackupFromFile}>
+                      <Download size={17} /> RESTORE
+                    </button>
+                    <button type="button" onClick={() => void shareLatestBackup()}>
+                      <Share2 size={17} /> SHARE BACKUP
+                    </button>
+                  </div>
+                  <p className="shell-backup-status">Last backup: {lastBackup ? new Date(lastBackup).toLocaleString() : "Never"}</p>
+                  <div className="shell-setting-row shell-backup-toggle">
+                    <span>Auto-Backup <small>Every 24 hours and when the app is closed</small></span>
+                    <button type="button" className={`shell-switch${autoBackup ? " is-on" : ""}`} onClick={() => { const next = !autoBackup; setAutoBackup(next); window.localStorage.setItem(AUTO_BACKUP_KEY, String(next)); }} aria-pressed={autoBackup}>
+                      {autoBackup ? "ON" : "OFF"}
+                    </button>
+                  </div>
+                  <small className="shell-backup-note">{autoBackup ? `Auto-Backup is ON - last auto-backup: ${lastBackup ? new Date(lastBackup).toLocaleString() : "Never"}` : "Auto-Backup is OFF"}</small>
+                </section>
                 <section className="shell-install-settings">
                   <div>
                     <b>Install PacinPlay</b>

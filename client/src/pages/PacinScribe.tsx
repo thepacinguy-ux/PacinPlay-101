@@ -3,6 +3,7 @@
 // If Play and Model ever disagree again, it is a bug in this one array, not in 3 places.
 // Copy whole file, delete old PacinScribe files.
 import React, { useState, useEffect, useRef } from "react";
+import PacinModuleExportButton from "@/components/PacinModuleExportButton";
 
 /* Public Scribe contracts retained for existing integrations. */
 export type ScribeSize = "S" | "M" | "L";
@@ -858,7 +859,7 @@ export default function PacinScribe() {
           ☰ Menu
         </button>
         <div>
-          <div style={{ fontWeight: 900 }}>PacinScribe</div>
+          <div style={{ fontWeight: 900 }}>PacinScribe</div><PacinModuleExportButton module="PacinScribe" />
           <div style={{ fontSize: 10, opacity: 0.7 }}>
             Sticky · Cursive · Motor Lab · Print · Recall
           </div>
