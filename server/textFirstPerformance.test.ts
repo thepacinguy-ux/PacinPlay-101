@@ -11,6 +11,28 @@ describe("Hybrid 1-Tap text-first loading", () => {
   it("renders module names independently of artwork and uses one shared lazy thumbnail", () => {
     expect(shell).toContain("LazyModuleThumbnail");
     expect(shell).toContain("<b>{module.name}</b>");
+    expect(shell).toContain("function DashboardTextFirstList");
+    expect(shell).toContain('className="shell-dashboard-list-row"');
+    expect(shell).toContain("onClick={() => onOpen(module)}");
+    const orderedIds = [
+      "pacin-chess",
+      "pacin-doodle",
+      "pacin-grid",
+      "pacin-kub",
+      "pacin-leap",
+      "pacin-pop",
+      "pacin-riposte",
+      "pacin-roots",
+      "pacin-scribe",
+      "pacin-solitaire",
+      "pacin-track",
+    ];
+    let previousIndex = -1;
+    for (const id of orderedIds) {
+      const index = shell.indexOf(`"${id}"`);
+      expect(index).toBeGreaterThan(previousIndex);
+      previousIndex = index;
+    }
     expect(thumbnail).toContain('loading="lazy"');
     expect(thumbnail).toContain('decoding="async"');
     expect(thumbnail).toContain("IntersectionObserver");

@@ -393,6 +393,49 @@ function DashboardGridTile({
   );
 }
 
+function DashboardTextFirstList({
+  modules,
+  onOpen,
+}: {
+  modules: ShellModule[];
+  onOpen: (module: ShellModule) => void;
+}) {
+  return (
+    <div className="shell-dashboard-list" aria-label="Your 11 modules">
+      {modules.map(module => {
+        const dashboardImage =
+          module.id === "pacin-doodle" ? DASHBOARD_PACIN_DOODLE_LOGO : module.image;
+        return (
+          <button
+            type="button"
+            className="shell-dashboard-list-row"
+            key={module.id}
+            onClick={() => onOpen(module)}
+            aria-label={`Open ${module.name}`}
+          >
+            <span className="shell-dashboard-list-thumb" aria-hidden="true">
+              {dashboardImage ? (
+                <ShellModuleImage
+                  source={dashboardImage}
+                  alt={module.name}
+                  fallback={module.icon}
+                />
+              ) : (
+                module.icon
+              )}
+            </span>
+            <span className="shell-dashboard-list-copy">
+              <b>{module.name}</b>
+              <small>{module.subtitle || module.description}</small>
+            </span>
+            <ChevronRight className="shell-dashboard-list-arrow" size={20} aria-hidden="true" />
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 function DashboardView({
   modules,
   favorites,
@@ -414,56 +457,15 @@ function DashboardView({
   onBackHome: () => void;
   onReorderFavorites: (next: string[]) => void;
 }) {
-  const [freeOrder, setFreeOrder] = useState<string[]>(() => {
-    const saved = readJson<string[]>(FREE_ORDER_KEY, FREE_TOOLBAR_IDS);
-    return [
-      ...saved.filter(id => FREE_TOOLBAR_IDS.includes(id)),
-      ...FREE_TOOLBAR_IDS.filter(id => !saved.includes(id)),
-    ].sort((a, b) =>
-      moduleNameForId(a, modules).localeCompare(
-        moduleNameForId(b, modules),
-        undefined,
-        { sensitivity: "base" }
-      )
-    );
-  });
-  const [editing, setEditing] = useState(false);
-  const [movingId, setMovingId] = useState<string | null>(null);
   const [showPicker, setShowPicker] = useState(false);
-  useEffect(() => {
-    saveJson(FREE_ORDER_KEY, freeOrder);
-  }, [freeOrder]);
-  const freeModules = freeOrder
+  const freeModules = FREE_TOOLBAR_IDS
     .map(id => modules.find(module => module.id === id))
-    .filter((module): module is ShellModule => Boolean(module))
-    .sort(compareModuleNames);
+    .filter((module): module is ShellModule => Boolean(module));
   const favoriteModules = favorites
     .map(id => modules.find(module => module.id === id))
     .filter((module): module is ShellModule => Boolean(module))
     .sort(compareModuleNames)
     .slice(0, 10);
-  const move = (list: string[], id: string, direction: -1 | 1) => {
-    const index = list.indexOf(id);
-    const nextIndex = index + direction;
-    if (index < 0 || nextIndex < 0 || nextIndex >= list.length) return list;
-    const next = [...list];
-    [next[index], next[nextIndex]] = [next[nextIndex], next[index]];
-    return next;
-  };
-  const swapMoving = (id: string) => {
-    if (!movingId || movingId === id) {
-      setMovingId(null);
-      return;
-    }
-    const from = freeOrder.indexOf(movingId);
-    const to = freeOrder.indexOf(id);
-    if (from >= 0 && to >= 0) {
-      const next = [...freeOrder];
-      [next[from], next[to]] = [next[to], next[from]];
-      setFreeOrder(next);
-    }
-    setMovingId(null);
-  };
   return (
     <section className="shell-dashboard" aria-label="PacinPlay Dashboard">
       <label className="shell-dashboard-marquee">
@@ -482,52 +484,14 @@ function DashboardView({
         />
         <div>
           <strong>PacinPlay</strong>
-        <small>Open a module or choose Edit to reorder your free modules.</small>
+          <small>Tap a module to launch it instantly.</small>
         </div>
-        <button
-          type="button"
-          className={editing ? "is-active" : ""}
-          onClick={() => {
-            setEditing(!editing);
-            setMovingId(null);
-          }}
-        >
-          {editing ? "Done" : "Edit"}
-        </button>
       </div>
-      {editing && (
-        <p className="shell-dashboard-edit-hint">
-          Edit Mode ON: long-press a tile, then tap its destination, OR use ◀
-          ▶ below. Both work.
-        </p>
-      )}
       <div className="shell-dashboard-section-heading">
         <strong>🟢 Your 11 Modules</strong>
         <span>{freeModules.length}/11</span>
       </div>
-      <div className="shell-dashboard-grid">
-        {freeModules.map(module => (
-          <DashboardGridTile
-            key={module.id}
-            module={module}
-            editing={editing}
-            moving={movingId === module.id}
-            onOpen={onOpen}
-            onMoveStart={item =>
-              editing
-                ? movingId
-                  ? swapMoving(item.id)
-                  : setMovingId(item.id)
-                : onOpen(item)
-            }
-            onToggleFavorite={onToggleFavorite}
-            favorite={favorites.includes(module.id)}
-            onMove={direction =>
-              setFreeOrder(current => move(current, module.id, direction))
-            }
-          />
-        ))}
-      </div>
+      <DashboardTextFirstList modules={freeModules} onOpen={onOpen} />
       <div className="shell-dashboard-section-heading">
         <strong>⭐ My Favorites</strong>
         <span>{favoriteModules.length}/10</span>
@@ -546,15 +510,13 @@ function DashboardView({
             <DashboardGridTile
               key={module.id}
               module={module}
-              editing={editing}
+              editing={false}
               moving={false}
               onOpen={onOpen}
               onMoveStart={() => undefined}
               onToggleFavorite={onToggleFavorite}
               favorite={favorites.includes(module.id)}
-              onMove={direction =>
-                onReorderFavorites(move(favorites, module.id, direction))
-              }
+              onMove={() => undefined}
             />
           ))}
         </div>
