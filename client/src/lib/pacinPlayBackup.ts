@@ -36,15 +36,16 @@ export type PacinPlayBackupCategorySummary = {
 };
 
 const BACKUP_KEYS = ["pacinplay:backup-latest", "pacinplay:backup-meta"];
+const SETTINGS_KEY_PATTERN = /^(?:@toolbar_dot_pos|manus-cookie|pacinPlay_(?:activity_collapsed|demo_billing|home_layout_locked|operator_pin|quick_search_collapsed)|pacinplay:(?:favorites-only|last-module|operator-vault-open|operator-vault-visible|pwa-installed|return-to-main|shell-|sound|user-profile)|pacin_theme|pacin_mute|theme|pt_launch)$/i;
 
-function categoryForKey(key: string): PacinPlayBackupCategory {
+function categoryForKey(key: string): PacinPlayBackupCategory | null {
   const lower = key.toLowerCase();
   if (key === "pacinplay:shell-v4-favorites") return "favorites";
   if (lower.includes("doodle") || key === "pacin_saves" || key === "pacinDoodle_gallery") return "doodle";
   if (lower.includes("track") || lower.startsWith("pt3_") || lower === "pacintrack_data" || lower === "pacintrack_sessions") return "track";
   if (lower.includes("scribe") || lower.includes("vault_scribe")) return "scribe";
   if (lower.includes("chess")) return "chess";
-  return "settings";
+  return SETTINGS_KEY_PATTERN.test(key) ? "settings" : null;
 }
 
 function readStorage(storage: Storage): Record<string, string> {
@@ -71,7 +72,7 @@ function itemCountForValue(raw: string): number {
   return 1;
 }
 
-export function categoryForPacinPlayBackupKey(key: string): PacinPlayBackupCategory {
+export function categoryForPacinPlayBackupKey(key: string): PacinPlayBackupCategory | null {
   return categoryForKey(key);
 }
 
@@ -86,7 +87,7 @@ export function summarizePacinPlayBackup(backup: PacinPlayBackup): PacinPlayBack
       category,
       keys: entries.length,
       itemCount: entries.reduce((total, [, raw]) => total + itemCountForValue(raw), 0),
-      bytes: entries.reduce((total, [key, raw]) => total + utf8Bytes(key) + utf8Bytes(raw), 0),
+      bytes: entries.reduce((total, [, raw]) => total + utf8Bytes(raw), 0),
     };
   });
 }
@@ -101,7 +102,7 @@ export function backupCategoryTotals(backup: PacinPlayBackup, selected: readonly
 
 export function filterPacinPlayBackup(backup: PacinPlayBackup, selected: readonly PacinPlayBackupCategory[]): PacinPlayBackup {
   const selectedSet = new Set(selected);
-  const filter = (values: Record<string, string>) => Object.fromEntries(Object.entries(values).filter(([key]) => selectedSet.has(categoryForKey(key))));
+  const filter = (values: Record<string, string>) => Object.fromEntries(Object.entries(values).filter(([key]) => { const category = categoryForKey(key); return category !== null && selectedSet.has(category); }));
   return { ...backup, localStorage: filter(backup.localStorage), sessionStorage: filter(backup.sessionStorage) };
 }
 

@@ -5064,3 +5064,7 @@ html[data-pacinplay-menu-open] .p-global-menu-body { overflow-y: auto; }
 .shell-backup-totals span { color: #a54800; font-weight: 700; }
 .shell-restore-preview { margin: 12px 0; padding: 14px; border: 1px solid #f0a34b; border-radius: 14px; background: #fffaf2; }
 .shell-restore-preview > b { display: block; margin-bottom: 9px; }
+
+/* Keep the two-line BOX 5B totals footer clear of the fixed Top control. */
+.shell-jump-top { bottom: calc(200px + env(safe-area-inset-bottom)); }
+.shell-backup-totals { line-height: 1.35; }

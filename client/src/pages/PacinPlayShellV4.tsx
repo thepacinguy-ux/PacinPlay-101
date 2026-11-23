@@ -1437,7 +1437,7 @@ export default function PacinPlayShellV4() {
   const backupSnapshot = useMemo(() => createPacinPlayBackup(), [tab, favorites, notice]);
   const backupSummaries = useMemo(() => summarizePacinPlayBackup(backupSnapshot), [backupSnapshot]);
   const selectedBackupTotals = useMemo(() => backupCategoryTotals(backupSnapshot, backupSelection), [backupSnapshot, backupSelection]);
-  const formatBackupSize = (bytes: number) => `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  const formatBackupSize = (bytes: number) => `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
   const runBackup = (silent = false) => {
     if (!silent) announce("Creating backup...");
     try {
@@ -2260,7 +2260,8 @@ export default function PacinPlayShellV4() {
                       })}
                     </div>
                     <div className="shell-backup-totals">
-                      <b>Selected: {selectedBackupTotals.modules} of {PACINPLAY_BACKUP_CATEGORIES.length} modules | {selectedBackupTotals.items} items | {formatBackupSize(selectedBackupTotals.bytes)} total</b>
+                      <b>Selected: {selectedBackupTotals.modules} of {PACINPLAY_BACKUP_CATEGORIES.length} modules | {selectedBackupTotals.items} items</b>
+                      <b>Total size: {formatBackupSize(selectedBackupTotals.bytes)}</b>
                       {selectedBackupTotals.bytes > 5 * 1024 * 1024 && <span>Large backup - will download as file, not saved in app</span>}
                     </div>
                   </div>
