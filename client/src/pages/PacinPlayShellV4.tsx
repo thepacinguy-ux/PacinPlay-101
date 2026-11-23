@@ -61,10 +61,17 @@ import {
   backupFileName,
   countPacinPlayBackupItems,
   createPacinPlayBackup,
+  filterPacinPlayBackup,
   downloadPacinPlayBackup,
   parsePacinPlayBackup,
   restorePacinPlayBackup,
+  summarizePacinPlayBackup,
+  backupCategoryTotals,
+  PACINPLAY_BACKUP_CATEGORIES,
+  PACINPLAY_BACKUP_CATEGORY_LABELS,
   type PacinPlayBackup,
+  type PacinPlayBackupCategory,
+  type PacinPlayBackupCategorySummary,
 } from "@/lib/pacinPlayBackup";
 
 type ShellTab = "dashboard" | "home" | "library" | "search" | "settings";
@@ -929,6 +936,7 @@ const CLASSICS_KEY = "pacinplay:shell-v4-classics";
 const SHELL_MODE_KEY = "pacinplay:shell-mode";
 const BACKUP_META_KEY = "pacinplay:backup-meta";
 const AUTO_BACKUP_KEY = "pacinplay:auto-backup";
+const BACKUP_SELECTION_KEY = "pacinplay:backup-selection";
 
 const DEFAULT_FAVORITES = [
   "pacin-processor",
@@ -1274,6 +1282,12 @@ export default function PacinPlayShellV4() {
   const [lastBackup, setLastBackup] = useState<string | null>(() =>
     readLastBackupDate()
   );
+  const [backupSelection, setBackupSelection] = useState<PacinPlayBackupCategory[]>(() => {
+    const saved = readJson<unknown>(BACKUP_SELECTION_KEY, PACINPLAY_BACKUP_CATEGORIES);
+    return Array.isArray(saved) ? PACINPLAY_BACKUP_CATEGORIES.filter(category => saved.includes(category)) : [...PACINPLAY_BACKUP_CATEGORIES];
+  });
+  const [restorePreview, setRestorePreview] = useState<{ backup: PacinPlayBackup; summaries: PacinPlayBackupCategorySummary[] } | null>(null);
+  const [restoreSelection, setRestoreSelection] = useState<PacinPlayBackupCategory[]>([]);
   const latestBackupRef = useRef<PacinPlayBackup | null>(null);
   const homeHoldRef = useRef<number | null>(null);
   const homeHeldRef = useRef(false);
@@ -1297,6 +1311,9 @@ export default function PacinPlayShellV4() {
   useEffect(() => {
     saveJson(RECENTS_KEY, recents);
   }, [recents]);
+  useEffect(() => {
+    saveJson(BACKUP_SELECTION_KEY, backupSelection);
+  }, [backupSelection]);
   useEffect(() => {
     saveJson(CLASSICS_KEY, classicOrder);
   }, [classicOrder]);
@@ -1417,29 +1434,25 @@ export default function PacinPlayShellV4() {
     setNotice(message);
     window.setTimeout(() => setNotice(""), 4500);
   };
+  const backupSnapshot = useMemo(() => createPacinPlayBackup(), [tab, favorites, notice]);
+  const backupSummaries = useMemo(() => summarizePacinPlayBackup(backupSnapshot), [backupSnapshot]);
+  const selectedBackupTotals = useMemo(() => backupCategoryTotals(backupSnapshot, backupSelection), [backupSnapshot, backupSelection]);
+  const formatBackupSize = (bytes: number) => `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
   const runBackup = (silent = false) => {
     if (!silent) announce("Creating backup...");
     try {
-      // Remove the legacy full JSON key before creating a new backup. This
-      // prevents older builds from consuming the remaining localStorage quota.
       window.localStorage.removeItem("pacinplay:backup-latest");
-      const backup = createPacinPlayBackup();
+      const backup = filterPacinPlayBackup(createPacinPlayBackup(), backupSelection);
       const itemCount = countPacinPlayBackupItems(backup);
       const timestamp = backup.createdAt;
       const fileName = downloadPacinPlayBackup(backup);
       latestBackupRef.current = backup;
-      const metadata = { lastBackupDate: timestamp, itemCount, fileName };
+      const metadata = { lastBackupDate: timestamp, itemCount, fileName, moduleCount: backupSelection.length };
       let metadataError = "";
-      try {
-        window.localStorage.setItem(BACKUP_META_KEY, JSON.stringify(metadata));
-      } catch (error) {
-        metadataError = error instanceof Error ? error.message : String(error);
-        console.error("PacinPlay backup metadata could not be saved", error);
-      }
+      try { window.localStorage.setItem(BACKUP_META_KEY, JSON.stringify(metadata)); }
+      catch (error) { metadataError = error instanceof Error ? error.message : String(error); console.error("PacinPlay backup metadata could not be saved", error); }
       setLastBackup(timestamp);
-      if (!silent) {
-        announce(`Backup saved! ${itemCount} items backed up - ${new Date(timestamp).toLocaleString()} - ${fileName}${metadataError ? ` (metadata update failed: ${metadataError})` : ""}`);
-      }
+      if (!silent) announce(`Backup saved! ${itemCount} items from ${backupSelection.length} modules${metadataError ? ` (metadata update failed: ${metadataError})` : ""}`);
       return { backup, itemCount, fileName };
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
@@ -1459,17 +1472,25 @@ export default function PacinPlayShellV4() {
       reader.onload = () => {
         try {
           const backup = parsePacinPlayBackup(String(reader.result || ""));
-          if (!window.confirm("Restore this backup? This will replace current content.")) return;
-          const count = restorePacinPlayBackup(backup);
-          announce(`Restore complete! ${count} items restored`);
-          window.setTimeout(() => window.location.reload(), 450);
-        } catch {
-          announce("Restore failed. Choose a valid PacinPlay backup file.");
-        }
+          const summaries = summarizePacinPlayBackup(backup);
+          const present = summaries.filter(summary => summary.keys > 0).map(summary => summary.category);
+          setRestorePreview({ backup, summaries });
+          setRestoreSelection(present);
+          announce(`Backup loaded: ${present.length} categories available. Choose what to restore.`);
+        } catch (error) { announce(`Restore failed: ${error instanceof Error ? error.message : "Choose a valid PacinPlay backup file."}`); }
       };
       reader.readAsText(file);
     };
     input.click();
+  };
+  const restoreSelectedBackup = () => {
+    if (!restorePreview) return;
+    try {
+      const count = restorePacinPlayBackup(restorePreview.backup, restoreSelection);
+      setRestorePreview(null);
+      announce(`Restore complete! ${count} items restored from ${restoreSelection.length} modules`);
+      window.setTimeout(() => window.location.reload(), 450);
+    } catch (error) { announce(`Restore failed: ${error instanceof Error ? error.message : String(error)}`); }
   };
   const shareLatestBackup = async () => {
     const backup = latestBackupRef.current;
@@ -2222,6 +2243,27 @@ export default function PacinPlayShellV4() {
                     </div>
                     <ShieldCheck size={24} aria-hidden="true" />
                   </div>
+                  <div className="shell-backup-selection" aria-label="Select modules to back up">
+                    <div className="shell-backup-selection-heading">
+                      <b>SELECT MODULES TO BACK UP</b>
+                      <span>Choose which content categories to include.</span>
+                    </div>
+                    <div className="shell-backup-selection-actions">
+                      <button type="button" onClick={() => setBackupSelection([...PACINPLAY_BACKUP_CATEGORIES])}>Select All</button>
+                      <button type="button" onClick={() => setBackupSelection([])}>Select None</button>
+                    </div>
+                    <div className="shell-backup-checklist">
+                      {backupSummaries.map(summary => {
+                        const checked = backupSelection.includes(summary.category);
+                        const itemLabel = summary.category === "settings" ? formatBackupSize(summary.bytes) : `${summary.itemCount} ${summary.category === "doodle" ? "drawings" : summary.category === "track" ? "entries" : summary.category === "scribe" ? "notes" : summary.category === "chess" ? "saved games" : "items"}`;
+                        return <label className={`shell-backup-check${checked ? " is-checked" : ""}`} key={summary.category}><input type="checkbox" checked={checked} onChange={() => setBackupSelection(current => checked ? current.filter(item => item !== summary.category) : [...current, summary.category])} /><span className="shell-backup-check-copy"><b>{PACINPLAY_BACKUP_CATEGORY_LABELS[summary.category]}</b><small>{itemLabel} · {formatBackupSize(summary.bytes)}</small></span></label>;
+                      })}
+                    </div>
+                    <div className="shell-backup-totals">
+                      <b>Selected: {selectedBackupTotals.modules} of {PACINPLAY_BACKUP_CATEGORIES.length} modules | {selectedBackupTotals.items} items | {formatBackupSize(selectedBackupTotals.bytes)} total</b>
+                      {selectedBackupTotals.bytes > 5 * 1024 * 1024 && <span>Large backup - will download as file, not saved in app</span>}
+                    </div>
+                  </div>
                   <div className="shell-backup-actions">
                     <button type="button" className="shell-backup-primary" onClick={() => runBackup()}>
                       <Download size={17} /> BACKUP NOW
@@ -2234,6 +2276,18 @@ export default function PacinPlayShellV4() {
                     </button>
                   </div>
                   <p className="shell-backup-status">Last backup: {lastBackup ? new Date(lastBackup).toLocaleString() : "Never"}</p>
+                  {restorePreview && (
+                    <div className="shell-restore-preview" aria-label="Restore category selection">
+                      <b>This backup contains:</b>
+                      <div className="shell-backup-checklist">
+                        {restorePreview.summaries.filter(summary => summary.keys > 0).map(summary => {
+                          const checked = restoreSelection.includes(summary.category);
+                          return <label className="shell-backup-check" key={`restore-${summary.category}`}><input type="checkbox" checked={checked} onChange={() => setRestoreSelection(current => checked ? current.filter(item => item !== summary.category) : [...current, summary.category])} /><span className="shell-backup-check-copy"><b>{PACINPLAY_BACKUP_CATEGORY_LABELS[summary.category]}</b><small>{summary.itemCount} items · {formatBackupSize(summary.bytes)}</small></span></label>;
+                        })}
+                      </div>
+                      <div className="shell-backup-actions"><button type="button" className="shell-backup-primary" onClick={restoreSelectedBackup} disabled={!restoreSelection.length}>Restore Selected</button><button type="button" onClick={() => setRestorePreview(null)}>Cancel</button></div>
+                    </div>
+                  )}
                   <div className="shell-setting-row shell-backup-toggle">
                     <span>Auto-Backup <small>Every 24 hours and when the app is closed</small></span>
                     <button type="button" className={`shell-switch${autoBackup ? " is-on" : ""}`} onClick={() => { const next = !autoBackup; setAutoBackup(next); window.localStorage.setItem(AUTO_BACKUP_KEY, String(next)); }} aria-pressed={autoBackup}>

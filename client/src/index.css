@@ -5047,3 +5047,20 @@ html[data-pacinplay-menu-open] .p-global-menu-body { overflow-y: auto; }
 .shell-backup-toggle small { color: #9fb8cd; font-size: .68rem; }
 .shell-backup-note { display: block; margin-top: .55rem; color: #a9fff0; font-size: .7rem; }
 @media (max-width: 560px) { .shell-backup-actions { display: grid; grid-template-columns: 1fr; }.shell-backup-actions button { width: 100%; } }
+
+
+/* BOX 5B selective backup controls */
+.shell-backup-selection { margin: 16px 0; padding: 14px; border: 1px solid rgba(10,25,49,.12); border-radius: 16px; background: rgba(255,255,255,.72); }
+.shell-backup-selection-heading { display: grid; gap: 3px; margin-bottom: 10px; }
+.shell-backup-selection-heading span, .shell-backup-check-copy small { color: #526174; font-size: 12px; }
+.shell-backup-selection-actions { display: flex; gap: 8px; margin-bottom: 10px; }
+.shell-backup-selection-actions button, .shell-restore-preview .shell-backup-actions button:not(.shell-backup-primary) { padding: 6px 10px; border-radius: 8px; font-size: 12px; }
+.shell-backup-checklist { display: grid; gap: 7px; }
+.shell-backup-check { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 10px; background: rgba(10,25,49,.045); cursor: pointer; }
+.shell-backup-check.is-checked { background: rgba(0,166,81,.09); }
+.shell-backup-check input { width: 17px; height: 17px; accent-color: #00a651; flex: 0 0 auto; }
+.shell-backup-check-copy { display: grid; gap: 2px; min-width: 0; }
+.shell-backup-totals { display: grid; gap: 5px; margin-top: 12px; padding-top: 11px; border-top: 1px solid rgba(10,25,49,.12); font-size: 13px; }
+.shell-backup-totals span { color: #a54800; font-weight: 700; }
+.shell-restore-preview { margin: 12px 0; padding: 14px; border: 1px solid #f0a34b; border-radius: 14px; background: #fffaf2; }
+.shell-restore-preview > b { display: block; margin-bottom: 9px; }

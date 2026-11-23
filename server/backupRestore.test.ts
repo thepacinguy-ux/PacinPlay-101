@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { backupBlob } from "../client/src/lib/pacinPlayBackup";
+import { backupBlob, backupCategoryTotals, filterPacinPlayBackup, summarizePacinPlayBackup } from "../client/src/lib/pacinPlayBackup";
 
 const root = new URL("..", import.meta.url);
 const shell = readFileSync(new URL("client/src/pages/PacinPlayShellV4.tsx", root), "utf8");
@@ -14,7 +14,9 @@ describe("BOX 5 backup and restore", () => {
     expect(shell).toContain("RESTORE");
     expect(shell).toContain("SHARE BACKUP");
     expect(shell).toContain("Auto-Backup");
-    expect(shell).toContain("Restore this backup? This will replace current content.");
+    expect(shell).toContain("Restore Selected");
+    expect(shell).toContain("Select modules to back up");
+    expect(shell).toContain("Large backup - will download as file, not saved in app");
     expect(backup).toContain('format: "pacinplay-backup"');
     expect(backup).toContain("window.localStorage");
     expect(backup).toContain("window.sessionStorage");
@@ -49,5 +51,41 @@ describe("BOX 5 backup and restore", () => {
       const page = readFileSync(new URL(`client/src/pages/${module}.tsx`, root), "utf8");
       expect(page).toContain(`PacinModuleExportButton module=\"${module}\"`);
     }
+  });
+
+  it("classifies six categories with real counts and UTF-8 byte sizes", () => {
+    const sample = {
+      format: "pacinplay-backup" as const,
+      version: 1,
+      createdAt: new Date().toISOString(),
+      localStorage: {
+        pacin_saves: JSON.stringify([{ id: 1 }, { id: 2 }]),
+        pacintrack_data: JSON.stringify([{ id: 1 }, { id: 2 }, { id: 3 }]),
+        pacinscribe_notes: JSON.stringify([{ id: 1 }]),
+        "pacinplay:chess:last-mode": "rapid",
+        "pacinplay:shell-v4-favorites": JSON.stringify(["pacin-chess", "pacin-track"]),
+        "pacinplay:shell-scale": "1",
+      },
+      sessionStorage: {},
+    };
+    const summaries = summarizePacinPlayBackup(sample);
+    expect(summaries).toHaveLength(6);
+    expect(summaries.find(item => item.category === "doodle")?.itemCount).toBe(2);
+    expect(summaries.find(item => item.category === "track")?.itemCount).toBe(3);
+    expect(summaries.every(item => item.bytes >= 0)).toBe(true);
+    expect(backupCategoryTotals(sample, ["doodle", "track"]).items).toBe(5);
+  });
+
+  it("filters only selected categories and leaves unselected data out of the export", () => {
+    const sample = {
+      format: "pacinplay-backup" as const,
+      version: 1,
+      createdAt: new Date().toISOString(),
+      localStorage: { pacin_saves: "[]", pacintrack_data: "[]", "pacinplay:shell-scale": "1" },
+      sessionStorage: { "pacinplay:last-module": "pacin-track" },
+    };
+    const filtered = filterPacinPlayBackup(sample, ["track"]);
+    expect(filtered.localStorage).toEqual({ pacintrack_data: "[]" });
+    expect(filtered.sessionStorage).toEqual({});
   });
 });
