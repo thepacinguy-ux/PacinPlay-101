@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { backupBlob } from "../client/src/lib/pacinPlayBackup";
 
 const root = new URL("..", import.meta.url);
 const shell = readFileSync(new URL("client/src/pages/PacinPlayShellV4.tsx", root), "utf8");
@@ -22,6 +23,23 @@ describe("BOX 5 backup and restore", () => {
     expect(backup).toContain("window.URL.revokeObjectURL");
     expect(shell).toContain('announce("Creating backup...")');
     expect(shell).toContain("Backup failed:");
+    expect(shell).toContain("latestBackupRef.current = backup");
+    expect(shell).toContain("lastBackupDate: timestamp");
+    expect(shell).not.toContain('setItem(BACKUP_LATEST_KEY, JSON.stringify(backup))');
+    expect(shell).not.toContain('window.localStorage.getItem(BACKUP_LATEST_KEY)');
+  });
+
+  it("serializes a backup larger than 10 MB without using localStorage", async () => {
+    const payload = "x".repeat(11 * 1024 * 1024);
+    const blob = backupBlob({
+      format: "pacinplay-backup",
+      version: 1,
+      createdAt: new Date().toISOString(),
+      localStorage: { "pacinplay:large-test": payload },
+      sessionStorage: {},
+    });
+    expect(blob.size).toBeGreaterThan(10 * 1024 * 1024);
+    expect(await blob.text()).toContain("pacinplay:large-test");
   });
 
   it("provides module-only exports for the three requested modules", () => {

@@ -57,12 +57,14 @@ import {
 import PacinFileManager from "@/components/PacinFileManager";
 import LazyModuleThumbnail from "@/components/LazyModuleThumbnail";
 import {
+  backupBlob,
   backupFileName,
   countPacinPlayBackupItems,
   createPacinPlayBackup,
   downloadPacinPlayBackup,
   parsePacinPlayBackup,
   restorePacinPlayBackup,
+  type PacinPlayBackup,
 } from "@/lib/pacinPlayBackup";
 
 type ShellTab = "dashboard" | "home" | "library" | "search" | "settings";
@@ -925,7 +927,6 @@ const RETURN_BEHAVIOR_KEY = "pacinplay:shell-return-behavior";
 const RETURN_TRANSACTION_KEY = "pacinplay:return-to-main";
 const CLASSICS_KEY = "pacinplay:shell-v4-classics";
 const SHELL_MODE_KEY = "pacinplay:shell-mode";
-const BACKUP_LATEST_KEY = "pacinplay:backup-latest";
 const BACKUP_META_KEY = "pacinplay:backup-meta";
 const AUTO_BACKUP_KEY = "pacinplay:auto-backup";
 
@@ -975,6 +976,21 @@ function readJson<T>(key: string, fallback: T): T {
 
 function saveJson(key: string, value: unknown) {
   window.localStorage.setItem(key, JSON.stringify(value));
+}
+
+function readLastBackupDate() {
+  const raw = window.localStorage.getItem(BACKUP_META_KEY);
+  if (!raw) return null;
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (parsed && typeof parsed === "object" && "lastBackupDate" in parsed) {
+      const date = (parsed as { lastBackupDate?: unknown }).lastBackupDate;
+      return typeof date === "string" ? date : null;
+    }
+  } catch {
+    // Migrate the earlier timestamp-only metadata format.
+  }
+  return raw;
 }
 
 function labelDate(value: string) {
@@ -1256,8 +1272,9 @@ export default function PacinPlayShellV4() {
     () => window.localStorage.getItem(AUTO_BACKUP_KEY) !== "false"
   );
   const [lastBackup, setLastBackup] = useState<string | null>(() =>
-    window.localStorage.getItem(BACKUP_META_KEY)
+    readLastBackupDate()
   );
+  const latestBackupRef = useRef<PacinPlayBackup | null>(null);
   const homeHoldRef = useRef<number | null>(null);
   const homeHeldRef = useRef(false);
   const shellHeadingRef = useRef<HTMLHeadingElement>(null);
@@ -1403,15 +1420,25 @@ export default function PacinPlayShellV4() {
   const runBackup = (silent = false) => {
     if (!silent) announce("Creating backup...");
     try {
+      // Remove the legacy full JSON key before creating a new backup. This
+      // prevents older builds from consuming the remaining localStorage quota.
+      window.localStorage.removeItem("pacinplay:backup-latest");
       const backup = createPacinPlayBackup();
       const itemCount = countPacinPlayBackupItems(backup);
       const timestamp = backup.createdAt;
-      window.localStorage.setItem(BACKUP_LATEST_KEY, JSON.stringify(backup));
-      window.localStorage.setItem(BACKUP_META_KEY, timestamp);
-      setLastBackup(timestamp);
       const fileName = downloadPacinPlayBackup(backup);
+      latestBackupRef.current = backup;
+      const metadata = { lastBackupDate: timestamp, itemCount, fileName };
+      let metadataError = "";
+      try {
+        window.localStorage.setItem(BACKUP_META_KEY, JSON.stringify(metadata));
+      } catch (error) {
+        metadataError = error instanceof Error ? error.message : String(error);
+        console.error("PacinPlay backup metadata could not be saved", error);
+      }
+      setLastBackup(timestamp);
       if (!silent) {
-        announce(`Backup saved! ${itemCount} items backed up - ${new Date(timestamp).toLocaleString()} - ${fileName}`);
+        announce(`Backup saved! ${itemCount} items backed up - ${new Date(timestamp).toLocaleString()} - ${fileName}${metadataError ? ` (metadata update failed: ${metadataError})` : ""}`);
       }
       return { backup, itemCount, fileName };
     } catch (error) {
@@ -1445,18 +1472,18 @@ export default function PacinPlayShellV4() {
     input.click();
   };
   const shareLatestBackup = async () => {
-    const raw = window.localStorage.getItem(BACKUP_LATEST_KEY);
-    if (!raw) {
+    const backup = latestBackupRef.current;
+    if (!backup) {
       announce("Create a backup first.");
       return;
     }
-    const file = new File([raw], backupFileName(), { type: "application/json" });
+    const file = new File([backupBlob(backup)], backupFileName(new Date(backup.createdAt)), { type: "application/json" });
     try {
       if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
         await navigator.share({ title: "PacinPlay backup", text: "PacinPlay backup file", files: [file] });
         announce("Backup shared.");
       } else {
-        downloadPacinPlayBackup(parsePacinPlayBackup(raw));
+        downloadPacinPlayBackup(backup);
         announce("Backup downloaded for sharing.");
       }
     } catch {
