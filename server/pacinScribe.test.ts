@@ -49,6 +49,10 @@ describe("PacinScribe module", () => {
     }
     expect(pageSource).toContain("Caveat");
     expect(pageSource).toContain("cursive-letter-animated");
+    expect(pageSource).toContain("function CursiveGlyph");
+    expect(pageSource).toContain("CursivePlayLetter letter={displayLabel}");
+    expect(pageSource).not.toContain("CursivePlayLetter strokes=");
+    expect(pageSource).not.toContain("cursive-play-");
     expect(pageSource).not.toContain(".match(");
     expect(pageSource).not.toContain("cursiveUpper");
     expect(pageSource).not.toContain("Cursive reference — numbered strokes");
