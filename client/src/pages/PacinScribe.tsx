@@ -615,9 +615,9 @@ export default function PacinScribe() {
     }
   }, [resetKey]);
 
-	const REVEAL_MS = { slow: 5000, normal: 3000, fast: 1500 }[speed];
-	const START_PAUSE_MS = 600;
-	const END_PAUSE_MS = 800;
+	const REVEAL_MS = { slow: 7000, normal: 4000, fast: 2000 }[speed];
+	const START_PAUSE_MS = 700;
+	const END_PAUSE_MS = 1200;
 
   const playStrokes = () => {
     cancelAnimationFrame(rafRef.current);
@@ -639,8 +639,8 @@ export default function PacinScribe() {
   };
 
 	// Both styles play stroke-by-stroke from their shared source. The reveal is
-	// deliberately linear and observable: 0.6s start pause + exact reveal time
-	// + 0.8s end pause. Cursive's pen and progress bar read this same progress.
+	// deliberately observable: 0.7s start pause + exact reveal time + 1.2s
+	// end hold. Cursive's pen and progress bar read this same progress.
 	useEffect(() => {
 		if (!isPlaying) return;
 		const activeStrokes = isCursive ? [displayLabel] : strokes;
