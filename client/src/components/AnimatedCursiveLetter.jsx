@@ -1,132 +1,59 @@
-import { CURSIVE_STROKES } from "../data/cursiveStrokes";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { usePlaywriteGlyph } from "../lib/playwriteGlyph";
 
-// Published same-path persistent-trace renderer.
-function pointsToPath(points) {
-  if (points.length < 2) return "";
-  let d = `M ${points[0][0]} ${points[0][1]}`;
-  for (let i = 1; i < points.length; i += 1) {
-    const previous = points[i - 1];
-    const current = points[i];
-    const midpointX = (previous[0] + current[0]) / 2;
-    const midpointY = (previous[1] + current[1]) / 2;
-    d += ` Q ${previous[0]} ${previous[1]} ${midpointX} ${midpointY}`;
-  }
-  d += ` L ${points[points.length - 1][0]} ${points[points.length - 1][1]}`;
-  return d;
-}
-
-export default function AnimatedCursiveLetter({
-  letter = "J",
-  duration = 900,
-  autoPlay = false,
-  playToken = 0,
-}) {
-  const svgRef = useRef(null);
-  const pathRefs = useRef([]);
+export default function AnimatedCursiveLetter({ letter = "J", duration = 900, autoPlay = false }) {
+  const { d, error } = usePlaywriteGlyph(letter, 128);
+  const outlineRef = useRef(null);
   const penRef = useRef(null);
-  const strokes = CURSIVE_STROKES[letter];
-  const [pathLengths, setPathLengths] = useState([]);
-  const [currentStroke, setCurrentStroke] = useState(autoPlay ? 0 : strokes.length);
-  const [animatedOffset, setAnimatedOffset] = useState(0);
+  const [length, setLength] = useState(0);
+  const [progress, setProgress] = useState(autoPlay ? 0 : 1);
+  const clipId = `playwrite-reveal-${letter.codePointAt(0) || 0}`;
 
   useLayoutEffect(() => {
-    const lengths = pathRefs.current.map(path => path ? path.getTotalLength() : 0);
-    setPathLengths(lengths);
-  }, [letter, strokes.length]);
+    if (outlineRef.current) setLength(outlineRef.current.getTotalLength());
+  }, [d]);
 
   useEffect(() => {
+    if (!d) return undefined;
     let cancelled = false;
     let frame = 0;
-    const strokeDuration = Math.max(120, duration / Math.max(1, strokes.length));
-
     if (!autoPlay) {
-      setCurrentStroke(strokes.length);
-      setAnimatedOffset(0);
+      setProgress(1);
       if (penRef.current) penRef.current.style.opacity = "0";
       return undefined;
     }
-
-    setCurrentStroke(0);
-    setAnimatedOffset(0);
-
-    const playStroke = index => {
-      if (cancelled || index >= strokes.length) {
-        if (!cancelled) {
-          setCurrentStroke(strokes.length);
-          setAnimatedOffset(0);
-          if (penRef.current) penRef.current.style.opacity = "0";
-        }
-        return;
+    const startedAt = performance.now();
+    setProgress(0);
+    if (penRef.current) penRef.current.style.opacity = "1";
+    const tick = now => {
+      if (cancelled) return;
+      const next = Math.min(1, (now - startedAt) / Math.max(120, duration));
+      setProgress(next);
+      if (outlineRef.current && penRef.current && length > 0) {
+        const point = outlineRef.current.getPointAtLength(next * length);
+        penRef.current.setAttribute("cx", `${point.x}`);
+        penRef.current.setAttribute("cy", `${point.y}`);
       }
-
-      const path = pathRefs.current[index];
-      const length = pathLengths[index] || path?.getTotalLength() || 0;
-      const startedAt = performance.now();
-      setCurrentStroke(index);
-      setAnimatedOffset(length);
-      if (penRef.current) penRef.current.style.opacity = "1";
-
-      const step = now => {
-        if (cancelled) return;
-        const progress = Math.min(1, (now - startedAt) / strokeDuration);
-        setAnimatedOffset(length * (1 - progress));
-        if (path && penRef.current) {
-          const point = path.getPointAtLength(progress * length);
-          penRef.current.setAttribute("cx", `${point.x}`);
-          penRef.current.setAttribute("cy", `${point.y}`);
-        }
-        if (progress < 1) {
-          frame = requestAnimationFrame(step);
-        } else {
-          setAnimatedOffset(0);
-          setCurrentStroke(index + 1);
-          window.setTimeout(() => playStroke(index + 1), 120);
-        }
-      };
-      frame = requestAnimationFrame(step);
+      if (next < 1) frame = requestAnimationFrame(tick);
+      else if (penRef.current) penRef.current.style.opacity = "0";
     };
+    frame = requestAnimationFrame(tick);
+    return () => { cancelled = true; cancelAnimationFrame(frame); };
+  }, [autoPlay, d, duration, length]);
 
-    if (pathLengths.length === strokes.length) playStroke(0);
-    return () => {
-      cancelled = true;
-      cancelAnimationFrame(frame);
-    };
-  }, [autoPlay, duration, letter, playToken, pathLengths.length, strokes.length]);
+  if (error) return <div role="alert" style={{ padding: 20, color: "#9f1239" }}>Playwrite glyph unavailable: {error}</div>;
 
   return (
-    <div style={{ width: "100%" }} aria-label={`Animated cursive centerline guide for ${letter}`}>
-      <svg ref={svgRef} viewBox="0 0 100 150" style={{ width: "100%", height: "auto", display: "block", overflow: "visible" }}>
-        <g transform="skewX(-12)">
-          <line x1="0" y1="20" x2="100" y2="20" stroke="#F9A8A8" strokeWidth="0.7" strokeDasharray="3 3" />
-          <line x1="0" y1="80" x2="100" y2="80" stroke="#93C5FD" strokeWidth="0.7" strokeDasharray="3 3" />
-          <line x1="0" y1="100" x2="100" y2="100" stroke="#666" strokeWidth="1" />
-          {strokes.map((pts, i) => {
-            const d = pointsToPath(pts);
-            const pathLen = pathLengths[i] || 0;
-            const isDone = i < currentStroke;
-            const isCurrent = i === currentStroke;
-            return (
-              <g key={`${letter}-${i}`}>
-                <path d={d} stroke="#D9D9D9" strokeWidth={16} strokeLinecap="round" fill="none" opacity={0.6} />
-                <path
-                  ref={path => { pathRefs.current[i] = path; }}
-                  d={d}
-                  data-stroke
-                  stroke="#111"
-                  strokeWidth={4.5}
-                  strokeLinecap="round"
-                  fill="none"
-                  strokeDasharray={pathLen}
-                  strokeDashoffset={isDone ? 0 : isCurrent ? animatedOffset : pathLen}
-                  style={{ opacity: isDone || isCurrent ? 1 : 0 }}
-                />
-                <circle data-start cx={pts[0][0]} cy={pts[0][1]} r={3.5} fill="#22C55E" style={{ opacity: i === currentStroke ? 1 : 0 }} />
-              </g>
-            );
-          })}
-          <circle ref={penRef} data-pen r={3.5} fill="#FF6B00" stroke="#fff" strokeWidth={1.2} style={{ opacity: 0 }} />
-        </g>
+    <div style={{ width: "100%" }} aria-label={`Animated Playwrite glyph for ${letter}`}>
+      <svg viewBox="0 0 200 180" style={{ width: "100%", height: 210, display: "block", overflow: "visible" }}>
+        <defs><clipPath id={clipId}><rect x="0" y="0" width={200 * progress} height="180" /></clipPath></defs>
+        <line x1="0" y1="20" x2="200" y2="20" stroke="#F9A8A8" strokeWidth="1" strokeDasharray="6 6" />
+        <line x1="0" y1="80" x2="200" y2="80" stroke="#93C5FD" strokeWidth="1" strokeDasharray="6 6" />
+        <line x1="0" y1="140" x2="200" y2="140" stroke="#666" strokeWidth="1.5" />
+        {d && <path d={d} fill="#D9D9D9" opacity="0.35" />}
+        {d && <path d={d} fill="#111" clipPath={`url(#${clipId})`} />}
+        {d && <path ref={outlineRef} d={d} fill="none" stroke="#111" strokeOpacity="0" />}
+        <circle ref={penRef} data-pen r="4" fill="#FF6B00" stroke="#fff" strokeWidth="1.5" style={{ opacity: 0 }} />
       </svg>
     </div>
   );
