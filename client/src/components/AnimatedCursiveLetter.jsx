@@ -99,13 +99,15 @@ export default function AnimatedCursiveLetter({
               {letter}
             </text>
           )}
-          {strokes.map((points, index) => (
-            <g key={`${letter}-${index}`}>
-              <circle data-start cx={points[0][0]} cy={points[0][1]} r={3.5} fill="#22C55E" style={{ opacity: index === 0 && !autoPlay ? 1 : 0 }} />
-              <path data-stroke d={pointsToPath(points)} fill="none" stroke="#111" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
-            </g>
-          ))}
-          <circle data-pen r={3.5} fill="#FF6B00" stroke="#fff" strokeWidth={1.2} style={{ opacity: 0 }} />
+          <g transform="translate(50 52) scale(0.68) translate(-50 -52)">
+            {strokes.map((points, index) => (
+              <g key={`${letter}-${index}`}>
+                <circle data-start cx={points[0][0]} cy={points[0][1]} r={3.5} fill="#22C55E" style={{ opacity: index === 0 && !autoPlay ? 1 : 0 }} />
+                <path data-stroke d={pointsToPath(points)} fill="none" stroke="#111" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
+              </g>
+            ))}
+            <circle data-pen r={3.5} fill="#FF6B00" stroke="#fff" strokeWidth={1.2} style={{ opacity: 0 }} />
+          </g>
         </g>
       </svg>
     </div>
