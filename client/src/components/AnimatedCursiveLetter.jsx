@@ -1,6 +1,7 @@
 import { CURSIVE_STROKES } from "../data/cursiveStrokes";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
+// Published same-path persistent-trace renderer.
 function pointsToPath(points) {
   if (points.length < 2) return "";
   let d = `M ${points[0][0]} ${points[0][1]}`;
