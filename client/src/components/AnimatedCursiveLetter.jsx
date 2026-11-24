@@ -1,18 +1,7 @@
-import React, { useEffect, useRef } from "react";
-import { CURSIVE_STROKES } from "@/data/cursiveStrokes";
+import { CURSIVE_STROKES } from "../data/cursiveStrokes";
+import { useEffect, useRef } from "react";
 
-type StrokePoint = [number, number];
-type Stroke = StrokePoint[];
-
-type AnimatedCursiveLetterProps = {
-  letter?: string;
-  duration?: number;
-  autoPlay?: boolean;
-  playToken?: number;
-  showGhost?: boolean;
-};
-
-function pointsToPath(points: Stroke): string {
+function pointsToPath(points) {
   if (points.length < 2) return "";
   let d = `M ${points[0][0]} ${points[0][1]}`;
   for (let i = 1; i < points.length; i += 1) {
@@ -32,21 +21,21 @@ export default function AnimatedCursiveLetter({
   autoPlay = false,
   playToken = 0,
   showGhost = true,
-}: AnimatedCursiveLetterProps) {
-  const svgRef = useRef<SVGSVGElement | null>(null);
-  const strokes = (CURSIVE_STROKES[letter as keyof typeof CURSIVE_STROKES]
-    || CURSIVE_STROKES[letter.toUpperCase() as keyof typeof CURSIVE_STROKES]
-    || CURSIVE_STROKES.a) as Stroke[];
+}) {
+  const svgRef = useRef(null);
+  const strokes = CURSIVE_STROKES[letter]
+    || CURSIVE_STROKES[letter.toUpperCase()]
+    || CURSIVE_STROKES.a;
 
   useEffect(() => {
     if (!autoPlay && playToken === 0) return;
     const svg = svgRef.current;
     if (!svg) return;
 
-    const paths = Array.from(svg.querySelectorAll<SVGPathElement>("[data-stroke]"));
-    const pen = svg.querySelector<SVGCircleElement>("[data-pen]");
-    const startDots = Array.from(svg.querySelectorAll<SVGCircleElement>("[data-start]"));
-    const timers: number[] = [];
+    const paths = Array.from(svg.querySelectorAll("[data-stroke]"));
+    const pen = svg.querySelector("[data-pen]");
+    const startDots = Array.from(svg.querySelectorAll("[data-start]"));
+    const timers = [];
     let animationFrame = 0;
     let cancelled = false;
 
@@ -71,7 +60,7 @@ export default function AnimatedCursiveLetter({
 
         const length = path.getTotalLength();
         const startedAt = performance.now();
-        const step = (now: number) => {
+        const step = now => {
           if (cancelled) return;
           const progress = Math.min((now - startedAt) / strokeDuration, 1);
           const point = path.getPointAtLength(progress * length);

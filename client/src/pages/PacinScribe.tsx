@@ -945,6 +945,7 @@ export default function PacinScribe() {
         </div>
         <div style={{ background: "#fff", borderRadius: 16, border: "1px solid #EEE", overflow: "hidden", position: "relative" }}>
           {isCursive ? <CursivePlayLetter letter={displayLabel} isPlaying={isPlaying} /> : <PrintLetter strokes={strokes} strokeIdx={strokeIdx} progress={progress} showNumbers={showNumbers} showArrows={showArrows} showLift={showLift || showLiftDuringPlay} />}
+          {isCursive && <div style={{ fontSize: 10, opacity: 0.5, textAlign: "center", paddingBottom: 4 }}>BUILD: CURSIVE-v2 • {displayLabel} • {cursiveStrokeCount} strokes</div>}
           <div style={{ height: 6, background: "#EEE", margin: "0 12px 10px", borderRadius: 20, overflow: "hidden" }}><div style={{ width: `${isCursive ? progress * 100 : ((strokeIdx + progress) / Math.max(1, strokes.length)) * 100}%`, height: "100%", background: "#FF7A00" }} /></div>
           <div style={{ textAlign: "center", fontSize: 12, color: "#666", paddingBottom: 8 }}>{isCursive ? `${cursiveStrokeCount} centerline stroke${cursiveStrokeCount === 1 ? "" : "s"} — keep the pen moving` : strokes.length === 1 ? "1 stroke — DO NOT LIFT" : strokeIdx < strokes.length - 1 ? `Stroke ${strokeIdx + 1} done → LIFT → Stroke ${strokeIdx + 2}` : "Last stroke — Done!"}</div>
         </div>
