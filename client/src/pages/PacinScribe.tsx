@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import PacinModuleExportButton from "@/components/PacinModuleExportButton";
 import AnimatedCursiveLetter from "@/components/AnimatedCursiveLetter";
+import { CURSIVE_STROKE_COUNT } from "@/data/cursiveStrokes";
 import "@fontsource-variable/playwrite-us-trad";
 
 /* Public Scribe contracts retained for existing integrations. */
@@ -583,11 +584,11 @@ export default function PacinScribe() {
   const data = ALL_LETTERS[letterKey] ?? ALL_LETTERS.A;
   const displayLabel = isUpper ? letterKey : letterKey.toLowerCase();
   const displayPair = `${letterKey}${letterKey.toLowerCase()}`;
-  const printStrokes = (isUpper ? data.printUpper : data.printLower).filter((stroke): stroke is string => typeof stroke === "string" && stroke.trim().length > 0);
+  const printGuideStrokes = (isUpper ? data.printUpper : data.printLower).filter((stroke): stroke is string => typeof stroke === "string" && stroke.trim().length > 0);
   const isCursive = style === "cursive";
-  const strokes = printStrokes;
+  const strokes = printGuideStrokes;
   const customWordGeometry: CustomWordMeta = { word: customWord, letters: Array.from(customWord), joinCount: Math.max(0, Array.from(customWord).length - 1) };
-  const cursiveStrokeCount = 1;
+  const cursiveStrokeCount = CURSIVE_STROKE_COUNT[displayLabel] ?? 1;
   const strokeCount = isCursive ? cursiveStrokeCount : Math.max(1, strokes.length);
   const resetKey = `${letterKey}-${isUpper ? "U" : "L"}-${style}`;
 
@@ -945,7 +946,7 @@ export default function PacinScribe() {
         <div style={{ background: "#fff", borderRadius: 16, border: "1px solid #EEE", overflow: "hidden", position: "relative" }}>
           {isCursive ? <CursivePlayLetter letter={displayLabel} isPlaying={isPlaying} /> : <PrintLetter strokes={strokes} strokeIdx={strokeIdx} progress={progress} showNumbers={showNumbers} showArrows={showArrows} showLift={showLift || showLiftDuringPlay} />}
           <div style={{ height: 6, background: "#EEE", margin: "0 12px 10px", borderRadius: 20, overflow: "hidden" }}><div style={{ width: `${isCursive ? progress * 100 : ((strokeIdx + progress) / Math.max(1, strokes.length)) * 100}%`, height: "100%", background: "#FF7A00" }} /></div>
-          <div style={{ textAlign: "center", fontSize: 12, color: "#666", paddingBottom: 8 }}>{isCursive ? "1 font glyph — keep the pen moving" : strokes.length === 1 ? "1 stroke — DO NOT LIFT" : strokeIdx < strokes.length - 1 ? `Stroke ${strokeIdx + 1} done → LIFT → Stroke ${strokeIdx + 2}` : "Last stroke — Done!"}</div>
+          <div style={{ textAlign: "center", fontSize: 12, color: "#666", paddingBottom: 8 }}>{isCursive ? `${cursiveStrokeCount} centerline stroke${cursiveStrokeCount === 1 ? "" : "s"} — keep the pen moving` : strokes.length === 1 ? "1 stroke — DO NOT LIFT" : strokeIdx < strokes.length - 1 ? `Stroke ${strokeIdx + 1} done → LIFT → Stroke ${strokeIdx + 2}` : "Last stroke — Done!"}</div>
         </div>
         <button onClick={togglePlay} style={{ width: "100%", marginTop: 12, background: isPlaying ? "#111" : "#FF7A00", color: isPlaying ? "#fff" : "#000", padding: "18px 0", borderRadius: 999, fontWeight: 900, fontSize: 18, border: 0 }}>
           {isPlaying ? `⏸ Pause ${displayLabel}...` : hasPlayed && progress > 0 ? `▶ Resume ${displayLabel} (${style})` : `▶ Play ${displayLabel} (${style})`}
