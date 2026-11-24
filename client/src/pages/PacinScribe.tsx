@@ -2,6 +2,7 @@
 // Print uses the existing print strokes; Cursive uses the locally embedded Playwrite font.
 import React, { useState, useEffect, useRef } from "react";
 import PacinModuleExportButton from "@/components/PacinModuleExportButton";
+import AnimatedCursiveLetter from "@/components/AnimatedCursiveLetter";
 import "@fontsource-variable/playwrite-us-trad";
 
 /* Public Scribe contracts retained for existing integrations. */
@@ -520,8 +521,8 @@ function CursiveFontCanvas({ letter, progress = 1, compact = false, faint = fals
 function CursiveLetter({ letter }: { letter: string }) {
   return <CursiveFontCanvas letter={letter} compact />;
 }
-function CursivePlayLetter({ letter, progress }: { letter: string; progress: number }) {
-  return <CursiveFontCanvas letter={letter} progress={progress} />;
+function CursivePlayLetter({ letter, isPlaying }: { letter: string; isPlaying: boolean }) {
+  return <AnimatedCursiveLetter letter={letter} duration={900} autoPlay={isPlaying} />;
 }
 
 type CustomWordMeta = { word: string; letters: string[]; joinCount: number };
@@ -942,7 +943,7 @@ export default function PacinScribe() {
           <span style={{ marginLeft: "auto", alignSelf: "center", fontSize: 12, color: "#666" }}>{isCursive ? "Playwrite US Traditional · local OFL font" : "Print stroke practice"}</span>
         </div>
         <div style={{ background: "#fff", borderRadius: 16, border: "1px solid #EEE", overflow: "hidden", position: "relative" }}>
-          {isCursive ? <CursivePlayLetter letter={displayLabel} progress={progress} /> : <PrintLetter strokes={strokes} strokeIdx={strokeIdx} progress={progress} showNumbers={showNumbers} showArrows={showArrows} showLift={showLift || showLiftDuringPlay} />}
+          {isCursive ? <CursivePlayLetter letter={displayLabel} isPlaying={isPlaying} /> : <PrintLetter strokes={strokes} strokeIdx={strokeIdx} progress={progress} showNumbers={showNumbers} showArrows={showArrows} showLift={showLift || showLiftDuringPlay} />}
           <div style={{ height: 6, background: "#EEE", margin: "0 12px 10px", borderRadius: 20, overflow: "hidden" }}><div style={{ width: `${isCursive ? progress * 100 : ((strokeIdx + progress) / Math.max(1, strokes.length)) * 100}%`, height: "100%", background: "#FF7A00" }} /></div>
           <div style={{ textAlign: "center", fontSize: 12, color: "#666", paddingBottom: 8 }}>{isCursive ? "1 font glyph — keep the pen moving" : strokes.length === 1 ? "1 stroke — DO NOT LIFT" : strokeIdx < strokes.length - 1 ? `Stroke ${strokeIdx + 1} done → LIFT → Stroke ${strokeIdx + 2}` : "Last stroke — Done!"}</div>
         </div>
