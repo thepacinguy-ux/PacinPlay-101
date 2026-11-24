@@ -1,6 +1,4 @@
-// Exact 52-letter character set used by the supplied school-cursive reference.
-// Shape data lives in schoolCursiveStrokes.js; this map remains the stable
-// character contract for Scribe integrations.
+// Stable character contract for the font-backed Cursive renderer.
 export const CURSIVE_ALPHABET = {
   A:'A', a:'a', B:'B', b:'b', C:'C', c:'c', D:'D', d:'d',
   E:'E', e:'e', F:'F', f:'f', G:'G', g:'g', H:'H', h:'h',

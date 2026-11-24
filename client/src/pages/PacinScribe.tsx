@@ -1,8 +1,7 @@
 // PacinScribe.tsx — Play === Model, Guaranteed. + Check + Tips
-// Print and school-cursive both use shared SVG stroke sources for Play and Model.
+// Print uses the existing print strokes; Cursive uses the locally embedded Playwrite font.
 import React, { useState, useEffect, useRef } from "react";
 import PacinModuleExportButton from "@/components/PacinModuleExportButton";
-import { getZanerBloserCursive, getZanerBloserWordGeometry } from "../data/zanerBloserCursive";
 import "@fontsource-variable/playwrite-us-trad";
 
 /* Public Scribe contracts retained for existing integrations. */
@@ -525,15 +524,11 @@ function CursivePlayLetter({ letter, progress }: { letter: string; progress: num
   return <CursiveFontCanvas letter={letter} progress={progress} />;
 }
 
-function CustomWordGuide({ geometry }: { geometry: ReturnType<typeof getZanerBloserWordGeometry> }) {
-  return <svg viewBox={`0 0 ${geometry.width} ${geometry.height}`} preserveAspectRatio="xMinYMid meet" style={{ width: "100%", height: 220, display: "block", background: "#fff" }}>
-    <line x1="0" y1={geometry.guides.headline} x2={geometry.width} y2={geometry.guides.headline} stroke="#F9A8A8" strokeWidth="1" strokeDasharray="6 6" />
-    <line x1="0" y1={geometry.guides.xHeight} x2={geometry.width} y2={geometry.guides.xHeight} stroke="#93C5FD" strokeWidth="1" strokeDasharray="6 6" />
-    <line x1="0" y1={geometry.guides.baseline} x2={geometry.width} y2={geometry.guides.baseline} stroke="#666" strokeWidth="1.5" />
-    <line x1="0" y1={geometry.guides.descender} x2={geometry.width} y2={geometry.guides.descender} stroke="#93C5FD" strokeWidth="1" strokeDasharray="6 6" />
-    {geometry.segments.map((segment, index) => <path key={`word-guide-${index}`} d={segment.path} fill="none" stroke={segment.kind === "join" ? "#64B5A8" : "#FFE0B2"} strokeWidth={segment.kind === "join" ? 8 : geometry.guides.guideStrokeWidth} strokeLinecap="round" strokeLinejoin="round" opacity={0.78} />)}
-    {geometry.segments.map((segment, index) => <path key={`word-stroke-${index}`} d={segment.path} fill="none" stroke={segment.kind === "join" ? "#178C78" : "#111"} strokeWidth={segment.kind === "join" ? 3 : geometry.guides.strokeWidth} strokeLinecap="round" strokeLinejoin="round" />)}
-  </svg>;
+type CustomWordMeta = { word: string; letters: string[]; joinCount: number };
+function CustomWordGuide({ geometry }: { geometry: CustomWordMeta }) {
+  return <div aria-label={`Playwrite cursive word ${geometry.word}`} style={{ width: "100%", minHeight: 220, display: "flex", alignItems: "center", overflowX: "auto", padding: "30px 18px 36px", boxSizing: "border-box", background: "repeating-linear-gradient(to bottom, transparent 0 58px, #F9A8A8 59px 60px, transparent 61px 118px, #93C5FD 119px 120px, transparent 121px 178px, #666 179px 180px)", whiteSpace: "nowrap" }}>
+    <span style={{ fontFamily: "'Playwrite US Trad Variable', cursive", fontSize: 112, lineHeight: 1, fontWeight: 400, letterSpacing: "0.01em", color: "#111", fontVariationSettings: '"wght" 400' }}>{geometry.word}</span>
+  </div>;
 }
 
 function PrintLetter({ strokes, strokeIdx, progress, showNumbers, showArrows, showLift, compact = false }: { strokes: string[]; strokeIdx: number; progress: number; showNumbers: boolean; showArrows: boolean; showLift: boolean; compact?: boolean }) {
@@ -590,9 +585,7 @@ export default function PacinScribe() {
   const printStrokes = (isUpper ? data.printUpper : data.printLower).filter((stroke): stroke is string => typeof stroke === "string" && stroke.trim().length > 0);
   const isCursive = style === "cursive";
   const strokes = printStrokes;
-  const cursiveGeometry = getZanerBloserCursive(displayLabel);
-  const cursiveStrokes = cursiveGeometry.strokes.map(stroke => stroke.path);
-  const customWordGeometry = getZanerBloserWordGeometry(customWord);
+  const customWordGeometry: CustomWordMeta = { word: customWord, letters: Array.from(customWord), joinCount: Math.max(0, Array.from(customWord).length - 1) };
   const cursiveStrokeCount = 1;
   const strokeCount = isCursive ? cursiveStrokeCount : Math.max(1, strokes.length);
   const resetKey = `${letterKey}-${isUpper ? "U" : "L"}-${style}`;
@@ -724,16 +717,16 @@ export default function PacinScribe() {
     const inside = points.filter(point => point.x >= 22 && point.x <= 130 && point.y >= 12 && point.y <= 168).length;
     const coverage = Math.round(Math.min(100, (inside / points.length) * 100 * Math.min(1, ((maxX - minX) * (maxY - minY)) / 9000)));
     const inkOutside = Math.round(100 - (inside / points.length) * 100);
-    const targetStart = isCursive ? cursiveGeometry.strokes[0]?.start : { x: 40, y: 140 };
+    const targetStart = isCursive ? { x: 100, y: 140 } : { x: 40, y: 140 };
     const startOk = targetStart ? Math.hypot(points[0].x - targetStart.x, points[0].y - targetStart.y) < 38 : true;
-    const expectedStrokes = isCursive ? cursiveGeometry.strokes.length : strokes.length;
+    const expectedStrokes = isCursive ? 1 : strokes.length;
     const strokeCountOk = traceStrokes.current.length <= expectedStrokes && traceStrokes.current.length > 0;
     const score = Math.max(0, Math.min(100, Math.round(coverage * 0.55 + (100 - inkOutside) * 0.25 + (startOk ? 15 : 0) + (strokeCountOk ? 15 : 0))));
     setTraceScore(score);
     if (coverage < 50) setTraceFeedback(`That doesn't look like ${displayLabel} yet — you covered ${coverage}% of the letter. Watch Play again and follow the pink dot 1.`);
     else if (inkOutside > 40) setTraceFeedback(`Lots of your ink is off the letter — ${inkOutside}% is outside the guide. Slow down and stay on the faint letter.`);
-    else if (!startOk) setTraceFeedback(`Start at the first vector stroke's entry point near (${Math.round(targetStart?.x ?? 40)}, ${Math.round(targetStart?.y ?? 140)}), then follow the guide.`);
-    else if (!strokeCountOk) setTraceFeedback(`This model has ${expectedStrokes} ordered strokes. Lift between strokes and keep their order.`);
+    else if (!startOk) setTraceFeedback(`Start near the ${isCursive ? "font glyph" : "first stroke"} entry point, then follow the guide.`);
+    else if (!strokeCountOk) setTraceFeedback(isCursive ? "Trace the complete Playwrite glyph without lifting." : `This model has ${expectedStrokes} ordered strokes. Lift between strokes and keep their order.`);
     else if (coverage >= 80 && inkOutside < 20) setTraceFeedback(`Great! Your ${displayLabel} is ${coverage}% on track. Try it 3x without tracing.`);
     else setTraceFeedback(`${displayLabel} is ${coverage}% covered and ${inkOutside}% outside the guide. Keep practicing slowly.`);
     setChecked(true);
@@ -946,7 +939,7 @@ export default function PacinScribe() {
         </p>
         <div style={{ display: "flex", gap: 8, marginBottom: 10, flexWrap: "wrap" }}>
           {(["slow", "normal", "fast"] as const).map(s => <button key={s} onClick={() => setSpeed(s)} style={{ background: speed === s ? "#FF7A00" : "#EEE9E0", border: 0, padding: "8px 14px", borderRadius: 20, fontWeight: 800, textTransform: "capitalize" }}>{s === "slow" ? "🐢 Slow" : s === "fast" ? "🐰 Fast" : "▶ Normal"}</button>)}
-          <span style={{ marginLeft: "auto", alignSelf: "center", fontSize: 12, color: "#666" }}>{cursiveGeometry.curriculum}</span>
+          <span style={{ marginLeft: "auto", alignSelf: "center", fontSize: 12, color: "#666" }}>{isCursive ? "Playwrite US Traditional · local OFL font" : "Print stroke practice"}</span>
         </div>
         <div style={{ background: "#fff", borderRadius: 16, border: "1px solid #EEE", overflow: "hidden", position: "relative" }}>
           {isCursive ? <CursivePlayLetter letter={displayLabel} progress={progress} /> : <PrintLetter strokes={strokes} strokeIdx={strokeIdx} progress={progress} showNumbers={showNumbers} showArrows={showArrows} showLift={showLift || showLiftDuringPlay} />}

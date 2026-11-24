@@ -2,8 +2,6 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { ALL_LETTERS, analyzeScribeStroke, PACIN_SCRIBE_COLORS, PACIN_SCRIBE_FEATURES, PACIN_SCRIBE_LETTERS, PACIN_SCRIBE_SIZES } from "../client/src/pages/PacinScribe";
 import { CURSIVE_ALPHABET, getCursiveChar } from "../client/src/data/cursiveAlphabet";
-import { SCHOOL_CURSIVE_STROKES, getSchoolCursiveStrokes } from "../client/src/data/schoolCursiveStrokes";
-import { ZANER_BLOUSER_CURSIVE, ZANER_BLOUSER_GUIDES, getZanerBloserCursive, getZanerBloserWordGeometry } from "../client/src/data/zanerBloserCursive";
 
 const appSource = readFileSync(new URL("../client/src/App.tsx", import.meta.url), "utf8");
 const hubSource = readFileSync(new URL("../client/src/pages/PacinPlayHub.tsx", import.meta.url), "utf8");
@@ -43,10 +41,8 @@ describe("PacinScribe module", () => {
       expect(data.printLower.length, `${key} Print lower`).toBeGreaterThan(0);
     }
     expect(Object.keys(CURSIVE_ALPHABET)).toHaveLength(62);
-    expect(Object.keys(SCHOOL_CURSIVE_STROKES)).toHaveLength(62);
     for (const key of Object.keys(CURSIVE_ALPHABET)) {
       expect(getCursiveChar(key), `${key} Cursive`).toBe(key);
-      expect(getSchoolCursiveStrokes(key).length, `${key} school-cursive strokes`).toBeGreaterThan(0);
     }
     expect(pageSource).toContain('@fontsource-variable/playwrite-us-trad');
     expect(pageSource).toContain("Playwrite US Trad Variable");
@@ -55,6 +51,9 @@ describe("PacinScribe module", () => {
     expect(pageSource).toContain("CursiveLetter letter={displayLabel}");
     expect(pageSource).not.toContain("CursiveStrokeCanvas");
     expect(pageSource).not.toContain("cursiveStrokes} strokeIdx");
+    expect(pageSource).toContain("Playwrite cursive word");
+    expect(pageSource).not.toContain("word-stroke-");
+    expect(pageSource).not.toContain("word-guide-");
     expect(pageSource).not.toContain("Caveat");
     expect(pageSource).not.toContain("cursive-letter-animated");
     expect(pageSource).not.toContain(".match(");
@@ -62,24 +61,6 @@ describe("PacinScribe module", () => {
     expect(pageSource).not.toContain("Cursive reference — numbered strokes");
     expect(pageSource).not.toContain("111516_5c9ec9f8.jpg");
     expect(pageSource).toContain("ScribeLetterErrorBoundary");
-    expect(getSchoolCursiveStrokes("R")[0]).toContain("M 22 52 C 10 34 30 16 56 18");
-    expect(getSchoolCursiveStrokes("R")).toHaveLength(4);
-    for (const key of "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz") {
-      expect(getSchoolCursiveStrokes(key).length, `${key} true cursive`).toBeGreaterThan(0);
-    }
-  });
-
-  it("keeps Zaner-Bloser geometry and stroke metadata separate from the UI", () => {
-    expect(Object.keys(ZANER_BLOUSER_CURSIVE)).toHaveLength(62);
-    expect(ZANER_BLOUSER_GUIDES).toMatchObject({ headline: 20, xHeight: 80, baseline: 140, descender: 180 });
-    for (const key of "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz") {
-      const geometry = getZanerBloserCursive(key);
-      expect(geometry.curriculum).toContain("Zaner-Bloser");
-      expect(geometry.strokes.length).toBeGreaterThan(0);
-      expect(geometry.strokes[0]).toMatchObject({ order: 1, start: expect.any(Object), end: expect.any(Object), direction: expect.any(String) });
-      expect(geometry.bounds.maxX).toBeGreaterThan(geometry.bounds.minX);
-      expect(geometry.connections.begin.entry).toBe("entry-swoop");
-    }
   });
 
   it("returns light motor metrics instead of personality diagnoses", () => {
@@ -94,13 +75,9 @@ describe("PacinScribe module", () => {
     expect(result?.disclaimer).toContain("not personality analysis");
   });
 
-  it("generates connected vector guides for custom words", () => {
-    const geometry = getZanerBloserWordGeometry("Rat");
-    expect(geometry.word).toBe("Rat");
-    expect(geometry.letters).toEqual(["R", "a", "t"]);
-    expect(geometry.joinCount).toBe(2);
-    expect(geometry.segments.filter(segment => segment.kind === "join")).toHaveLength(2);
-    expect(geometry.width).toBeGreaterThan(200);
-    expect(geometry.segments.every(segment => segment.path.startsWith("M "))).toBe(true);
+  it("keeps custom words as plain Playwrite text metadata", () => {
+    expect(pageSource).toContain("aria-label={`Playwrite cursive word ${geometry.word}`}");
+    expect(pageSource).toContain("fontFamily: \"'Playwrite US Trad Variable', cursive\"");
+    expect(pageSource).toContain("Array.from(customWord)");
   });
 });
