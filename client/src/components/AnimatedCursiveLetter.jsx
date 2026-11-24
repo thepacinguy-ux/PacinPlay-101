@@ -1,5 +1,5 @@
 import { CURSIVE_STROKES } from "../data/cursiveStrokes";
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 function pointsToPath(points) {
   if (points.length < 2) return "";
@@ -22,70 +22,76 @@ export default function AnimatedCursiveLetter({
   playToken = 0,
 }) {
   const svgRef = useRef(null);
-  const strokes = CURSIVE_STROKES[letter]
-    || CURSIVE_STROKES[letter.toUpperCase()]
-    || CURSIVE_STROKES.a;
+  const pathRefs = useRef([]);
+  const penRef = useRef(null);
+  const strokes = CURSIVE_STROKES[letter];
+  const [pathLengths, setPathLengths] = useState([]);
+  const [currentStroke, setCurrentStroke] = useState(autoPlay ? 0 : strokes.length);
+  const [animatedOffset, setAnimatedOffset] = useState(0);
+
+  useLayoutEffect(() => {
+    const lengths = pathRefs.current.map(path => path ? path.getTotalLength() : 0);
+    setPathLengths(lengths);
+  }, [letter, strokes.length]);
 
   useEffect(() => {
-    const svg = svgRef.current;
-    if (!svg) return;
-
-    const paths = Array.from(svg.querySelectorAll("[data-stroke]"));
-    const pen = svg.querySelector("[data-pen]");
-    const startDots = Array.from(svg.querySelectorAll("[data-start]"));
-    const timers = [];
-    let animationFrame = 0;
     let cancelled = false;
+    let frame = 0;
+    const strokeDuration = Math.max(120, duration / Math.max(1, strokes.length));
 
-    paths.forEach(path => {
-      const length = path.getTotalLength();
-      path.style.strokeDasharray = `${length}`;
-      path.style.strokeDashoffset = `${length}`;
-      path.style.opacity = "1";
-    });
-    startDots.forEach((dot, index) => { dot.style.opacity = index === 0 && !autoPlay ? "1" : "0"; });
-    if (pen) pen.style.opacity = "0";
+    if (!autoPlay) {
+      setCurrentStroke(strokes.length);
+      setAnimatedOffset(0);
+      if (penRef.current) penRef.current.style.opacity = "0";
+      return undefined;
+    }
 
-    if (!autoPlay && playToken === 0) return undefined;
+    setCurrentStroke(0);
+    setAnimatedOffset(0);
 
-    const strokeDuration = Math.max(120, duration / Math.max(1, paths.length));
-    paths.forEach((path, index) => {
-      const timer = window.setTimeout(() => {
+    const playStroke = index => {
+      if (cancelled || index >= strokes.length) {
+        if (!cancelled) {
+          setCurrentStroke(strokes.length);
+          setAnimatedOffset(0);
+          if (penRef.current) penRef.current.style.opacity = "0";
+        }
+        return;
+      }
+
+      const path = pathRefs.current[index];
+      const length = pathLengths[index] || path?.getTotalLength() || 0;
+      const startedAt = performance.now();
+      setCurrentStroke(index);
+      setAnimatedOffset(length);
+      if (penRef.current) penRef.current.style.opacity = "1";
+
+      const step = now => {
         if (cancelled) return;
-        const startDot = startDots[index];
-        if (startDot) startDot.style.opacity = "1";
-        if (pen) pen.style.opacity = "1";
-        path.style.transition = `stroke-dashoffset ${strokeDuration}ms ease-in-out`;
-        path.style.strokeDashoffset = "0";
-
-        const length = path.getTotalLength();
-        const startedAt = performance.now();
-        const step = now => {
-          if (cancelled) return;
-          const progress = Math.min((now - startedAt) / strokeDuration, 1);
+        const progress = Math.min(1, (now - startedAt) / strokeDuration);
+        setAnimatedOffset(length * (1 - progress));
+        if (path && penRef.current) {
           const point = path.getPointAtLength(progress * length);
-          if (pen) {
-            pen.setAttribute("cx", `${point.x}`);
-            pen.setAttribute("cy", `${point.y}`);
-          }
-          if (progress < 1) {
-            animationFrame = requestAnimationFrame(step);
-          } else {
-            if (startDot) startDot.style.opacity = "0";
-            if (index === paths.length - 1 && pen) pen.style.opacity = "0";
-          }
-        };
-        animationFrame = requestAnimationFrame(step);
-      }, index * (strokeDuration + 120));
-      timers.push(timer);
-    });
+          penRef.current.setAttribute("cx", `${point.x}`);
+          penRef.current.setAttribute("cy", `${point.y}`);
+        }
+        if (progress < 1) {
+          frame = requestAnimationFrame(step);
+        } else {
+          setAnimatedOffset(0);
+          setCurrentStroke(index + 1);
+          window.setTimeout(() => playStroke(index + 1), 120);
+        }
+      };
+      frame = requestAnimationFrame(step);
+    };
 
+    if (pathLengths.length === strokes.length) playStroke(0);
     return () => {
       cancelled = true;
-      timers.forEach(timer => window.clearTimeout(timer));
-      cancelAnimationFrame(animationFrame);
+      cancelAnimationFrame(frame);
     };
-  }, [autoPlay, duration, letter, playToken]);
+  }, [autoPlay, duration, letter, playToken, pathLengths.length, strokes.length]);
 
   return (
     <div style={{ width: "100%" }} aria-label={`Animated cursive centerline guide for ${letter}`}>
@@ -94,17 +100,31 @@ export default function AnimatedCursiveLetter({
           <line x1="0" y1="20" x2="100" y2="20" stroke="#F9A8A8" strokeWidth="0.7" strokeDasharray="3 3" />
           <line x1="0" y1="80" x2="100" y2="80" stroke="#93C5FD" strokeWidth="0.7" strokeDasharray="3 3" />
           <line x1="0" y1="100" x2="100" y2="100" stroke="#666" strokeWidth="1" />
-          {strokes.map((pts, index) => {
+          {strokes.map((pts, i) => {
             const d = pointsToPath(pts);
+            const pathLen = pathLengths[i] || 0;
+            const isDone = i < currentStroke;
+            const isCurrent = i === currentStroke;
             return (
-              <g key={`${letter}-${index}`}>
-                <path d={d} fill="none" stroke="#D9D9D9" strokeWidth={16} strokeLinecap="round" opacity={0.6} />
-                <circle data-start cx={pts[0][0]} cy={pts[0][1]} r={3.5} fill="#22C55E" style={{ opacity: index === 0 && !autoPlay ? 1 : 0 }} />
-                <path data-stroke d={d} fill="none" stroke="#111" strokeWidth={4.5} strokeLinecap="round" />
+              <g key={`${letter}-${i}`}>
+                <path d={d} stroke="#D9D9D9" strokeWidth={16} strokeLinecap="round" fill="none" opacity={0.6} />
+                <path
+                  ref={path => { pathRefs.current[i] = path; }}
+                  d={d}
+                  data-stroke
+                  stroke="#111"
+                  strokeWidth={4.5}
+                  strokeLinecap="round"
+                  fill="none"
+                  strokeDasharray={pathLen}
+                  strokeDashoffset={isDone ? 0 : isCurrent ? animatedOffset : pathLen}
+                  style={{ opacity: isDone || isCurrent ? 1 : 0 }}
+                />
+                <circle data-start cx={pts[0][0]} cy={pts[0][1]} r={3.5} fill="#22C55E" style={{ opacity: i === currentStroke ? 1 : 0 }} />
               </g>
             );
           })}
-          <circle data-pen r={3.5} fill="#FF6B00" stroke="#fff" strokeWidth={1.2} style={{ opacity: 0 }} />
+          <circle ref={penRef} data-pen r={3.5} fill="#FF6B00" stroke="#fff" strokeWidth={1.2} style={{ opacity: 0 }} />
         </g>
       </svg>
     </div>
