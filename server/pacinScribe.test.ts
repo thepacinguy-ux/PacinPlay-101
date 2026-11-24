@@ -36,7 +36,7 @@ describe("PacinScribe module", () => {
     expect(pageSource).toContain("size: ScribeSize");
   });
 
-  it("provides Print strokes and true school-cursive stroke paths for the full alphabet and digits", () => {
+  it("provides Print strokes and a local Playwrite font source for the full alphabet and digits", () => {
     expect(Object.keys(ALL_LETTERS)).toHaveLength(36);
     for (const [key, data] of Object.entries(ALL_LETTERS)) {
       expect(data.printUpper.length, `${key} Print upper`).toBeGreaterThan(0);
@@ -48,9 +48,13 @@ describe("PacinScribe module", () => {
       expect(getCursiveChar(key), `${key} Cursive`).toBe(key);
       expect(getSchoolCursiveStrokes(key).length, `${key} school-cursive strokes`).toBeGreaterThan(0);
     }
-    expect(pageSource).toContain("function CursiveStrokeCanvas");
-    expect(pageSource).toContain("CursivePlayLetter strokes={cursiveStrokes}");
-    expect(pageSource).toContain("CursiveLetter strokes={cursiveStrokes}");
+    expect(pageSource).toContain('@fontsource-variable/playwrite-us-trad');
+    expect(pageSource).toContain("Playwrite US Trad Variable");
+    expect(pageSource).toContain("function CursiveFontCanvas");
+    expect(pageSource).toContain("CursivePlayLetter letter={displayLabel}");
+    expect(pageSource).toContain("CursiveLetter letter={displayLabel}");
+    expect(pageSource).not.toContain("CursiveStrokeCanvas");
+    expect(pageSource).not.toContain("cursiveStrokes} strokeIdx");
     expect(pageSource).not.toContain("Caveat");
     expect(pageSource).not.toContain("cursive-letter-animated");
     expect(pageSource).not.toContain(".match(");
