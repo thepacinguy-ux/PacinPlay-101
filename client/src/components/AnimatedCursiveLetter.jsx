@@ -20,7 +20,6 @@ export default function AnimatedCursiveLetter({
   duration = 900,
   autoPlay = false,
   playToken = 0,
-  showGhost = true,
 }) {
   const svgRef = useRef(null);
   const strokes = CURSIVE_STROKES[letter]
@@ -95,13 +94,13 @@ export default function AnimatedCursiveLetter({
           <line x1="0" y1="20" x2="100" y2="20" stroke="#F9A8A8" strokeWidth="0.7" strokeDasharray="3 3" />
           <line x1="0" y1="80" x2="100" y2="80" stroke="#93C5FD" strokeWidth="0.7" strokeDasharray="3 3" />
           <line x1="0" y1="100" x2="100" y2="100" stroke="#666" strokeWidth="1" />
-          {strokes.map((points, index) => {
-            const path = pointsToPath(points);
+          {strokes.map((pts, index) => {
+            const d = pointsToPath(pts);
             return (
               <g key={`${letter}-${index}`}>
-                {showGhost && <path d={path} fill="none" stroke="#D9D9D9" strokeWidth="16" strokeLinecap="round" strokeLinejoin="round" opacity="0.6" />}
-                <circle data-start cx={points[0][0]} cy={points[0][1]} r={3.5} fill="#22C55E" style={{ opacity: index === 0 && !autoPlay ? 1 : 0 }} />
-                <path data-stroke d={path} fill="none" stroke="#111" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
+                <path d={d} fill="none" stroke="#D9D9D9" strokeWidth={16} strokeLinecap="round" opacity={0.6} />
+                <circle data-start cx={pts[0][0]} cy={pts[0][1]} r={3.5} fill="#22C55E" style={{ opacity: index === 0 && !autoPlay ? 1 : 0 }} />
+                <path data-stroke d={d} fill="none" stroke="#111" strokeWidth={4.5} strokeLinecap="round" />
               </g>
             );
           })}
