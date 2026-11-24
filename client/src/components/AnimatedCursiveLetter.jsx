@@ -28,7 +28,6 @@ export default function AnimatedCursiveLetter({
     || CURSIVE_STROKES.a;
 
   useEffect(() => {
-    if (!autoPlay && playToken === 0) return;
     const svg = svgRef.current;
     if (!svg) return;
 
@@ -45,8 +44,10 @@ export default function AnimatedCursiveLetter({
       path.style.strokeDashoffset = `${length}`;
       path.style.opacity = "1";
     });
-    startDots.forEach(dot => { dot.style.opacity = "0"; });
+    startDots.forEach((dot, index) => { dot.style.opacity = index === 0 && !autoPlay ? "1" : "0"; });
     if (pen) pen.style.opacity = "0";
+
+    if (!autoPlay && playToken === 0) return undefined;
 
     const strokeDuration = Math.max(120, duration / Math.max(1, paths.length));
     paths.forEach((path, index) => {
@@ -94,20 +95,17 @@ export default function AnimatedCursiveLetter({
           <line x1="0" y1="20" x2="100" y2="20" stroke="#F9A8A8" strokeWidth="0.7" strokeDasharray="3 3" />
           <line x1="0" y1="80" x2="100" y2="80" stroke="#93C5FD" strokeWidth="0.7" strokeDasharray="3 3" />
           <line x1="0" y1="100" x2="100" y2="100" stroke="#666" strokeWidth="1" />
-          {showGhost && (
-            <text x="50" y="100" textAnchor="middle" dominantBaseline="alphabetic" style={{ fontFamily: "'Playwrite US Trad Variable', cursive", fontSize: 95, fill: "rgba(0,0,0,0.08)", fontVariationSettings: '\"wght\" 400' }}>
-              {letter}
-            </text>
-          )}
-          <g transform="translate(50 52) scale(0.68) translate(-50 -52)">
-            {strokes.map((points, index) => (
+          {strokes.map((points, index) => {
+            const path = pointsToPath(points);
+            return (
               <g key={`${letter}-${index}`}>
+                {showGhost && <path d={path} fill="none" stroke="#D9D9D9" strokeWidth="16" strokeLinecap="round" strokeLinejoin="round" opacity="0.6" />}
                 <circle data-start cx={points[0][0]} cy={points[0][1]} r={3.5} fill="#22C55E" style={{ opacity: index === 0 && !autoPlay ? 1 : 0 }} />
-                <path data-stroke d={pointsToPath(points)} fill="none" stroke="#111" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
+                <path data-stroke d={path} fill="none" stroke="#111" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
               </g>
-            ))}
-            <circle data-pen r={3.5} fill="#FF6B00" stroke="#fff" strokeWidth={1.2} style={{ opacity: 0 }} />
-          </g>
+            );
+          })}
+          <circle data-pen r={3.5} fill="#FF6B00" stroke="#fff" strokeWidth={1.2} style={{ opacity: 0 }} />
         </g>
       </svg>
     </div>
