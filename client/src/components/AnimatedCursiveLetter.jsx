@@ -89,13 +89,13 @@ export default function AnimatedCursiveLetter({
 
   return (
     <div style={{ width: "100%" }} aria-label={`Animated cursive centerline guide for ${letter}`}>
-      <svg ref={svgRef} viewBox="0 0 100 150" style={{ width: "100%", height: 210, overflow: "visible", display: "block" }}>
-        <line x1="0" y1="20" x2="100" y2="20" stroke="#F9A8A8" strokeWidth="0.7" strokeDasharray="3 3" />
-        <line x1="0" y1="80" x2="100" y2="80" stroke="#93C5FD" strokeWidth="0.7" strokeDasharray="3 3" />
-        <line x1="0" y1="100" x2="100" y2="100" stroke="#666" strokeWidth="1" />
+      <svg ref={svgRef} viewBox="0 0 100 150" style={{ width: "100%", height: "auto", display: "block", overflow: "visible" }}>
         <g transform="skewX(-12)">
+          <line x1="0" y1="20" x2="100" y2="20" stroke="#F9A8A8" strokeWidth="0.7" strokeDasharray="3 3" />
+          <line x1="0" y1="80" x2="100" y2="80" stroke="#93C5FD" strokeWidth="0.7" strokeDasharray="3 3" />
+          <line x1="0" y1="100" x2="100" y2="100" stroke="#666" strokeWidth="1" />
           {showGhost && (
-            <text x="50" y="100" textAnchor="middle" dominantBaseline="alphabetic" style={{ fontFamily: "'Playwrite US Trad Variable', cursive", fontSize: 105, fill: "rgba(0,0,0,0.08)", fontVariationSettings: '"wght" 400' }}>
+            <text x="50" y="100" textAnchor="middle" dominantBaseline="alphabetic" style={{ fontFamily: "'Playwrite US Trad Variable', cursive", fontSize: 95, fill: "rgba(0,0,0,0.08)", fontVariationSettings: '\"wght\" 400' }}>
               {letter}
             </text>
           )}
