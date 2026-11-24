@@ -511,22 +511,22 @@ const SCRIBE_PICKER_KEYS = Object.keys(ALL_LETTERS).sort((a, b) => {
 });
 const CURSIVE_REFERENCE_SEQUENCE = "Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm Nn Oo Pp Qq Rr Ss Tt Uu Vv Ww Xx Yy Zz 0 1 2 3 4 5 6 7 8 9";
 function CursiveFontCanvas({ letter, progress = 1, compact = false, faint = false }: { letter: string; progress?: number; compact?: boolean; faint?: boolean }) {
-  const { d, error } = usePlaywriteGlyph(letter, 128);
-  const reveal = Math.max(0, Math.min(1, progress));
-  if (error) return <div role="alert" style={{ padding: 20, color: "#9f1239" }}>Playwrite glyph unavailable: {error}</div>;
-  return <svg viewBox="0 0 200 180" style={{ width: "100%", height: compact ? 150 : 210, display: "block" }}>
-    <defs><clipPath id={`model-reveal-${letter.codePointAt(0) || 0}`}><rect x="0" y="0" width={200 * reveal} height="180" /></clipPath></defs>
-    <line x1="0" y1="20" x2="200" y2="20" stroke="#F9A8A8" strokeWidth="1" strokeDasharray="6 6" />
-    <line x1="0" y1="80" x2="200" y2="80" stroke="#93C5FD" strokeWidth="1" strokeDasharray="6 6" />
-    <line x1="0" y1="140" x2="200" y2="140" stroke="#666" strokeWidth="1.5" />
-    {d && <path d={d} fill={faint ? "#D9D9D9" : "#111"} opacity={faint ? 0.45 : 1} clipPath={`url(#model-reveal-${letter.codePointAt(0) || 0})`} />}
-  </svg>;
+	const { d, error, transform } = usePlaywriteGlyph(letter, 128);
+	const reveal = Math.max(0, Math.min(1, progress));
+	if (error) return <div role="alert" style={{ padding: 20, color: "#9f1239" }}>Playwrite glyph unavailable: {error}</div>;
+	return <svg viewBox="0 0 300 220" style={{ width: "100%", height: compact ? 150 : 240, display: "block" }}>
+	    <defs><clipPath id={`model-reveal-${letter.codePointAt(0) || 0}`}><rect x="20" y="20" width={260 * reveal} height="180" /></clipPath></defs>
+	    <line x1="20" y1="45" x2="280" y2="45" stroke="#F9A8A8" strokeWidth="1" strokeDasharray="6 6" />
+	    <line x1="20" y1="110" x2="280" y2="110" stroke="#93C5FD" strokeWidth="1" strokeDasharray="6 6" />
+	    <line x1="20" y1="175" x2="280" y2="175" stroke="#666" strokeWidth="1.5" />
+    <g transform={transform}>{d && <path d={d} fill={faint ? "#D9D9D9" : "#111"} opacity={faint ? 0.45 : 1} clipPath={`url(#model-reveal-${letter.codePointAt(0) || 0})`} />}</g>
+	  </svg>;
 }
 function CursiveLetter({ letter }: { letter: string }) {
   return <CursiveFontCanvas letter={letter} compact />;
 }
-function CursivePlayLetter({ letter, isPlaying }: { letter: string; isPlaying: boolean }) {
-  return <AnimatedCursiveLetter letter={letter} duration={900} autoPlay={isPlaying} />;
+function CursivePlayLetter({ letter, progress }: { letter: string; progress: number }) {
+	return <AnimatedCursiveLetter letter={letter} progress={progress} />;
 }
 
 type CustomWordMeta = { word: string; letters: string[]; joinCount: number };
@@ -615,7 +615,9 @@ export default function PacinScribe() {
     }
   }, [resetKey]);
 
-  const SPEED_MS = { slow: 1600, normal: 900, fast: 450 }[speed];
+	const REVEAL_MS = { slow: 5000, normal: 3000, fast: 1500 }[speed];
+	const START_PAUSE_MS = 600;
+	const END_PAUSE_MS = 800;
 
   const playStrokes = () => {
     cancelAnimationFrame(rafRef.current);
@@ -636,24 +638,29 @@ export default function PacinScribe() {
     else playStrokes();
   };
 
-  // Both styles play stroke-by-stroke from their shared stroke source.
-  useEffect(() => {
-    if (!isPlaying) return;
-    const activeStrokes = isCursive ? [displayLabel] : strokes;
-    const duration = SPEED_MS;
-    const start = performance.now();
-    const tick = (now: number) => {
-      const p = Math.min(1, (now - start) / duration);
-      setProgress(p);
-      if (p < 1) rafRef.current = requestAnimationFrame(tick);
-      else if (strokeIdx < activeStrokes.length - 1) {
-        setStrokeIdx(strokeIdx + 1);
-        setProgress(0);
+	// Both styles play stroke-by-stroke from their shared source. The reveal is
+	// deliberately linear and observable: 0.6s start pause + exact reveal time
+	// + 0.8s end pause. Cursive's pen and progress bar read this same progress.
+	useEffect(() => {
+		if (!isPlaying) return;
+		const activeStrokes = isCursive ? [displayLabel] : strokes;
+		const duration = REVEAL_MS;
+		const start = performance.now();
+		const tick = (now: number) => {
+			const elapsed = now - start;
+			const p = elapsed <= START_PAUSE_MS
+				? 0
+				: Math.min(1, (elapsed - START_PAUSE_MS) / duration);
+			setProgress(p);
+			if (elapsed < START_PAUSE_MS + duration + END_PAUSE_MS) rafRef.current = requestAnimationFrame(tick);
+			else if (strokeIdx < activeStrokes.length - 1) {
+				setStrokeIdx(strokeIdx + 1);
+				setProgress(0);
       } else setIsPlaying(false);
     };
     rafRef.current = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafRef.current);
-  }, [isPlaying, isCursive, strokeIdx, SPEED_MS, strokes.length, displayLabel]);
+	}, [isPlaying, isCursive, strokeIdx, REVEAL_MS, strokes.length, displayLabel]);
 
   const showLift = !isCursive && strokes.length > 1 && strokeIdx < strokes.length - 1 && progress > 0.95 && !isPlaying;
   const showLiftDuringPlay = !isCursive && strokes.length > 1 && strokeIdx < strokes.length - 1 && progress > 0.98;
@@ -947,7 +954,7 @@ export default function PacinScribe() {
           <span style={{ marginLeft: "auto", alignSelf: "center", fontSize: 12, color: "#666" }}>{isCursive ? "Playwrite US Traditional · local OFL font" : "Print stroke practice"}</span>
         </div>
         <div style={{ background: "#fff", borderRadius: 16, border: "1px solid #EEE", overflow: "hidden", position: "relative" }}>
-          {isCursive ? <CursivePlayLetter letter={displayLabel} isPlaying={isPlaying} /> : <PrintLetter strokes={strokes} strokeIdx={strokeIdx} progress={progress} showNumbers={showNumbers} showArrows={showArrows} showLift={showLift || showLiftDuringPlay} />}
+			  {isCursive ? <CursivePlayLetter letter={displayLabel} progress={progress} /> : <PrintLetter strokes={strokes} strokeIdx={strokeIdx} progress={progress} showNumbers={showNumbers} showArrows={showArrows} showLift={showLift || showLiftDuringPlay} />}
           {isCursive && <div style={{ fontSize: 10, opacity: 0.5, textAlign: "center", paddingBottom: 4 }}>Same Playwrite glyph — Model = Play = Trace</div>}
           <div style={{ height: 6, background: "#EEE", margin: "0 12px 10px", borderRadius: 20, overflow: "hidden" }}><div style={{ width: `${isCursive ? progress * 100 : ((strokeIdx + progress) / Math.max(1, strokes.length)) * 100}%`, height: "100%", background: "#FF7A00" }} /></div>
           <div style={{ textAlign: "center", fontSize: 12, color: "#666", paddingBottom: 8 }}>{isCursive ? "Same Playwrite glyph — Model = Play = Trace" : strokes.length === 1 ? "1 stroke — DO NOT LIFT" : strokeIdx < strokes.length - 1 ? `Stroke ${strokeIdx + 1} done → LIFT → Stroke ${strokeIdx + 2}` : "Last stroke — Done!"}</div>
