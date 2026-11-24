@@ -903,11 +903,11 @@ export default function PacinScribe() {
         Cursive alphabet: {CURSIVE_REFERENCE_SEQUENCE}
       </p>
 
-      {/* ============ CUSTOM WORD — CONNECTED VECTOR GUIDE ============ */}
+      {/* ============ CUSTOM WORD — PLAYWRITE TEXT GUIDE ============ */}
       <section style={{ background: "#FFFDF5", color: "#000", borderRadius: 20, padding: 14, marginTop: 12 }}>
         <h3 style={{ margin: "0 0 4px" }}>✍️ Make your own connected word</h3>
         <p style={{ margin: "0 0 10px", fontSize: 13, color: "#666" }}>
-          Type a word to generate joined Zaner-Bloser-style vector strokes with entry, carry-in, and exit joins.
+          Type a word to generate a plain Playwrite US Traditional cursive text guide.
         </p>
         <div style={{ display: "flex", gap: 8, alignItems: "stretch" }}>
           <input
