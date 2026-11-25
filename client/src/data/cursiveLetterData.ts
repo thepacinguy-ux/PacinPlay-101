@@ -1,5 +1,5 @@
-// Runtime identity catalogue only. Glyph outlines and centerlines are derived from the
-// same locally embedded Playwrite font at runtime in cursiveCenterline.ts.
+// Runtime identity catalogue only. Glyph outlines and the medial mask pen path are
+// derived from the same locally embedded Playwrite font at runtime.
 export type CursiveLetterData = { key: string; ghostKey: string };
 
 const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";

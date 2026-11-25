@@ -2,7 +2,7 @@ type Point = [number, number];
 
 type ViewBox = { x: number; y: number; width: number; height: number };
 
-type CenterlineOptions = {
+type MedialPathOptions = {
   size?: number;
   penStart?: "left";
 };
@@ -142,7 +142,7 @@ function parseTranslate(transform: string) {
   return { x: match ? Number(match[1]) : 0, y: match ? Number(match[2]) : 0 };
 }
 
-export function glyphToCenterlinePath(glyphPathData: string, transform: string, viewBox: ViewBox, options: CenterlineOptions = {}) {
+export function computeMedialPath(glyphPathData: string, transform: string, viewBox: ViewBox, options: MedialPathOptions = {}) {
   const size = options.size ?? 400;
   if (typeof document === "undefined" || typeof Path2D === "undefined") return null;
   const canvas = document.createElement("canvas");
