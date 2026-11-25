@@ -40,4 +40,14 @@ describe("Cursive LETTER_DATA catalogue", () => {
       expect(b.maxX).toBeLessThan(250);
     }
   });
+
+  it("uses dense smooth cubic routes with left-to-right endpoints for R and J", () => {
+    for (const letter of ["R", "J"]) {
+      const d = getCursiveLetterData(letter).centerline;
+      expect(d).not.toMatch(/\sL\s/);
+      expect((d.match(/\sC\s/g) ?? []).length).toBeGreaterThan(20);
+      const values = d.match(/-?\d+(?:\.\d+)?/g)?.map(Number) ?? [];
+      expect(values[0]).toBeLessThan(values[values.length - 2]);
+    }
+  });
 });

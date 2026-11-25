@@ -72,7 +72,24 @@ def farthest_path(comp):
         path.append(cur); cur = prev[cur]
     return path[::-1]
 
-def rdp(points, eps=1.5):
+def smooth_path(points):
+    """Convert an ordered skeleton route to a smooth Catmull-Rom cubic path."""
+    if len(points) < 2:
+        return 'M ' + ' '.join(f'{px:.3f} {py:.3f}' for px, py in points)
+    if len(points) == 2:
+        return f'M {points[0][0]:.3f} {points[0][1]:.3f} L {points[1][0]:.3f} {points[1][1]:.3f}'
+    commands = [f'M {points[0][0]:.3f} {points[0][1]:.3f}']
+    for i in range(len(points) - 1):
+        p0 = points[i - 1] if i > 0 else points[i]
+        p1 = points[i]
+        p2 = points[i + 1]
+        p3 = points[i + 2] if i + 2 < len(points) else p2
+        c1 = (p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6)
+        c2 = (p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6)
+        commands.append(f'C {c1[0]:.3f} {c1[1]:.3f} {c2[0]:.3f} {c2[1]:.3f} {p2[0]:.3f} {p2[1]:.3f}')
+    return ' '.join(commands)
+
+def rdp(points, eps=0.55):
     if len(points) < 3: return points
     (ax, ay), (bx, by) = points[0], points[-1]
     dx, dy = bx - ax, by - ay
@@ -97,6 +114,10 @@ def make_path(ch):
     sk, components = component_paths(mask)
     comp = max(components, key=len)
     raw = farthest_path(comp)
+    # The diameter sweep returns an arbitrary endpoint.  The writing route must
+    # begin at the left-side pen start and finish at the right-side terminal.
+    if raw[0][0] > raw[-1][0] or (raw[0][0] == raw[-1][0] and raw[0][1] < raw[-1][1]):
+        raw.reverse()
     tx, ty = loader_transform(ch)
     points = [(float(px - tx), float(py - ty)) for px, py in raw]
     points = rdp(points)
@@ -110,7 +131,7 @@ def make_path(ch):
     points = [(gcx + (px - pcx) * scale, gcy + (py - pcy) * scale) for px, py in points]
     Image.fromarray((mask * 255).astype('uint8')).save(OUT_DIR / f'{ord(ch):04x}-mask.png')
     Image.fromarray((sk * 255).astype('uint8')).save(OUT_DIR / f'{ord(ch):04x}-skeleton.png')
-    return 'M ' + ' '.join(f'{px:.3f} {py:.3f}' for px, py in points)
+    return smooth_path(points)
 
 chars = list('ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz')
 paths = {ch: make_path(ch) for ch in chars}

@@ -23,9 +23,9 @@ export default function AnimatedCursiveLetter({ letter = "R", progress = 1, hasP
     const traceBox = tracePathRef.current.getBBox();
     const measured = centerCorrection(ghostBox, traceBox);
     const { dx, dy } = measured;
-    // Preserve shared bbox centering, with the explicitly requested final J calibration.
-    const appliedDx = letter === "J" ? dx + 6 : dx;
-    const appliedDy = letter === "J" ? dy - 2 : dy;
+    // Shared bbox centering is the only runtime correction; path geometry owns direction and shape.
+    const appliedDx = dx;
+    const appliedDy = dy;
     const correction = `translate(${appliedDx} ${appliedDy})`;
     tracePathRef.current.setAttribute("transform", correction);
     penRef.current?.setAttribute("transform", correction);
