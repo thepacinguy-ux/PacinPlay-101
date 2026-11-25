@@ -615,7 +615,7 @@ export default function PacinScribe() {
     }
   }, [resetKey]);
 
-		const REVEAL_MS = { slow: 3200, normal: 2000, fast: 1100 }[speed];
+		const REVEAL_MS = { slow: 3000, normal: 1800, fast: 1000 }[speed];
 		const START_PAUSE_MS = 300;
 		const END_PAUSE_MS = 800;
 
