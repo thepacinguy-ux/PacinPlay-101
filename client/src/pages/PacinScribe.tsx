@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import PacinModuleExportButton from "@/components/PacinModuleExportButton";
 import AnimatedCursiveLetter from "@/components/AnimatedCursiveLetter";
+import { getCursiveLetterData } from "@/data/cursiveLetterData";
 import { usePlaywriteGlyph } from "@/lib/playwriteGlyph";
 import "@fontsource-variable/playwrite-us-trad";
 
@@ -512,7 +513,8 @@ const SCRIBE_PICKER_KEYS = Object.keys(ALL_LETTERS).sort((a, b) => {
 });
 const CURSIVE_REFERENCE_SEQUENCE = "Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm Nn Oo Pp Qq Rr Ss Tt Uu Vv Ww Xx Yy Zz 0 1 2 3 4 5 6 7 8 9";
 function CursiveFontCanvas({ letter, progress = 1, compact = false, faint = false }: { letter: string; progress?: number; compact?: boolean; faint?: boolean }) {
-	const { d, error, transform } = usePlaywriteGlyph(letter, 128);
+  const data = getCursiveLetterData(letter);
+  const { d, error, transform } = usePlaywriteGlyph(data.ghostKey, 128);
 	const reveal = Math.max(0, Math.min(1, progress));
 	if (error) return <div role="alert" style={{ padding: 20, color: "#9f1239" }}>Playwrite glyph unavailable: {error}</div>;
 	return <svg viewBox="0 0 300 220" style={{ width: "100%", height: compact ? 150 : 240, display: "block" }}>
@@ -533,7 +535,7 @@ function CursivePlayLetter({ letter, progress, hasPlayed }: { letter: string; pr
 type CustomWordMeta = { word: string; letters: string[]; joinCount: number };
 function CustomWordGuide({ geometry }: { geometry: CustomWordMeta }) {
   return <div aria-label={`Playwrite cursive word ${geometry.word}`} style={{ width: "100%", minHeight: 220, display: "flex", alignItems: "center", overflowX: "auto", padding: "30px 18px 36px", boxSizing: "border-box", background: "repeating-linear-gradient(to bottom, transparent 0 58px, #F9A8A8 59px 60px, transparent 61px 118px, #93C5FD 119px 120px, transparent 121px 178px, #666 179px 180px)", whiteSpace: "nowrap" }}>
-    <span style={{ fontFamily: "'Playwrite US Trad Variable', cursive", fontSize: 112, lineHeight: 1, fontWeight: 400, letterSpacing: "0.01em", color: "#111", fontVariationSettings: '"wght" 400' }}>{geometry.word}</span>
+    <span style={{ fontFamily: "'Playwrite US Trad Variable', cursive", fontSize: "clamp(52px, 11vw, 112px)", lineHeight: 1, fontWeight: 400, letterSpacing: "0.01em", color: "#111", fontVariationSettings: '"wght" 400' }}>{Array.from(geometry.word).map((char, index) => <span key={`${char}-${index}`} data-letter-key={getCursiveLetterData(char).key}>{char}</span>)}</span>
   </div>;
 }
 
@@ -970,7 +972,7 @@ export default function PacinScribe() {
       {/* ============ MODEL — EXACT SAME CHARACTER / PRINT DATA ============ */}
       <div style={{ background: "#FFFDF5", color: "#000", borderRadius: 20, padding: 14, marginTop: 12, textAlign: "center" }}>
         <div style={{ fontSize: 11, letterSpacing: 2, color: "#999" }}>{style.toUpperCase()} / {style === "print" ? "BLOCK" : "SCHOOL CURSIVE"} MODEL — SAME AS PLAY ABOVE</div>
-        <div style={{ position: "relative", height: 150, marginTop: 8 }}>{isCursive ? <CursiveLetter letter={displayLabel} /> : <PrintLetter strokes={strokes} strokeIdx={strokes.length} progress={1} showNumbers={false} showArrows={false} showLift={false} compact />}</div>
+        <div data-model-letter-key={isCursive ? getCursiveLetterData(displayLabel).key : displayLabel} style={{ position: "relative", height: 150, marginTop: 8 }}>{isCursive ? <CursiveLetter letter={displayLabel} /> : <PrintLetter strokes={strokes} strokeIdx={strokes.length} progress={1} showNumbers={false} showArrows={false} showLift={false} compact />}</div>
         <div style={{ fontWeight: 900, fontSize: 18 }}>{displayPair} — {data.word}</div>
         <div style={{ fontSize: 12, color: "#666" }}>Play and Model use the same rendered character for this letter and style.</div>
         {isCursive && <div style={{ fontSize: 11, color: "#666", marginTop: 6 }}>Playwrite US Traditional · locally embedded OFL font</div>}
