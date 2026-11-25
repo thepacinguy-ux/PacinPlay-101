@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { centerDelta, isCenteredWithin } from "./cursiveGeometry";
+import { centerCorrection, centerDelta, isCenteredWithin } from "./cursiveGeometry";
 
 describe("Cursive Watch First geometry", () => {
   it("requires ghost and trace bbox centers to be within 4px", () => {
@@ -18,5 +18,16 @@ describe("Cursive Watch First geometry", () => {
 
     expect(isCenteredWithin(ghostBox, oldTraceBox)).toBe(false);
     expect(centerDelta(ghostBox, oldTraceBox).y).toBeGreaterThan(4);
+  });
+
+  it("computes and removes a J-like 9px horizontal offset", () => {
+    const ghostBox = { x: 40, y: 20, width: 80, height: 120 };
+    const traceBox = { x: 31, y: 18, width: 80, height: 120 };
+    const correction = centerCorrection(ghostBox, traceBox);
+
+    expect(correction.dx).toBe(9);
+    expect(correction.dy).toBe(2);
+    expect(correction.residual.x).toBe(0);
+    expect(correction.residual.y).toBe(0);
   });
 });

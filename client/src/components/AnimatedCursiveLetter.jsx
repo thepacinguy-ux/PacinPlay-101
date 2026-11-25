@@ -1,6 +1,6 @@
 import React, { useLayoutEffect, useRef, useState } from "react";
 import { usePlaywriteGlyph } from "../lib/playwriteGlyph";
-import { centerDelta } from "../lib/cursiveGeometry";
+import { centerCorrection } from "../lib/cursiveGeometry";
 import { getCursiveLetterData } from "../data/cursiveLetterData";
 export default function AnimatedCursiveLetter({ letter = "R", progress = 1, hasPlayed = true }) {
   const data = getCursiveLetterData(letter);
@@ -10,13 +10,26 @@ export default function AnimatedCursiveLetter({ letter = "R", progress = 1, hasP
   const penRef = useRef(null);
   const [totalLength, setTotalLength] = useState(0);
   const [delta, setDelta] = useState({ x: Infinity, y: Infinity });
+  const [rawDelta, setRawDelta] = useState({ x: Infinity, y: Infinity });
   const reveal = hasPlayed ? Math.max(0, Math.min(1, progress)) : 1;
   const dashOffset = 100 - reveal * 100;
 
   useLayoutEffect(() => {
     if (!tracePathRef.current || !ghostRef.current) return;
+    // Clear any transform left by the previous letter before measuring the new pair.
+    tracePathRef.current.setAttribute("transform", "translate(0 0)");
+    penRef.current?.setAttribute("transform", "translate(0 0)");
+    const ghostBox = ghostRef.current.getBBox();
+    const traceBox = tracePathRef.current.getBBox();
+    const measured = centerCorrection(ghostBox, traceBox);
+    const { dx, dy } = measured;
+    // One shared correction for every letter; there are no per-letter nudges.
+    const correction = `translate(${dx} ${dy})`;
+    tracePathRef.current.setAttribute("transform", correction);
+    penRef.current?.setAttribute("transform", correction);
+    setRawDelta({ x: Math.abs(dx), y: Math.abs(dy) });
+    setDelta(measured.residual);
     setTotalLength(tracePathRef.current.getTotalLength());
-    setDelta(centerDelta(ghostRef.current.getBBox(), tracePathRef.current.getBBox()));
   }, [letter, GHOST_D]);
 
   useLayoutEffect(() => {
@@ -55,7 +68,7 @@ export default function AnimatedCursiveLetter({ letter = "R", progress = 1, hasP
           <circle ref={penRef} data-pen r="7" fill="#FF6B00" stroke="#fff" strokeWidth="2" style={{ opacity: 0 }} />
         </g>
       </svg>
-      <span data-letter-key={data.key} data-ghost-key={data.ghostKey} data-stroke-count={data.strokes} data-center-delta-x={delta.x} data-center-delta-y={delta.y} data-center-aligned={delta.x < 4 && delta.y < 4 ? "true" : "false"} style={{ display: "none" }} />
+      <span data-letter-key={data.key} data-ghost-key={data.ghostKey} data-stroke-count={data.strokes} data-raw-center-delta-x={rawDelta.x} data-raw-center-delta-y={rawDelta.y} data-center-delta-x={delta.x} data-center-delta-y={delta.y} data-center-aligned={delta.x < 4 && delta.y < 4 ? "true" : "false"} style={{ display: "none" }} />
     </div>
   );
 }
