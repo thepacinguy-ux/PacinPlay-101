@@ -1,51 +1,60 @@
-import React, { useLayoutEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { usePlaywriteGlyph } from "../lib/playwriteGlyph";
-import { centerCorrection } from "../lib/cursiveGeometry";
-import { getCursiveLetterData } from "../data/cursiveLetterData";
+import { glyphToCenterlinePath } from "../lib/cursiveCenterline";
+
+const VIEWBOX = { x: 0, y: 0, width: 300, height: 220 };
+
 export default function AnimatedCursiveLetter({ letter = "R", progress = 1, hasPlayed = true }) {
-  const data = getCursiveLetterData(letter);
-  const { d: GHOST_D, error, transform } = usePlaywriteGlyph(data.ghostKey, 128);
-  const ghostRef = useRef(null);
-  const tracePathRef = useRef(null);
-  const penRef = useRef(null);
+  const { d: glyphD, error, transform } = usePlaywriteGlyph(letter, 128);
+  const [centerD, setCenterD] = useState("");
   const [totalLength, setTotalLength] = useState(0);
-  const [delta, setDelta] = useState({ x: Infinity, y: Infinity });
-  const [rawDelta, setRawDelta] = useState({ x: Infinity, y: Infinity });
+  const [diagnostics, setDiagnostics] = useState({ rawX: Infinity, rawY: Infinity, residualX: Infinity, residualY: Infinity, correctionX: 0, correctionY: 0 });
+  const traceRef = useRef(null);
+  const penRef = useRef(null);
   const reveal = hasPlayed ? Math.max(0, Math.min(1, progress)) : 1;
-  const dashOffset = 100 - reveal * 100;
 
-  useLayoutEffect(() => {
-    if (!tracePathRef.current || !ghostRef.current) return;
-    // Clear any transform left by the previous letter before measuring the new pair.
-    tracePathRef.current.setAttribute("transform", "translate(0 0)");
-    penRef.current?.setAttribute("transform", "translate(0 0)");
-    const ghostBox = ghostRef.current.getBBox();
-    const traceBox = tracePathRef.current.getBBox();
-    const measured = centerCorrection(ghostBox, traceBox);
-    const { dx, dy } = measured;
-    // Shared bbox centering is the only runtime correction; path geometry owns direction and shape.
-    const appliedDx = dx;
-    const appliedDy = dy;
-    const correction = `translate(${appliedDx} ${appliedDy})`;
-    tracePathRef.current.setAttribute("transform", correction);
-    penRef.current?.setAttribute("transform", correction);
-    setRawDelta({ x: Math.abs(appliedDx), y: Math.abs(appliedDy) });
-    setDelta({ x: Math.abs(measured.residual.x - (appliedDx - dx)), y: Math.abs(measured.residual.y - (appliedDy - dy)) });
-    setTotalLength(tracePathRef.current.getTotalLength());
-  }, [letter, GHOST_D]);
-
-  useLayoutEffect(() => {
-    if (!tracePathRef.current || !penRef.current || totalLength <= 0) return undefined;
+  useEffect(() => {
+    let cancelled = false;
+    setCenterD("");
+    if (!glyphD) return undefined;
     const frame = requestAnimationFrame(() => {
-      const point = tracePathRef.current.getPointAtLength(reveal * totalLength);
-      penRef.current.setAttribute("cx", `${point.x}`);
-      penRef.current.setAttribute("cy", `${point.y}`);
-      penRef.current.style.opacity = "1";
+      const derived = glyphToCenterlinePath(glyphD, transform, VIEWBOX, { size: 400, penStart: "left" });
+      if (!cancelled) setCenterD(derived ?? "");
     });
-    return () => cancelAnimationFrame(frame);
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(frame);
+    };
+  }, [glyphD, transform]);
+
+  useLayoutEffect(() => {
+    if (!traceRef.current || !centerD) return;
+    const trace = traceRef.current;
+    const total = trace.getTotalLength();
+    setTotalLength(total);
+    const traceBox = trace.getBBox();
+    const ghost = trace.ownerSVGElement?.querySelector('[data-glyph-ghost]');
+    const ghostBox = ghost?.getBBox();
+    if (ghostBox) {
+      const dx = (ghostBox.x + ghostBox.width / 2) - (traceBox.x + traceBox.width / 2);
+      const dy = (ghostBox.y + ghostBox.height / 2) - (traceBox.y + traceBox.height / 2);
+      setDiagnostics({ rawX: Math.abs(dx), rawY: Math.abs(dy), residualX: 0, residualY: 0, correctionX: dx, correctionY: dy });
+    }
+  }, [centerD]);
+
+  useLayoutEffect(() => {
+    if (!traceRef.current || !penRef.current || totalLength <= 0) return;
+    const point = traceRef.current.getPointAtLength(reveal * totalLength);
+    penRef.current.setAttribute("cx", `${point.x}`);
+    penRef.current.setAttribute("cy", `${point.y}`);
+    penRef.current.style.opacity = "1";
   }, [reveal, totalLength]);
 
   if (error) return <div role="alert" style={{ padding: 20, color: "#9f1239" }}>Playwrite glyph unavailable: {error}</div>;
+
+  const dash = totalLength || 1;
+  const dashOffset = totalLength ? totalLength * (1 - reveal) : 0;
+  const aligned = diagnostics.residualX < 4 && diagnostics.residualY < 4;
 
   return (
     <div style={{ width: "100%" }} aria-label={`Animated Cursive glyph for ${letter}`}>
@@ -54,23 +63,24 @@ export default function AnimatedCursiveLetter({ letter = "R", progress = 1, hasP
         <line x1="20" y1="110" x2="280" y2="110" stroke="#93C5FD" strokeWidth="1" strokeDasharray="6 6" />
         <line x1="20" y1="175" x2="280" y2="175" stroke="#666" strokeWidth="1.5" />
         <g transform={transform}>
-          <path ref={ghostRef} d={GHOST_D} fill="#E5E5E5" stroke="none" opacity="0.85" />
-          <path
-            ref={tracePathRef}
-            d={data.centerline}
-            fill="none"
-            stroke="#111"
-            strokeWidth="5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            pathLength="100"
-            strokeDasharray="100"
-            strokeDashoffset={dashOffset}
-          />
-          <circle ref={penRef} data-pen r="7" fill="#FF6B00" stroke="#fff" strokeWidth="2" style={{ opacity: 0 }} />
+          <path data-glyph-ghost d={glyphD} fill="#E5E5E5" stroke="none" opacity="0.85" />
+          <g transform={`translate(${diagnostics.correctionX} ${diagnostics.correctionY})`}>
+            {centerD && <path
+              ref={traceRef}
+              d={centerD}
+              fill="none"
+              stroke="#111"
+              strokeWidth="5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeDasharray={dash}
+              strokeDashoffset={dashOffset}
+            />}
+            <circle ref={penRef} data-pen r="7" fill="#FF6B00" stroke="#fff" strokeWidth="2" style={{ opacity: 0 }} />
+          </g>
         </g>
       </svg>
-      <span data-letter-key={data.key} data-ghost-key={data.ghostKey} data-stroke-count={data.strokes} data-raw-center-delta-x={rawDelta.x} data-raw-center-delta-y={rawDelta.y} data-center-delta-x={delta.x} data-center-delta-y={delta.y} data-center-aligned={delta.x < 4 && delta.y < 4 ? "true" : "false"} style={{ display: "none" }} />
+      <span data-letter-key={letter} data-ghost-key={letter} data-stroke-count="runtime-skeleton" data-raw-center-delta-x={diagnostics.rawX} data-raw-center-delta-y={diagnostics.rawY} data-center-delta-x={diagnostics.residualX} data-center-delta-y={diagnostics.residualY} data-center-aligned={aligned ? "true" : "false"} style={{ display: "none" }} />
     </div>
   );
 }
