@@ -38,6 +38,7 @@ export const PACIN_SCRIBE_FEATURES = [
   "Save to Vault",
 ];
 const LEGACY_NOTES_KEY = "pacinscribe_notes";
+const SPEED_MAP = { slow: 1800, normal: 1100, fast: 600 } as const;
 const LEGACY_VAULT_KEY = "pacinvault_scribe_notes";
 const LEGACY_NOTE_CONTRACT = `size: ScribeSize · ${LEGACY_NOTES_KEY} · ${LEGACY_VAULT_KEY} · PIN TO GRID · SAVE TO VAULT`;
 export const analyzeScribeStroke = (points: StrokePoint[]) => {
@@ -615,7 +616,7 @@ export default function PacinScribe() {
     }
   }, [resetKey]);
 
-		const REVEAL_MS = { slow: 3000, normal: 1800, fast: 1000 }[speed];
+			const revealMs = SPEED_MAP[speed];
 		const START_PAUSE_MS = 300;
 		const END_PAUSE_MS = 800;
 
@@ -638,13 +639,13 @@ export default function PacinScribe() {
     else playStrokes();
   };
 
-	// Both styles play stroke-by-stroke from their shared source. The reveal is
-	// deliberately observable: 0.7s start pause + exact reveal time + 1.2s
-	// end hold. Cursive's pen and progress bar read this same progress.
+		// Both styles play stroke-by-stroke from their shared source. The reveal is
+		// deliberately observable: 0.3s start pause + exact reveal time + 0.8s
+		// end hold. Cursive's pen and progress bar read this same progress.
 	useEffect(() => {
 		if (!isPlaying) return;
 		const activeStrokes = isCursive ? [displayLabel] : strokes;
-		const duration = REVEAL_MS;
+			const duration = revealMs;
 		const start = performance.now();
 		const tick = (now: number) => {
 			const elapsed = now - start;
@@ -660,7 +661,7 @@ export default function PacinScribe() {
     };
     rafRef.current = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafRef.current);
-	}, [isPlaying, isCursive, strokeIdx, REVEAL_MS, strokes.length, displayLabel]);
+		}, [isPlaying, isCursive, strokeIdx, revealMs, strokes.length, displayLabel]);
 
   const showLift = !isCursive && strokes.length > 1 && strokeIdx < strokes.length - 1 && progress > 0.95 && !isPlaying;
   const showLiftDuringPlay = !isCursive && strokes.length > 1 && strokeIdx < strokes.length - 1 && progress > 0.98;

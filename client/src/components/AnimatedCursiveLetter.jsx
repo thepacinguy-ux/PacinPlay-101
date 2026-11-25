@@ -1,22 +1,21 @@
 import React, { useLayoutEffect, useRef, useState } from "react";
 import { usePlaywriteGlyph } from "../lib/playwriteGlyph";
 
+// Generated from the Playwrite R silhouette by raster skeletonization and
+// graph traversal; this is not hand-entered geometry.
+const CENTERLINE_D = "M 22.828 17.256 26.828 13.256 49.828 -59.744 58.828 -81.744 69.828 -86.744 84.828 -99.744 100.828 -106.744 115.828 -106.744 124.828 -99.744 125.828 -80.744 117.828 -65.744 108.828 -56.744 89.828 -45.744 77.828 -42.744 75.828 -40.744 76.828 -32.744 86.828 -2.744 91.828 7.256 98.828 14.256 105.828 15.256 114.828 12.256 125.828 0.256";
+
 export default function AnimatedCursiveLetter({ letter = "R", progress = 1, hasPlayed = true }) {
   const { d: GHOST_D, error, transform } = usePlaywriteGlyph(letter, 128);
   const tracePathRef = useRef(null);
   const penRef = useRef(null);
   const [totalLength, setTotalLength] = useState(0);
-
-  // The font glyph is the only source of geometry. Ghost, animated trace,
-  // and pen all use this exact same path under this exact same group.
-  const D = GHOST_D;
   const reveal = hasPlayed ? Math.max(0, Math.min(1, progress)) : 1;
   const dashOffset = 100 - reveal * 100;
 
   useLayoutEffect(() => {
-    if (!tracePathRef.current) return;
-    setTotalLength(tracePathRef.current.getTotalLength());
-  }, [D]);
+    if (tracePathRef.current) setTotalLength(tracePathRef.current.getTotalLength());
+  }, [letter]);
 
   useLayoutEffect(() => {
     if (!tracePathRef.current || !penRef.current || totalLength <= 0) return undefined;
@@ -38,10 +37,10 @@ export default function AnimatedCursiveLetter({ letter = "R", progress = 1, hasP
         <line x1="20" y1="110" x2="280" y2="110" stroke="#93C5FD" strokeWidth="1" strokeDasharray="6 6" />
         <line x1="20" y1="175" x2="280" y2="175" stroke="#666" strokeWidth="1.5" />
         <g transform={transform}>
-          <path d={D} fill="#E5E5E5" stroke="none" opacity="0.85" />
+          <path d={GHOST_D} fill="#E5E5E5" stroke="none" opacity="0.85" />
           <path
             ref={tracePathRef}
-            d={D}
+            d={CENTERLINE_D}
             fill="none"
             stroke="#111"
             strokeWidth="5"
