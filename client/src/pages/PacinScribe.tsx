@@ -615,9 +615,9 @@ export default function PacinScribe() {
     }
   }, [resetKey]);
 
-	const REVEAL_MS = { slow: 7000, normal: 4000, fast: 2000 }[speed];
-	const START_PAUSE_MS = 700;
-	const END_PAUSE_MS = 1200;
+		const REVEAL_MS = { slow: 3200, normal: 2000, fast: 1100 }[speed];
+		const START_PAUSE_MS = 300;
+		const END_PAUSE_MS = 800;
 
   const playStrokes = () => {
     cancelAnimationFrame(rafRef.current);

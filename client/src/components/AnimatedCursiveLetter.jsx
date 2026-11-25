@@ -1,80 +1,49 @@
 import React, { useLayoutEffect, useRef, useState } from "react";
 import { usePlaywriteGlyph } from "../lib/playwriteGlyph";
 
-// The Playwrite outline is a visual ghost only. The animated path is a
-// separate teaching centerline, aligned to the mounted ghost by measured BBoxes.
-const TRACE_PATHS = {
-  R: "M 92 128 C 98 100, 110 68, 128 38 C 140 22, 155 12, 172 18 C 188 24, 182 48, 162 62 C 148 72, 132 76, 118 74 C 112 88, 108 110, 108 134 L 108 132 M 118 74 C 130 78, 148 86, 156 102 C 162 114, 166 126, 168 140",
-};
+// Same one-stroke centerline model as the working printed-letter reveal.
+const CURSIVE_TRACE_D = "M 105 178 C 115 140, 130 95, 150 55 C 160 35, 178 18, 198 22 C 218 26, 222 52, 210 74 C 198 96, 172 112, 148 112 C 138 128, 130 152, 128 178 M 148 112 C 160 120, 178 138, 190 160 C 198 174, 200 186, 200 192";
 
-export default function AnimatedCursiveLetter({ letter = "J", progress = 1, hasPlayed = true }) {
+function localizeTracePath(path, transform) {
+  const match = transform.match(/translate\(([-\d.]+)\s+([-\d.]+)\)/);
+  if (!match) return path;
+  const tx = Number(match[1]);
+  const ty = Number(match[2]);
+  let axis = 0;
+  return path.replace(/-?\d+(?:\.\d+)?/g, value => {
+    const coordinate = Number(value);
+    const normalized = coordinate - (axis % 2 === 0 ? tx : ty);
+    axis += 1;
+    return `${Number(normalized.toFixed(3))}`;
+  });
+}
+
+export default function AnimatedCursiveLetter({ letter = "R", progress = 1, hasPlayed = true }) {
   const { d: GHOST_D, error, transform } = usePlaywriteGlyph(letter, 128);
-  const ghostRef = useRef(null);
   const traceRef = useRef(null);
-  const traceGroupRef = useRef(null);
   const penRef = useRef(null);
   const [length, setLength] = useState(0);
-  const [traceTransform, setTraceTransform] = useState("translate(0 0)");
-  const traceD = TRACE_PATHS[letter] || "";
+  const traceD = localizeTracePath(CURSIVE_TRACE_D, transform);
 
   useLayoutEffect(() => {
-    const ghost = ghostRef.current;
-    const trace = traceRef.current;
-    if (!ghost || !trace || !traceD || !GHOST_D) return;
+    if (traceRef.current) setLength(traceRef.current.getTotalLength());
+  }, [letter]);
 
-    const ghostBox = ghost.getBBox();
-    const traceBox = trace.getBBox();
-    const ghostCenterX = ghostBox.x + ghostBox.width / 2;
-    const ghostCenterY = ghostBox.y + ghostBox.height / 2;
-    const traceCenterX = traceBox.x + traceBox.width / 2;
-    const traceCenterY = traceBox.y + traceBox.height / 2;
-    const scale = Math.min(
-      (ghostBox.width / Math.max(1, traceBox.width)) * 0.85,
-      (ghostBox.height / Math.max(1, traceBox.height)) * 0.85,
-    );
-    const dx = ghostCenterX - traceCenterX;
-    const dy = ghostCenterY - traceCenterY;
-    setTraceTransform(
-      `translate(${dx} ${dy}) translate(${traceCenterX} ${traceCenterY}) scale(${scale}) translate(${-traceCenterX} ${-traceCenterY})`,
-    );
-    setLength(trace.getTotalLength());
-  }, [GHOST_D, traceD, letter]);
-
-  const timelineToPathProgress = timeline => {
-    const keyframes = [
-      { at: 0, len: 0 },
-      { at: 0.35, len: 0.35 },
-      { at: 0.40, len: 0.35 },
-      { at: 0.80, len: 0.80 },
-      { at: 0.85, len: 0.80 },
-      { at: 1, len: 1 },
-    ];
-    const t = Math.max(0, Math.min(1, timeline));
-    for (let i = 1; i < keyframes.length; i += 1) {
-      const previous = keyframes[i - 1];
-      const next = keyframes[i];
-      if (t <= next.at) {
-        const span = Math.max(0.0001, next.at - previous.at);
-        return previous.len + (next.len - previous.len) * ((t - previous.at) / span);
-      }
-    }
-    return 1;
-  };
-
-  const pathProgress = hasPlayed ? timelineToPathProgress(progress) : 1;
-  const dashOffset = hasPlayed ? 100 * (1 - pathProgress) : 0;
+  // One continuous stroke: no internal pauses, easing, BBox alignment, or
+  // separate clocks. Before first play and after completion the trace stays visible.
+  const reveal = hasPlayed ? Math.max(0, Math.min(1, progress)) : 1;
+  const dashOffset = 100 * (1 - reveal);
 
   useLayoutEffect(() => {
     if (!traceRef.current || !penRef.current || length <= 0) return undefined;
     const frame = requestAnimationFrame(() => {
-      const point = traceRef.current.getPointAtLength(pathProgress * length);
+      const point = traceRef.current.getPointAtLength(reveal * length);
       penRef.current.setAttribute("cx", `${point.x}`);
       penRef.current.setAttribute("cy", `${point.y}`);
       penRef.current.style.opacity = "1";
-      penRef.current.style.transform = `scale(${hasPlayed && progress > 0 && progress < 1 ? 1 : 0.85})`;
     });
     return () => cancelAnimationFrame(frame);
-  }, [pathProgress, progress, length, hasPlayed]);
+  }, [reveal, length]);
 
   if (error) return <div role="alert" style={{ padding: 20, color: "#9f1239" }}>Playwrite glyph unavailable: {error}</div>;
 
@@ -85,38 +54,32 @@ export default function AnimatedCursiveLetter({ letter = "J", progress = 1, hasP
         <line x1="20" y1="110" x2="280" y2="110" stroke="#93C5FD" strokeWidth="1" strokeDasharray="6 6" />
         <line x1="20" y1="175" x2="280" y2="175" stroke="#666" strokeWidth="1.5" />
 
-        {/* One shared coordinate transform for ghost and trace. */}
+        {/* Same group/transform as the working printed-letter layout. */}
         <g transform={transform}>
-          {/* Font ghost: fill-only, never animated or measured for pen motion. */}
-          {GHOST_D && <path ref={ghostRef} d={GHOST_D} fill="#E5E5E5" stroke="none" opacity="0.6" />}
-
-          {/* Measured BBox alignment keeps the centerline inside the ghost. */}
-          {traceD ? (
-            <g ref={traceGroupRef} transform={traceTransform}>
-              <path
-                ref={traceRef}
-                d={traceD}
-                fill="none"
-                stroke="#111"
-                strokeWidth="5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                pathLength="100"
-                strokeDasharray="100"
-                strokeDashoffset={dashOffset}
-                opacity="1"
-              />
-              <circle
-                ref={penRef}
-                data-pen
-                r="7"
-                fill="#FF6B00"
-                stroke="#fff"
-                strokeWidth="2"
-                style={{ opacity: 0, transformOrigin: "center", transformBox: "fill-box" }}
-              />
-            </g>
-          ) : null}
+          {/* Font ghost only: never dashed, animated, or measured. */}
+          {GHOST_D && <path d={GHOST_D} fill="#D9D9D9" stroke="none" opacity="0.85" />}
+          {/* The only animated path and the only path used by the pen. */}
+          <path
+            ref={traceRef}
+            d={traceD}
+            fill="none"
+            stroke="#111"
+            strokeWidth="4.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            pathLength="100"
+            strokeDasharray="100"
+            strokeDashoffset={dashOffset}
+          />
+          <circle
+            ref={penRef}
+            data-pen
+            r="7"
+            fill="#FF6B00"
+            stroke="#fff"
+            strokeWidth="2"
+            style={{ opacity: 0 }}
+          />
         </g>
       </svg>
     </div>

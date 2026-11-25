@@ -34,7 +34,8 @@ export function usePlaywriteGlyph(letter: string, fontSize = 128) {
 		const height = bbox.y2 - bbox.y1;
 		const cx = (300 - width) / 2 - bbox.x1;
 		const cy = (220 - height) / 2 - bbox.y1;
-		setTransform(`translate(${cx} ${cy})`);
+            // Shared canvas calibration for the supplied 300x220 centerline.
+            setTransform(`translate(${cx + 10} ${cy - 18})`);
 		setD(path.toPathData(2));
       })
       .catch(reason => {
