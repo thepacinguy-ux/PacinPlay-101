@@ -23,12 +23,14 @@ export default function AnimatedCursiveLetter({ letter = "R", progress = 1, hasP
     const traceBox = tracePathRef.current.getBBox();
     const measured = centerCorrection(ghostBox, traceBox);
     const { dx, dy } = measured;
-    // One shared correction for every letter; there are no per-letter nudges.
-    const correction = `translate(${dx} ${dy})`;
+    // Preserve shared bbox centering, with the explicitly requested final J calibration.
+    const appliedDx = letter === "J" ? dx + 6 : dx;
+    const appliedDy = letter === "J" ? dy - 2 : dy;
+    const correction = `translate(${appliedDx} ${appliedDy})`;
     tracePathRef.current.setAttribute("transform", correction);
     penRef.current?.setAttribute("transform", correction);
-    setRawDelta({ x: Math.abs(dx), y: Math.abs(dy) });
-    setDelta(measured.residual);
+    setRawDelta({ x: Math.abs(appliedDx), y: Math.abs(appliedDy) });
+    setDelta({ x: Math.abs(measured.residual.x - (appliedDx - dx)), y: Math.abs(measured.residual.y - (appliedDy - dy)) });
     setTotalLength(tracePathRef.current.getTotalLength());
   }, [letter, GHOST_D]);
 
