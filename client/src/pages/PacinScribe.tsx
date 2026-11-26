@@ -1,9 +1,10 @@
 // PacinScribe.tsx — Play === Model, Guaranteed. + Check + Tips
 // Print uses the existing print strokes; Cursive uses the locally embedded Playwrite font.
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
 import PacinModuleExportButton from "@/components/PacinModuleExportButton";
 import AnimatedCursiveLetter from "@/components/AnimatedCursiveLetter";
 import { getCursiveLetterData } from "@/data/cursiveLetterData";
+import { usePlaywriteGlyph } from "@/lib/playwriteGlyph";
 import "@fontsource-variable/playwrite-us-trad";
 
 /* Public Scribe contracts retained for existing integrations. */
@@ -511,15 +512,41 @@ const SCRIBE_PICKER_KEYS = Object.keys(ALL_LETTERS).sort((a, b) => {
   return a.localeCompare(b, undefined, { numeric: true });
 });
 const CURSIVE_REFERENCE_SEQUENCE = "Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm Nn Oo Pp Qq Rr Ss Tt Uu Vv Ww Xx Yy Zz 0 1 2 3 4 5 6 7 8 9";
-function CursiveFontCanvas({ letter, progress = 1, compact = false, faint = false }: { letter: string; progress?: number; compact?: boolean; faint?: boolean }) {
-  const reveal = Math.max(0, Math.min(1, progress));
-  const stageHeight = compact ? 150 : 240;
-  const textStyle = { position: "absolute" as const, inset: 0, width: 300, height: stageHeight, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'Playwrite US Traditional', cursive", fontSize: compact ? 190 : 240, lineHeight: 1, whiteSpace: "nowrap" as const, userSelect: "none" as const };
-  return <div style={{ position: "relative", width: 300, height: stageHeight, overflow: "hidden", background: "repeating-linear-gradient(to bottom, transparent 0 44px, #F9A8A8 45px 46px, transparent 47px 109px, #93C5FD 110px 111px, transparent 112px 174px, #666 175px 176px)" }}>
-    <div style={{ ...textStyle, color: faint ? "#D9D9D9" : "#111", opacity: faint ? 0.45 : 1 }}>{letter}</div>
-    <div style={{ position: "absolute", inset: 0, width: `${reveal * 300}px`, height: stageHeight, overflow: "hidden" }}>
-      <div style={{ ...textStyle, color: faint ? "#D9D9D9" : "#111", opacity: faint ? 0.45 : 1 }}>{letter}</div>
-    </div>
+function CursiveFontCanvas({ letter, compact = false, faint = false }: { letter: string; compact?: boolean; faint?: boolean }) {
+  const { d, transform, error } = usePlaywriteGlyph(letter, 128);
+  const ghostRef = useRef<SVGPathElement>(null);
+  const [layoutTransform, setLayoutTransform] = useState("translate(150 170) scale(1) translate(-150 -110)");
+  const stageHeight = compact ? 150 : 340;
+
+  useLayoutEffect(() => {
+    if (!ghostRef.current || !d) return;
+    const frame = requestAnimationFrame(() => {
+      const bbox = ghostRef.current?.getBBox();
+      if (!bbox) return;
+      const match = transform.match(/translate\(([-\d.]+)\s+([-\d.]+)\)/);
+      const tx = match ? Number(match[1]) : 0;
+      const ty = match ? Number(match[2]) : 0;
+      const x = bbox.x + tx;
+      const y = bbox.y + ty;
+      const width = Math.max(1, bbox.width);
+      const height = Math.max(1, bbox.height);
+      const scale = Math.min((stageHeight * 0.64) / height, (300 * 0.76) / width);
+      setLayoutTransform(`translate(150 ${stageHeight / 2}) scale(${scale}) translate(${-x - width / 2} ${-y - height / 2})`);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [d, transform, stageHeight]);
+
+  if (error) return <div role="alert" style={{ padding: 20, color: "#9f1239" }}>Playwrite glyph unavailable: {error}</div>;
+  return <div style={{ position: "relative", width: "100%", minHeight: stageHeight, aspectRatio: compact ? undefined : "4 / 3", overflow: "hidden", background: "#fff" }}>
+    <svg viewBox={`0 0 300 ${stageHeight}`} preserveAspectRatio="none" style={{ width: "100%", height: "100%", minHeight: stageHeight, display: "block" }} aria-label={`Playwrite ${letter} model`}>
+      <line x1="24" y1={stageHeight * 0.3} x2="276" y2={stageHeight * 0.3} stroke="#F9A8A8" strokeWidth="1" strokeDasharray="6 6" />
+      <line x1="24" y1={stageHeight * 0.7} x2="276" y2={stageHeight * 0.7} stroke="#93C5FD" strokeWidth="1" strokeDasharray="6 6" />
+      <g transform={layoutTransform}>
+        <g transform={transform}>
+          <path ref={ghostRef} d={d} fill={faint ? "#D9D9D9" : "#111"} opacity={faint ? 0.55 : 1} stroke="none" />
+        </g>
+      </g>
+    </svg>
   </div>;
 }
 function CursiveLetter({ letter }: { letter: string }) {
@@ -1001,13 +1028,14 @@ export default function PacinScribe() {
             borderRadius: 14,
             border: "1px solid #EEE",
             overflow: "hidden",
+            ...(isCursive ? { width: "100%", minHeight: 340, aspectRatio: "4 / 3" } : {}),
           }}
         >
-          {isCursive ? <div style={{ position: "absolute", inset: 0, pointerEvents: "none" }}><CursiveFontCanvas letter={displayLabel} faint compact /></div> : <svg viewBox="0 0 200 180" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none" }}><line x1="0" y1="20" x2="200" y2="20" stroke="#F9A8A8" strokeWidth="1" strokeDasharray="6 6" /><line x1="0" y1="80" x2="200" y2="80" stroke="#93C5FD" strokeWidth="1" strokeDasharray="6 6" /><line x1="0" y1="140" x2="200" y2="140" stroke="#666" strokeWidth="1.5" />{strokes.map((d, i) => <g key={`guide${i}`}><path d={d} fill="none" stroke="#FFE0B2" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" /><circle cx="35" cy="138" r="11" fill="#FF2D8A" stroke="#fff" strokeWidth="2.5" /><text x="35" y="142" textAnchor="middle" fontSize="12" fontWeight="800" fill="#fff">{i + 1}</text></g>)}</svg>}
+          {isCursive ? <div style={{ position: "absolute", inset: 0, pointerEvents: "none" }}><CursiveFontCanvas letter={displayLabel} faint /></div> : <svg viewBox="0 0 200 180" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none" }}><line x1="0" y1="20" x2="200" y2="20" stroke="#F9A8A8" strokeWidth="1" strokeDasharray="6 6" /><line x1="0" y1="80" x2="200" y2="80" stroke="#93C5FD" strokeWidth="1" strokeDasharray="6 6" /><line x1="0" y1="140" x2="200" y2="140" stroke="#666" strokeWidth="1.5" />{strokes.map((d, i) => <g key={`guide${i}`}><path d={d} fill="none" stroke="#FFE0B2" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" /><circle cx="35" cy="138" r="11" fill="#FF2D8A" stroke="#fff" strokeWidth="2.5" /><text x="35" y="142" textAnchor="middle" fontSize="12" fontWeight="800" fill="#fff">{i + 1}</text></g>)}</svg>}
           <canvas
             ref={canvasRef}
-            width={600}
-            height={540}
+            width={isCursive ? 600 : 600}
+            height={isCursive ? 680 : 540}
             onPointerDown={e => {
               capturePointer(e);
               drawTrace(e);
@@ -1016,7 +1044,8 @@ export default function PacinScribe() {
             onPointerUp={drawTrace}
             style={{
               width: "100%",
-              height: 270,
+              height: isCursive ? "100%" : 270,
+              minHeight: isCursive ? 340 : undefined,
               touchAction: "none",
               position: "relative",
               zIndex: 1,
