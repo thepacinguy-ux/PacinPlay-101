@@ -4,7 +4,6 @@ import React, { useState, useEffect, useRef } from "react";
 import PacinModuleExportButton from "@/components/PacinModuleExportButton";
 import AnimatedCursiveLetter from "@/components/AnimatedCursiveLetter";
 import { getCursiveLetterData } from "@/data/cursiveLetterData";
-import { usePlaywriteGlyph } from "@/lib/playwriteGlyph";
 import "@fontsource-variable/playwrite-us-trad";
 
 /* Public Scribe contracts retained for existing integrations. */
@@ -513,17 +512,15 @@ const SCRIBE_PICKER_KEYS = Object.keys(ALL_LETTERS).sort((a, b) => {
 });
 const CURSIVE_REFERENCE_SEQUENCE = "Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm Nn Oo Pp Qq Rr Ss Tt Uu Vv Ww Xx Yy Zz 0 1 2 3 4 5 6 7 8 9";
 function CursiveFontCanvas({ letter, progress = 1, compact = false, faint = false }: { letter: string; progress?: number; compact?: boolean; faint?: boolean }) {
-  const data = getCursiveLetterData(letter);
-  const { d, error, transform } = usePlaywriteGlyph(data.ghostKey, 128);
-	const reveal = Math.max(0, Math.min(1, progress));
-	if (error) return <div role="alert" style={{ padding: 20, color: "#9f1239" }}>Playwrite glyph unavailable: {error}</div>;
-	return <svg viewBox="0 0 300 220" style={{ width: "100%", height: compact ? 150 : 240, display: "block" }}>
-	    <defs><clipPath id={`model-reveal-${letter.codePointAt(0) || 0}`}><rect x="20" y="20" width={260 * reveal} height="180" /></clipPath></defs>
-	    <line x1="20" y1="45" x2="280" y2="45" stroke="#F9A8A8" strokeWidth="1" strokeDasharray="6 6" />
-	    <line x1="20" y1="110" x2="280" y2="110" stroke="#93C5FD" strokeWidth="1" strokeDasharray="6 6" />
-	    <line x1="20" y1="175" x2="280" y2="175" stroke="#666" strokeWidth="1.5" />
-    <g transform={transform}>{d && <path d={d} fill={faint ? "#D9D9D9" : "#111"} opacity={faint ? 0.45 : 1} clipPath={`url(#model-reveal-${letter.codePointAt(0) || 0})`} />}</g>
-	  </svg>;
+  const reveal = Math.max(0, Math.min(1, progress));
+  const stageHeight = compact ? 150 : 240;
+  const textStyle = { position: "absolute" as const, inset: 0, width: 300, height: stageHeight, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'Playwrite US Traditional', cursive", fontSize: compact ? 190 : 240, lineHeight: 1, whiteSpace: "nowrap" as const, userSelect: "none" as const };
+  return <div style={{ position: "relative", width: 300, height: stageHeight, overflow: "hidden", background: "repeating-linear-gradient(to bottom, transparent 0 44px, #F9A8A8 45px 46px, transparent 47px 109px, #93C5FD 110px 111px, transparent 112px 174px, #666 175px 176px)" }}>
+    <div style={{ ...textStyle, color: faint ? "#D9D9D9" : "#111", opacity: faint ? 0.45 : 1 }}>{letter}</div>
+    <div style={{ position: "absolute", inset: 0, width: `${reveal * 300}px`, height: stageHeight, overflow: "hidden" }}>
+      <div style={{ ...textStyle, color: faint ? "#D9D9D9" : "#111", opacity: faint ? 0.45 : 1 }}>{letter}</div>
+    </div>
+  </div>;
 }
 function CursiveLetter({ letter }: { letter: string }) {
   return <CursiveFontCanvas letter={letter} compact />;
