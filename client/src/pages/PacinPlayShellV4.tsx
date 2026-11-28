@@ -259,6 +259,25 @@ const DASHBOARD_PREVIEW_COPY: Record<string, DashboardPreviewCopy> = {
   "PacinTrack": { whatItIs: "Your personal tracker. Track habits, moods and progress.", howToPlay: ["Tap + to add an entry", "Pick your mood / habit", "Watch your streak grow"], tip: "Small daily entries build big streaks." },
 };
 
+function freeModuleByName(name: string, modules: ShellModule[]): ShellModule | undefined {
+  const existing = modules.find(module => module.name === name);
+  if (existing || name !== "PacinShade") return existing;
+  return {
+    id: "pacin-shade",
+    name: "PacinShade",
+    subtitle: "Shadow Match",
+    description: "Match real silhouettes in a calm shadow-recognition game.",
+    primaryCategory: "mind-puzzle",
+    categoryPlacements: ["mind-puzzle"],
+    tags: ["mind", "shadow", "matching"],
+    launchTarget: "shadow",
+    route: "/shadow",
+    status: "active",
+    parentModuleId: null,
+    icon: "◒",
+  };
+}
+
 function FreeToolbar({
   modules,
   onOpen,
@@ -270,9 +289,7 @@ function FreeToolbar({
   recents: RecentRecord[];
   onSeeAll: () => void;
 }) {
-  const freeModules = FREE_TWELVE_FINAL.map(name =>
-    modules.find(module => module.name === name)
-  )
+  const freeModules = FREE_TWELVE_FINAL.map(name => freeModuleByName(name, modules))
     .filter((module): module is ShellModule => Boolean(module))
     .sort(compareModuleNames);
   const played = new Set(recents.map(item => item.id));
@@ -619,7 +636,7 @@ function DashboardView({
   const [dashboardFilter, setDashboardFilter] = useState<"all" | "favorites">("all");
   const [dashboardSearch, setDashboardSearch] = useState("");
   const freeModules = FREE_TWELVE_FINAL
-    .map(name => modules.find(module => module.name === name))
+    .map(name => freeModuleByName(name, modules))
     .filter((module): module is ShellModule => Boolean(module));
   const favoriteModules = favorites
     .map(id => modules.find(module => module.id === id))
