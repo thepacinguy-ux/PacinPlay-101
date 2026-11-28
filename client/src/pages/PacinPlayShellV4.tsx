@@ -73,6 +73,7 @@ import {
   type PacinPlayBackupCategory,
   type PacinPlayBackupCategorySummary,
 } from "@/lib/pacinPlayBackup";
+import { FREE_TWELVE_FINAL } from "@/data/bundleManager";
 
 type ShellTab = "dashboard" | "home" | "library" | "search" | "settings";
 type LibraryView = "category" | "all";
@@ -238,19 +239,6 @@ function FavoritesBar({
   );
 }
 
-const FREE_TOOLBAR_IDS = [
-  "pacin-chess",
-  "pacin-doodle",
-  "pacin-grid",
-  "pacin-kub",
-  "pacin-leap",
-  "pacin-pop",
-  "pacin-riposte",
-  "pacin-roots",
-  "pacin-scribe",
-  "pacin-solitaire",
-  "pacin-track",
-];
 const DASHBOARD_PACIN_DOODLE_LOGO = "/manus-storage/109602_caa0c419_fdf9a1cf.webp";
 type DashboardPreviewCopy = {
   whatItIs: string;
@@ -282,8 +270,8 @@ function FreeToolbar({
   recents: RecentRecord[];
   onSeeAll: () => void;
 }) {
-  const freeModules = FREE_TOOLBAR_IDS.map(id =>
-    modules.find(module => module.id === id)
+  const freeModules = FREE_TWELVE_FINAL.map(name =>
+    modules.find(module => module.name === name)
   )
     .filter((module): module is ShellModule => Boolean(module))
     .sort(compareModuleNames);
@@ -291,7 +279,7 @@ function FreeToolbar({
   return (
     <section className="shell-free-toolbar" aria-label="Free to Play modules">
       <div className="shell-free-heading">
-        <strong>🆓 Free to Play · 11 Free Modules</strong>
+        <strong>🆓 Free to Play · {FREE_TWELVE_FINAL.length} Free Modules</strong>
         <button type="button" onClick={onSeeAll}>
           SEE ALL FREE
         </button>
@@ -378,7 +366,7 @@ function DashboardGridTile({
           )}
         </span>
         <b title={module.name}>{module.name}</b>
-        {FREE_TOOLBAR_IDS.includes(module.id) && <small>FREE</small>}
+        {FREE_TWELVE_FINAL.includes(module.name as (typeof FREE_TWELVE_FINAL)[number]) && <small>FREE</small>}
         {onToggleFavorite && (
           <span className="shell-dashboard-card-actions">
             <button
@@ -597,7 +585,7 @@ function DashboardTextFirstList({
   onPreview: (module: ShellModule) => void;
 }) {
   return (
-    <div className="shell-dashboard-list" aria-label="Your 11 modules">
+    <div className="shell-dashboard-list" aria-label="Your 12 modules">
       {modules.map(module => (
         <DashboardTextFirstRow key={module.id} module={module} onOpen={onOpen} onPreview={onPreview} />
       ))}
@@ -630,8 +618,8 @@ function DashboardView({
   const [previewModule, setPreviewModule] = useState<ShellModule | null>(null);
   const [dashboardFilter, setDashboardFilter] = useState<"all" | "favorites">("all");
   const [dashboardSearch, setDashboardSearch] = useState("");
-  const freeModules = FREE_TOOLBAR_IDS
-    .map(id => modules.find(module => module.id === id))
+  const freeModules = FREE_TWELVE_FINAL
+    .map(name => modules.find(module => module.name === name))
     .filter((module): module is ShellModule => Boolean(module));
   const favoriteModules = favorites
     .map(id => modules.find(module => module.id === id))
@@ -705,8 +693,8 @@ function DashboardView({
         </div>
       </div>
       <div className="shell-dashboard-section-heading">
-        <strong>🟢 Your 11 Modules</strong>
-        <span>{filteredModules.length}/11</span>
+        <strong>🟢 Your {FREE_TWELVE_FINAL.length} Modules</strong>
+        <span>{filteredModules.length}/{FREE_TWELVE_FINAL.length}</span>
       </div>
       {filteredModules.length > 0 ? (
         <DashboardTextFirstList
@@ -1763,7 +1751,7 @@ export default function PacinPlayShellV4() {
   const settingsStyle = { "--shell-scale": scale } as CSSProperties;
   const screenHeader =
     tab === "dashboard"
-      ? { title: "Dashboard", subtitle: "Orbit View · 11 Free Modules" }
+      ? { title: "Dashboard", subtitle: `Orbit View · ${FREE_TWELVE_FINAL.length} Free Modules` }
       : tab === "home"
         ? {
             title: "PacinPlay",
@@ -2156,7 +2144,7 @@ export default function PacinPlayShellV4() {
                   className="shell-dashboard-cta"
                   onClick={() => setShellTab("dashboard")}
                 >
-                  ⊞ DASHBOARD — Open Your 11 Modules →
+                  ⊞ DASHBOARD — Open Your {FREE_TWELVE_FINAL.length} Modules →
                 </button>
                 {search ? (
                   <>
@@ -2194,7 +2182,7 @@ export default function PacinPlayShellV4() {
                           className="shell-dashboard-cta"
                           onClick={() => setShellTab("dashboard")}
                         >
-                          ⊞ DASHBOARD — Open Your 11 Modules →
+                          ⊞ DASHBOARD — Open Your {FREE_TWELVE_FINAL.length} Modules →
                         </button>
                       </div>
                     )}

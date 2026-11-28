@@ -666,7 +666,7 @@
       "bundles": [
         "pacin_arcade"
       ],
-      "is_free_10": false,
+      "is_free_10": true,
       "is_cross_listed": false,
       "display_in": [
         "Boardroom"
@@ -1323,16 +1323,18 @@
     }
   ],
   "free_module_ids": [
-    "PacinChess",
-    "PacinPop",
-    "PacinDoodle",
-    "PacinTrack",
+    "PacinGleich",
     "PacinGrid",
-    "PacinScribe",
+    "PacinShade",
+    "PacinPop",
+    "PacinBounce",
+    "PacinRally",
+    "PacinPoint",
     "PacinSolitaire",
-    "PacinRoots",
-    "PacinLeap",
-    "PacinRiposte"
+    "PacinMemo",
+    "PacinScribe",
+    "PacinDoodle",
+    "PacinPatch"
   ],
   "counts": {
     "unique_modules": 67,
