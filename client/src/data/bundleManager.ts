@@ -18,7 +18,7 @@ export const FREE_TWELVE_FINAL = [
   "PacinDoodle",
   "PacinPatch",
 ] as const;
-export const FREE_COUNT = FREE_TWELVE_FINAL.length;
+export const FREE_COUNT = 12;
 /** Backwards-compatible name; the shared source of truth is FREE_TWELVE_FINAL. */
 export const FREE_TEN_FINAL_V9 = FREE_TWELVE_FINAL;
 export const QUICK_LAUNCH_FREE_BASE = ["Path", "Pets", "Track"] as const;
