@@ -7,7 +7,7 @@ export const FREE_BASE_15_NEW = ["PacinBounce", "PacinDoodle", "PacinDrum", "Pac
 export const FREE_TWELVE_FINAL = [
   "PacinGleich",
   "PacinGrid",
-  "PacinShade",
+  "PacinChess",
   "PacinPop",
   "PacinBounce",
   "PacinRally",
