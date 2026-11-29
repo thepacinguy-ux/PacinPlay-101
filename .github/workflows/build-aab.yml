@@ -45,7 +45,28 @@ jobs:
           grep -q 'versionCode 2' android/app/build.gradle
           grep -q 'versionName "1.0.1"' android/app/build.gradle
           test "$(grep -c "applicationId \"com.pacinguy.pacinplay\"" android/app/build.gradle)" -eq 1
-          test ! -f android/keystore.properties
+
+      - name: Configure release signing from repository secrets
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$ANDROID_KEYSTORE_BASE64" || { echo "::error::Missing repository secret ANDROID_KEYSTORE_BASE64"; exit 1; }
+          test -n "$ANDROID_KEYSTORE_PASSWORD" || { echo "::error::Missing repository secret ANDROID_KEYSTORE_PASSWORD"; exit 1; }
+          test -n "$ANDROID_KEY_ALIAS" || { echo "::error::Missing repository secret ANDROID_KEY_ALIAS"; exit 1; }
+          test -n "$ANDROID_KEY_PASSWORD" || { echo "::error::Missing repository secret ANDROID_KEY_PASSWORD"; exit 1; }
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/release-upload.jks
+          test -s android/app/release-upload.jks
+          cat > android/keystore.properties <<EOF
+          storeFile=release-upload.jks
+          storePassword=$ANDROID_KEYSTORE_PASSWORD
+          keyAlias=$ANDROID_KEY_ALIAS
+          keyPassword=$ANDROID_KEY_PASSWORD
+          EOF
+          chmod 600 android/keystore.properties android/app/release-upload.jks
 
       - name: Build web assets
         run: pnpm build
@@ -53,14 +74,14 @@ jobs:
       - name: Sync Capacitor Android project
         run: pnpm exec cap sync android
 
-      - name: Build unsigned release AAB
+      - name: Build signed release AAB
         working-directory: android
         run: ./gradlew bundleRelease --no-daemon
 
-      - name: Upload unsigned AAB
+      - name: Upload signed AAB
         uses: actions/upload-artifact@v4
         with:
-          name: pacinplay-1.0.1-unsigned-aab
+          name: pacinplay-1.0.1-signed-aab
           path: android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
           retention-days: 30
@@ -72,3 +93,7 @@ jobs:
           path: RELEASE_NOTES_1.0.1.md
           if-no-files-found: error
           retention-days: 30
+
+      - name: Remove signing material
+        if: always()
+        run: rm -f android/keystore.properties android/app/release-upload.jks
