@@ -1,0 +1,76 @@
+name: Build PacinPlay unsigned AAB
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+env:
+  JAVA_VERSION: '21'
+
+jobs:
+  build-aab:
+    name: Build unsigned release AAB
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.4.1
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Verify release metadata
+        run: |
+          test "$(node -p "require('./package.json').version")" = "1.0.1"
+          grep -q 'versionCode 2' android/app/build.gradle
+          grep -q 'versionName "1.0.1"' android/app/build.gradle
+          test "$(grep -c "applicationId \"com.pacinguy.pacinplay\"" android/app/build.gradle)" -eq 1
+          test ! -f android/keystore.properties
+
+      - name: Build web assets
+        run: pnpm build
+
+      - name: Sync Capacitor Android project
+        run: pnpm exec cap sync android
+
+      - name: Build unsigned release AAB
+        working-directory: android
+        run: ./gradlew bundleRelease --no-daemon
+
+      - name: Upload unsigned AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: pacinplay-1.0.1-unsigned-aab
+          path: android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload release notes
+        uses: actions/upload-artifact@v4
+        with:
+          name: pacinplay-1.0.1-release-notes
+          path: RELEASE_NOTES_1.0.1.md
+          if-no-files-found: error
+          retention-days: 30
