@@ -354,11 +354,18 @@ function Router() {
 
 function App() {
   useEffect(() => {
-    initApp();
     const splash = document.getElementById("pacin-splash");
-    if (splash) {
-      splash.classList.add("is-ready");
-      window.setTimeout(() => splash.remove(), 220);
+    try {
+      initApp();
+    } catch (error) {
+      // Storage/cache initialization must never strand the native WebView on
+      // the HTML splash. The app shell can still open in its default state.
+      console.error("PacinPlay startup initialization failed:", error);
+    } finally {
+      if (splash) {
+        splash.classList.add("is-ready");
+        window.setTimeout(() => splash.remove(), 220);
+      }
     }
   }, []);
   return (
