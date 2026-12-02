@@ -20,6 +20,7 @@ export const PACINGPOLY_LOGO = PACIN_POLY_ICON;
 export const PACINPLAY_CANONICAL_LOGO = "/pacinplay-icon.png";
 export const PACINPLAY_LOGO = PACINPLAY_CANONICAL_LOGO;
 export const PACINPLAY_HUB_ART = PACINPLAY_CANONICAL_LOGO;
+export const PACINTUNE_LOGO = "/manus-storage/public/115828_1d091353.jpg";
 export const PACINPOLY_HUB_ART = "/manus-storage/89888_145a7d3b.jpg";
 export const MYMY123_HUB_ART = PACIN_RALLY_ICON;
 export const PACINGUY_PRODUCTIONS_LOGO = "/manus-storage/88671_c6d8b5c9.jpg";

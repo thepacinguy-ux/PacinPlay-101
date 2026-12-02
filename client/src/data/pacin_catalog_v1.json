@@ -402,7 +402,7 @@
         "Arcade"
       ],
       "subtitle": "3-Game Arcade Hub",
-      "description": "A 3-game hub in one module: 1) PacinVader \u2014 Space shooter arcade, 2) PacinPrince \u2014 Jump through a prince\u2019s journey, 3) PacinCar.2 \u2014 A different driving experience from the main PacinCar game. Pick a game and jump in."
+      "description": "A 3-game hub in one module: 1) PacinVader — Space shooter arcade, 2) PacinPrince — Jump through a prince’s journey, 3) PacinCar.2 — A different driving experience from the main PacinCar game. Pick a game and jump in."
     },
     {
       "id": "pacin-pop",
@@ -928,8 +928,8 @@
       "display_in": [
         "Card Table"
       ],
-      "subtitle": "King\u2019s Card Game",
-      "description": "King\u2019s card game. Play cards in turn order and finish the round."
+      "subtitle": "King’s Card Game",
+      "description": "King’s card game. Play cards in turn order and finish the round."
     },
     {
       "id": "pacin-jong",
@@ -989,7 +989,7 @@
         "Life and Wellness"
       ],
       "subtitle": "Counting Game to 3",
-      "description": "A counting game for two people to pass time and keep minds sharp. Count to 3 together \u2014 never say 4. Take turns, stay focused, and don\u2019t break the chain."
+      "description": "A counting game for two people to pass time and keep minds sharp. Count to 3 together — never say 4. Take turns, stay focused, and don’t break the chain."
     },
     {
       "id": "pacin-yard",
@@ -1124,7 +1124,7 @@
         "Life and Wellness"
       ],
       "subtitle": "Handheld Balance Game",
-      "description": "A balance game using your device\u2019s onboard gyro. Hold the device in your hand, keep it steady, and follow the balance challenges. Move at your own pace."
+      "description": "A balance game using your device’s onboard gyro. Hold the device in your hand, keep it steady, and follow the balance challenges. Move at your own pace."
     },
     {
       "id": "pacin-roots",
@@ -1320,6 +1320,21 @@
       ],
       "subtitle": "Garage & Driving",
       "description": "Garage and top-down driving workspace with districts, landmarks, and persistent unlocks."
+    },
+    {
+      "id": "pacin-tune",
+      "name": "PacinTune",
+      "category": "Workshop",
+      "bundles": [
+        "pacin_create"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Workshop"
+      ],
+      "subtitle": "Grown Folks Violin Tuner",
+      "description": "Tune violin strings one at a time with live pitch guidance, a real waveform, safety reminders, reference tones, and local tuning history."
     }
   ],
   "free_module_ids": [
@@ -1337,8 +1352,8 @@
     "PacinPatch"
   ],
   "counts": {
-    "unique_modules": 67,
-    "category_slots": 68,
+    "unique_modules": 68,
+    "category_slots": 69,
     "free_10": 10
   }
 }

@@ -59,6 +59,7 @@ const PacinDrum = lazy(() => import("./pages/PacinDrum"));
 const PacinARK = lazy(() => import("./pages/PacinARK"));
 const PacinCar = lazy(() => import("./pages/PacinCar"));
 const PacinScribe = lazy(() => import("./pages/PacinScribe"));
+const PacinTune = lazy(() => import("./pages/PacinTune"));
 const PacinAuction = lazy(() => import("./pages/PacinAuction"));
 const PacinDrone = lazy(() => import("./pages/PacinDrone"));
 const PacinTruck = lazy(() => import("./pages/PacinTruck"));
@@ -154,6 +155,7 @@ const GUIDE_BY_ROUTE: Record<string, string> = {
   bounce: "PacinBounce",
   car: "PacinCar",
   scribe: "PacinScribe",
+  tune: "PacinTune",
   auction: "PacinAuction",
   drone: "PacinDrone",
   truck: "PacinTruck",
@@ -284,6 +286,7 @@ function Router() {
         <Route path={"/pacinArk"} component={PacinARK} />
         <Route path={"/car"} component={PacinCar} />
         <Route path={"/scribe"} component={PacinScribe} />
+        <Route path={"/tune"} component={PacinTune} />
         <Route path={"/auction"} component={PacinAuction} />
         <Route path={"/drone"} component={PacinDrone} />
         <Route path={"/truck"} component={PacinTruck} />

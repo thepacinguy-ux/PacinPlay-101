@@ -255,6 +255,7 @@ const DASHBOARD_PREVIEW_COPY: Record<string, DashboardPreviewCopy> = {
   "PacinRiposte": { whatItIs: "Quick duel reflex game. Attack, block, riposte.", howToPlay: ["Watch your opponent", "Block at the right moment", "Riposte to score"], tip: "Patience wins duels." },
   "PacinRoots": { whatItIs: "Word and roots puzzle. Grow words from their roots.", howToPlay: ["Read the root", "Build words from it", "Grow your tree"], tip: "Think of word families." },
   "PacinScribe": { whatItIs: "Your writing pad for notes, stories and ideas.", howToPlay: ["Tap to write", "Save your note", "Find it later in your list"], tip: "Use it for quick ideas before you forget them." },
+  "PacinTune": { whatItIs: "A calm violin tuner for Grown Folks. Listen to one string at a time and make tiny, safe adjustments.", howToPlay: ["Allow microphone access", "Play one violin string steadily", "Follow the words and tap Next String when you are ready"], tip: "Tune up slowly. If a peg feels stuck or a string feels too tight, stop and ask a teacher." },
   "PacinSolitaire": { whatItIs: "Classic card solitaire, clean and calm.", howToPlay: ["Tap or drag cards", "Stack by suit and order", "Clear all piles"], tip: "Always free the face-down cards first." },
   "PacinTrack": { whatItIs: "Your personal tracker. Track habits, moods and progress.", howToPlay: ["Tap + to add an entry", "Pick your mood / habit", "Watch your streak grow"], tip: "Small daily entries build big streaks." },
 };
@@ -2173,7 +2174,7 @@ export default function PacinPlayShellV4() {
                       <div className="shell-empty">
                         <Search size={24} />
                         <p>
-                          No modules found — tap Dashboard to see all 11
+                          No modules found — tap Dashboard to see your Free 12
                         </p>
                         <button
                           type="button"
