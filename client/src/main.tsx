@@ -8,6 +8,21 @@ import App from "./App";
 import { startLogin } from "./const";
 import "./index.css";
 
+// The hosting layer may inject its badge into this custom element after the
+// document is parsed. Remove the host node itself so it cannot cover app UI;
+// this is intentionally not a CSS hide and does not add layout space.
+const removeInjectedBranding = () => {
+  if (typeof document === "undefined") return;
+  document.querySelectorAll("manus-content-root").forEach((node) => node.remove());
+};
+
+if (typeof document !== "undefined") {
+  removeInjectedBranding();
+  const brandingObserver = new MutationObserver(removeInjectedBranding);
+  brandingObserver.observe(document.documentElement, { childList: true, subtree: true });
+  window.setTimeout(() => brandingObserver.disconnect(), 5000);
+}
+
 const queryClient = new QueryClient();
 
 const redirectToLoginIfUnauthorized = (error: unknown) => {
