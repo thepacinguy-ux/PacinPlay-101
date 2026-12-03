@@ -1,331 +1,117 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, Check, ChevronDown, ChevronUp, Mic, Pause, Play, RotateCcw, ShieldAlert, Volume2, VolumeX } from "lucide-react";
+import { ArrowLeft, Check, ChevronDown, ChevronUp, Download, HelpCircle, Mic, Pause, Play, RotateCcw, ShieldAlert, Volume2, VolumeX } from "lucide-react";
 import { useLocation } from "wouter";
 import { PACINTUNE_LOGO } from "@/const";
 
-type StringId = "G" | "D" | "A" | "E";
+type Mode = "student" | "pro";
+type StringTarget = { id: string; label: string; note: string; octave: number; baseHz: number; ratio?: number; pair?: string };
+type Instrument = { id: string; name: string; group: string; description: string; imageLabel: string; kind: "fixed" | "sa"; strings: StringTarget[]; presets?: string[]; tradition?: string };
 type Status = "listening" | "flat" | "close-flat" | "tuned" | "close-sharp" | "sharp" | "quiet" | "silence" | "clipping";
-type HistoryEntry = { date: string; instrument: string; string: StringId; result: string; timeTaken: number };
+type HistoryEntry = { date: string; instrument: string; mode: Mode; string: string; result: string; timeTaken: number };
 
-type Target = { id: StringId; label: string; octave: number; offset: number; guidance: string };
-const TARGETS: Target[] = [
-  { id: "G", label: "G3", octave: 3, offset: -14, guidance: "Play your lowest string, the thick one on your left. Bow it steadily, long and smooth." },
-  { id: "D", label: "D4", octave: 4, offset: -7, guidance: "Next string in. Bow steady, not too fast." },
-  { id: "A", label: "A4", octave: 4, offset: 0, guidance: "This is your A string. This is the one orchestras tune to. Take your time." },
-  { id: "E", label: "E5", octave: 5, offset: 7, guidance: "Highest string, thinnest string. Go very slowly here." },
+const fixed = (items: Array<[string, string, number, number, string?]>): StringTarget[] => items.map(([id, note, octave, baseHz, pair]) => ({ id, label: `${note}${octave}`, note, octave, baseHz, pair }));
+const western = (id: string, name: string, description: string, imageLabel: string, strings: StringTarget[], group = "Western / common"): Instrument => ({ id, name, group, description, imageLabel, kind: "fixed", strings });
+const INSTRUMENTS: Instrument[] = [
+  western("violin", "Violin", "Standard tuning · Start here", "Labelled violin diagram · four strings G D A E", fixed([["G", "G", 3, 196], ["D", "D", 4, 293.66], ["A", "A", 4, 440], ["E", "E", 5, 659.25]])),
+  western("viola", "Viola", "C G D A", "Labelled viola diagram · four strings C G D A", fixed([["C", "C", 3, 130.81], ["G", "G", 3, 196], ["D", "D", 4, 293.66], ["A", "A", 4, 440]])),
+  western("cello", "Cello", "C G D A", "Labelled cello diagram · four strings C G D A", fixed([["C", "C", 2, 65.41], ["G", "G", 2, 98], ["D", "D", 3, 146.83], ["A", "A", 3, 220]])),
+  western("guitar", "Guitar", "Standard, Drop D, Open G, Open D, DADGAD", "Labelled guitar diagram · six strings", fixed([["E2", "E", 2, 82.41], ["A2", "A", 2, 110], ["D3", "D", 3, 146.83], ["G3", "G", 3, 196], ["B3", "B", 3, 246.94], ["E4", "E", 4, 329.63]])),
+  western("ukulele", "Ukulele", "Standard G C E A · low-G option", "Labelled ukulele diagram · four strings", fixed([["G4", "G", 4, 392], ["C4", "C", 4, 261.63], ["E4", "E", 4, 329.63], ["A4", "A", 4, 440]])),
+  western("bass", "Bass", "Four-string standard · five-string ready", "Labelled bass diagram · strings E A D G", fixed([["E1", "E", 1, 41.2], ["A1", "A", 1, 55], ["D2", "D", 2, 73.42], ["G2", "G", 2, 98]])),
+  western("guitarra-portuguesa", "Guitarra Portuguesa", "Lisbon / Coimbra · tune one string at a time", "Labelled Portuguese guitar diagram · 12 strings in six pairs", fixed([["P1", "A", 3, 220, "Pair 1"], ["P2", "A", 3, 220, "Pair 1"], ["P3", "D", 4, 293.66, "Pair 2"], ["P4", "D", 4, 293.66, "Pair 2"], ["P5", "G", 4, 392, "Pair 3"], ["P6", "G", 4, 392, "Pair 3"], ["P7", "B", 4, 493.88, "Pair 4"], ["P8", "B", 4, 493.88, "Pair 4"], ["P9", "E", 5, 659.25, "Pair 5"], ["P10", "E", 5, 659.25, "Pair 5"], ["P11", "A", 5, 880, "Pair 6"], ["P12", "A", 5, 880, "Pair 6"]]), "Portuguese"),
+  western("cavaquinho", "Cavaquinho", "Portugal D-G-B-E · Brazil D-G-B-D", "Labelled cavaquinho diagram · four strings", fixed([["D", "D", 4, 293.66], ["G", "G", 4, 392], ["B", "B", 4, 493.88], ["E", "E", 4, 659.25]]), "Portuguese"),
+  western("viola-braguesa", "Viola Braguesa", "Ten strings in five pairs", "Labelled Braguesa diagram · 10 strings in five pairs", fixed([["B1", "B", 2, 123.47, "Pair 1"], ["B2", "B", 2, 123.47, "Pair 1"], ["B3", "E", 3, 164.81, "Pair 2"], ["B4", "E", 3, 164.81, "Pair 2"], ["B5", "A", 3, 220, "Pair 3"], ["B6", "A", 3, 220, "Pair 3"], ["B7", "D", 4, 293.66, "Pair 4"], ["B8", "D", 4, 293.66, "Pair 4"], ["B9", "G", 4, 392, "Pair 5"], ["B10", "G", 4, 392, "Pair 5"]]), "Portuguese"),
+  western("regional-violas", "Regional Violas", "Amarantina · Campaniça · Beiroa · Toeira · Azores · Madeira · Custom", "Labelled regional viola diagram · regional presets vary", fixed([["R1", "D", 3, 146.83], ["R2", "A", 3, 220], ["R3", "D", 4, 293.66], ["R4", "A", 4, 440]]), "Portuguese"),
+  { id: "kora", name: "Kora", group: "Culturally diverse", description: "Silaba / Sauta starting points · custom strings", imageLabel: "Labelled kora diagram · 21 numbered strings", kind: "fixed", presets: ["Silaba / Traditional", "Sauta / Common modern", "Custom Kora"], tradition: "Kora tunings vary by player, region, and tradition. This is a starting point.", strings: Array.from({ length: 21 }, (_, i) => ({ id: `K${i + 1}`, label: `${i + 1}`, note: "K", octave: 3, baseHz: 130.81 * 2 ** (i / 12) })) },
+  western("ngoni", "Ngoni", "Regional starting points + Custom", "Labelled ngoni diagram · strings vary by region", fixed([["N1", "C", 3, 130.81], ["N2", "G", 3, 196], ["N3", "D", 4, 293.66], ["N4", "A", 4, 440]]), "Culturally diverse"),
+  { id: "erhu", name: "Erhu", group: "Culturally diverse", description: "D-A common · C-G alternative · custom", imageLabel: "Labelled erhu diagram · inner and outer strings", kind: "fixed", presets: ["D-A Standard", "C-G", "Custom"], tradition: "Erhu is often tuned to suit the piece or singer. D-A is common; ask your teacher.", strings: fixed([["outer", "A", 4, 440], ["inner", "D", 4, 293.66]]) },
+  { id: "sitar", name: "Sitar", group: "Culturally diverse", description: "Choose Sa first · Sa / Pa / Sa high", imageLabel: "Labelled sitar diagram · two gourds and frets", kind: "sa", strings: [{ id: "Sa", label: "Sa", note: "Sa", octave: 3, baseHz: 146.83, ratio: 1 }, { id: "Pa", label: "Pa", note: "Pa", octave: 3, baseHz: 219.99, ratio: 1.5 }, { id: "Sa-high", label: "Sa high", note: "Sa", octave: 4, baseHz: 293.66, ratio: 2 }] },
+  { id: "tanpura", name: "Tanpura", group: "Culturally diverse", description: "North Indian Pa Sa Sa Sa · South Indian Sa Sa Sa Sa", imageLabel: "Labelled tanpura diagram · four strings · no frets", kind: "sa", strings: [{ id: "P", label: "Pa", note: "Pa", octave: 3, baseHz: 219.99, ratio: 1.5 }, { id: "S1", label: "Sa", note: "Sa", octave: 3, baseHz: 146.83, ratio: 1 }, { id: "S2", label: "Sa", note: "Sa", octave: 3, baseHz: 146.83, ratio: 1 }, { id: "S3", label: "Sa", note: "Sa", octave: 3, baseHz: 146.83, ratio: 1 }] },
 ];
-const HISTORY_KEY = "pacinplay:pacin-tune-history";
-const SAFETY_OPENS_KEY = "pacinplay:pacin-tune-safety-opens";
 const NOTE_NAMES = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
+const HISTORY_KEY = "pacinplay:pacin-tune-history-v2";
+const MODE_KEY = "pacinplay:pacin-tune-mode";
+const LEVEL_KEY = "pacinplay:pacin-tune-level";
 
-function centsBetween(frequency: number, target: number) {
-  return 1200 * Math.log2(frequency / target);
-}
-function targetFrequency(a4: number, target: Target) {
-  return a4 * 2 ** (target.offset / 12);
-}
-function frequencyNote(frequency: number) {
-  const midi = Math.round(69 + 12 * Math.log2(frequency / 440));
-  return `${NOTE_NAMES[(midi + 1200) % 12]}${Math.floor(midi / 12) - 1}`;
-}
-function median(values: number[]) {
-  const sorted = [...values].sort((a, b) => a - b);
-  return sorted[Math.floor(sorted.length / 2)] ?? 0;
-}
-function detectPitch(buffer: Float32Array, sampleRate: number) {
-  let rms = 0;
-  for (let index = 0; index < buffer.length; index += 1) {
-    const sample = buffer[index];
-    rms += sample * sample;
-  }
-  rms = Math.sqrt(rms / buffer.length);
-  if (rms < 0.008) return null;
-  let bestOffset = -1;
-  let bestCorrelation = 0;
-  const minLag = Math.floor(sampleRate / 1100);
-  const maxLag = Math.min(Math.floor(sampleRate / 65), buffer.length - 2);
-  for (let lag = minLag; lag <= maxLag; lag += 1) {
-    let correlation = 0;
-    let energyA = 0;
-    let energyB = 0;
-    for (let index = 0; index < buffer.length - lag; index += 1) {
-      const a = buffer[index];
-      const b = buffer[index + lag];
-      correlation += a * b;
-      energyA += a * a;
-      energyB += b * b;
-    }
-    const normalized = correlation / Math.sqrt((energyA * energyB) || 1);
-    if (normalized > bestCorrelation) {
-      bestCorrelation = normalized;
-      bestOffset = lag;
-    }
-  }
-  if (bestOffset < 0 || bestCorrelation < 0.55) return null;
-  return sampleRate / bestOffset;
-}
-
-function statusForCents(cents: number): Status {
-  if (Math.abs(cents) <= 5) return "tuned";
-  if (cents < -15) return "flat";
-  if (cents > 15) return "sharp";
-  return cents < 0 ? "close-flat" : "close-sharp";
-}
-function statusText(status: Status, cents: number) {
-  if (status === "tuned") return "In Tune";
-  if (status === "close-flat") return "Almost there — a tiny bit higher";
-  if (status === "close-sharp") return "Almost there — a tiny bit lower";
-  if (status === "flat") return "A little flat — turn the peg a tiny bit";
-  if (status === "sharp") return "A little sharp — loosen a tiny bit";
-  if (status === "clipping") return "A little quieter — you’re close to the mic";
-  if (status === "quiet") return "Move a little closer or play a little louder";
-  if (status === "silence") return "No sound yet — play your string";
-  return `Listening… keep playing, steady bow (${Math.round(cents)} cents)`;
-}
+function median(values: number[]) { return [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)] ?? 0; }
+function centsBetween(frequency: number, target: number) { return 1200 * Math.log2(frequency / target); }
+function frequencyNote(frequency: number) { const midi = Math.round(69 + 12 * Math.log2(frequency / 440)); return `${NOTE_NAMES[(midi + 1200) % 12]}${Math.floor(midi / 12) - 1}`; }
+function detectPitch(buffer: Float32Array, sampleRate: number) { let rms = 0; for (let i = 0; i < buffer.length; i += 1) rms += (buffer[i] ?? 0) ** 2; rms = Math.sqrt(rms / buffer.length); if (rms < 0.008) return null; let bestLag = -1; let best = 0; const minLag = Math.floor(sampleRate / 1100); const maxLag = Math.min(Math.floor(sampleRate / 40), buffer.length - 2); for (let lag = minLag; lag <= maxLag; lag += 1) { let corr = 0; let aEnergy = 0; let bEnergy = 0; for (let i = 0; i < buffer.length - lag; i += 1) { const a = buffer[i] ?? 0; const b = buffer[i + lag] ?? 0; corr += a * b; aEnergy += a * a; bEnergy += b * b; } const normalized = corr / Math.sqrt((aEnergy * bEnergy) || 1); if (normalized > best) { best = normalized; bestLag = lag; } } return bestLag > 0 && best > 0.55 ? sampleRate / bestLag : null; }
+function statusForCents(cents: number, tolerance: number): Status { if (Math.abs(cents) <= tolerance) return "tuned"; if (cents < -15) return "flat"; if (cents > 15) return "sharp"; return cents < 0 ? "close-flat" : "close-sharp"; }
+function statusText(status: Status) { if (status === "tuned") return "In Tune"; if (status === "close-flat") return "Almost there — a tiny bit higher"; if (status === "close-sharp") return "Almost there — a tiny bit lower"; if (status === "flat") return "Flat — turn the peg a tiny bit"; if (status === "sharp") return "Sharp — loosen a tiny bit"; if (status === "clipping") return "A little quieter — you’re close to the mic"; if (status === "quiet") return "Move a little closer or play a little louder"; if (status === "silence") return "No sound yet — play your string"; return "Keep playing, steady — I’m still listening"; }
 
 export default function PacinTune() {
   const [, navigate] = useLocation();
-  const [selectedId, setSelectedId] = useState<StringId>("G");
+  const [instrumentId, setInstrumentId] = useState("violin");
+  const [mode, setMode] = useState<Mode>(() => (localStorage.getItem(MODE_KEY) as Mode) || "student");
+  const [level, setLevel] = useState(() => localStorage.getItem(LEVEL_KEY) || "brand-new");
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [customMode, setCustomMode] = useState(false);
+  const [customName, setCustomName] = useState("My Tuning");
+  const [customStrings, setCustomStrings] = useState<StringTarget[]>([]);
   const [a4, setA4] = useState(440);
+  const [saHz, setSaHz] = useState(146.83);
+  const [tolerance, setTolerance] = useState(5);
   const [guided, setGuided] = useState(true);
+  const [batch, setBatch] = useState(false);
   const [listening, setListening] = useState(false);
   const [waveformPaused, setWaveformPaused] = useState(false);
   const [referenceTone, setReferenceTone] = useState(false);
   const [chime, setChime] = useState(false);
   const [volume, setVolume] = useState(0.18);
-  const [micMessage, setMicMessage] = useState("PacinTune listens to your instrument to help you tune. No audio is recorded or sent anywhere.");
   const [frequency, setFrequency] = useState<number | null>(null);
   const [cents, setCents] = useState(0);
   const [detectedNote, setDetectedNote] = useState("—");
   const [status, setStatus] = useState<Status>("silence");
-  const [history, setHistory] = useState<HistoryEntry[]>(() => {
-    try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]") as HistoryEntry[]; } catch { return []; }
-  });
-  const [safetyOpen, setSafetyOpen] = useState(() => {
-    const count = Number(localStorage.getItem(SAFETY_OPENS_KEY) || "0");
-    return count < 3;
-  });
-  const [textScale, setTextScale] = useState(1);
   const [error, setError] = useState("");
-  const analyserRef = useRef<AnalyserNode | null>(null);
-  const audioContextRef = useRef<AudioContext | null>(null);
-  const streamRef = useRef<MediaStream | null>(null);
-  const animationRef = useRef<number | null>(null);
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const pitchHistoryRef = useRef<number[]>([]);
-  const stableRef = useRef<number[]>([]);
-  const startedAtRef = useRef<number | null>(null);
-  const lastTunedStringRef = useRef<StringId | null>(null);
-  const oscillatorRef = useRef<OscillatorNode | null>(null);
-  const gainRef = useRef<GainNode | null>(null);
-  const target = TARGETS.find(item => item.id === selectedId) ?? TARGETS[0];
-  const targetHz = targetFrequency(a4, target);
-
-  const drawWaveform = useCallback((data: Uint8Array) => {
-    if (waveformPaused) return;
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const context = canvas.getContext("2d");
-    if (!context) return;
-    const ratio = window.devicePixelRatio || 1;
-    const width = canvas.clientWidth || 640;
-    const height = canvas.clientHeight || 120;
-    if (canvas.width !== width * ratio || canvas.height !== height * ratio) {
-      canvas.width = width * ratio;
-      canvas.height = height * ratio;
-    }
-    context.setTransform(ratio, 0, 0, ratio, 0, 0);
-    context.clearRect(0, 0, width, height);
-    context.fillStyle = "#071d2b";
-    context.fillRect(0, 0, width, height);
-    context.strokeStyle = "#18c9c1";
-    context.lineWidth = 2;
-    context.beginPath();
-    data.forEach((value, index) => {
-      const x = (index / (data.length - 1)) * width;
-      const y = height / 2 + ((value - 128) / 128) * height * 0.42;
-      if (index === 0) context.moveTo(x, y); else context.lineTo(x, y);
-    });
-    context.stroke();
-    const peak = Math.max(...Array.from(data).map(value => Math.abs(value - 128)));
-    if (peak > 118) {
-      context.fillStyle = "#ff9a3c";
-      for (let index = 4; index < data.length; index += 17) {
-        if (Math.abs(data[index] - 128) > 90) context.fillRect((index / data.length) * width, 8, 3, 10);
-      }
-    }
-  }, [waveformPaused]);
-
-  const stopListening = useCallback(() => {
-    if (animationRef.current) cancelAnimationFrame(animationRef.current);
-    animationRef.current = null;
-    streamRef.current?.getTracks().forEach(track => track.stop());
-    streamRef.current = null;
-    audioContextRef.current?.close().catch(() => undefined);
-    audioContextRef.current = null;
-    analyserRef.current = null;
-    setListening(false);
-  }, []);
-
-  const playChime = useCallback(() => {
-    if (!chime || typeof window === "undefined") return;
-    const context = audioContextRef.current || new AudioContext();
-    const oscillator = context.createOscillator();
-    const gain = context.createGain();
-    oscillator.frequency.value = 880;
-    oscillator.type = "sine";
-    gain.gain.setValueAtTime(0.0001, context.currentTime);
-    gain.gain.exponentialRampToValueAtTime(Math.min(volume, 0.3), context.currentTime + 0.01);
-    gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 0.22);
-    oscillator.connect(gain).connect(context.destination);
-    oscillator.start();
-    oscillator.stop(context.currentTime + 0.24);
-  }, [chime, volume]);
-
-  const startListening = useCallback(async () => {
-    if (!navigator.mediaDevices?.getUserMedia) {
-      setError("This browser cannot access a microphone. You can still use the reference controls and read the violin guidance offline.");
-      return;
-    }
-    try {
-      setError("");
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, sampleRate: 44100, echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
-      const context = new AudioContext({ sampleRate: 44100 });
-      const source = context.createMediaStreamSource(stream);
-      const analyser = context.createAnalyser();
-      analyser.fftSize = 4096;
-      analyser.smoothingTimeConstant = 0.08;
-      source.connect(analyser);
-      streamRef.current = stream;
-      audioContextRef.current = context;
-      analyserRef.current = analyser;
-      setListening(true);
-      startedAtRef.current = Date.now();
-      const buffer = new Float32Array(analyser.fftSize);
-      const wave = new Uint8Array(analyser.fftSize);
-      const loop = () => {
-        const currentAnalyser = analyserRef.current;
-        if (!currentAnalyser) return;
-        currentAnalyser.getByteTimeDomainData(wave);
-        drawWaveform(wave);
-        currentAnalyser.getFloatTimeDomainData(buffer);
-        const peak = Math.max(...Array.from(buffer).map(value => Math.abs(value)));
-        if (peak > 0.98) setStatus("clipping");
-        const pitch = detectPitch(buffer, context.sampleRate);
-        if (pitch && pitch > 70 && pitch < 1200) {
-          const smoothedFrequency = median([...pitchHistoryRef.current, pitch].slice(-7));
-          pitchHistoryRef.current = [...pitchHistoryRef.current, pitch].slice(-7);
-          const nextCents = centsBetween(smoothedFrequency, targetHz);
-          const previous = stableRef.current.at(-1);
-          stableRef.current = [...stableRef.current, nextCents].slice(-3);
-          const stable = stableRef.current.length === 3 && stableRef.current.every(value => Math.abs(value - nextCents) <= 3);
-          if (stable) {
-            setFrequency(smoothedFrequency);
-            setDetectedNote(frequencyNote(smoothedFrequency));
-            setCents(nextCents);
-            const nextStatus = statusForCents(nextCents);
-            setStatus(nextStatus);
-            if (nextStatus === "tuned" && lastTunedStringRef.current !== selectedId) {
-              lastTunedStringRef.current = selectedId;
-              const entry = { date: new Date().toISOString(), instrument: "Violin", string: selectedId, result: "In Tune", timeTaken: startedAtRef.current ? Math.round((Date.now() - startedAtRef.current) / 1000) : 0 } satisfies HistoryEntry;
-              setHistory(current => [entry, ...current].slice(0, 30));
-              playChime();
-            }
-          } else {
-            setStatus("listening");
-          }
-          if (previous !== undefined && Math.abs(previous - nextCents) > 20) stableRef.current = [nextCents];
-        } else {
-          setStatus(peak < 0.012 ? "silence" : "quiet");
-          stableRef.current = [];
-        }
-        animationRef.current = requestAnimationFrame(loop);
-      };
-      loop();
-    } catch (caught) {
-      setError(caught instanceof Error && caught.name === "NotAllowedError" ? "Microphone permission was not granted. You can allow it in browser settings and try again." : "PacinTune could not start the microphone. Check the mic and try again.");
-      setMicMessage("PacinTune needs microphone permission to hear your instrument. No audio is recorded or sent anywhere.");
-    }
-  }, [drawWaveform, playChime, selectedId, targetHz]);
-
+  const [safetyOpen, setSafetyOpen] = useState(true);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [showTechnical, setShowTechnical] = useState(false);
+  const [textScale, setTextScale] = useState(1);
+  const [history, setHistory] = useState<HistoryEntry[]>(() => { try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]") as HistoryEntry[]; } catch { return []; } });
+  const instrument = INSTRUMENTS.find(item => item.id === instrumentId) ?? INSTRUMENTS[0];
+  const activeStrings = customMode && customStrings.length > 0 ? customStrings : instrument.strings;
+  const stringTarget = activeStrings[selectedIndex] ?? activeStrings[0];
+  const targetHz = !customMode && instrument.kind === "sa" ? saHz * (stringTarget.ratio ?? 1) : stringTarget.baseHz * (a4 / 440);
+  const analyserRef = useRef<AnalyserNode | null>(null); const audioContextRef = useRef<AudioContext | null>(null); const streamRef = useRef<MediaStream | null>(null); const animationRef = useRef<number | null>(null); const canvasRef = useRef<HTMLCanvasElement | null>(null); const oscillatorRef = useRef<OscillatorNode | null>(null); const pitchHistoryRef = useRef<number[]>([]); const stableRef = useRef<number[]>([]); const startedAtRef = useRef<number | null>(null); const lastTunedRef = useRef<string | null>(null);
+  useEffect(() => { localStorage.setItem(MODE_KEY, mode); }, [mode]); useEffect(() => { localStorage.setItem(LEVEL_KEY, level); }, [level]); useEffect(() => { localStorage.setItem(HISTORY_KEY, JSON.stringify(history)); }, [history]);
+  const drawWaveform = useCallback((data: Uint8Array) => { if (waveformPaused || !canvasRef.current) return; const canvas = canvasRef.current; const ctx = canvas.getContext("2d"); if (!ctx) return; const ratio = window.devicePixelRatio || 1; const width = canvas.clientWidth || 640; const height = canvas.clientHeight || 120; canvas.width = width * ratio; canvas.height = height * ratio; ctx.setTransform(ratio, 0, 0, ratio, 0, 0); ctx.fillStyle = "#071d2b"; ctx.fillRect(0, 0, width, height); ctx.strokeStyle = "#18c9c1"; ctx.lineWidth = 2; ctx.beginPath(); data.forEach((value, index) => { const x = index / Math.max(1, data.length - 1) * width; const y = height / 2 + ((value - 128) / 128) * height * 0.42; if (index === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }); ctx.stroke(); const peak = Math.max(...Array.from(data).map(value => Math.abs(value - 128))); if (peak > 118) { ctx.fillStyle = "#ff9a3c"; for (let i = 4; i < data.length; i += 17) if (Math.abs((data[i] ?? 128) - 128) > 90) ctx.fillRect(i / data.length * width, 8, 3, 10); } }, [waveformPaused]);
+  const stopListening = useCallback(() => { if (animationRef.current) cancelAnimationFrame(animationRef.current); animationRef.current = null; streamRef.current?.getTracks().forEach(track => track.stop()); streamRef.current = null; audioContextRef.current?.close().catch(() => undefined); audioContextRef.current = null; analyserRef.current = null; setListening(false); }, []);
+  const playChime = useCallback(() => { if (!chime || typeof window === "undefined") return; const ctx = audioContextRef.current || new AudioContext(); const osc = ctx.createOscillator(); const gain = ctx.createGain(); osc.frequency.value = 880; gain.gain.setValueAtTime(0.0001, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(Math.min(volume, 0.3), ctx.currentTime + 0.01); gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.22); osc.connect(gain).connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.24); }, [chime, volume]);
+  const selectString = useCallback((index: number) => { setSelectedIndex(index); pitchHistoryRef.current = []; stableRef.current = []; setFrequency(null); setCents(0); setDetectedNote("—"); setStatus("silence"); lastTunedRef.current = null; }, []);
+  const startListening = useCallback(async () => { if (!navigator.mediaDevices?.getUserMedia) { setError("This browser cannot access a microphone. You can still use the instrument guidance and reference controls offline."); return; } try { setError(""); const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, sampleRate: 44100, echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); const context = new AudioContext({ sampleRate: 44100 }); const source = context.createMediaStreamSource(stream); const analyser = context.createAnalyser(); analyser.fftSize = 4096; analyser.smoothingTimeConstant = 0.08; source.connect(analyser); streamRef.current = stream; audioContextRef.current = context; analyserRef.current = analyser; setListening(true); startedAtRef.current = Date.now(); const buffer = new Float32Array(analyser.fftSize); const wave = new Uint8Array(analyser.fftSize); const loop = () => { const current = analyserRef.current; if (!current) return; current.getByteTimeDomainData(wave); drawWaveform(wave); current.getFloatTimeDomainData(buffer); const peak = Math.max(...Array.from(buffer).map(value => Math.abs(value))); if (peak > 0.98) setStatus("clipping"); const pitch = detectPitch(buffer, context.sampleRate); if (pitch && pitch > 30 && pitch < 1400) { const smoothed = median([...pitchHistoryRef.current, pitch].slice(-7)); pitchHistoryRef.current = [...pitchHistoryRef.current, pitch].slice(-7); const nextCents = centsBetween(smoothed, targetHz); stableRef.current = [...stableRef.current, nextCents].slice(-3); const stable = stableRef.current.length === 3 && stableRef.current.every(value => Math.abs(value - nextCents) <= 3); if (stable) { setFrequency(smoothed); setDetectedNote(frequencyNote(smoothed)); setCents(nextCents); const nextStatus = statusForCents(nextCents, mode === "pro" ? tolerance : 5); setStatus(nextStatus); if (nextStatus === "tuned" && lastTunedRef.current !== `${instrument.id}:${stringTarget.id}`) { lastTunedRef.current = `${instrument.id}:${stringTarget.id}`; setHistory(currentHistory => [{ date: new Date().toISOString(), instrument: instrument.name, mode, string: stringTarget.label, result: "In Tune", timeTaken: startedAtRef.current ? Math.round((Date.now() - startedAtRef.current) / 1000) : 0 }, ...currentHistory].slice(0, 50)); playChime(); if (batch && selectedIndex < activeStrings.length - 1) window.setTimeout(() => selectString(selectedIndex + 1), 500); } } else setStatus("listening"); } else { setStatus(peak < 0.012 ? "silence" : "quiet"); stableRef.current = []; } animationRef.current = requestAnimationFrame(loop); }; loop(); } catch (caught) { setError(caught instanceof Error && caught.name === "NotAllowedError" ? "Microphone permission was not granted. You can allow it in browser settings and try again." : "PacinTune could not start the microphone. Check the mic and try again."); } }, [batch, drawWaveform, instrument.id, instrument.name, mode, playChime, selectedIndex, selectString, stringTarget.id, stringTarget.label, targetHz, tolerance]);
   useEffect(() => () => stopListening(), [stopListening]);
-  useEffect(() => { localStorage.setItem(HISTORY_KEY, JSON.stringify(history)); }, [history]);
-  useEffect(() => {
-    const count = Number(localStorage.getItem(SAFETY_OPENS_KEY) || "0");
-    localStorage.setItem(SAFETY_OPENS_KEY, String(count + 1));
-  }, []);
-  useEffect(() => {
-    if (!referenceTone) {
-      oscillatorRef.current?.stop();
-      oscillatorRef.current = null;
-      gainRef.current = null;
-      return;
-    }
-    const context = audioContextRef.current || new AudioContext();
-    const oscillator = context.createOscillator();
-    const gain = context.createGain();
-    oscillator.type = "sine";
-    oscillator.frequency.value = targetHz;
-    gain.gain.value = volume;
-    oscillator.connect(gain).connect(context.destination);
-    oscillator.start();
-    oscillatorRef.current = oscillator;
-    gainRef.current = gain;
-    return () => { oscillator.stop(); oscillator.disconnect(); gain.disconnect(); };
-  }, [referenceTone, targetHz, volume]);
-
-  const selectString = (id: StringId) => {
-    setSelectedId(id);
-    pitchHistoryRef.current = [];
-    stableRef.current = [];
-    setFrequency(null);
-    setCents(0);
-    setDetectedNote("—");
-    setStatus("silence");
-    lastTunedStringRef.current = null;
-  };
-  const nextString = () => {
-    const index = TARGETS.findIndex(item => item.id === selectedId);
-    if (index < TARGETS.length - 1) selectString(TARGETS[index + 1].id);
-    else { setGuided(false); setMicMessage("All four violin strings are set. Take a breath and play through once more if you would like to check them."); }
-  };
-  const displayStatus = statusText(status, cents);
-  const statusTone = status === "tuned" ? "tuned" : status.includes("flat") || status === "flat" ? "flat" : status.includes("sharp") || status === "sharp" ? "sharp" : "waiting";
-  const safetyLabel = safetyOpen ? "Hide safety notes" : "Show safety notes";
-  const resetHistory = () => { setHistory([]); localStorage.removeItem(HISTORY_KEY); };
-  const preset = (value: number) => setA4(value);
-  const canNext = status === "tuned";
-  const visibleHistory = useMemo(() => history.slice(0, 8), [history]);
-
-  return (
-    <main className="pacin-tune-page" style={{ "--tune-scale": textScale } as React.CSSProperties}>
-      <header className="pacin-tune-header">
-        <button className="pacin-tune-back" type="button" onClick={() => navigate("/")} aria-label="Back to PacinPlay"><ArrowLeft size={20} /> Back</button>
-        <img src={PACINTUNE_LOGO} alt="PacinPlay" title="PacinTune official logo" />
-        <div><span>GROWN FOLKS</span><h1>PacinTune</h1><p>A calm violin tuning assistant</p></div>
-      </header>
-      <section className="pacin-tune-permission" aria-label="Microphone privacy explanation"><Mic size={20} /><p>{micMessage}</p><button type="button" className="pacin-tune-primary" onClick={listening ? stopListening : startListening}>{listening ? "Stop Listening" : "Start Listening"}</button></section>
-      {error && <div className="pacin-tune-error" role="alert">{error}</div>}
-      <section className="pacin-tune-wave-card" aria-label="Live waveform">
-        <div className="pacin-tune-card-heading"><div><span className="pacin-tune-eyebrow">LIVE SOUND</span><h2>Waveform</h2></div><button type="button" onClick={() => setWaveformPaused(value => !value)} aria-pressed={waveformPaused}>{waveformPaused ? <Play size={17} /> : <Pause size={17} />} {waveformPaused ? "Resume waveform" : "Pause waveform"}</button></div>
-        <canvas ref={canvasRef} className="pacin-tune-waveform" aria-label={listening ? "Waveform: sound detection is active" : "Waveform: microphone is not listening"} />
-        <p className="pacin-tune-wave-caption">{listening ? (status === "clipping" ? "A little quieter — you’re close to the mic" : status === "quiet" ? "Move a little closer / play a little louder" : "Waveform: sound detected, listening for a steady note") : "Start listening to see your real microphone waveform."}</p>
-      </section>
-      <section className="pacin-tune-card pacin-tune-controls" aria-label="Tuning controls">
-        <div className="pacin-tune-card-heading"><div><span className="pacin-tune-eyebrow">VIOLIN · STANDARD TUNING</span><h2>One string at a time</h2></div><label className="pacin-tune-switch"><input type="checkbox" checked={guided} onChange={event => setGuided(event.target.checked)} /><span>Guided mode</span></label></div>
-        <div className="pacin-tune-string-tabs" role="tablist" aria-label="Choose violin string">{TARGETS.map(item => <button key={item.id} type="button" role="tab" aria-selected={selectedId === item.id} className={selectedId === item.id ? "is-selected" : ""} onClick={() => selectString(item.id)}><strong>{item.id}</strong><small>{item.label}</small></button>)}</div>
-        <p className="pacin-tune-guidance">{target.guidance}</p>
-        {selectedId === "E" && <p className="pacin-tune-warning"><ShieldAlert size={18} /> E string is thin. Go VERY slowly. Tiny turns only.</p>}
-        <div className={`pacin-tune-readout is-${statusTone}`} aria-live="polite">
-          <div><span className="pacin-tune-note">{detectedNote}</span><strong>{frequency ? `${frequency.toFixed(1)} Hz` : "— Hz"}</strong><span>{displayStatus}</span></div>
-          <div className="pacin-tune-meter" role="img" aria-label={`Tuning meter: ${displayStatus}. ${Math.round(cents)} cents`}><span>FLAT</span><div className="pacin-tune-meter-track"><i style={{ left: `${Math.max(2, Math.min(98, 50 + cents))}%` }} /><b /></div><span>SHARP</span><em>{Math.round(cents)} cents</em></div>
-        </div>
-        {status === "tuned" && <div className="pacin-tune-success"><Check size={20} /> In Tune — well done. Take a breath before the next string.<button type="button" onClick={nextString} disabled={!canNext}>{selectedId === "E" ? "Finish violin check" : "Next String"}</button></div>}
-      </section>
-      <section className="pacin-tune-card pacin-tune-reference" aria-label="Reference pitch and audio feedback"><div className="pacin-tune-card-heading"><div><span className="pacin-tune-eyebrow">REFERENCE PITCH</span><h2>A4 = {a4} Hz</h2></div><div className="pacin-tune-stepper"><button type="button" onClick={() => setA4(value => Math.max(415, value - 1))} aria-label="Lower A4 by one Hertz">A−</button><button type="button" onClick={() => setA4(value => Math.min(466, value + 1))} aria-label="Raise A4 by one Hertz">A+</button></div></div><div className="pacin-tune-presets">{[[415, "Baroque"], [440, "Standard"], [442, "Sharp"], [443, "Orchestral"]].map(([value, label]) => <button type="button" key={value} className={a4 === value ? "is-selected" : ""} onClick={() => preset(Number(value))}>{label} {value}</button>)}</div><p className="pacin-tune-note-box">Changing A4 changes all strings. For school / orchestra, keep 440 unless your teacher says otherwise.</p><div className="pacin-tune-audio-row"><label><input type="checkbox" checked={referenceTone} onChange={event => setReferenceTone(event.target.checked)} /> {referenceTone ? <Volume2 size={17} /> : <VolumeX size={17} />} Hear reference tone</label><label>Volume <input type="range" min="0.03" max="0.35" step="0.01" value={volume} onChange={event => setVolume(Number(event.target.value))} /></label><label><input type="checkbox" checked={chime} onChange={event => setChime(event.target.checked)} /> Beep when in tune</label></div></section>
-      <section className="pacin-tune-safety pacin-tune-card"><button type="button" className="pacin-tune-safety-toggle" onClick={() => setSafetyOpen(value => !value)} aria-expanded={safetyOpen}><span><ShieldAlert size={22} /><strong>Safety first</strong><small>Tiny turns protect your instrument and your hands.</small></span>{safetyOpen ? <ChevronUp /> : <ChevronDown />}</button>{safetyOpen && <div className="pacin-tune-safety-copy"><p>Tune with pegs in TINY turns. If a peg is stuck, STOP. Ask a grown-up or teacher. NEVER force it.</p><p>If the string feels very tight and still sounds flat, STOP. It may be the wrong string or wound wrong. Ask a teacher.</p><p>Fine tuners are for small changes. Pegs are for big changes. Start with fine tuners if you have them.</p><p>Tune UP to the note, not down. If you’re sharp, loosen a little below, then tune up slowly.</p><p>If a string snaps, move away, do not touch the sharp end, and tell a grown-up. Take breaks if your ears or fingers hurt.</p></div>}</section>
-      <section className="pacin-tune-card pacin-tune-history"><div className="pacin-tune-card-heading"><div><span className="pacin-tune-eyebrow">LOCAL ONLY</span><h2>My Tuning History</h2></div><button type="button" onClick={resetHistory}><RotateCcw size={16} /> Clear</button></div>{visibleHistory.length === 0 ? <p>No tuning history yet. Your results will stay on this device.</p> : <div className="pacin-tune-history-list">{visibleHistory.map((entry, index) => <div key={`${entry.date}-${index}`}><strong>{entry.string} string · {entry.result}</strong><span>{new Date(entry.date).toLocaleDateString()} · {entry.timeTaken}s</span></div>)}</div>}</section>
-      <footer className="pacin-tune-footer"><span>Text size</span><button type="button" onClick={() => setTextScale(value => Math.max(0.9, value - 0.1))} aria-label="Decrease text size">A−</button><button type="button" onClick={() => setTextScale(value => Math.min(1.2, value + 0.1))} aria-label="Increase text size">A+</button><span>Works offline after microphone permission.</span></footer>
-    </main>
-  );
+  useEffect(() => { if (!referenceTone) { oscillatorRef.current?.stop(); oscillatorRef.current = null; return; } const ctx = audioContextRef.current || new AudioContext(); const osc = ctx.createOscillator(); const gain = ctx.createGain(); osc.type = "sine"; osc.frequency.value = targetHz; gain.gain.value = volume; osc.connect(gain).connect(ctx.destination); osc.start(); oscillatorRef.current = osc; return () => { osc.stop(); osc.disconnect(); gain.disconnect(); }; }, [referenceTone, targetHz, volume]);
+  const chooseInstrument = (id: string) => { setInstrumentId(id); setCustomMode(false); setSelectedIndex(0); pitchHistoryRef.current = []; stableRef.current = []; setFrequency(null); setCents(0); setStatus("silence"); };
+  const nextString = () => { if (selectedIndex < activeStrings.length - 1) selectString(selectedIndex + 1); else setGuided(false); };
+  const addCustomString = () => setCustomStrings(current => [...current, { id: `custom-${current.length + 1}`, label: `String ${current.length + 1}`, note: "A", octave: 4, baseHz: 440 }]);
+  const updateCustomString = (index: number, patch: Partial<StringTarget>) => setCustomStrings(current => current.map((item, itemIndex) => itemIndex === index ? { ...item, ...patch } : item));
+  const displayStatus = statusText(status); const tone = status === "tuned" ? "tuned" : status.includes("flat") || status === "flat" ? "flat" : status.includes("sharp") || status === "sharp" ? "sharp" : "waiting"; const canNext = status === "tuned";
+  const exportReport = () => { const report = { exportedAt: new Date().toISOString(), instrument: instrument.name, mode, a4, saHz: instrument.kind === "sa" ? saHz : undefined, strings: history.filter(entry => entry.instrument === instrument.name).slice(0, activeStrings.length) }; const blob = new Blob([JSON.stringify(report, null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const anchor = document.createElement("a"); anchor.href = url; anchor.download = `pacin-tune-${instrument.id}-report.json`; anchor.click(); URL.revokeObjectURL(url); };
+  const studentInstruction = level === "brand-new" ? `Play your ${stringTarget.label} string. Bow it long and smooth, like a long breath. I’ll listen.` : level === "tuned-before" ? `Play ${stringTarget.label}. Keep it steady.` : `Play ${stringTarget.label}.`;
+  const visibleHistory = useMemo(() => history.filter(item => item.instrument === instrument.name).slice(0, 8), [history, instrument.name]);
+  return <main className="pacin-tune-page" style={{ "--tune-scale": textScale } as React.CSSProperties}>
+    <header className="pacin-tune-header"><button className="pacin-tune-back" type="button" onClick={() => navigate("/")} aria-label="Back to PacinPlay"><ArrowLeft size={20} /> Back</button><img src={PACINTUNE_LOGO} alt="PacinPlay" title="PacinTune official logo" /><div><span>GROWN FOLKS</span><h1>PacinTune</h1><p>Listen, adjust, and take your time.</p></div></header>
+    <div className="pacin-tune-mode-toggle" role="group" aria-label="Tuning mode"><button className={mode === "student" ? "is-selected" : ""} onClick={() => setMode("student")} type="button">Student Mode</button><button className={mode === "pro" ? "is-selected" : ""} onClick={() => setMode("pro")} type="button">Pro Mode</button></div>
+    <section className="pacin-tune-card pacin-tune-picker"><div className="pacin-tune-card-heading"><div><span className="pacin-tune-eyebrow">CHOOSE YOUR INSTRUMENT</span><h2>{instrument.name} selected</h2></div><span className="pacin-tune-picker-note">Violin is first because it is the Start Here instrument.</span></div><div className="pacin-tune-instrument-grid">{INSTRUMENTS.map(item => <button key={item.id} type="button" className={item.id === instrument.id ? "is-selected" : ""} onClick={() => chooseInstrument(item.id)} aria-pressed={item.id === instrument.id}><span className="pacin-tune-diagram" role="img" aria-label={item.imageLabel}>{item.name.slice(0, 2)}</span><strong>{item.name}</strong><small>{item.description}</small>{item.id === "violin" && <em>Start Here</em>}</button>)}</div></section>
+    <section className="pacin-tune-permission" aria-label="Microphone privacy explanation"><Mic size={20} /><p>PacinTune listens to your instrument to help you tune. No audio is recorded or sent anywhere.</p><button type="button" className="pacin-tune-primary" onClick={listening ? stopListening : startListening}>{listening ? "Stop Listening" : "Start Listening"}</button></section>
+    {error && <div className="pacin-tune-error" role="alert">{error}</div>}
+    {instrument.tradition && <p className="pacin-tune-tradition">Designed with guidance from players of this tradition. If your teacher tunes it differently, use Custom — your teacher is right. {instrument.tradition}</p>}
+    {status === "sharp" && cents > 50 && <div className="pacin-tune-stop-banner" role="alert"><ShieldAlert size={20} /><strong>STOP — Too sharp.</strong><span>Loosen a tiny bit and ask for help if you are unsure.</span><button type="button" onClick={() => setHelpOpen(true)}>I need help</button></div>}
+    <section className="pacin-tune-wave-card" aria-label="Live waveform"><div className="pacin-tune-card-heading"><div><span className="pacin-tune-eyebrow">LIVE SOUND</span><h2>Waveform</h2></div><button type="button" onClick={() => setWaveformPaused(value => !value)} aria-pressed={waveformPaused}>{waveformPaused ? <Play size={17} /> : <Pause size={17} />} {waveformPaused ? "Resume waveform" : "Pause waveform"}</button></div><canvas ref={canvasRef} className="pacin-tune-waveform" aria-label={listening ? "Waveform: sound detection is active" : "Waveform: microphone is not listening"} /><p className="pacin-tune-wave-caption">{listening ? (status === "clipping" ? "A little quieter — you’re close to the mic" : status === "quiet" ? "Move a little closer / play a little louder" : "Waveform: sound detected, listening for a steady note") : "Start listening to see your real microphone waveform."}</p></section>
+    <section className="pacin-tune-card pacin-tune-controls" aria-label="Tuning controls"><div className="pacin-tune-card-heading"><div><span className="pacin-tune-eyebrow">{instrument.name.toUpperCase()} · {customMode ? "CUSTOM TUNING" : instrument.kind === "sa" ? "SA-RELATIVE" : "STANDARD PRESET"}</span><h2>{mode === "student" ? `Step ${selectedIndex + 1} of ${activeStrings.length} — ${stringTarget.label}` : "String-by-string tuner"}</h2></div><label className="pacin-tune-switch"><input type="checkbox" checked={guided} onChange={event => setGuided(event.target.checked)} /><span>Guided mode</span></label></div>
+      <div className="pacin-tune-string-tabs" role="tablist" aria-label={`Choose ${instrument.name} string`}>{activeStrings.map((item, index) => <button key={item.id} type="button" role="tab" aria-selected={selectedIndex === index} className={selectedIndex === index ? "is-selected" : ""} onClick={() => selectString(index)}><strong>{item.label}</strong><small>{item.pair || item.note}</small></button>)}</div>
+      <p className="pacin-tune-guidance">{mode === "student" ? studentInstruction : `Target ${stringTarget.label} · ${targetHz.toFixed(1)} Hz. Keep the sound steady while the meter settles.`}</p>
+      {instrument.id === "violin" && stringTarget.id === "E" && <p className="pacin-tune-warning"><ShieldAlert size={18} /> E string is thin. Go VERY slowly. Tiny turns only.</p>}
+      {mode === "student" && <div className="pacin-tune-level-row"><span>I’m tuning:</span>{[["brand-new", "brand new"], ["tuned-before", "tuned before"], ["alone", "I can tune alone"]].map(([id, label]) => <button key={id} className={level === id ? "is-selected" : ""} type="button" onClick={() => setLevel(id)}>{label}</button>)}</div>}
+      <div className={`pacin-tune-readout is-${tone}`} aria-live="polite"><div><span className="pacin-tune-note">{mode === "student" ? (detectedNote === "—" ? stringTarget.note : detectedNote.replace(/[0-9]/g, "")) : detectedNote}</span>{mode === "pro" && <strong>{frequency ? `${frequency.toFixed(1)} Hz` : "— Hz"}</strong>}<span>{displayStatus}</span></div><div className="pacin-tune-meter" role="img" aria-label={`Tuning meter: ${displayStatus}. ${Math.round(cents)} cents`}><span>FLAT</span><div className="pacin-tune-meter-track"><i style={{ left: `${Math.max(2, Math.min(98, 50 + cents))}%` }} /><b /></div><span>SHARP</span>{mode === "pro" && <em>{Math.round(cents)} cents</em>}</div></div>
+      {status === "tuned" && <div className="pacin-tune-success"><Check size={20} /> {mode === "student" ? "Well done! In Tune. Take a breath." : `In Tune · ${frequency?.toFixed(1) ?? "—"} Hz · ${Math.round(cents)} cents.`}<button type="button" onClick={nextString} disabled={!canNext}>{selectedIndex === activeStrings.length - 1 ? "Finish check" : "Next String"}</button></div>}
+    </section>
+    <section className="pacin-tune-card pacin-tune-custom" aria-label="Custom tuning"><div className="pacin-tune-card-heading"><div><span className="pacin-tune-eyebrow">CUSTOM TUNING</span><h2>{customMode ? customName : "Make your own tuning"}</h2></div><button type="button" className="pacin-tune-more-button" onClick={() => { if (!customStrings.length) setCustomStrings([{ id: "custom-1", label: "String 1", note: "A", octave: 4, baseHz: 440 }]); setCustomMode(value => !value); setSelectedIndex(0); }}> {customMode ? "Use preset" : "Use custom tuning"}</button></div>{customMode && <><label className="pacin-tune-custom-name">Name <input value={customName} onChange={event => setCustomName(event.target.value)} /></label><div className="pacin-tune-custom-list">{customStrings.map((item, index) => <div key={item.id}><input aria-label={`${item.label} name`} value={item.label} onChange={event => updateCustomString(index, { label: event.target.value })} /><input aria-label={`${item.label} Hz`} type="number" min="20" max="2000" value={item.baseHz} onChange={event => updateCustomString(index, { baseHz: Number(event.target.value) })} /><button type="button" onClick={() => setCustomStrings(current => current.filter((_, itemIndex) => itemIndex !== index))}>Remove</button></div>)}</div><button type="button" className="pacin-tune-add-button" onClick={addCustomString}>+ Add string</button><p className="pacin-tune-note-box">Custom tuning works in Student and Pro mode. Save the name on this device and edit or export it anytime.</p></>}</section>
+    <section className="pacin-tune-card pacin-tune-reference" aria-label="Tuning settings"><div className="pacin-tune-card-heading"><div><span className="pacin-tune-eyebrow">SETTINGS</span><h2>{instrument.kind === "sa" && !customMode ? `Sa = ${saHz.toFixed(1)} Hz` : `A4 = ${a4} Hz`}</h2></div><button type="button" className="pacin-tune-more-button" onClick={() => setShowTechnical(value => !value)}><HelpCircle size={17} /> {showTechnical ? "Hide details" : "Tell me more"}</button></div>{instrument.kind === "fixed" || customMode ? <><div className="pacin-tune-presets">{[[415, "Baroque"], [440, "Standard"], [442, "Sharp"], [443, "Orchestral"]].map(([value, label]) => <button type="button" key={value} className={a4 === value ? "is-selected" : ""} onClick={() => setA4(Number(value))}>{label} {value}</button>)}</div><input className="pacin-tune-range" type="range" min="415" max="466" value={a4} onChange={event => setA4(Number(event.target.value))} aria-label="A4 reference pitch" /><p className="pacin-tune-note-box">Changing A4 changes all fixed-pitch strings. For school / orchestra, keep 440 unless your teacher says otherwise.</p></> : <><input className="pacin-tune-range" type="range" min="120" max="180" step="0.01" value={saHz} onChange={event => setSaHz(Number(event.target.value))} aria-label="Sa frequency" /><p className="pacin-tune-note-box">Your Sa is {frequencyNote(saHz)}. Tune to the singer or teacher; changing Sa recalculates every string.</p></>}{showTechnical && <div className="pacin-tune-technical"><label>Reference tone <input type="checkbox" checked={referenceTone} onChange={event => setReferenceTone(event.target.checked)} /> {referenceTone ? <Volume2 size={17} /> : <VolumeX size={17} />}</label><label>Volume <input type="range" min="0.03" max="0.35" step="0.01" value={volume} onChange={event => setVolume(Number(event.target.value))} /></label><label>Beep when in tune <input type="checkbox" checked={chime} onChange={event => setChime(event.target.checked)} /></label>{mode === "pro" && <><label>Tolerance <select value={tolerance} onChange={event => setTolerance(Number(event.target.value))}><option value="3">±3 cents</option><option value="5">±5 cents</option><option value="10">±10 cents</option></select></label><label>Temperament <select defaultValue="equal"><option>Equal</option><option>Just</option><option>Pythagorean</option></select></label></>}</div>}</section>
+    {mode === "pro" && <section className="pacin-tune-card pacin-tune-pro-tools"><label className="pacin-tune-switch"><input type="checkbox" checked={batch} onChange={event => setBatch(event.target.checked)} /> Tune All Strings — advance when stable</label><button type="button" onClick={exportReport}><Download size={17} /> Export Tuning Report</button></section>}
+    <section className="pacin-tune-safety pacin-tune-card"><button type="button" className="pacin-tune-safety-toggle" onClick={() => mode === "pro" && setSafetyOpen(value => !value)} aria-expanded={safetyOpen}><span><ShieldAlert size={22} /><strong>Safety first</strong><small>Tiny turns protect your instrument and your hands.</small></span>{mode === "pro" && (safetyOpen ? <ChevronUp /> : <ChevronDown />)}</button>{safetyOpen && <div className="pacin-tune-safety-copy"><p>Tiny turns only. Fine tuners are for small changes; pegs are for big changes. If a peg is stuck, STOP and ask a grown-up.</p><p>If a string feels very tight and still sounds flat, STOP. It may be the wrong string. Tune UP to the note, not down.</p><p>If a string snaps, move away, do not touch the sharp end, and tell a grown-up. Take breaks if your ears or fingers hurt.</p>{instrument.id === "violin" && <p><strong>E string:</strong> thin — go VERY slowly.</p>}{mode === "student" && <button type="button" className="pacin-tune-help-button" onClick={() => setHelpOpen(value => !value)}>Grown-up Help</button>}{helpOpen && <div className="pacin-tune-help"><strong>How to help without taking over</strong><ul><li>Ask the student what they hear before touching the instrument.</li><li>Make only tiny adjustments and let the student listen again.</li><li>Stop if a peg is stuck, a string feels tight, or anyone feels unsure.</li></ul></div>}</div>}</section>
+    <section className="pacin-tune-card pacin-tune-history"><div className="pacin-tune-card-heading"><div><span className="pacin-tune-eyebrow">LOCAL ONLY</span><h2>My Tuning History</h2></div><button type="button" onClick={() => setHistory([])}><RotateCcw size={16} /> Clear</button></div>{visibleHistory.length === 0 ? <p>No tuning history yet. Results stay on this device.</p> : <div className="pacin-tune-history-list">{visibleHistory.map((entry, index) => <div key={`${entry.date}-${index}`}><strong>{entry.string} · {entry.result}</strong><span>{entry.mode} · {new Date(entry.date).toLocaleDateString()} · {entry.timeTaken}s</span></div>)}</div>}</section>
+    <footer className="pacin-tune-footer"><span>Text size</span><button type="button" onClick={() => setTextScale(value => Math.max(0.9, value - 0.1))} aria-label="Decrease text size">A−</button><button type="button" onClick={() => setTextScale(value => Math.min(1.2, value + 0.1))} aria-label="Increase text size">A+</button><span>Works offline after microphone permission.</span></footer>
+  </main>;
 }
