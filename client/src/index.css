@@ -2,3 +2,78 @@
 .pacin-tune-stop-banner { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; max-width: 980px; margin: 0 auto 14px; padding: 14px 16px; border: 2px solid #b52e21; border-radius: 14px; background: #ffe8e4; color: #7f231b; }
 .pacin-tune-stop-banner span { flex: 1; }
 .pacin-tune-stop-banner button { min-height: 44px; padding: 0 12px; border: 1px solid #b52e21; border-radius: 9px; background: #fff; color: #7f231b; font-weight: 900; cursor: pointer; }
+
+/* PacinPlay ticker: preserve the existing visual design while enforcing one
+   thin, continuously scrolling line on narrow screens and wide layouts. */
+.pacin-guy-ticker,
+.ticker,
+.marquee,
+.top-bar,
+.announcement-bar {
+  width: 100% !important;
+  max-width: 100vw !important;
+  overflow: hidden !important;
+  white-space: nowrap !important;
+  display: block !important;
+  box-sizing: border-box !important;
+}
+
+.pacin-guy-ticker *,
+.ticker *,
+.marquee *,
+.top-bar *,
+.announcement-bar * {
+  white-space: nowrap !important;
+  word-break: normal !important;
+  overflow-wrap: normal !important;
+  max-width: none !important;
+}
+
+.pacin-guy-ticker-track,
+.ticker-track,
+.marquee-track {
+  display: inline-flex !important;
+  white-space: nowrap !important;
+  width: max-content !important;
+  max-width: none !important;
+  animation: ticker-scroll 20s linear infinite !important;
+}
+
+.pacin-guy-ticker-segment,
+.pacin-guy-ticker-item,
+.pacin-guy-ticker-message {
+  display: inline-flex !important;
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+  word-break: normal !important;
+  overflow-wrap: normal !important;
+}
+
+@keyframes ticker-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@media (max-width: 768px) {
+  .pacin-guy-ticker,
+  .ticker,
+  .marquee,
+  .top-bar {
+    font-size: 11px !important;
+    line-height: 1.4 !important;
+    padding: 6px 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+  }
+
+  html,
+  body {
+    overflow-x: hidden !important;
+    max-width: 100vw !important;
+  }
+
+  img {
+    max-width: 100% !important;
+    height: auto !important;
+  }
+}
