@@ -81,6 +81,33 @@ export default function PacinKub() {
     return isGroup || isRun;
   };
 
+  const playCpuTurn = (playerIndex: number) => {
+    setHands(prev => {
+      const hand = [...(prev[playerIndex] || [])];
+      const candidates: Tile[][] = [];
+      for (let i = 0; i < hand.length; i++) for (let j = i + 1; j < hand.length; j++) for (let k = j + 1; k < hand.length; k++) {
+        const candidate = [hand[i], hand[j], hand[k]];
+        if (isValidSet(candidate)) candidates.push(candidate);
+      }
+      const chosen = candidates.sort((a, b) => b.length - a.length)[0];
+      if (chosen) {
+        const ids = new Set(chosen.map(tile => tile.id));
+        setTableSets(prevSets => [...prevSets, chosen]);
+        const next = [...prev];
+        next[playerIndex] = hand.filter(tile => !ids.has(tile.id));
+        setPlayers(prevPlayers => prevPlayers.map(player => player.id === playerIndex ? { ...player, score: player.score + chosen.length } : player));
+        if (next[playerIndex].length === 0) setMsg(`${activePlayers[playerIndex].name} emptied their rack and wins the round.`);
+        return next;
+      }
+      if (!pool.length) return prev;
+      const [drawn, ...rest] = pool;
+      setPool(rest);
+      const next = [...prev];
+      next[playerIndex] = [...hand, drawn];
+      return next;
+    });
+  };
+
   const playSet = () => {
     if (selectedTiles.length < 3) return setMsg('⚠️ Pick at least 3 tiles to make a set.');
     if (!isValidSet(selectedTiles)) return setMsg('❌ Not a valid set. Try: Same number, different colors (e.g. 11 Red, 11 Blue, 11 Black) OR Run: Same color, 7-8-9.');
@@ -88,7 +115,9 @@ export default function PacinKub() {
     setHands(prev => { const nh = [...prev]; nh[0] = nh[0].filter(t => !selected.includes(t.id)); return nh; });
     setSelected([]);
     if (myHand.length - selectedTiles.length === 0) { setMsg('🏆 YOU WIN! You emptied your rack!'); return; }
+    setPlayers(prev => prev.map(player => player.id === 0 ? { ...player, score: player.score + selectedTiles.length } : player));
     setMsg(`✅ Valid set played! ${selectedTiles.length} tiles on table.`);
+    nextTurn();
   };
 
   const drawTile = () => {
@@ -104,8 +133,8 @@ export default function PacinKub() {
       const nt = (t + 1) % playerCount;
       if (activePlayers[nt]?.type === 'CPU') {
         setTimeout(() => {
-          setPool(p => { if (!p.length) return p; const [d, ...r] = p; setHands(h => { const nh = [...h]; if (nh[nt]) nh[nt] = [...nh[nt], d]; return nh; }); return r; });
-          setMsg(`${activePlayers[nt].name} (${activePlayers[nt].diff}) drew a tile. Your turn again.`);
+          playCpuTurn(nt);
+          setMsg(`${activePlayers[nt].name} (${activePlayers[nt].diff}) completed a turn. Your turn again.`);
           setTurn(0);
         }, 900);
         return nt;

@@ -6,6 +6,8 @@ export type ShellStatus = "active" | "coming-soon" | "hidden";
 export type ShellModule = { id: string; name: string; subtitle: string; description: string; primaryCategory: ShellCategoryId; categoryPlacements: ShellCategoryId[]; tags: string[]; launchTarget: string; route: string; status: ShellStatus; parentModuleId: string | null; icon: string; image?: string };
 export type ShellCategory = { id: ShellCategoryId; label: string; accent: string; icon: string; description: string; logo: string };
 
+const PAUSED_MODULE_IDS = new Set(["pacin-auction", "pacin-wave", "pacin-jack", "pacin-vault"]);
+
 export const SHELL_CATEGORIES: ReadonlyArray<ShellCategory> = [
   { id: "arcade", label: "Arcade", accent: "#00b8b0", icon: "◉", logo: "/manus-storage/108389_2ed6a540_b17dee3c.webp", description: "Reflex, physics, maze, paddle, and burst-session play." },
   { id: "boardroom", label: "Boardroom", accent: "#ff8a00", icon: "⌘", logo: "/manus-storage/108385_4e75f0d2_d366ce8c.webp", description: "Strategy boards, property loops, grids, chess, and tactical decisions." },
@@ -26,7 +28,7 @@ const logos: Record<string, string> = {
   "pacin-track": PACINTRACK_LOGO, "pacin-wave": PACINWAVE_LOGO, "pacin-processor": PACINPROCESSOR_LOGO, "pacin-vault": PACINVAULT_LOGO, "pacin-log": PACINLOG_LOGO, "pacin-chain": PACINCHAIN_LOGO, "pacin-gari": PACINGARI_LOGO, "pacin-memo": PACINMEMO_LOGO, "pacin-scribe": PACINSCRIBE_LOGO, "pacin-gear": PACINGEAR_LOGO, "pacin-doll": PACINPEOPLE_LOGO, "pacin-car": PACINCAR_LOGO, "pacin-session": PACINSESSION_LOGO, "pacin-trivia": PACINTRIVIA_LOGO, "pacin-production": "/manus-storage/110698_43446f43_cbaaebd3.webp", "pacin-tune": PACINTUNE_LOGO,
 };
 const desc = (name: string, text: string) => `${name}: ${text}`;
-const row = (id: string, name: string, category: ShellCategoryId, route: string, icon: string, tags: string, text: string, placements?: ShellCategoryId[]) => ({ id, name, subtitle: PACIN_MODULE_COPY[name]?.subtitle ?? "", primaryCategory: category, categoryPlacements: placements ?? [category], launchTarget: id.replace("pacin-", ""), route, icon, tags: tags.split(","), description: PACIN_MODULE_COPY[name]?.description ?? desc(name, text), status: "active" as const, parentModuleId: null, ...(logos[id] ? { image: logos[id] } : {}) });
+const row = (id: string, name: string, category: ShellCategoryId, route: string, icon: string, tags: string, text: string, placements?: ShellCategoryId[]) => ({ id, name, subtitle: PACIN_MODULE_COPY[name]?.subtitle ?? "", primaryCategory: category, categoryPlacements: placements ?? [category], launchTarget: id.replace("pacin-", ""), route, icon, tags: tags.split(","), description: PACIN_MODULE_COPY[name]?.description ?? desc(name, text), status: PAUSED_MODULE_IDS.has(id) ? "hidden" as const : "active" as const, parentModuleId: null, ...(logos[id] ? { image: logos[id] } : {}) });
 
 export const PACIN_SHELL_MODULES: ShellModule[] = [
   // Arcade 17.
