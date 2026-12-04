@@ -434,7 +434,6 @@ function DashboardTextFirstRow({
   const handlePointerDown = (event: ReactPointerEvent<HTMLButtonElement>) => {
     startYRef.current = event.clientY;
     longPressedRef.current = false;
-    event.currentTarget.setPointerCapture?.(event.pointerId);
     clearPress();
     timerRef.current = window.setTimeout(() => {
       longPressedRef.current = true;
@@ -446,7 +445,6 @@ function DashboardTextFirstRow({
   };
   const handlePointerUp = (event: ReactPointerEvent<HTMLButtonElement>) => {
     clearPress();
-    event.currentTarget.releasePointerCapture?.(event.pointerId);
     if (!longPressedRef.current) onOpen(module);
   };
   return (
