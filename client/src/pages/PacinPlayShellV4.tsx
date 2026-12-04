@@ -1066,7 +1066,7 @@ export default function PacinPlayShellV4() {
         .trim();
       return cleaned && !/add to favorites/i.test(cleaned)
         ? cleaned
-        : "Tap a module to open it - Long-press for preview";
+        : "Tap a module to open it";
     }
   );
   const [removedFavorite, setRemovedFavorite] = useState<{
