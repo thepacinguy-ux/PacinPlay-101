@@ -3810,7 +3810,8 @@ html:has(#pacin-home-scroll),body:has(#pacin-home-scroll){overflow:auto!importan
 .pacinplay-shell-v4 > .shell-nav { position: relative; z-index: 1; pointer-events: auto; }
 .pacinplay-shell-v4 .shell-main,
 .pacinplay-shell-v4 .shell-dashboard-list,
-.pacinplay-shell-v4 .shell-dashboard-list-row { touch-action: pan-y; }
+.pacinplay-shell-v4 .shell-dashboard-list { touch-action: pan-y; overflow-y: auto; }
+.pacinplay-shell-v4 .shell-dashboard-list-row { touch-action: manipulation; }
 .pacinplay-shell-v4 > .shell-nav { position: fixed; z-index: 50; }
 .pacinplay-shell-v4 .lazy-module-thumbnail,
 .pacinplay-shell-v4 .lazy-module-thumbnail * { pointer-events: none; }

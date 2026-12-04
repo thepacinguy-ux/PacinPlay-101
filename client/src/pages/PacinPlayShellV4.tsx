@@ -194,9 +194,9 @@ function FavoritesBar({
               >
                 <span className="shell-fav-image">
                   {module.image ? (
-                    <ShellModuleImage source={module.image!} alt={module.name} fallback={module.icon} />
+                    <ShellModuleImage source={module.image!} alt={module.name} fallback={module.name} />
                   ) : (
-                    module.icon
+                    module.name
                   )}
                 </span>
                 <b>{module.name}</b>
@@ -239,27 +239,6 @@ function FavoritesBar({
   );
 }
 
-const DASHBOARD_PACIN_DOODLE_LOGO = "/manus-storage/109602_caa0c419_fdf9a1cf.webp";
-type DashboardPreviewCopy = {
-  whatItIs: string;
-  howToPlay: string[];
-  tip: string;
-};
-const DASHBOARD_PREVIEW_COPY: Record<string, DashboardPreviewCopy> = {
-  "PacinChess": { whatItIs: "Classic chess, rebuilt for PacinPlay. Play vs computer or a friend.", howToPlay: ["Pick your colour", "Tap a piece to move", "Checkmate to win"], tip: "Control the centre early." },
-  "PacinDoodle": { whatItIs: "Your free drawing pad. Draw, doodle, save your art.", howToPlay: ["Pick a colour", "Draw with your finger", "Save your doodle"], tip: "Your doodles can be backed up in Settings later." },
-  "PacinGrid": { whatItIs: "Calm grid puzzles. Fill, match and clear the grid.", howToPlay: ["Look at the pattern", "Tap to place", "Complete the grid"], tip: "Start from the corners." },
-  "PacinKub": { whatItIs: "Classic numbered-tile groups game. Build runs and sets.", howToPlay: ["Group tiles by number or colour", "Play runs and sets", "Empty your rack"], tip: "Save your jokers for the end." },
-  "PacinLeap": { whatItIs: "Fast arcade leaping. Time your jumps, don't fall.", howToPlay: ["Tap to jump", "Land on platforms", "Go as far as you can"], tip: "Short taps = short jumps." },
-  "PacinPop": { whatItIs: "Satisfying pop arcade. Pop, burst and clear.", howToPlay: ["Tap groups to pop", "Chain combos", "Clear the board"], tip: "Bigger groups = bigger score." },
-  "PacinRiposte": { whatItIs: "Quick duel reflex game. Attack, block, riposte.", howToPlay: ["Watch your opponent", "Block at the right moment", "Riposte to score"], tip: "Patience wins duels." },
-  "PacinRoots": { whatItIs: "Word and roots puzzle. Grow words from their roots.", howToPlay: ["Read the root", "Build words from it", "Grow your tree"], tip: "Think of word families." },
-  "PacinScribe": { whatItIs: "Your writing pad for notes, stories and ideas.", howToPlay: ["Tap to write", "Save your note", "Find it later in your list"], tip: "Use it for quick ideas before you forget them." },
-  "PacinTune": { whatItIs: "A calm violin tuner for Grown Folks. Listen to one string at a time and make tiny, safe adjustments.", howToPlay: ["Allow microphone access", "Play one violin string steadily", "Follow the words and tap Next String when you are ready"], tip: "Tune up slowly. If a peg feels stuck or a string feels too tight, stop and ask a teacher." },
-  "PacinSolitaire": { whatItIs: "Classic card solitaire, clean and calm.", howToPlay: ["Tap or drag cards", "Stack by suit and order", "Clear all piles"], tip: "Always free the face-down cards first." },
-  "PacinTrack": { whatItIs: "Your personal tracker. Track habits, moods and progress.", howToPlay: ["Tap + to add an entry", "Pick your mood / habit", "Watch your streak grow"], tip: "Small daily entries build big streaks." },
-};
-
 function FreeToolbar({
   modules,
   onOpen,
@@ -294,9 +273,9 @@ function FreeToolbar({
           >
             <span>
               {module.image ? (
-                <ShellModuleImage source={module.image!} alt={module.name} fallback={module.icon} />
+                <ShellModuleImage source={module.image!} alt={module.name} fallback={module.name} />
               ) : (
-                module.icon
+                module.name
               )}
             </span>
             <b>{module.name}</b>
@@ -327,8 +306,7 @@ function DashboardGridTile({
   onMove: (direction: -1 | 1) => void;
   favorite?: boolean;
 }) {
-  const dashboardImage =
-    module.id === "pacin-doodle" ? DASHBOARD_PACIN_DOODLE_LOGO : module.image;
+  const dashboardImage = module.image;
   return (
     <div className={`shell-dashboard-tile-wrap${moving ? " is-moving" : ""}`}>
       <div
@@ -352,16 +330,13 @@ function DashboardGridTile({
           event.preventDefault();
           onMoveStart(module);
         }}
-        onPointerDown={() => {
-          if (editing) window.setTimeout(() => onMoveStart(module), 550);
-        }}
-        aria-label={`${module.name}${editing ? ". Editing mode: long-press to move." : ". Tap to open."}`}
+        aria-label={`${module.name}${editing ? ". Editing mode: use the reorder controls." : ". Tap to open."}`}
       >
         <span>
           {dashboardImage ? (
-            <ShellModuleImage source={dashboardImage!} alt={module.name} fallback={module.icon} />
+            <ShellModuleImage source={dashboardImage!} alt={module.name} fallback={module.name} />
           ) : (
-            module.icon
+            module.name
           )}
         </span>
         <b title={module.name}>{module.name}</b>
@@ -418,56 +393,22 @@ function DashboardGridTile({
 function DashboardTextFirstRow({
   module,
   onOpen,
-  onPreview,
 }: {
   module: ShellModule;
   onOpen: (module: ShellModule) => void;
-  onPreview: (module: ShellModule) => void;
 }) {
-  const timerRef = useRef<number | null>(null);
-  const startYRef = useRef(0);
-  const longPressedRef = useRef(false);
-  const clearPress = () => {
-    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
-    timerRef.current = null;
-  };
-  const handlePointerDown = (event: ReactPointerEvent<HTMLButtonElement>) => {
-    startYRef.current = event.clientY;
-    longPressedRef.current = false;
-    clearPress();
-    timerRef.current = window.setTimeout(() => {
-      longPressedRef.current = true;
-      onPreview(module);
-    }, 400);
-  };
-  const handlePointerMove = (event: ReactPointerEvent<HTMLButtonElement>) => {
-    if (Math.abs(event.clientY - startYRef.current) > 10) clearPress();
-  };
-  const handlePointerUp = (event: ReactPointerEvent<HTMLButtonElement>) => {
-    clearPress();
-    if (!longPressedRef.current) onOpen(module);
-  };
   return (
     <button
       type="button"
       className="shell-dashboard-list-row"
-      onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerUp={handlePointerUp}
-      onPointerCancel={clearPress}
-      onKeyDown={event => {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          onOpen(module);
-        }
-      }}
-      aria-label={`Open ${module.name}; hold for preview`}
+      onClick={() => onOpen(module)}
+      aria-label={`Open ${module.name}`}
     >
       <span className="shell-dashboard-list-thumb" aria-hidden="true">
         {module.image ? (
-          <ShellModuleImage source={module.image} alt={module.name} fallback={module.icon} />
+          <ShellModuleImage source={module.image} alt={module.name} fallback={module.name} />
         ) : (
-          module.icon
+          module.name
         )}
       </span>
       <span className="shell-dashboard-list-copy">
@@ -479,112 +420,17 @@ function DashboardTextFirstRow({
   );
 }
 
-function DashboardPreviewSheet({
-  module,
-  onClose,
-  onOpen,
-  favorite,
-  onToggleFavorite,
-}: {
-  module: ShellModule;
-  onClose: () => void;
-  onOpen: (module: ShellModule) => void;
-  favorite: boolean;
-  onToggleFavorite: (module: ShellModule) => void;
-}) {
-  const startYRef = useRef(0);
-  const copy = DASHBOARD_PREVIEW_COPY[module.name];
-  return (
-    <div
-      className="shell-dashboard-preview-backdrop"
-      role="presentation"
-      onPointerDown={event => {
-        if (event.target === event.currentTarget) onClose();
-      }}
-    >
-      <div
-        className="shell-dashboard-preview-sheet"
-        role="dialog"
-        aria-modal="true"
-        aria-label={`${module.name} preview`}
-        onPointerDown={event => {
-          startYRef.current = event.clientY;
-        }}
-        onPointerUp={event => {
-          if (event.clientY - startYRef.current > 60) onClose();
-        }}
-      >
-        <div className="shell-dashboard-preview-grabber" aria-hidden="true" />
-        <div className="shell-dashboard-preview-art">
-          {module.image ? (
-            <ShellModuleImage source={module.image} alt={module.name} fallback={module.icon} />
-          ) : (
-            module.icon
-          )}
-        </div>
-        <div className="shell-dashboard-preview-heading">
-          <div>
-            <h2>{module.name}</h2>
-            <p>{module.subtitle}</p>
-          </div>
-          <div className="shell-dashboard-preview-heading-actions">
-            <button
-              type="button"
-              className={`shell-dashboard-preview-favorite${favorite ? " is-favorite" : ""}`}
-              onClick={event => {
-                event.stopPropagation();
-                onToggleFavorite(module);
-              }}
-              aria-label={favorite ? `Unfavorite ${module.name}` : `Favorite ${module.name}`}
-              aria-pressed={favorite}
-            >
-              <Star size={14} fill={favorite ? "currentColor" : "none"} />
-              {favorite ? "♥ Favorited" : "♡ Favorite"}
-            </button>
-            <button type="button" onClick={onClose} aria-label="Close preview">×</button>
-          </div>
-        </div>
-        {copy && (
-          <>
-            <section>
-              <h3>What It Is</h3>
-              <p>{copy.whatItIs}</p>
-            </section>
-            <section>
-              <h3>How To Play</h3>
-              <ol>{copy.howToPlay.map(step => <li key={step}>{step}</li>)}</ol>
-            </section>
-            <p className="shell-dashboard-preview-tip"><strong>Tip:</strong> {copy.tip}</p>
-          </>
-        )}
-        <button
-          type="button"
-          className="shell-dashboard-preview-play"
-          onClick={() => {
-            onClose();
-            onOpen(module);
-          }}
-        >
-          PLAY {module.name} →
-        </button>
-      </div>
-    </div>
-  );
-}
-
 function DashboardTextFirstList({
   modules,
   onOpen,
-  onPreview,
 }: {
   modules: ShellModule[];
   onOpen: (module: ShellModule) => void;
-  onPreview: (module: ShellModule) => void;
 }) {
   return (
     <div className="shell-dashboard-list" aria-label="Your 12 modules">
       {modules.map(module => (
-        <DashboardTextFirstRow key={module.id} module={module} onOpen={onOpen} onPreview={onPreview} />
+        <DashboardTextFirstRow key={module.id} module={module} onOpen={onOpen} />
       ))}
     </div>
   );
@@ -612,7 +458,6 @@ function DashboardView({
   onReorderFavorites: (next: string[]) => void;
 }) {
   const [showPicker, setShowPicker] = useState(false);
-  const [previewModule, setPreviewModule] = useState<ShellModule | null>(null);
   const [dashboardFilter, setDashboardFilter] = useState<"all" | "favorites">("all");
   const [dashboardSearch, setDashboardSearch] = useState("");
   const freeModules = FREE_TWELVE_FINAL
@@ -697,12 +542,11 @@ function DashboardView({
         <DashboardTextFirstList
           modules={filteredModules}
           onOpen={onOpen}
-          onPreview={setPreviewModule}
         />
       ) : (
         <div className="shell-dashboard-filter-empty">
           {dashboardFilter === "favorites" && favorites.length === 0
-            ? "No favorites yet. Long-press a module for preview, then tap ♡"
+            ? "No favorites yet. Tap a module to open it, or use the star to save it."
             : "No modules match your search."}
         </div>
       )}
@@ -777,9 +621,9 @@ function DashboardView({
                 >
                   <span>
                     {module.image ? (
-                      <ShellModuleImage source={module.image!} alt={module.name} fallback={module.icon} />
+                      <ShellModuleImage source={module.image!} alt={module.name} fallback={module.name} />
                     ) : (
-                      module.icon
+                      module.name
                     )}
                   </span>
                   <b>{module.name}</b>
@@ -796,15 +640,6 @@ function DashboardView({
             </button>
           </div>
         </div>
-      )}
-      {previewModule && (
-        <DashboardPreviewSheet
-          module={previewModule}
-          onClose={() => setPreviewModule(null)}
-          onOpen={onOpen}
-          favorite={favorites.includes(previewModule.id)}
-          onToggleFavorite={onToggleFavorite}
-        />
       )}
       <p className="shell-dashboard-hint">
         Your free-module order, favorites, and dashboard message save on this
@@ -1058,9 +893,9 @@ function ShellModuleCard({
       <div className="shell-card-topline">
         <span className="shell-card-icon">
           {module.image ? (
-            <ShellModuleImage source={module.image!} alt={module.name} fallback={module.icon} />
+            <ShellModuleImage source={module.image!} alt={module.name} fallback={module.name} />
           ) : (
-            module.icon
+            module.name
           )}
         </span>
         <button
@@ -2757,9 +2592,9 @@ export default function PacinPlayShellV4() {
                 >
                   <span>
                     {module.image ? (
-                      <ShellModuleImage source={module.image!} alt={module.name} fallback={module.icon} />
+                      <ShellModuleImage source={module.image!} alt={module.name} fallback={module.name} />
                     ) : (
-                      module.icon
+                      module.name
                     )}
                   </span>
                   <b>{module.name}</b>
@@ -2848,9 +2683,9 @@ export default function PacinPlayShellV4() {
                     <div className="shell-favorite-manage-row" key={module.id}>
                       <span className="shell-favorite-manage-image">
                         {module.image ? (
-                          <ShellModuleImage source={module.image!} alt={module.name} fallback={module.icon} />
+                          <ShellModuleImage source={module.image!} alt={module.name} fallback={module.name} />
                         ) : (
-                          module.icon
+                          module.name
                         )}
                       </span>
                       <b>{module.name}</b>
@@ -2894,9 +2729,9 @@ export default function PacinPlayShellV4() {
                     <div className="shell-favorite-manage-row" key={module.id}>
                       <span className="shell-favorite-manage-image">
                         {module.image ? (
-                          <ShellModuleImage source={module.image!} alt={module.name} fallback={module.icon} />
+                          <ShellModuleImage source={module.image!} alt={module.name} fallback={module.name} />
                         ) : (
-                          module.icon
+                          module.name
                         )}
                       </span>
                       <b>{module.name}</b>
