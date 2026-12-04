@@ -2508,6 +2508,8 @@ export default function PacinPlayShellV4() {
                       >
                         <Archive size={15} /> CLEAR FAVS / RECENTS
                       </button>
+                      <a className="shell-setting-action" href="https://www.agphoto.ca/pacinplay-terms-of-use" target="_blank" rel="noreferrer">TERMS OF USE</a>
+                      <a className="shell-setting-action" href="https://www.agphoto.ca/pacinplay-privacy-policy" target="_blank" rel="noreferrer">PRIVACY POLICY</a>
                     </div>
                   </section>
                   <section className="shell-danger">

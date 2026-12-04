@@ -60,6 +60,7 @@ const PacinARK = lazy(() => import("./pages/PacinARK"));
 const PacinCar = lazy(() => import("./pages/PacinCar"));
 const PacinScribe = lazy(() => import("./pages/PacinScribe"));
 const PacinTune = lazy(() => import("./pages/PacinTune"));
+const StylusPointerReset = lazy(() => import("./pages/StylusPointerReset"));
 const PacinAuction = lazy(() => import("./pages/PacinAuction"));
 const PacinDrone = lazy(() => import("./pages/PacinDrone"));
 const PacinTruck = lazy(() => import("./pages/PacinTruck"));
@@ -287,6 +288,7 @@ function Router() {
         <Route path={"/car"} component={PacinCar} />
         <Route path={"/scribe"} component={PacinScribe} />
         <Route path={"/tune"} component={PacinTune} />
+        <Route path={"/stylus-reset"} component={StylusPointerReset} />
         <Route path={"/auction"} component={PacinAuction} />
         <Route path={"/drone"} component={PacinDrone} />
         <Route path={"/truck"} component={PacinTruck} />

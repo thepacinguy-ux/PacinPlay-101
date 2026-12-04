@@ -1,6 +1,7 @@
 // PacinProduction.tsx — DIGITAL PAPER EDITION — ONE FILE — Paste & Replace
 // Digital Paper: Looks like paper. All menus collapse. One thumb.
 import React, { useRef, useState, useEffect } from "react";
+import { applyStylusCalibration } from "@/lib/stylusCalibration";
 
 type El = {
   id: number;
@@ -248,9 +249,12 @@ export default function PacinProduction() {
   // Drawing — draw ON paper
   const paperPos = (e: React.PointerEvent) => {
     const rect = (e.currentTarget as HTMLDivElement).getBoundingClientRect();
+    const rawX = (e.clientX - rect.left) / zoom;
+    const rawY = (e.clientY - rect.top) / zoom;
+    const calibrated = applyStylusCalibration(rawX, rawY, rect.width / zoom, rect.height / zoom);
     return {
-      x: (e.clientX - rect.left) / zoom,
-      y: (e.clientY - rect.top) / zoom,
+      x: calibrated.x,
+      y: calibrated.y,
     };
   };
   const startDraw = (e: React.PointerEvent) => {

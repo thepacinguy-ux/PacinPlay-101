@@ -5,6 +5,7 @@ import PacinModuleExportButton from "@/components/PacinModuleExportButton";
 import AnimatedCursiveLetter from "@/components/AnimatedCursiveLetter";
 import { getCursiveLetterData } from "@/data/cursiveLetterData";
 import { usePlaywriteGlyph } from "@/lib/playwriteGlyph";
+import { applyStylusCalibration } from "@/lib/stylusCalibration";
 import "@fontsource-variable/playwrite-us-trad";
 
 /* Public Scribe contracts retained for existing integrations. */
@@ -697,8 +698,11 @@ export default function PacinScribe() {
     const c = canvasRef.current;
     if (!c) return;
     const rect = c.getBoundingClientRect();
-    const x = (e.clientX - rect.left) * (c.width / rect.width);
-    const y = (e.clientY - rect.top) * (c.height / rect.height);
+    const rawX = (e.clientX - rect.left) * (c.width / rect.width);
+    const rawY = (e.clientY - rect.top) * (c.height / rect.height);
+    const calibrated = applyStylusCalibration(rawX, rawY, c.width, c.height);
+    const x = Math.max(0, Math.min(c.width, calibrated.x));
+    const y = Math.max(0, Math.min(c.height, calibrated.y));
     const ctx = c.getContext("2d");
     if (!ctx) return;
     if (e.type === "pointerdown") {
