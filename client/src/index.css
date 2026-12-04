@@ -4421,6 +4421,53 @@ html[data-pacinplay-menu-open] .shell-jump-top{display:none!important}
   .shell-free-tile, .shell-dashboard-reused-tile { height:184px; min-height:184px; padding:6px; border-radius:13px; }
 }
 
+/* Touch feedback only: keep rows and bottom navigation responsive while making taps visible. */
+.pacinplay-shell-v4 .shell-dashboard-list-row,
+.pacinplay-shell-v4 > .shell-nav button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition: transform .12s ease-out, box-shadow .12s ease-out, background-color .12s ease-out;
+}
+.pacinplay-shell-v4 .shell-dashboard-list-row::after,
+.pacinplay-shell-v4 > .shell-nav button::after {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(45,212,191,.42) 0%, rgba(45,212,191,.18) 42%, transparent 72%);
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0);
+  z-index: 0;
+}
+.pacinplay-shell-v4 .shell-dashboard-list-row > *,
+.pacinplay-shell-v4 > .shell-nav button > * {
+  position: relative;
+  z-index: 1;
+}
+.pacinplay-shell-v4 .shell-dashboard-list-row:active,
+.pacinplay-shell-v4 > .shell-nav button:active {
+  transform: scale(.985);
+  box-shadow: 0 2px 7px rgba(0,0,0,.28), 0 0 0 2px rgba(45,212,191,.24);
+}
+.pacinplay-shell-v4 .shell-dashboard-list-row:active::after,
+.pacinplay-shell-v4 > .shell-nav button:active::after {
+  animation: shell-tap-ripple .42s ease-out;
+}
+@keyframes shell-tap-ripple {
+  0% { opacity: .82; transform: translate(-50%, -50%) scale(.2); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(18); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pacinplay-shell-v4 .shell-dashboard-list-row,
+  .pacinplay-shell-v4 > .shell-nav button { transition: none; }
+  .pacinplay-shell-v4 .shell-dashboard-list-row:active::after,
+  .pacinplay-shell-v4 > .shell-nav button:active::after { animation: none; opacity: .42; transform: translate(-50%, -50%) scale(2); }
+}
+
 /* PacinJong tile sets and PacinChess board skins */
 .jong-settings { margin: 1rem 0; padding: 1rem; border: 1px solid rgba(255,255,255,.14); border-radius: 18px; background: rgba(0,0,0,.22); }
 .jong-settings > strong { display:block; margin-bottom:.7rem; color:#ffd166; letter-spacing:.12em; font-size:.72rem; }
