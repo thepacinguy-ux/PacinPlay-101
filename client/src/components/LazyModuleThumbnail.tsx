@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 type LazyModuleThumbnailProps = {
   source?: string;
@@ -8,8 +8,10 @@ type LazyModuleThumbnailProps = {
 };
 
 /**
- * Artwork is deliberately secondary to the module name. The wrapper owns the
- * fixed geometry, so artwork can arrive later without shifting or blocking UI.
+ * Public shell artwork must be visible immediately on Dashboard and Favorites.
+ * Storage-backed assets are already served from public /manus-storage paths, so
+ * eager loading is more reliable here than hiding the image behind an
+ * IntersectionObserver/onLoad gate on phone-sized deployments.
  */
 export default function LazyModuleThumbnail({
   source,
@@ -17,52 +19,24 @@ export default function LazyModuleThumbnail({
   fallback,
   className = "",
 }: LazyModuleThumbnailProps) {
-  const containerRef = useRef<HTMLSpanElement>(null);
-  const [nearViewport, setNearViewport] = useState(false);
-  const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    if (!source) return;
-    const element = containerRef.current;
-    if (!element) return;
-    if (!("IntersectionObserver" in window)) {
-      setNearViewport(true);
-      return;
-    }
-    const observer = new IntersectionObserver(
-      entries => {
-        if (entries.some(entry => entry.isIntersecting)) {
-          setNearViewport(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin: "220px 0px" }
-    );
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [source]);
-
-  useEffect(() => {
-    setLoaded(false);
     setFailed(false);
-    setNearViewport(false);
   }, [source]);
 
   return (
     <span
-      ref={containerRef}
-      className={`lazy-module-thumbnail${loaded ? " is-loaded" : ""}${className ? ` ${className}` : ""}`}
+      className={`lazy-module-thumbnail${className ? ` ${className}` : ""}`}
       aria-label={alt}
     >
-      {source && nearViewport && !failed ? (
+      {source && !failed ? (
         <img
           src={source}
           alt={alt}
-          loading="lazy"
+          loading="eager"
           decoding="async"
-          fetchPriority="low"
-          onLoad={() => setLoaded(true)}
+          fetchPriority="high"
           onError={() => setFailed(true)}
         />
       ) : null}

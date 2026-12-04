@@ -4827,9 +4827,9 @@ html[data-pacinplay-menu-open] .p-global-menu-body { overflow-y: auto; }
 .shell-module-art.is-loading img { opacity: .35; }
 .shell-module-art img { transition: opacity .18s ease; }
 
-/* Hybrid text-first artwork: geometry is reserved, but loading is never a placeholder. */
+/* Public storage artwork is eagerly requested and never opacity-hidden while loading. */
 .lazy-module-thumbnail { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 100%; height: 100%; min-width: 0; min-height: 0; overflow: hidden; background: transparent; }
-.lazy-module-thumbnail img { display: block; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity 180ms ease-out; }
+.lazy-module-thumbnail img { display: block; width: 100%; height: 100%; object-fit: contain; opacity: 1; transition: opacity 180ms ease-out; }
 .lazy-module-thumbnail.is-loaded img { opacity: 1; }
 .lazy-module-thumbnail-fallback { display: grid; place-items: center; width: 100%; height: 100%; font-size: 1.65rem; }
 @media (prefers-reduced-motion: reduce) { .lazy-module-thumbnail img { transition: none; } }
