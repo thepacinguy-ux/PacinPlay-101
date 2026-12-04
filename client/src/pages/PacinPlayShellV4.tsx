@@ -1061,6 +1061,7 @@ export default function PacinPlayShellV4() {
       const saved = window.localStorage.getItem(DASHBOARD_MARQUEE_KEY) || "";
       const cleaned = saved
         .replace(/PacinWave|PacinVault|PacinAUCTION|PacinAuction|PacinJack|Virtual Opponents Ready|Your Next Move Is Yours|Layer Your Voice|Find Your Rhythm/gi, "")
+        .replace(/\s*[-–—·•|]?\s*(Long[- ]press|hold)\s+for\s+preview/gi, "")
         .replace(/\s{2,}/g, " ")
         .replace(/\s+[·•|]\s+/g, " · ")
         .trim();
