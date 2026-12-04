@@ -3697,6 +3697,7 @@ html:has(#pacin-home-scroll),body:has(#pacin-home-scroll){overflow:auto!importan
   background: radial-gradient(circle at 80% -10%, rgba(45, 212, 191, .13), transparent 30%), var(--shell-bg);
   font-size: calc(16px * var(--shell-scale, 1));
   overflow-x: hidden;
+  touch-action: pan-y;
 }
 .pacinplay-shell-v4 *, .pacinplay-shell-v4 *::before, .pacinplay-shell-v4 *::after { box-sizing: border-box; }
 .pacinplay-shell-v4 button, .pacinplay-shell-v4 input, .pacinplay-shell-v4 select { font: inherit; }
@@ -3807,6 +3808,9 @@ html:has(#pacin-home-scroll),body:has(#pacin-home-scroll){overflow:auto!importan
 .pacinplay-shell-v4 .shell-dashboard-list,
 .pacinplay-shell-v4 .shell-dashboard-list-row,
 .pacinplay-shell-v4 > .shell-nav { position: relative; z-index: 1; pointer-events: auto; }
+.pacinplay-shell-v4 .shell-main,
+.pacinplay-shell-v4 .shell-dashboard-list,
+.pacinplay-shell-v4 .shell-dashboard-list-row { touch-action: pan-y; }
 .pacinplay-shell-v4 > .shell-nav { position: fixed; z-index: 50; }
 .pacinplay-shell-v4 .lazy-module-thumbnail,
 .pacinplay-shell-v4 .lazy-module-thumbnail * { pointer-events: none; }
@@ -4374,6 +4378,7 @@ html[data-pacinplay-menu-open] .shell-jump-top{display:none!important}
   width: 100%;
   padding: 4px 0;
   gap: 3px;
+  touch-action: manipulation;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: clip;
@@ -4392,6 +4397,8 @@ html[data-pacinplay-menu-open] .shell-jump-top{display:none!important}
 .shell-dashboard-reused-tile .shell-dashboard-card-actions { width:100%; min-width:0; min-height:44px; flex:0 0 44px; margin-top:auto; }
 /* Keep the Green Pill fixed above the mobile navigation, even when an old drag position exists. */
 .p-global-dock, .p-global-dock[style] { top:auto!important; right:max(14px,env(safe-area-inset-right))!important; bottom:calc(78px + env(safe-area-inset-bottom))!important; left:auto!important; transform:none!important; }
+.p-global-dock:not(.is-open) { pointer-events: none; }
+.p-global-dock.is-open { pointer-events: auto; }
 /* Keep the orange Jump to Top control above both the Green Pill and five-tab bar. */
 .shell-jump-top { bottom:calc(140px + env(safe-area-inset-bottom)); }
 .shell-free-tile b,
@@ -4924,6 +4931,7 @@ html[data-pacinplay-menu-open] .p-global-menu-body { overflow-y: auto; }
   box-sizing: border-box;
   background: #0A1628;
   border-bottom: 1px solid #1E3A5F;
+  touch-action: pan-y;
 }
 .operator-toolbar-top > button,
 .operator-toolbar-floating button {
