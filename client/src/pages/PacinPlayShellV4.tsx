@@ -1215,7 +1215,7 @@ export default function PacinPlayShellV4() {
   );
   const [classicAction, setClassicAction] = useState<ClassicId | null>(null);
   const [classicOrder, setClassicOrder] = useState<ClassicId[]>(() =>
-    readJson(CLASSICS_KEY, DEFAULT_CLASSICS)
+    readJson<ClassicId[]>(CLASSICS_KEY, DEFAULT_CLASSICS).filter(id => id !== "vault")
   );
   const [classicHidden, setClassicHidden] = useState<ClassicId[]>([]);
   const [moduleMenu, setModuleMenu] = useState<ShellModule | null>(null);
@@ -1226,8 +1226,13 @@ export default function PacinPlayShellV4() {
   const [dashboardMarquee, setDashboardMarquee] = useState(
     () => {
       const saved = window.localStorage.getItem(DASHBOARD_MARQUEE_KEY) || "";
-      return saved && !/add to favorites/i.test(saved)
-        ? saved
+      const cleaned = saved
+        .replace(/PacinWave|PacinVault|PacinAUCTION|PacinAuction|PacinJack|Virtual Opponents Ready|Your Next Move Is Yours|Layer Your Voice|Find Your Rhythm/gi, "")
+        .replace(/\s{2,}/g, " ")
+        .replace(/\s+[·•|]\s+/g, " · ")
+        .trim();
+      return cleaned && !/add to favorites/i.test(cleaned)
+        ? cleaned
         : "Tap a module to open it - Long-press for preview";
     }
   );
@@ -1337,7 +1342,7 @@ export default function PacinPlayShellV4() {
         }))
         .filter(
           (entry): entry is { module: ShellModule; recent: RecentRecord } =>
-            Boolean(entry.module)
+            entry.module?.status === "active"
         )
         .slice(0, 8),
     [recents]
@@ -1356,7 +1361,7 @@ export default function PacinPlayShellV4() {
   const allTags = useMemo(
     () =>
       Array.from(
-        new Set(PACIN_SHELL_MODULES.flatMap(module => module.tags))
+        new Set(PACIN_SHELL_MODULES.filter(module => module.status === "active").flatMap(module => module.tags))
       ).sort(),
     []
   );
@@ -1723,7 +1728,7 @@ export default function PacinPlayShellV4() {
     setClassicAction(null);
   };
   const resetClassics = () => {
-    setClassicOrder(DEFAULT_CLASSICS);
+    setClassicOrder(DEFAULT_CLASSICS.filter(id => id !== "vault"));
     setClassicHidden([]);
     setClassicAction(null);
     announce("Classics menus restored.");
@@ -2631,7 +2636,7 @@ export default function PacinPlayShellV4() {
               without duplicating your module data.
             </p>
             <div className="shell-classics-list">
-              {classicOrder.map(id => (
+              {classicOrder.filter(id => id !== "vault").map(id => (
                 <div key={id} className="shell-classic-wrap">
                   <ClassicPill
                     id={id}
@@ -2735,7 +2740,7 @@ export default function PacinPlayShellV4() {
             </header>
             <p>Choose up to 10 modules. Your order is saved on this device.</p>
             <div className="shell-favorite-picker-grid">
-              {PACIN_SHELL_MODULES.map(module => (
+              {PACIN_SHELL_MODULES.filter(module => module.status === "active").map(module => (
                 <button
                   type="button"
                   key={module.id}
