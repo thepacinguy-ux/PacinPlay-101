@@ -1,4 +1,4 @@
-import { ArrowLeft, BookOpen, ChevronDown, ChevronRight, Printer, Search } from "lucide-react";
+import { ArrowLeft, BookOpen, ChevronDown, ChevronRight, Download, Printer, Search } from "lucide-react";
 import { useLocation } from "wouter";
 import { useMemo, useState } from "react";
 
@@ -127,17 +127,149 @@ function categoriesFor(item: GuideModule) {
   return categories;
 }
 
+function audienceLines(item: GuideModule) {
+  return [
+    `FOR PARENTS: Safe, family-friendly activity; no chat, purchases, or public sharing; suitable for supervised age-fit use.`,
+    `FOR EDUCATORS: ${item.skill}`,
+    `FOR OPERATORS: Open ${item.name} for a focused five-minute activity with a clear result.`,
+    `FOR EXPERIENCED OPERATORS: Easy on eyes and hands, no rush, and plain language for grown folks.`,
+    `FOR SPONSORS / ADVERTISERS: Operators use ${item.name} in short focused sessions; marquee tier: Tier 2 Category.`,
+    `FOR CAREGIVERS: Offer ${item.name} as a calm, optional activity with breaks and support when needed.`,
+    `FOR DEVELOPERS: Keep ${item.name} lightweight, touch-friendly, save-safe, and clear about local-only interaction.`,
+    `FOR THERAPISTS: Use ${item.name} as an optional engagement prompt, never as diagnosis or treatment.`,
+    `FOR COMMUNITY: ${item.name} supports welcoming, respectful, low-pressure participation without public sharing.`,
+  ];
+}
+
+const PDF_FILE_NAME = "PacinPlay-Module-Guide-70.pdf";
+
+function pdfEscape(value: string) {
+  return value
+    .replace(/[–—]/g, "-")
+    .replace(/[’‘]/g, "'")
+    .replace(/[“”]/g, '"')
+    .replace(/[^\x20-\x7E]/g, "?")
+    .replace(/\\/g, "\\\\")
+    .replace(/\(/g, "\\(")
+    .replace(/\)/g, "\\)");
+}
+
+function wrapPdfText(value: string, maxCharacters = 92) {
+  const words = value.split(/\s+/);
+  const lines: string[] = [];
+  let line = "";
+  for (const word of words) {
+    const next = line ? `${line} ${word}` : word;
+    if (next.length > maxCharacters && line) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = next;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+function buildOfficialGuidePdf() {
+  const content: Array<{ text: string; size: number; gapAfter?: number }> = [
+    { text: "PacinPlay - Module Guide - PacinGuy Universe", size: 16, gapAfter: 5 },
+    { text: "Operator Access - 70 Modules - Ry, PacinGuy", size: 10, gapAfter: 12 },
+  ];
+  for (const category of CATEGORY_ORDER) {
+    content.push({ text: category, size: 13, gapAfter: 3 });
+    content.push({ text: CATEGORY_INTROS[category], size: 9, gapAfter: 7 });
+    for (const item of GUIDE_GROUPS.flatMap(group => group.modules).filter(moduleItem => categoriesFor(moduleItem).includes(category))) {
+      content.push({ text: item.name, size: 11, gapAfter: 2 });
+      content.push({ text: `${item.category} · ${item.what}`, size: 9 });
+      content.push({ text: `Description: ${item.use}`, size: 9 });
+      for (const line of audienceLines(item)) content.push({ text: line, size: 9 });
+      content.push({ text: "", size: 4, gapAfter: 5 });
+    }
+  }
+
+  const pages: string[][] = [];
+  let page: string[] = [];
+  let usedLines = 0;
+  const startPage = () => { page = []; usedLines = 0; };
+  const addLine = (line: string, size: number, gapAfter = 0) => {
+    const wrapped = line ? wrapPdfText(line) : [""];
+    const needed = wrapped.length + gapAfter;
+    if (usedLines + needed > 61 && page.length) {
+      pages.push(page);
+      startPage();
+    }
+    for (const part of wrapped) {
+      page.push(`${size}|${part}`);
+      usedLines += 1;
+    }
+    for (let i = 0; i < gapAfter; i += 1) {
+      page.push("4|");
+      usedLines += 1;
+    }
+  };
+  startPage();
+  for (const item of content) addLine(item.text, item.size, item.gapAfter || 0);
+  if (page.length) pages.push(page);
+
+  const objects: string[] = [];
+  const addObject = (value: string) => { objects.push(value); return objects.length; };
+  const catalogId = addObject("");
+  const pagesId = addObject("");
+  const fontId = addObject("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>");
+  const pageIds: number[] = [];
+  const streamFor = (pageLines: string[]) => {
+    const commands = ["BT", "/F1 9 Tf", "40 750 Td"];
+    for (const encoded of pageLines) {
+      const [sizeText, text] = encoded.split("|", 2);
+      const size = Number(sizeText) || 9;
+      commands.push(`\n/F1 ${size} Tf`);
+      if (text) commands.push(`(${pdfEscape(text)}) Tj`);
+      commands.push("0 -11 Td");
+    }
+    commands.push("ET");
+    return commands.join("\n");
+  };
+  for (const pageLines of pages) {
+    const footer = "PacinPlay - PacinGuy Universe - pacinplay.com";
+    const stream = `${streamFor(pageLines)}\nBT\n/F1 8 Tf\n40 24 Td\n(${pdfEscape(footer)}) Tj\nET`;
+    const streamId = addObject(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
+    pageIds.push(addObject(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 ${fontId} 0 R >> >> /Contents ${streamId} 0 R >>`));
+  }
+  objects[catalogId - 1] = `<< /Type /Catalog /Pages ${pagesId} 0 R >>`;
+  objects[pagesId - 1] = `<< /Type /Pages /Kids [${pageIds.map(id => `${id} 0 R`).join(" ")}] /Count ${pageIds.length} >>`;
+  let pdf = "%PDF-1.4\n";
+  const offsets = [0];
+  for (let index = 0; index < objects.length; index += 1) {
+    offsets.push(pdf.length);
+    pdf += `${index + 1} 0 obj\n${objects[index]}\nendobj\n`;
+  }
+  const xref = pdf.length;
+  pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+  for (let index = 1; index < offsets.length; index += 1) pdf += `${String(offsets[index]).padStart(10, "0")} 00000 n \n`;
+  pdf += `trailer\n<< /Size ${objects.length + 1} /Root ${catalogId} 0 R >>\nstartxref\n${xref}\n%%EOF`;
+  return new Blob([pdf], { type: "application/pdf" });
+}
+
+function downloadOfficialGuide() {
+  const url = URL.createObjectURL(buildOfficialGuidePdf());
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = PDF_FILE_NAME;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
 function ModuleCard({ item }: { item: GuideModule }) {
+  const lines = audienceLines(item);
   return (
     <article className="module-guide-card">
       <h3>{item.name}</h3>
       <p className="module-guide-category">{item.category} · {item.what}</p>
       <p><strong>Description:</strong> {item.use}</p>
-      <p><strong>FOR PARENTS:</strong> Safe, family-friendly activity; no chat, purchases, or public sharing; suitable for supervised age-fit use.</p>
-      <p><strong>FOR EDUCATORS:</strong> {item.skill}</p>
-      <p><strong>FOR OPERATORS:</strong> Open it for a focused five-minute activity with a clear result.</p>
-      <p><strong>FOR EXPERIENCED OPERATORS:</strong> Easy on eyes and hands, no rush, and plain language for grown folks.</p>
-      <p><strong>FOR SPONSORS / ADVERTISERS:</strong> Operators use it in short focused sessions; marquee tier: Tier 2 Category.</p>
+      {lines.map(line => { const [label, ...rest] = line.split(": "); return <p key={label}><strong>{label}:</strong> {rest.join(": ")}</p>; })}
     </article>
   );
 }
@@ -183,6 +315,7 @@ export default function ModuleGuide() {
           <button type="button" onClick={expandAll}>Expand All</button>
           <button type="button" onClick={collapseAll}>Collapse All</button>
           <button type="button" onClick={() => window.print()}><Printer size={15} /> Export PDF / Print</button>
+          <button type="button" onClick={downloadOfficialGuide}><Download size={15} /> Download Official Guide PDF</button>
         </div>
       </header>
       <div className="module-guide-groups">
