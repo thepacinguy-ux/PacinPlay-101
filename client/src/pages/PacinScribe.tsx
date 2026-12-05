@@ -6,6 +6,7 @@ import AnimatedCursiveLetter from "@/components/AnimatedCursiveLetter";
 import { getCursiveLetterData } from "@/data/cursiveLetterData";
 import { usePlaywriteGlyph } from "@/lib/playwriteGlyph";
 import { applyStylusCalibration } from "@/lib/stylusCalibration";
+import TextToolbar from "@/components/TextToolbar";
 import "@fontsource-variable/playwrite-us-trad";
 
 /* Public Scribe contracts retained for existing integrations. */
@@ -608,6 +609,7 @@ export default function PacinScribe() {
 
   const rafRef = useRef(0);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const customWordRef = useRef<HTMLInputElement>(null);
   const isDrawing = useRef(false);
   const tracePoints = useRef<Array<{ x: number; y: number }>>([]);
   const traceStrokes = useRef<Array<Array<{ x: number; y: number }>>>([]);
@@ -952,8 +954,10 @@ export default function PacinScribe() {
         <p style={{ margin: "0 0 10px", fontSize: 13, color: "#666" }}>
           Type a word to generate a plain Playwrite US Traditional cursive text guide.
         </p>
+        <TextToolbar targetRef={customWordRef} value={customWordInput} onChange={setCustomWordInput} label="Scribe text tools" />
         <div style={{ display: "flex", gap: 8, alignItems: "stretch" }}>
           <input
+            ref={customWordRef}
             value={customWordInput}
             onChange={event => setCustomWordInput(event.target.value.replace(/[^A-Za-z0-9]/g, "").slice(0, 18))}
             onKeyDown={event => { if (event.key === "Enter") setCustomWord(customWordInput || "practice"); }}

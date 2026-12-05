@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import TextToolbar from "@/components/TextToolbar";
 
 type LargeTextBoxProps = {
   value: string;
@@ -10,6 +11,7 @@ type LargeTextBoxProps = {
 
 export default function LargeTextBox({ value, onChange, placeholder = "Type here...", ariaLabel = "Large text editor", className = "" }: LargeTextBoxProps) {
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const toolbarRef = useRef<HTMLTextAreaElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const [selection, setSelection] = useState({ start: 0, end: 0 });
 
@@ -34,10 +36,11 @@ export default function LargeTextBox({ value, onChange, placeholder = "Type here
   </div>;
 
   return <div className={`large-text-box ${className}`}>
+    <TextToolbar targetRef={toolbarRef} value={value} onChange={onChange} label="Text tools" />
     {controls}
     <div ref={scrollRef} className="large-text-box-scroll">
       <textarea
-        ref={inputRef}
+        ref={(node) => { inputRef.current = node; toolbarRef.current = node; }}
         aria-label={ariaLabel}
         value={value}
         onChange={(event) => onChange(event.target.value)}
