@@ -6,7 +6,7 @@ export type ShellStatus = "active" | "coming-soon" | "hidden";
 export type ShellModule = { id: string; name: string; subtitle: string; description: string; primaryCategory: ShellCategoryId; categoryPlacements: ShellCategoryId[]; tags: string[]; launchTarget: string; route: string; status: ShellStatus; parentModuleId: string | null; icon: string; image?: string };
 export type ShellCategory = { id: ShellCategoryId; label: string; accent: string; icon: string; description: string; logo: string };
 
-const PAUSED_MODULE_IDS = new Set(["pacin-auction", "pacin-wave", "pacin-jack", "pacin-vault"]);
+const PAUSED_MODULE_IDS = new Set(["pacin-auction", "pacin-wave", "pacin-jack"]);
 
 export const SHELL_CATEGORIES: ReadonlyArray<ShellCategory> = [
   { id: "arcade", label: "Arcade", accent: "#00b8b0", icon: "◉", logo: "/manus-storage/108389_2ed6a540_b17dee3c.webp", description: "Reflex, physics, maze, paddle, and burst-session play." },

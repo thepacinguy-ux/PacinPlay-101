@@ -1290,7 +1290,10 @@ export default function PacinPlayShellV4() {
   );
   const [classicAction, setClassicAction] = useState<ClassicId | null>(null);
   const [classicOrder, setClassicOrder] = useState<ClassicId[]>(() =>
-    readJson<ClassicId[]>(CLASSICS_KEY, DEFAULT_CLASSICS).filter(id => id !== "vault")
+    Array.from(new Set([
+      ...readJson<ClassicId[]>(CLASSICS_KEY, DEFAULT_CLASSICS),
+      "vault" as ClassicId,
+    ]))
   );
   const [classicHidden, setClassicHidden] = useState<ClassicId[]>([]);
   const [moduleMenu, setModuleMenu] = useState<ShellModule | null>(null);
@@ -1803,7 +1806,7 @@ export default function PacinPlayShellV4() {
     setClassicAction(null);
   };
   const resetClassics = () => {
-    setClassicOrder(DEFAULT_CLASSICS.filter(id => id !== "vault"));
+    setClassicOrder(DEFAULT_CLASSICS);
     setClassicHidden([]);
     setClassicAction(null);
     announce("Classics menus restored.");
@@ -2720,7 +2723,7 @@ export default function PacinPlayShellV4() {
               without duplicating your module data.
             </p>
             <div className="shell-classics-list">
-              {classicOrder.filter(id => id !== "vault").map(id => (
+              {classicOrder.map(id => (
                 <div key={id} className="shell-classic-wrap">
                   <ClassicPill
                     id={id}
