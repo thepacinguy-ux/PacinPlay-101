@@ -5231,3 +5231,23 @@ html[data-pacinplay-menu-open] .p-global-menu-body { overflow-y: auto; }
 .p-global-item-copy { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 2px; }.p-global-item-copy strong { font-size: 10px; }.p-global-item-copy small { color: #aabbd0; font: 700 8px ui-monospace,SFMono-Regular,Menlo,monospace; line-height: 1.2; white-space: normal; }
 .pacin-tune-instrument-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: .65rem; }.pacin-tune-instrument-grid > button { display: grid; grid-template-columns: 2.35rem minmax(0, 1fr); grid-template-rows: auto auto; align-items: center; column-gap: .55rem; row-gap: .12rem; min-width: 0; padding: .65rem; text-align: left; }.pacin-tune-instrument-grid .pacin-tune-diagram { grid-row: 1 / span 2; display: grid; place-items: center; width: 2.35rem; height: 2.35rem; border-radius: .55rem; background: #12294a; color: #2dd4cf; font-weight: 900; line-height: 1; }.pacin-tune-instrument-grid strong, .pacin-tune-instrument-grid small { min-width: 0; overflow-wrap: anywhere; }.pacin-tune-instrument-grid strong { display: block; line-height: 1.1; }.pacin-tune-instrument-grid small { display: block; line-height: 1.2; }
 @media (max-width: 520px) { .stylus-reset-stage { min-height: 58vh; }.pacin-tune-instrument-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }.pacin-tune-instrument-grid > button { grid-template-columns: 1.9rem minmax(0, 1fr); padding: .5rem; }.pacin-tune-instrument-grid .pacin-tune-diagram { width: 1.9rem; height: 1.9rem; font-size: .76rem; } }
+
+/* Freeze repair: keep the public shell a native, touch-scrollable surface. */
+.pacinplay-shell-v4,
+.pacinplay-shell-v4 .shell-content,
+.pacinplay-shell-v4 .shell-main {
+  pointer-events: auto;
+  touch-action: pan-y;
+}
+.pacinplay-shell-v4 .shell-main,
+.pacinplay-shell-v4 .shell-dashboard-list {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
+.pacinplay-shell-v4 .shell-dashboard-list-row,
+.pacinplay-shell-v4 > .shell-nav button {
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+.p-global-dock { pointer-events: auto; }

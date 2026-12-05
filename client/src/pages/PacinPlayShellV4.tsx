@@ -472,15 +472,6 @@ function DashboardView({
   });
   return (
     <section className="shell-dashboard" aria-label="PacinPlay Dashboard">
-      <label className="shell-dashboard-marquee">
-        <span>Operator message</span>
-        <textarea
-          rows={2}
-          value={marquee}
-          onChange={event => onMarqueeChange(event.target.value)}
-          aria-label="Dashboard marquee message"
-        />
-      </label>
       <div className="shell-dashboard-logo-row">
         <img
           src={PACINPLAY_LOGO}
@@ -1112,8 +1103,6 @@ export default function PacinPlayShellV4() {
   const [restorePreview, setRestorePreview] = useState<{ backup: PacinPlayBackup; summaries: PacinPlayBackupCategorySummary[] } | null>(null);
   const [restoreSelection, setRestoreSelection] = useState<PacinPlayBackupCategory[]>([]);
   const latestBackupRef = useRef<PacinPlayBackup | null>(null);
-  const homeHoldRef = useRef<number | null>(null);
-  const homeHeldRef = useRef(false);
   const shellHeadingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -1448,20 +1437,6 @@ export default function PacinPlayShellV4() {
     setSearch("");
     jumpToTop();
   };
-  const startHomeHold = () => {
-    homeHeldRef.current = false;
-    homeHoldRef.current = window.setTimeout(() => {
-      homeHeldRef.current = true;
-      setTab("home");
-      setSearch("");
-      jumpToTop();
-    }, 600);
-  };
-  const endHomeHold = () => {
-    if (homeHoldRef.current) window.clearTimeout(homeHoldRef.current);
-    homeHoldRef.current = null;
-    if (!homeHeldRef.current) setShellTab("home");
-  };
   useEffect(() => {
     if (window.sessionStorage.getItem(RETURN_TRANSACTION_KEY) !== "1") return;
     window.sessionStorage.removeItem(RETURN_TRANSACTION_KEY);
@@ -1614,10 +1589,7 @@ export default function PacinPlayShellV4() {
       <button
         type="button"
         className={tab === "home" ? "is-active" : ""}
-        onPointerDown={startHomeHold}
-        onPointerUp={endHomeHold}
-        onPointerCancel={endHomeHold}
-        onClick={event => event.preventDefault()}
+        onClick={() => setShellTab("home")}
       >
         <Home size={19} />
         <span>Home</span>
