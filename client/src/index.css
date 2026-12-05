@@ -5536,3 +5536,61 @@ html, body { max-width: 100%; overflow-x: hidden; }
   .pacin-doodle-canvas-area { flex:0 0 auto; align-items:flex-start; justify-content:flex-start; overflow:visible; }
   .pacin-doodle-workspace { overflow:visible; min-height:100dvh; height:auto; }
 }
+
+/* PacinTune collapsible instrument, metronome, and practice-song surfaces. */
+.pacin-tune-collapse-bar { display:flex; align-items:center; justify-content:space-between; width:100%; min-height:56px; padding:0; border:0; background:transparent; color:var(--tune-teal); font-weight:950; text-align:left; cursor:pointer; }
+.pacin-tune-instrument-menu { display:grid; gap:12px; padding-top:12px; border-top:1px solid #d6e3e5; }
+.pacin-tune-instrument-menu > input { min-height:48px; padding:0 12px; border:1px solid #bfd5d8; border-radius:12px; background:#fff; color:#0a1931; }
+.pacin-tune-instrument-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.pacin-tune-instrument-list > button { display:flex; align-items:center; gap:10px; min-height:58px; padding:8px; border:1px solid #d6e3e5; border-radius:12px; background:#f8fbfb; color:#234553; text-align:left; cursor:pointer; }
+.pacin-tune-instrument-list > button.is-selected { border-color:var(--tune-orange); background:#fff1df; }
+.pacin-tune-instrument-list strong,.pacin-tune-instrument-list small { display:block; }
+.pacin-tune-instrument-list small { margin-top:2px; color:#59717b; font-size:.72rem; line-height:1.2; }
+.pacin-tune-instrument-icon { display:grid; place-items:center; width:32px; height:32px; flex:0 0 32px; border-radius:9px; background:#12294a; color:#2dd4cf; }
+.pacin-tune-tuning-row { padding-top:12px; border-top:1px solid #d6e3e5; color:#385867; font-weight:850; }
+.pacin-tune-tuning-row select { min-height:42px; margin:0 4px; padding:0 8px; border:1px solid #bfd5d8; border-radius:9px; background:#fff; color:#234553; font-weight:800; }
+.pacin-tune-mic-state { padding:7px 10px; border-radius:999px; background:#eef1f2; color:#65757d; font-size:.75rem; font-weight:950; white-space:nowrap; }
+.pacin-tune-mic-state.is-on { background:#e7f8ed; color:#13723a; }
+.pacin-tune-how-to { padding-top:8px; padding-bottom:8px; }
+.pacin-tune-how-to p { margin:0 0 8px; padding:12px; border-radius:12px; background:#f3f8f8; color:#385867; line-height:1.5; }
+.pacin-tune-reference-tone { padding:16px; }
+.pacin-tune-reference-tone .pacin-tune-card-heading h2 { margin-top:8px; }
+.pacin-tune-metronome-body { display:grid; gap:14px; padding-top:12px; border-top:1px solid #d6e3e5; }
+.pacin-tune-beat { display:grid; place-items:center; width:88px; height:88px; margin:auto; border-radius:50%; background:#d6e3e5; color:#385867; font-size:1.5rem; font-weight:950; }
+.pacin-tune-beat.is-beating { animation:pacin-tune-beat-pulse .18s ease-out; background:#2dd4cf; color:#071d2b; }
+.pacin-tune-beat.is-accent { box-shadow:0 0 0 8px rgba(255,154,60,.22); }
+@keyframes pacin-tune-beat-pulse { 50% { transform:scale(1.16); } }
+.pacin-tune-bpm { display:block; text-align:center; font-size:2.4rem; color:var(--tune-teal); }
+.pacin-tune-metronome-body > input[type=range] { accent-color:var(--tune-orange); }
+.pacin-tune-metronome-buttons,.pacin-tune-metronome-controls,.pacin-tune-preset-row,.pacin-tune-choice-row { display:flex; flex-wrap:wrap; gap:8px; }
+.pacin-tune-metronome-buttons button,.pacin-tune-metronome-controls button,.pacin-tune-preset-row button,.pacin-tune-choice-row button { min-height:48px; padding:0 12px; border:1px solid #bfd5d8; border-radius:10px; background:#f5fbfb; color:var(--tune-teal); font-weight:900; cursor:pointer; }
+.pacin-tune-metronome-buttons button:last-child,.pacin-tune-metronome-controls button:first-child { background:var(--tune-orange); color:#1d2835; border-color:var(--tune-orange); }
+.pacin-tune-choice-row label { display:flex; align-items:center; gap:6px; min-height:44px; color:#385867; font-weight:850; }
+.pacin-tune-choice-row select { min-height:40px; border:1px solid #bfd5d8; border-radius:8px; background:#fff; color:#234553; }
+.pacin-tune-toggle { display:flex; align-items:center; gap:8px; min-height:44px; color:#385867; font-weight:800; }
+.pacin-tune-toggle input { width:20px; height:20px; accent-color:var(--tune-orange); }
+.pacin-tune-toggle span { margin-left:auto; color:#9a4b00; }
+.pacin-tune-songs { padding-top:8px; padding-bottom:8px; }
+.pacin-tune-song-list { display:grid; gap:10px; }
+.pacin-tune-song-list article { padding:12px; border:1px solid #d6e3e5; border-radius:14px; background:#f8fbfb; }
+.pacin-tune-song-list article.is-selected { border-color:var(--tune-orange); background:#fffaf2; }
+.pacin-tune-song-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.pacin-tune-song-heading h3 { margin:0; color:var(--tune-teal); font-size:1.02rem; }
+.pacin-tune-song-heading span { color:#59717b; font-size:.78rem; }
+.pacin-tune-song-heading button,.pacin-tune-song-controls button,.pacin-tune-song-review button { min-height:44px; padding:0 10px; border:1px solid var(--tune-orange); border-radius:9px; background:var(--tune-orange); color:#1d2835; font-weight:900; cursor:pointer; }
+.pacin-tune-staff { display:flex; align-items:center; justify-content:space-around; min-height:82px; margin:12px 0; padding:12px; border-top:5px double #7b9299; border-bottom:5px double #7b9299; background:repeating-linear-gradient(#fff 0 15px,#c7d7da 16px 17px); color:#234553; font-size:1.35rem; font-weight:950; }
+.pacin-tune-staff span { padding:5px 8px; border-radius:9px; transition:transform .15s,background .15s; }
+.pacin-tune-staff span.is-current { transform:translateY(-7px) scale(1.15); background:#ffe066; color:#713c0f; }
+.pacin-tune-song-controls,.pacin-tune-song-review { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.pacin-tune-song-controls label { display:inline-flex; align-items:center; gap:5px; min-height:44px; color:#385867; font-weight:800; }
+.pacin-tune-song-controls select { min-height:40px; border:1px solid #bfd5d8; border-radius:8px; background:#fff; }
+.pacin-tune-song-review { margin-top:10px; padding:10px; border-radius:10px; background:#e7f8ed; color:#176b38; }
+@media (max-width:650px) {
+ .pacin-tune-instrument-list { grid-template-columns:1fr; }
+ .pacin-tune-permission .pacin-tune-mic-state { order:2; }
+ .pacin-tune-permission .pacin-tune-primary { order:3; }
+ .pacin-tune-song-heading { align-items:flex-start; flex-direction:column; }
+ .pacin-tune-song-heading button { width:100%; }
+ .pacin-tune-metronome-controls button { flex:1 1 30%; }
+ .pacin-tune-tuning-row label { display:block; line-height:1.8; }
+}
