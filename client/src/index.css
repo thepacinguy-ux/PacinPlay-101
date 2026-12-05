@@ -3159,7 +3159,7 @@ body:has(#thinBottomMarquee) { padding-top: 24px; padding-bottom: 0; }
 .pacintrack-v2-card{margin:0 0 1rem;padding:1rem;border:3px solid #ff8c42;border-radius:18px;background:#0a1931;box-shadow:0 4px 0 #000}.pacintrack-v2-heading{display:flex;justify-content:space-between;gap:1rem;align-items:flex-start}.pacintrack-v2-heading h2{margin:.2rem 0;color:#ffe066;font-size:1rem;letter-spacing:.12em}.pacintrack-v2-heading p{margin:.3rem 0 1rem;color:#94a3b8;font-size:.65rem}.pacintrack-v2-heading strong{padding:.4rem .55rem;border:1px solid #ff8c42;border-radius:999px;color:#ffb27a;font-size:.6rem;white-space:nowrap}.pacintrack-kicker{color:#00e5ff;font:900 .58rem monospace;letter-spacing:.14em}.pacintrack-home-label{display:grid;gap:.35rem;margin-bottom:.8rem;color:#ffe066;font:900 .58rem monospace;letter-spacing:.08em}.pacintrack-inline{display:flex;gap:.4rem}.pacintrack-inline input,.pacintrack-add-type input,.pacintrack-session-grid input,.pacintrack-session-grid select{min-width:0;width:100%;box-sizing:border-box;border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:.62rem;background:#000;color:#fff;font:700 .7rem monospace}.pacintrack-inline button,.pacintrack-type-row button,.pacintrack-add-type button{border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:.5rem .65rem;background:rgba(255,255,255,.1);color:#fff;font:900 .58rem monospace;white-space:nowrap}.pacintrack-session-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55rem;margin:.55rem 0}.pacintrack-session-grid label{display:grid;gap:.3rem;color:#94a3b8;font:900 .58rem monospace;letter-spacing:.05em}.pacintrack-type-row{display:flex;gap:.35rem}.pacintrack-type-row select{flex:1}.pacintrack-type-row button{color:#ffb27a}.pacintrack-add-type{display:flex;gap:.4rem;margin:.55rem 0}.pacintrack-add-type button{background:#ff8c42;color:#111}.pacintrack-chip-row{display:flex;flex-wrap:wrap;gap:.35rem;margin:.5rem 0}.pacintrack-chip-row span{display:inline-flex;align-items:center;gap:.25rem;padding:.25rem .45rem;border:1px solid #8d9eff66;border-radius:999px;background:#8d9eff22;color:#d8ddff;font:700 .55rem monospace}.pacintrack-chip-row button{border:0;background:transparent;color:#fff;cursor:pointer}.pacintrack-clock-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.pacintrack-v2-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.4rem;margin:.75rem 0}.pacintrack-v2-summary span{display:grid;gap:.2rem;padding:.5rem;border:1px solid rgba(0,229,255,.25);border-radius:8px;background:#000;color:#94a3b8;font:700 .52rem monospace}.pacintrack-v2-summary b{color:#00e5ff;font-size:.68rem}.pacintrack-session-history{margin:0 0 1rem}.pacintrack-session-history h2{margin:.4rem 0 .6rem;color:#ffb27a;font:900 .75rem monospace;letter-spacing:.12em}.pacintrack-session-history article{display:flex;justify-content:space-between;gap:.7rem;margin:.4rem 0;padding:.65rem .75rem;border:1px solid rgba(255,255,255,.1);border-radius:10px;background:rgba(0,0,0,.25)}.pacintrack-session-history article div{display:grid;gap:.18rem;min-width:0}.pacintrack-session-history b{color:#ffe066;font-size:.62rem}.pacintrack-session-history strong{font-size:.72rem}.pacintrack-session-history small{overflow:hidden;color:#94a3b8;text-overflow:ellipsis;white-space:nowrap;font-size:.58rem}.pacintrack-session-history article>span{color:#6eea9e;font:900 .7rem monospace;white-space:nowrap}@media(max-width:560px){.pacintrack-v2-heading{display:block}.pacintrack-v2-heading strong{display:inline-block;margin-bottom:.4rem}.pacintrack-session-grid,.pacintrack-clock-grid{grid-template-columns:1fr 1fr}.pacintrack-v2-summary{grid-template-columns:1fr 1fr}.pacintrack-type-row{display:grid;grid-template-columns:1fr}.pacintrack-inline{display:grid;grid-template-columns:1fr auto}}
 
 /* PacinGuyTicker — rotating motivational operator banner */
-.pacin-guy-ticker{position:relative;z-index:70;width:100%;height:28px;display:flex;align-items:center;overflow:hidden;border-top:2px solid rgba(255,122,0,.3);border-bottom:2px solid rgba(255,122,0,.3);background:#0b1020;color:#fff}.pacin-guy-ticker-fade{position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(90deg,#0b1020 0%,transparent 12%,transparent 88%,#0b1020 100%)}.pacin-guy-ticker-track{display:flex;align-items:center;gap:2rem;min-width:max-content;padding-left:0;white-space:nowrap;}.pacin-guy-ticker-segment{display:flex;align-items:center;gap:2rem;flex:0 0 50%;min-width:max-content}.pacin-guy-ticker-brand{color:#ff8c42;font:900 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.2em}.pacin-guy-ticker-message{color:rgba(255,255,255,.9);font:700 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em}.pacin-guy-ticker-mode{color:#ffe066;opacity:.8;font:700 10px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.12em}@media(prefers-reduced-motion:reduce){.pacin-guy-ticker-track{animation:none;transform:none;padding-left:1rem}.pacin-guy-ticker-message{overflow:hidden;text-overflow:ellipsis}.pacin-guy-ticker-mode{display:none}}
+.pacin-guy-ticker{position:relative;z-index:70;width:100%;height:28px;display:flex;align-items:center;overflow:hidden;border-top:2px solid rgba(255,122,0,.3);border-bottom:2px solid rgba(255,122,0,.3);background:#0b1020;color:#fff}.pacin-guy-ticker-fade{position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(90deg,#0b1020 0%,transparent 12%,transparent 88%,#0b1020 100%)}.pacin-guy-ticker-track{display:flex;align-items:center;gap:2rem;min-width:max-content;padding-left:0;white-space:nowrap;will-change:transform;animation:pacinGuyTickerScroll 45s linear infinite}.pacin-guy-ticker-segment{display:flex;align-items:center;gap:2rem;flex:0 0 50%;min-width:max-content}.pacin-guy-ticker-brand{color:#ff8c42;font:900 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.2em}.pacin-guy-ticker-message{color:rgba(255,255,255,.9);font:700 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em}.pacin-guy-ticker-mode{color:#ffe066;opacity:.8;font:700 10px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.12em}@keyframes pacinGuyTickerScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}@media(prefers-reduced-motion:reduce){.pacin-guy-ticker-track{animation:none;transform:none;padding-left:1rem}.pacin-guy-ticker-message{overflow:hidden;text-overflow:ellipsis}.pacin-guy-ticker-mode{display:none}}
 
 /* PacinTrack V3.1 — offline voice memo recorder */
 .pacintrack-voice-memo{margin:.75rem 0;padding:.8rem;border:2px solid #ff7bac;border-radius:14px;background:#1a0a1a}.pacintrack-voice-memo-head{display:flex;justify-content:space-between;gap:.5rem;align-items:center;color:#ff7bac;font:900 .62rem monospace;letter-spacing:.08em}.pacintrack-voice-memo-head img{width:42px;height:42px;flex:0 0 42px;object-fit:cover;border:1px solid #ff8c42;border-radius:50%;background:#0a1931}.pacintrack-voice-memo-head>div{display:grid;gap:2px;min-width:0;flex:1}.pacintrack-voice-memo-head>div small{color:rgba(255,255,255,.55);font:700 .5rem monospace;letter-spacing:.08em}.pacintrack-voice-memo-head span{padding:.25rem .4rem;border-radius:6px;background:#000;color:#fff;font-size:.58rem;white-space:nowrap}.pacintrack-voice-memo-actions{display:flex;gap:.45rem;margin-top:.65rem}.pacintrack-voice-memo-actions button{flex:1;border:0;border-radius:9px;padding:.7rem .55rem;background:#ff7bac;color:#111;font:900 .65rem monospace;cursor:pointer}.pacintrack-voice-memo-actions button.is-recording{background:#ef4444;color:#fff;animation:pacinVoicePulse 1s ease-in-out infinite}.pacintrack-voice-memo-actions button.remove{flex:0 0 auto;background:#000;color:#fff;border:1px solid rgba(255,255,255,.2)}.pacintrack-voice-memo-playback{display:grid;gap:.35rem;margin-top:.65rem;padding:.5rem;border:1px solid rgba(255,255,255,.12);border-radius:8px;background:rgba(0,0,0,.45)}.pacintrack-voice-memo-playback small,.pacintrack-voice-memo-help{color:rgba(255,255,255,.58);font-size:.55rem}.pacintrack-voice-memo-playback audio{width:100%;height:34px}.pacintrack-voice-memo-help{display:block;margin-top:.5rem}@keyframes pacinVoicePulse{50%{filter:brightness(1.25)}}@media(prefers-reduced-motion:reduce){.pacintrack-voice-memo-actions button.is-recording{animation:none}}
@@ -3697,7 +3697,6 @@ html:has(#pacin-home-scroll),body:has(#pacin-home-scroll){overflow:auto!importan
   background: radial-gradient(circle at 80% -10%, rgba(45, 212, 191, .13), transparent 30%), var(--shell-bg);
   font-size: calc(16px * var(--shell-scale, 1));
   overflow-x: hidden;
-  touch-action: pan-y;
 }
 .pacinplay-shell-v4 *, .pacinplay-shell-v4 *::before, .pacinplay-shell-v4 *::after { box-sizing: border-box; }
 .pacinplay-shell-v4 button, .pacinplay-shell-v4 input, .pacinplay-shell-v4 select { font: inherit; }
@@ -3808,10 +3807,6 @@ html:has(#pacin-home-scroll),body:has(#pacin-home-scroll){overflow:auto!importan
 .pacinplay-shell-v4 .shell-dashboard-list,
 .pacinplay-shell-v4 .shell-dashboard-list-row,
 .pacinplay-shell-v4 > .shell-nav { position: relative; z-index: 1; pointer-events: auto; }
-.pacinplay-shell-v4 .shell-main,
-.pacinplay-shell-v4 .shell-dashboard-list,
-.pacinplay-shell-v4 .shell-dashboard-list { touch-action: pan-y; overflow-y: auto; }
-.pacinplay-shell-v4 .shell-dashboard-list-row { touch-action: manipulation; }
 .pacinplay-shell-v4 > .shell-nav { position: fixed; z-index: 50; }
 .pacinplay-shell-v4 .lazy-module-thumbnail,
 .pacinplay-shell-v4 .lazy-module-thumbnail * { pointer-events: none; }
@@ -4067,6 +4062,7 @@ html[data-pacinplay-menu-open] .shell-jump-top{display:none!important}
 
 /* Restored bottom marquee: exact visual and animation match to the top stream. */
 #thinBottomMarquee.pacin-guy-ticker-bottom { width: 100%; min-height: 28px; margin-top: 12px; margin-bottom: 84px; }
+#thinBottomMarquee.pacin-guy-ticker-bottom .pacin-guy-ticker-track { animation-duration: 45s; }
 @media (min-width: 901px) { #thinBottomMarquee.pacin-guy-ticker-bottom { margin-left: 0; width: 100%; } }
 @media (prefers-reduced-motion: reduce) { #thinBottomMarquee.pacin-guy-ticker-bottom .pacin-guy-ticker-track { animation: none; } }
 
@@ -4307,13 +4303,8 @@ html[data-pacinplay-menu-open] .shell-jump-top{display:none!important}
 .shell-dashboard-reorder-row button { border: 0; border-radius: 10px; padding: 3px 9px; background: #fff; color: #111827; font-size: 12px; }
 .shell-dashboard-remove { position: absolute; top: -6px; right: -3px; width: 22px; height: 22px; border: 0; border-radius: 50%; background: #ef4444; color: #fff; font-weight: 900; z-index: 2; }
 .shell-dashboard-empty-favorites { width: 100%; border: 1px dashed #f59e0b; border-radius: 14px; padding: 18px; background: #1a2a44; color: #fff; font-weight: 800; }
-.shell-dashboard-add-favorites, .shell-dashboard-back-home, .shell-dashboard-load-home { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; min-height: 52px; margin: 12px auto 0; border: 0; border-radius: 12px; padding: 13px 16px; background: #f59e0b; color: #111827; font-weight: 900; white-space: normal; overflow: visible; text-overflow: clip; }
+.shell-dashboard-add-favorites, .shell-dashboard-back-home { display: block; width: 100%; min-height: 52px; margin: 12px auto 0; border: 0; border-radius: 12px; padding: 13px 16px; background: #f59e0b; color: #111827; font-weight: 900; white-space: normal; overflow: visible; text-overflow: clip; }
 .shell-dashboard-back-home { background: #0f766e; color: #fff; }
-.shell-dashboard-load-home { background: #14b8a6; color: #06202a; }
-.shell-dashboard-load-home:disabled { cursor: wait; opacity: .85; }
-.shell-home-spinner { width: 16px; height: 16px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: shell-home-spin .7s linear infinite; }
-.shell-home-loading { display: grid; place-items: center; min-height: 180px; color: #cbd5e1; font-weight: 800; }
-@keyframes shell-home-spin { to { transform: rotate(360deg); } }
 .shell-dashboard-picker { position: fixed; inset: 0; z-index: 120; display: grid; align-items: end; background: rgba(0,0,0,.62); padding: 12px; }
 .shell-dashboard-picker-card { width: min(100%, 560px); max-height: 82vh; overflow: auto; margin: 0 auto; border-radius: 20px 20px 12px 12px; padding: 16px; background: #fff; color: #111827; }
 .shell-dashboard-picker-card header { display: flex; align-items: center; justify-content: space-between; }
@@ -4383,7 +4374,6 @@ html[data-pacinplay-menu-open] .shell-jump-top{display:none!important}
   width: 100%;
   padding: 4px 0;
   gap: 3px;
-  touch-action: manipulation;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: clip;
@@ -4402,8 +4392,6 @@ html[data-pacinplay-menu-open] .shell-jump-top{display:none!important}
 .shell-dashboard-reused-tile .shell-dashboard-card-actions { width:100%; min-width:0; min-height:44px; flex:0 0 44px; margin-top:auto; }
 /* Keep the Green Pill fixed above the mobile navigation, even when an old drag position exists. */
 .p-global-dock, .p-global-dock[style] { top:auto!important; right:max(14px,env(safe-area-inset-right))!important; bottom:calc(78px + env(safe-area-inset-bottom))!important; left:auto!important; transform:none!important; }
-.p-global-dock:not(.is-open) { pointer-events: none; }
-.p-global-dock.is-open { pointer-events: auto; }
 /* Keep the orange Jump to Top control above both the Green Pill and five-tab bar. */
 .shell-jump-top { bottom:calc(140px + env(safe-area-inset-bottom)); }
 .shell-free-tile b,
@@ -4936,7 +4924,6 @@ html[data-pacinplay-menu-open] .p-global-menu-body { overflow-y: auto; }
   box-sizing: border-box;
   background: #0A1628;
   border-bottom: 1px solid #1E3A5F;
-  touch-action: pan-y;
 }
 .operator-toolbar-top > button,
 .operator-toolbar-floating button {
@@ -5235,45 +5222,3 @@ html[data-pacinplay-menu-open] .p-global-menu-body { overflow-y: auto; }
 .p-global-item-copy { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 2px; }.p-global-item-copy strong { font-size: 10px; }.p-global-item-copy small { color: #aabbd0; font: 700 8px ui-monospace,SFMono-Regular,Menlo,monospace; line-height: 1.2; white-space: normal; }
 .pacin-tune-instrument-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: .65rem; }.pacin-tune-instrument-grid > button { display: grid; grid-template-columns: 2.35rem minmax(0, 1fr); grid-template-rows: auto auto; align-items: center; column-gap: .55rem; row-gap: .12rem; min-width: 0; padding: .65rem; text-align: left; }.pacin-tune-instrument-grid .pacin-tune-diagram { grid-row: 1 / span 2; display: grid; place-items: center; width: 2.35rem; height: 2.35rem; border-radius: .55rem; background: #12294a; color: #2dd4cf; font-weight: 900; line-height: 1; }.pacin-tune-instrument-grid strong, .pacin-tune-instrument-grid small { min-width: 0; overflow-wrap: anywhere; }.pacin-tune-instrument-grid strong { display: block; line-height: 1.1; }.pacin-tune-instrument-grid small { display: block; line-height: 1.2; }
 @media (max-width: 520px) { .stylus-reset-stage { min-height: 58vh; }.pacin-tune-instrument-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }.pacin-tune-instrument-grid > button { grid-template-columns: 1.9rem minmax(0, 1fr); padding: .5rem; }.pacin-tune-instrument-grid .pacin-tune-diagram { width: 1.9rem; height: 1.9rem; font-size: .76rem; } }
-
-/* Freeze repair: keep the public shell a native, touch-scrollable surface. */
-.pacinplay-shell-v4,
-.pacinplay-shell-v4 .shell-content,
-.pacinplay-shell-v4 .shell-main {
-  pointer-events: auto;
-  touch-action: pan-y;
-}
-.pacinplay-shell-v4 .shell-main,
-.pacinplay-shell-v4 .shell-dashboard-list {
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  touch-action: pan-y;
-}
-.pacinplay-shell-v4 .shell-dashboard-list-row,
-.pacinplay-shell-v4 > .shell-nav button {
-  pointer-events: auto;
-  touch-action: manipulation;
-}
-.p-global-dock { pointer-events: auto; }
-
-/* Freeze investigation: communication marquees remain visible but perform no animation work. */
-.pacin-guy-ticker-track,
-#thinBottomMarquee .pacin-guy-ticker-track,
-#thinBottomMarquee .pacin-bottom-marquee-track,
-.production-marquee-track {
-  animation: none !important;
-  transform: none !important;
-  will-change: auto !important;
-}
-.pacin-guy-ticker-track {
-  width: 100% !important;
-  min-width: 0 !important;
-  overflow: hidden !important;
-  padding-left: 12px !important;
-}
-.pacin-guy-ticker-message {
-  display: block !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
-  white-space: nowrap !important;
-}

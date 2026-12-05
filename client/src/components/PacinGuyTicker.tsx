@@ -17,7 +17,13 @@ export default function PacinGuyTicker() {
     <div className="pacin-guy-ticker" aria-label="PacinPlay communication marquee">
       <div className="pacin-guy-ticker-fade" aria-hidden="true" />
       <div className="pacin-guy-ticker-track">
-        <span className="pacin-guy-ticker-message">{MARQUEE_CONTENT}</span>
+        {[0, 1].map((copy) => (
+          <span className="pacin-guy-ticker-segment" key={copy} aria-hidden={copy === 1}>
+            <span className="pacin-guy-ticker-item">
+              <span className="pacin-guy-ticker-message">{MARQUEE_CONTENT}</span>
+            </span>
+          </span>
+        ))}
       </div>
     </div>
   );

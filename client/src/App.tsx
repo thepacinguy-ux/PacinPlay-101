@@ -1,10 +1,11 @@
+import { Toaster } from "@/components/ui/sonner";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import NotFound from "@/pages/NotFound";
 import { Route, Switch, useLocation } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { initApp } from "./lib/purchaseCheck";
 import { ThemeProvider } from "./contexts/ThemeContext";
-import TouchIsolation from "./pages/TouchIsolation";
 const Game = lazy(() => import("./pages/Game"));
 const AIGame = lazy(() => import("./pages/AIGame"));
 const PacinChess = lazy(() => import("./pages/PacinChess"));
@@ -109,6 +110,7 @@ import {
 } from "./pages/PacinModuleScreens";
 const AboutUs = lazy(() => import("./pages/AboutUs"));
 const LoadoutPage = lazy(() => import("./pages/LoadoutPage"));
+import GlobalControlDock from "./components/GlobalControlDock";
 import OperatorToolbar from "./components/OperatorToolbar";
 import { SoundProvider } from "./contexts/SoundContext";
 import { HapticsProvider } from "./contexts/HapticsContext";
@@ -203,7 +205,6 @@ function RootHome() {
 
 function Router() {
   const [location] = useLocation();
-  if (location === "/touch-isolation") return <TouchIsolation />;
   const previousLocation = useRef(location);
   useLayoutEffect(() => {
     const wasModule =
@@ -220,6 +221,7 @@ function Router() {
     <>
       <PacinGuyTicker />
       <OperatorToolbar />
+      <GlobalControlDock />
       <PWAInstallManager />
       <Suspense fallback={<div className="route-loading" role="status">Opening module…</div>}>
         <Switch>
@@ -376,7 +378,10 @@ function App() {
       <ThemeProvider defaultTheme="light" switchable>
         <SoundProvider>
           <HapticsProvider>
-            <Router />
+            <TooltipProvider>
+              <Toaster />
+              <Router />
+            </TooltipProvider>
           </HapticsProvider>
         </SoundProvider>
       </ThemeProvider>

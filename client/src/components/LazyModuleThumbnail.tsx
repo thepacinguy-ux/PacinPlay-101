@@ -1,37 +1,60 @@
-import { useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 type LazyModuleThumbnailProps = {
-  source: string;
+  source?: string;
   alt: string;
+  fallback: ReactNode;
   className?: string;
 };
 
 /**
- * Shared artwork thumbnail for Dashboard, Library, and Favorites.
- * It never renders text, emoji, or a placeholder inside the image box.
+ * Keep the card responsive by requesting artwork only near the viewport. The
+ * fallback remains visible while an asset is deferred or unavailable, so lazy
+ * loading never produces an empty card box.
  */
 export default function LazyModuleThumbnail({
   source,
   alt,
+  fallback,
   className = "",
 }: LazyModuleThumbnailProps) {
+  const containerRef = useRef<HTMLSpanElement>(null);
+  const [nearViewport, setNearViewport] = useState(false);
   const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    if (!source) return;
+    const element = containerRef.current;
+    if (!element) return;
+    if (!("IntersectionObserver" in window)) {
+      setNearViewport(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      entries => {
+        if (entries.some(entry => entry.isIntersecting)) {
+          setNearViewport(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "240px 0px" }
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [source]);
+
+  useEffect(() => {
+    setNearViewport(false);
+    setFailed(false);
+  }, [source]);
 
   return (
     <span
+      ref={containerRef}
       className={`lazy-module-thumbnail${className ? ` ${className}` : ""}`}
       aria-label={alt}
-      style={{
-        width: "64px",
-        height: "64px",
-        borderRadius: "12px",
-        overflow: "hidden",
-        flexShrink: 0,
-        display: "block",
-        background: "#071426",
-      }}
     >
-      {!failed && source ? (
+      {source && nearViewport && !failed ? (
         <img
           src={source}
           alt={alt}
@@ -39,14 +62,9 @@ export default function LazyModuleThumbnail({
           decoding="async"
           fetchPriority="low"
           onError={() => setFailed(true)}
-          style={{
-            width: "100%",
-            height: "100%",
-            objectFit: "cover",
-            display: "block",
-          }}
         />
       ) : null}
+      {(!source || !nearViewport || failed) && <span className="lazy-module-thumbnail-fallback">{fallback}</span>}
     </span>
   );
 }
