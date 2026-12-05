@@ -4308,8 +4308,13 @@ html[data-pacinplay-menu-open] .shell-jump-top{display:none!important}
 .shell-dashboard-reorder-row button { border: 0; border-radius: 10px; padding: 3px 9px; background: #fff; color: #111827; font-size: 12px; }
 .shell-dashboard-remove { position: absolute; top: -6px; right: -3px; width: 22px; height: 22px; border: 0; border-radius: 50%; background: #ef4444; color: #fff; font-weight: 900; z-index: 2; }
 .shell-dashboard-empty-favorites { width: 100%; border: 1px dashed #f59e0b; border-radius: 14px; padding: 18px; background: #1a2a44; color: #fff; font-weight: 800; }
-.shell-dashboard-add-favorites, .shell-dashboard-back-home { display: block; width: 100%; min-height: 52px; margin: 12px auto 0; border: 0; border-radius: 12px; padding: 13px 16px; background: #f59e0b; color: #111827; font-weight: 900; white-space: normal; overflow: visible; text-overflow: clip; }
+.shell-dashboard-add-favorites, .shell-dashboard-back-home, .shell-dashboard-load-home { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; min-height: 52px; margin: 12px auto 0; border: 0; border-radius: 12px; padding: 13px 16px; background: #f59e0b; color: #111827; font-weight: 900; white-space: normal; overflow: visible; text-overflow: clip; }
 .shell-dashboard-back-home { background: #0f766e; color: #fff; }
+.shell-dashboard-load-home { background: #14b8a6; color: #06202a; }
+.shell-dashboard-load-home:disabled { cursor: wait; opacity: .85; }
+.shell-home-spinner { width: 16px; height: 16px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: shell-home-spin .7s linear infinite; }
+.shell-home-loading { display: grid; place-items: center; min-height: 180px; color: #cbd5e1; font-weight: 800; }
+@keyframes shell-home-spin { to { transform: rotate(360deg); } }
 .shell-dashboard-picker { position: fixed; inset: 0; z-index: 120; display: grid; align-items: end; background: rgba(0,0,0,.62); padding: 12px; }
 .shell-dashboard-picker-card { width: min(100%, 560px); max-height: 82vh; overflow: auto; margin: 0 auto; border-radius: 20px 20px 12px 12px; padding: 16px; background: #fff; color: #111827; }
 .shell-dashboard-picker-card header { display: flex; align-items: center; justify-content: space-between; }

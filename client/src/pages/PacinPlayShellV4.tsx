@@ -1,4 +1,6 @@
 import {
+  lazy,
+  Suspense,
   useEffect,
   useMemo,
   useRef,
@@ -74,6 +76,8 @@ import {
   type PacinPlayBackupCategorySummary,
 } from "@/lib/pacinPlayBackup";
 import { FREE_TWELVE_FINAL } from "@/data/bundleManager";
+
+const HomeScreenOnDemand = lazy(() => import("./PacinPlayHomeOnDemand"));
 
 type ShellTab = "dashboard" | "home" | "library" | "search" | "settings";
 type LibraryView = "category" | "all";
@@ -443,6 +447,8 @@ function DashboardView({
   onManage,
   onBackHome,
   onReorderFavorites,
+  onLoadHome,
+  homeLoading,
 }: {
   modules: ShellModule[];
   favorites: string[];
@@ -453,6 +459,8 @@ function DashboardView({
   onManage: () => void;
   onBackHome: () => void;
   onReorderFavorites: (next: string[]) => void;
+  onLoadHome: () => void;
+  homeLoading: boolean;
 }) {
   const [showPicker, setShowPicker] = useState(false);
   const [dashboardFilter, setDashboardFilter] = useState<"all" | "favorites">("all");
@@ -580,6 +588,16 @@ function DashboardView({
         onClick={onBackHome}
       >
         Return to full Library
+      </button>
+      <button
+        type="button"
+        className="shell-dashboard-load-home"
+        onClick={onLoadHome}
+        disabled={homeLoading}
+        aria-busy={homeLoading}
+      >
+        {homeLoading ? <span className="shell-home-spinner" aria-hidden="true" /> : null}
+        <span>{homeLoading ? "Loading Home Screen…" : "Load Home Screen"}</span>
       </button>
       {showPicker && (
         <div
@@ -1015,6 +1033,8 @@ export default function PacinPlayShellV4() {
   const [tab, setTab] = useState<ShellTab>(() =>
     "dashboard"
   );
+  const [homeLoading, setHomeLoading] = useState(false);
+  const [homeReady, setHomeReady] = useState(false);
   const [category, setCategory] = useState<ShellCategoryId | "all">(() =>
     readJson(CATEGORY_KEY, "all" as ShellCategoryId | "all")
   );
@@ -1437,6 +1457,20 @@ export default function PacinPlayShellV4() {
     setSearch("");
     jumpToTop();
   };
+  const loadHomeScreen = () => {
+    if (homeReady) {
+      setShellTab("home");
+      return;
+    }
+    if (homeLoading) return;
+    setHomeLoading(true);
+    void import("./PacinPlayHomeOnDemand")
+      .then(() => {
+        setHomeReady(true);
+        setShellTab("home");
+      })
+      .finally(() => setHomeLoading(false));
+  };
   useEffect(() => {
     if (window.sessionStorage.getItem(RETURN_TRANSACTION_KEY) !== "1") return;
     window.sessionStorage.removeItem(RETURN_TRANSACTION_KEY);
@@ -1739,31 +1773,26 @@ export default function PacinPlayShellV4() {
                 onManage={() => setFavoriteManageOpen(true)}
                 onBackHome={() => setShellTab("home")}
                 onReorderFavorites={next => setFavorites(next.slice(0, 10))}
+                onLoadHome={loadHomeScreen}
+                homeLoading={homeLoading}
               />
             )}
             {tab === "home" && (
-              <>
-                <FavoritesBar
+              <Suspense fallback={<div className="shell-home-loading" role="status">Loading Home Screen…</div>}>
+                <HomeScreenOnDemand
                   modules={PACIN_SHELL_MODULES}
                   favorites={favorites}
+                  recents={recents}
                   onOpen={openModule}
                   onToggleFavorite={toggleFavorite}
                   onManage={() => setFavoriteManageOpen(true)}
                   onAdd={() => setFavoritePickerOpen(true)}
-                />
-                <FreeToolbar
-                  modules={PACIN_SHELL_MODULES}
-                  recents={recents}
-                  onOpen={openModule}
                   onSeeAll={() => {
                     setLibraryView("all");
                     setCategory("all");
                     setShellTab("library");
                     announce("Showing the free module catalogue.");
                   }}
-                />
-                <CategoryGrid
-                  modules={PACIN_SHELL_MODULES}
                   categories={PACIN_SHELL_CATEGORIES}
                   onCustomize={() => setCategoryCustomizeOpen(true)}
                   onOpenCategory={nextCategory => {
@@ -1772,8 +1801,7 @@ export default function PacinPlayShellV4() {
                     setShellTab("library");
                   }}
                 />
-                <QuickOpen modules={PACIN_SHELL_MODULES} onOpen={openModule} />
-              </>
+              </Suspense>
             )}
             {tab === "library" && (
               <section className="shell-panel">
