@@ -130,6 +130,15 @@ function ShellAssetGate({ children }: { modules?: ShellModule[]; children: React
   return <>{children}</>;
 }
 
+function SettingsDisclosure({ id, title, open, onToggle, children }: { id: string; title: string; open: boolean; onToggle: () => void; children: ReactNode }) {
+  return <section id={`settings-section-${id}`} className={`shell-settings-disclosure${open ? " is-open" : ""}`} aria-label={title}>
+    <button type="button" className="shell-settings-disclosure-heading" onClick={onToggle} aria-expanded={open}>
+      <b>{title}</b><ChevronDown size={17} className={open ? "is-open" : ""} />
+    </button>
+    {open && <div className="shell-settings-disclosure-body">{children}</div>}
+  </section>;
+}
+
 function FavoritesBar({
   modules,
   favorites,
@@ -1300,7 +1309,13 @@ export default function PacinPlayShellV4() {
   const [favoritePickerOpen, setFavoritePickerOpen] = useState(false);
   const [favoriteManageOpen, setFavoriteManageOpen] = useState(false);
   const [favoriteManageSearch, setFavoriteManageSearch] = useState("");
+  const [settingsOpen, setSettingsOpen] = useState<string[]>(() => readJson("pacinplay:shell-settings-open", [] as string[]));
+  const [settingsModuleSearch, setSettingsModuleSearch] = useState("");
+  const [settingsModuleCategories, setSettingsModuleCategories] = useState<string[]>([]);
   const [categoryCustomizeOpen, setCategoryCustomizeOpen] = useState(false);
+  const toggleSettingsSection = (id: string) => setSettingsOpen(current => { const next = current.includes(id) ? current.filter(item => item !== id) : [...current, id]; saveJson("pacinplay:shell-settings-open", next); return next; });
+  const expandSettings = () => { const next = ["backup", "install", "files", "preferences", "modules", "about"]; setSettingsOpen(next); saveJson("pacinplay:shell-settings-open", next); };
+  const collapseSettings = () => { setSettingsOpen([]); saveJson("pacinplay:shell-settings-open", []); };
   const [dashboardMarquee, setDashboardMarquee] = useState(
     () => {
       const saved = window.localStorage.getItem(DASHBOARD_MARQUEE_KEY) || "";
@@ -2313,6 +2328,28 @@ export default function PacinPlayShellV4() {
                     </p>
                   </div>
                 </div>
+                <div className="shell-settings-section-controls" aria-label="Settings section controls">
+                  <button type="button" onClick={expandSettings}>Expand All</button>
+                  <button type="button" onClick={collapseSettings}>Collapse All</button>
+                </div>
+                <section className="shell-settings-module-list" aria-label="Modules (70)">
+                  <button type="button" className="shell-settings-collapsible-heading" onClick={() => toggleSettingsSection("modules")} aria-expanded={settingsOpen.includes("modules")}>
+                    <b>Modules (70)</b><ChevronDown size={17} className={settingsOpen.includes("modules") ? "is-open" : ""} />
+                  </button>
+                  {settingsOpen.includes("modules") && <div className="shell-settings-module-content">
+                    <label className="shell-favorite-manage-search"><Search size={16} /><input value={settingsModuleSearch} onChange={event => setSettingsModuleSearch(event.target.value)} placeholder="Search modules..." aria-label="Search Settings modules" /></label>
+                    {PACIN_SHELL_CATEGORIES.map(category => {
+                      const modules = PACIN_SHELL_MODULES.filter(module => module.status === "active" && module.primaryCategory === category.id && (!settingsModuleSearch.trim() || `${module.name} ${module.description}`.toLowerCase().includes(settingsModuleSearch.trim().toLowerCase())));
+                      if (!modules.length) return null;
+                      const open = settingsModuleCategories.includes(category.id);
+                      return <section key={category.id} className="shell-settings-module-category">
+                        <button type="button" onClick={() => setSettingsModuleCategories(current => open ? current.filter(item => item !== category.id) : [...current, category.id])} aria-expanded={open}><b>{category.label} ({modules.length})</b><ChevronDown size={15} className={open ? "is-open" : ""} /></button>
+                        {open && <div>{modules.map(module => <span key={module.id}>{module.name}</span>)}</div>}
+                      </section>;
+                    })}
+                  </div>}
+                </section>
+                <SettingsDisclosure id="backup" title="Backup & Restore" open={settingsOpen.includes("backup")} onToggle={() => toggleSettingsSection("backup")}>
                 <section className="shell-backup-settings" aria-label="Backup & Restore">
                   <div className="shell-backup-heading">
                     <div>
@@ -2376,6 +2413,8 @@ export default function PacinPlayShellV4() {
                   </div>
                   <small className="shell-backup-note">{autoBackup ? `Auto-Backup is ON - last auto-backup: ${lastBackup ? new Date(lastBackup).toLocaleString() : "Never"}` : "Auto-Backup is OFF"}</small>
                 </section>
+                </SettingsDisclosure>
+                <SettingsDisclosure id="install" title="Install PacinPlay" open={settingsOpen.includes("install")} onToggle={() => toggleSettingsSection("install")}>
                 <section className="shell-install-settings">
                   <div>
                     <b>Install PacinPlay</b>
@@ -2394,7 +2433,11 @@ export default function PacinPlayShellV4() {
                     <Download size={16} /> INSTALL APP
                   </button>
                 </section>
+                </SettingsDisclosure>
+                <SettingsDisclosure id="files" title="Files & local manager" open={settingsOpen.includes("files")} onToggle={() => toggleSettingsSection("files")}>
                 <PacinFileManager />
+                </SettingsDisclosure>
+                <SettingsDisclosure id="preferences" title="Profile, Display, Sound, Voice / Read Aloud, Privacy" open={settingsOpen.includes("preferences")} onToggle={() => toggleSettingsSection("preferences")}>
                 <div className="shell-settings-grid">
                   <section>
                     <h3>
@@ -2623,6 +2666,8 @@ export default function PacinPlayShellV4() {
                     </div>
                   </section>
                 </div>
+                </SettingsDisclosure>
+                <SettingsDisclosure id="about" title="About" open={settingsOpen.includes("about")} onToggle={() => toggleSettingsSection("about")}>
                 <section className="shell-about">
                   <b>Shell v4</b>
                   <span>
@@ -2634,6 +2679,7 @@ export default function PacinPlayShellV4() {
                     OPEN STORE
                   </button>
                 </section>
+                </SettingsDisclosure>
               </section>
             )}
           </main>
