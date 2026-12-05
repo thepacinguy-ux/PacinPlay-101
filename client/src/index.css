@@ -5387,3 +5387,40 @@ html, body { max-width: 100%; overflow-x: hidden; }
   .operator-toolbar-top button { flex: 0 1 auto; min-height: 1.9rem; padding: 0.2rem 0.42rem; font-size: 0.68rem; }
   .shell-header { padding-top: 1rem; }
 }
+
+
+/* Final responsive pass for the newly incorporated surfaces. */
+@media (max-width: 640px) {
+  .module-guide-page { padding: 12px 8px 96px; }
+  .module-guide-title { align-items: flex-start; gap: 8px; }
+  .module-guide-title h1 { font-size: clamp(1.65rem, 9vw, 2.35rem); }
+  .module-guide-header > p { margin: 10px 0 16px; font-size: .78rem; line-height: 1.4; }
+  .module-guide-controls { grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 12px; }
+  .module-guide-controls select, .module-guide-controls > button { min-height: 42px; padding-inline: 7px; font-size: .66rem; }
+  .module-guide-group-heading { align-items: flex-start; gap: 8px; padding: 12px; }
+  .module-guide-group-heading h2 { font-size: 1.05rem; }
+  .module-guide-group-heading p { font-size: .7rem; line-height: 1.35; }
+  .module-guide-grid { gap: 8px; padding: 8px; }
+  .module-guide-card { padding: 10px; }
+  .module-guide-card p { font-size: .72rem; line-height: 1.38; }
+  .read-aloud-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .read-aloud-actions button, .read-aloud-actions select { width: 100%; min-width: 0; min-height: 40px; padding: .45rem .4rem; font-size: .66rem; }
+  .read-aloud-actions select { max-width: none; }
+  .read-aloud-highlight { max-height: 9rem; overflow: auto; font-size: .72rem; line-height: 1.4; }
+  .shell-settings-section-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .shell-settings-section-controls button { min-height: 40px; padding: .45rem .35rem; font-size: .68rem; }
+  .shell-settings-collapsible-heading { min-height: 46px; padding: .55rem .65rem; font-size: .76rem; }
+  .shell-settings-module-content { padding: .55rem; }
+  .shell-settings-module-category > button { min-height: 42px; padding: .5rem .55rem; font-size: .7rem; }
+  .shell-settings-module-category > div { gap: 5px; padding: .45rem; }
+  .shell-settings-module-category span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .66rem; }
+  .operator-toolbar-top { overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
+  .operator-toolbar-top::-webkit-scrollbar { display: none; }
+  .operator-toolbar-top > button { flex: 0 0 auto; white-space: nowrap; }
+  .pacin-guy-ticker-message { width: 100%; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+@media (max-width: 380px) {
+  .module-guide-controls { grid-template-columns: 1fr; }
+  .read-aloud-actions { grid-template-columns: 1fr 1fr; }
+  .shell-settings-section-controls { grid-template-columns: 1fr; }
+}
