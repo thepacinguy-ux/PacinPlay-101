@@ -5594,3 +5594,11 @@ html, body { max-width: 100%; overflow-x: hidden; }
  .pacin-tune-metronome-controls button { flex:1 1 30%; }
  .pacin-tune-tuning-row label { display:block; line-height:1.8; }
 }
+
+.pacin-tune-practice-timer { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:12px; border-radius:12px; background:#fffaf2; color:#74470f; }
+.pacin-tune-practice-timer button { min-height:42px; padding:0 10px; border:1px solid #e4bd82; border-radius:9px; background:#fff; color:#74470f; font-weight:850; cursor:pointer; }
+.pacin-tune-practice-timer button.is-selected { background:var(--tune-orange); border-color:var(--tune-orange); color:#1d2835; }
+.pacin-tune-timer-display { display:grid; gap:7px; padding:12px; border-radius:12px; background:#e7f8ed; color:#176b38; }
+.pacin-tune-timer-display strong { font-size:1.35rem; }
+.pacin-tune-timer-display progress { width:100%; height:12px; accent-color:#2e9d61; }
+@media (max-width:650px) { .pacin-tune-practice-timer > strong { width:100%; } .pacin-tune-practice-timer button { flex:1 1 18%; padding:0 6px; } }
