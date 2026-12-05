@@ -611,8 +611,8 @@
       "display_in": [
         "Boardroom"
       ],
-      "subtitle": "Grid Puzzles",
-      "description": "Grid puzzles. Fill, match, and solve grid challenges."
+      "subtitle": "Tic Tac Toe",
+      "description": "Tic Tac Toe"
     },
     {
       "id": "pacin-grounds",
@@ -671,8 +671,8 @@
       "display_in": [
         "Boardroom"
       ],
-      "subtitle": "Connect 4",
-      "description": "Drop your pieces, line up 4 in a row, and win. Play against a Virtual Opponent or pass-and-play on one device."
+      "subtitle": "4 in a Row",
+      "description": "4 in a Row"
     },
     {
       "id": "pacin-poly",
@@ -1273,8 +1273,8 @@
       "display_in": [
         "Workshop"
       ],
-      "subtitle": "Writing Pad",
-      "description": "Writing pad. Write, save, and organize your writing."
+      "subtitle": "Writing Practice",
+      "description": "Writing Practice"
     },
     {
       "id": "pacin-gear",
@@ -1342,7 +1342,7 @@
     "PacinGrid",
     "PacinChess",
     "PacinPop",
-    "PacinBounce",
+    "PacinTrack",
     "PacinRally",
     "PacinPoint",
     "PacinSolitaire",

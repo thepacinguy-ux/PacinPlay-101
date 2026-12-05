@@ -9,7 +9,7 @@ export const FREE_TWELVE_FINAL = [
   "PacinGrid",
   "PacinChess",
   "PacinPop",
-  "PacinBounce",
+  "PacinTrack",
   "PacinRally",
   "PacinPoint",
   "PacinSolitaire",
