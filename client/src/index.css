@@ -5231,3 +5231,50 @@ html[data-pacinplay-menu-open] .p-global-menu-body { overflow-y: auto; }
 .pacin-text-toolbar-actions button { display: inline-flex; align-items: center; gap: 4px; border: 1px solid rgba(148,163,184,.3); border-radius: 7px; padding: 6px 8px; background: rgba(30,41,59,.9); color: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
 .pacin-text-toolbar-actions button:active, .pacin-text-toolbar-toggle:active { transform: scale(.98); }
 @media (max-width: 640px) { .pacin-text-toolbar-actions button { flex: 1 1 auto; min-width: 74px; justify-content: center; } }
+
+/* Shared collapsible module-category surfaces */
+.shell-collapsible-category-list { display: grid; gap: 12px; width: 100%; padding-bottom: 120px; }
+.shell-category-list-controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 2px; color: var(--shell-muted, #9fb4c9); font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; }
+.shell-category-list-controls > div { display: flex; flex-wrap: wrap; gap: 7px; }
+.shell-category-list-controls button, .shell-collapsible-category-action { min-height: 30px; padding: 0 10px; color: var(--shell-text, #fff); border: 1px solid var(--shell-line, #284b70); border-radius: 8px; background: var(--shell-panel, #102b4d); font-size: .68rem; font-weight: 800; cursor: pointer; }
+.shell-category-list-controls button:hover, .shell-collapsible-category-action:hover { border-color: var(--shell-teal, #20cbb7); }
+.shell-category-list-controls button:disabled { cursor: default; opacity: .45; }
+.shell-collapsible-category { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--category-accent, #20cbb7) 45%, #284b70); border-radius: 14px; background: color-mix(in srgb, var(--shell-panel, #102b4d) 82%, transparent); }
+.shell-collapsible-category-header { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 58px; padding: 8px 12px; color: var(--shell-text, #fff); border: 0; background: transparent; text-align: left; cursor: pointer; }
+.shell-collapsible-category-header img { width: 34px; height: 34px; flex: none; object-fit: cover; border: 1px solid var(--category-accent, #20cbb7); border-radius: 9px; }
+.shell-collapsible-category-header > span { display: flex; align-items: baseline; gap: 7px; min-width: 0; }
+.shell-collapsible-category-header strong { overflow: hidden; color: var(--category-accent, #20cbb7); font-size: .94rem; text-overflow: ellipsis; white-space: nowrap; }
+.shell-collapsible-category-header small { color: var(--shell-muted, #9fb4c9); font-size: .72rem; }
+.shell-collapsible-category-header > svg { margin-left: auto; color: var(--category-accent, #20cbb7); transition: transform 180ms ease; }
+.shell-collapsible-category-header > svg.is-rotated { transform: rotate(180deg); }
+.shell-collapsible-category-action { align-self: center; margin-right: 10px; color: var(--category-accent, #20cbb7); }
+.shell-collapsible-category-body { grid-column: 1 / -1; display: grid; gap: 10px; padding: 0 12px 14px; }
+.shell-collapsible-category-body .shell-card-grid, .shell-collapsible-category-body .shell-dashboard-list { padding: 0; }
+.shell-free-toolbar .shell-collapsible-category-list { padding-bottom: 0; }
+@media (max-width: 560px) { .shell-category-list-controls { align-items: flex-start; flex-direction: column; } .shell-collapsible-category-header { padding-left: 9px; } .shell-collapsible-category-action { margin-right: 7px; padding: 0 8px; } .shell-collapsible-category-body { padding-right: 8px; padding-left: 8px; } }
+
+/* Module Guide */
+.shell-module-guide-link { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 42px; margin: 0 0 12px; padding: 0 14px; color: #071426; border: 1px solid #20cbb7; border-radius: 12px; background: #20cbb7; font-size: .76rem; font-weight: 900; cursor: pointer; }
+.shell-module-guide-link:hover { filter: brightness(1.06); }
+.shell-panel-heading > div:last-child, .shell-panel-heading > button { flex-shrink: 0; }
+.module-guide-page { min-height: 100vh; padding: 24px clamp(16px, 4vw, 48px) 120px; color: #f4f8ff; background: #0a0f2a; }
+.module-guide-header, .module-guide-groups { width: min(1180px, 100%); margin: 0 auto; }
+.module-guide-header > button { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 0 11px; color: #b8cbe0; border: 1px solid #294668; border-radius: 9px; background: #102b4d; font-size: .72rem; font-weight: 800; cursor: pointer; }
+.module-guide-title { display: flex; align-items: center; gap: 12px; margin-top: 24px; color: #20cbb7; }
+.module-guide-title > svg { flex: none; }
+.module-guide-title span, .module-guide-group-heading span { color: #ff9a32; font-size: .66rem; font-weight: 900; letter-spacing: .14em; }
+.module-guide-title h1 { margin: 2px 0 0; color: #fff; font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1; }
+.module-guide-header > p { margin: 14px 0 28px; color: #a9bed3; font-size: .9rem; }
+.module-guide-groups { display: grid; gap: 26px; }
+.module-guide-group { overflow: hidden; border: 1px solid #24456d; border-radius: 18px; background: #0f2440; box-shadow: 0 12px 32px #0003; }
+.module-guide-group-heading { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 18px 20px; border-bottom: 1px solid #24456d; background: linear-gradient(110deg, #14365b, #102b4d); }
+.module-guide-group-heading h2 { margin: 4px 0 2px; color: #fff; font-size: 1.35rem; }
+.module-guide-group-heading p { margin: 0; color: #b8cbe0; font-size: .78rem; }
+.module-guide-group-heading > svg { color: #20cbb7; transform: rotate(90deg); }
+.module-guide-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 14px; }
+.module-guide-card { padding: 14px; border: 1px solid #284b70; border-radius: 12px; background: #102b4d; }
+.module-guide-card h3 { margin: 0 0 3px; color: #fff; font-size: 1rem; }
+.module-guide-card p { margin: 6px 0 0; color: #c5d6e6; font-size: .75rem; line-height: 1.42; }
+.module-guide-card .module-guide-category { margin-top: 0; color: #20cbb7; font-size: .7rem; font-weight: 800; }
+.module-guide-card strong { color: #ffb44a; font-weight: 800; }
+@media (max-width: 700px) { .module-guide-page { padding: 16px 12px 110px; } .module-guide-title { margin-top: 18px; } .module-guide-grid { grid-template-columns: 1fr; padding: 10px; } .module-guide-group-heading { padding: 15px; } }

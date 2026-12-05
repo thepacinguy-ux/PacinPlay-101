@@ -118,6 +118,7 @@ import OperatorGuide from "./components/OperatorGuide";
 import PacinGuyTicker from "./components/PacinGuyTicker";
 import BottomMarquee from "./components/BottomMarquee";
 import PacinPlayShellV4 from "./pages/PacinPlayShellV4";
+import ModuleGuide from "./pages/ModuleGuide";
 const PacinStore = lazy(() => import("./pages/PacinStore"));
 const PacinCatalogReview = lazy(() => import("./pages/PacinCatalogReview"));
 const PacinRevampLab = lazy(() => import("./pages/PacinRevampLab"));
@@ -228,6 +229,7 @@ function Router() {
         <Route path={"/"} component={RootHome} />
         <Route path={"/dashboard"} component={RootHome} />
         <Route path={"/store"} component={PacinStore} />
+        <Route path={"/module-guide"} component={ModuleGuide} />
         <Route path={"/catalog-review"} component={PacinCatalogReview} />
         <Route path={"/revamp-lab"} component={PacinRevampLab} />
         <Route path={"/chess"} component={PacinChess} />

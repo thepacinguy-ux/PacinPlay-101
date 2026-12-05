@@ -274,6 +274,13 @@ function FreeToolbar({
   const freeModules = FREE_TWELVE_FINAL.map(name => modules.find(module => module.name === name))
     .filter((module): module is ShellModule => Boolean(module))
     .sort(compareModuleNames);
+  const groups = PACIN_SHELL_CATEGORIES.map(item => ({
+    id: item.id,
+    label: item.label,
+    accent: item.accent,
+    logo: item.logo,
+    modules: freeModules.filter(module => module.primaryCategory === item.id),
+  })).filter(group => group.modules.length > 0);
   const played = new Set(recents.map(item => item.id));
   return (
     <section className="shell-free-toolbar" aria-label="Free to Play modules">
@@ -283,8 +290,10 @@ function FreeToolbar({
           SEE ALL FREE
         </button>
       </div>
-      <div className="shell-free-grid">
-        {freeModules.map(module => (
+      <CollapsibleCategorySections
+        groups={groups}
+        ariaLabel="Free modules by category"
+        renderModule={module => (
           <button
             type="button"
             className="shell-free-tile"
@@ -294,7 +303,7 @@ function FreeToolbar({
           >
             <span>
               {module.image ? (
-                <ShellModuleImage source={module.image!} alt={module.name} fallback={module.icon} />
+                <ShellModuleImage source={module.image} alt={module.name} fallback={module.icon} />
               ) : (
                 module.icon
               )}
@@ -302,8 +311,8 @@ function FreeToolbar({
             <b>{module.name}</b>
             <small>{played.has(module.id) ? "Played ✓" : "FREE"}</small>
           </button>
-        ))}
-      </div>
+        )}
+      />
     </section>
   );
 }
@@ -573,20 +582,20 @@ function DashboardPreviewSheet({
 }
 
 function DashboardTextFirstList({
-  modules,
+  groups,
   onOpen,
   onPreview,
 }: {
-  modules: ShellModule[];
+  groups: CategoryGroup[];
   onOpen: (module: ShellModule) => void;
   onPreview: (module: ShellModule) => void;
 }) {
   return (
-    <div className="shell-dashboard-list" aria-label="Your 12 modules">
-      {modules.map(module => (
-        <DashboardTextFirstRow key={module.id} module={module} onOpen={onOpen} onPreview={onPreview} />
-      ))}
-    </div>
+    <CollapsibleCategorySections
+      groups={groups}
+      renderModule={module => <DashboardTextFirstRow key={module.id} module={module} onOpen={onOpen} onPreview={onPreview} />}
+      ariaLabel="Your 12 modules by category"
+    />
   );
 }
 
@@ -628,6 +637,13 @@ function DashboardView({
     const matchesFilter = dashboardFilter === "all" || favorites.includes(module.id);
     return matchesSearch && matchesFilter;
   });
+  const dashboardGroups = PACIN_SHELL_CATEGORIES.map(item => ({
+    id: item.id,
+    label: item.label,
+    accent: item.accent,
+    logo: item.logo,
+    modules: filteredModules.filter(module => module.primaryCategory === item.id),
+  })).filter(group => group.modules.length > 0);
   return (
     <section className="shell-dashboard" aria-label="PacinPlay Dashboard">
       <label className="shell-dashboard-marquee">
@@ -695,7 +711,7 @@ function DashboardView({
       </div>
       {filteredModules.length > 0 ? (
         <DashboardTextFirstList
-          modules={filteredModules}
+          groups={dashboardGroups}
           onOpen={onOpen}
           onPreview={setPreviewModule}
         />
@@ -1017,6 +1033,67 @@ function highlight(value: string, query: string) {
     ) : (
       part
     )
+  );
+}
+
+const CATEGORY_COLLAPSE_KEY = "pacinplay:shell-v4-category-collapse";
+type CategoryGroup = { id: string; label: string; accent?: string; logo?: string; modules: ShellModule[] };
+
+function CollapsibleCategorySections({
+  groups,
+  query = "",
+  renderModule,
+  ariaLabel,
+}: {
+  groups: CategoryGroup[];
+  query?: string;
+  renderModule: (module: ShellModule) => ReactNode;
+  ariaLabel: string;
+}) {
+  const ids = groups.map(group => group.id);
+  const [openIds, setOpenIds] = useState<string[]>(() => {
+    const saved = readJson<Record<string, boolean>>(CATEGORY_COLLAPSE_KEY, {});
+    return ids.filter((id, index) => saved[id] ?? index === 0);
+  });
+  useEffect(() => {
+    saveJson(CATEGORY_COLLAPSE_KEY, Object.fromEntries(ids.map(id => [id, openIds.includes(id)])));
+  }, [ids.join("|"), openIds]);
+  useEffect(() => {
+    if (!query.trim()) {
+      setOpenIds(current => {
+        const visible = current.filter(id => ids.includes(id));
+        return visible.length > 0 || ids.length === 0 ? visible : [ids[0]];
+      });
+      return;
+    }
+    const matching = groups
+      .filter(group => group.modules.some(module => matches(module, query)))
+      .map(group => group.id);
+    setOpenIds(current =>
+      current.length === matching.length && current.every(id => matching.includes(id))
+        ? current
+        : matching
+    );
+  }, [query, groups, ids.join("|")]);
+  const toggle = (id: string) => setOpenIds(current => current.includes(id) ? current.filter(item => item !== id) : [...current, id]);
+  const allOpen = groups.length > 0 && groups.every(group => openIds.includes(group.id));
+  return (
+    <div className="shell-collapsible-category-list" aria-label={ariaLabel}>
+      <div className="shell-category-list-controls">
+        <strong>{groups.length} categories</strong>
+        <div><button type="button" onClick={() => setOpenIds(ids)}>Expand All</button><button type="button" onClick={() => setOpenIds([])} disabled={!allOpen}>Collapse All</button></div>
+      </div>
+      {groups.map(group => {
+        const isOpen = openIds.includes(group.id);
+        return <section className={`shell-collapsible-category${isOpen ? " is-open" : ""}`} key={group.id}>
+          <button type="button" className="shell-collapsible-category-header" style={{ "--category-accent": group.accent } as CSSProperties} onClick={() => toggle(group.id)} aria-expanded={isOpen}>
+            {group.logo && <img src={group.logo} alt="" aria-hidden="true" />}<span><strong>{group.label}</strong><small>({group.modules.length})</small></span><ChevronDown className={isOpen ? "is-rotated" : ""} size={19} aria-hidden="true" />
+          </button>
+          <button type="button" className="shell-collapsible-category-action" onClick={() => toggle(group.id)} aria-label={`${isOpen ? "Collapse" : "Expand"} ${group.label}`}>{isOpen ? "Collapse" : "Expand"}</button>
+          {isOpen && <div className="shell-collapsible-category-body">{group.modules.map(renderModule)}</div>}
+        </section>;
+      })}
+    </div>
   );
 }
 
@@ -1938,6 +2015,9 @@ export default function PacinPlayShellV4() {
             )}
             {tab === "home" && (
               <>
+                <button type="button" className="shell-module-guide-link" onClick={() => navigate("/module-guide")}>
+                  <BookOpen size={17} /> Module Guide <ChevronRight size={16} />
+                </button>
                 <FavoritesBar
                   modules={PACIN_SHELL_MODULES}
                   favorites={favorites}
@@ -1984,6 +2064,9 @@ export default function PacinPlayShellV4() {
                   </div>
                   <button type="button" onClick={() => setClassicsOpen(true)}>
                     <Menu size={17} /> Classics
+                  </button>
+                  <button type="button" onClick={() => navigate("/module-guide")}>
+                    <BookOpen size={17} /> Module Guide
                   </button>
                 </div>
                 <div className="shell-library-controls">
@@ -2053,62 +2136,56 @@ export default function PacinPlayShellV4() {
                   </div>
                 )}
                 {libraryView === "category" ? (
-                  <div className="shell-library-categories">
-                    {modulesByCategory.map(({ category: item, modules }) => (
-                      <section className="shell-library-category" key={item.id}>
-                        <div
-                          className="shell-category-heading"
-                          style={
-                            {
-                              "--category-accent": item.accent,
-                            } as CSSProperties
-                          }
-                        >
-                          <img
-                            src={item.logo}
-                            alt="PacinPlay"
-                          />
-                          <h3>{item.label}</h3>
-                          <span>{modules.length} placements</span>
-                        </div>
-                        <div className="shell-card-grid">
-                          {modules.map(module => (
-                            <ShellModuleCard
-                              key={`${item.id}-${module.id}`}
-                              module={module}
-                              favorite={favorites.includes(module.id)}
-                              recent={recentMap.get(module.id)}
-                              onOpen={openModule}
-                              onToggleFavorite={toggleFavorite}
-                              onShare={shareModule}
-                              onMenu={setModuleMenu}
-                            />
-                          ))}
-                        </div>
-                      </section>
-                    ))}
-                  </div>
+                  <CollapsibleCategorySections
+                    groups={modulesByCategory.map(({ category: item, modules }) => ({
+                      id: item.id,
+                      label: item.label,
+                      accent: item.accent,
+                      logo: item.logo,
+                      modules: modules.filter(module => matches(module, librarySearch)),
+                    })).filter(group => group.modules.length > 0)}
+                    query={librarySearch}
+                    ariaLabel="Library modules by category"
+                    renderModule={module => (
+                      <ShellModuleCard
+                        key={module.id}
+                        module={module}
+                        favorite={favorites.includes(module.id)}
+                        recent={recentMap.get(module.id)}
+                        onOpen={openModule}
+                        onToggleFavorite={toggleFavorite}
+                        onShare={shareModule}
+                        onMenu={setModuleMenu}
+                      />
+                    )}
+                  />
                 ) : (
-                  <div className="shell-card-grid">
-                    {libraryModules
-                      .filter(
-                        module =>
-                          librarySearch !== "__favorites__" ||
-                          favorites.includes(module.id)
-                      )
-                      .map(module => (
-                        <ShellModuleCard
-                          key={module.id}
-                          module={module}
-                          favorite={favorites.includes(module.id)}
-                          recent={recentMap.get(module.id)}
-                          onOpen={openModule}
-                          onToggleFavorite={toggleFavorite}
-                          onShare={shareModule}
-                          onMenu={setModuleMenu}
-                        />
-                      ))}
-                  </div>
+                  <CollapsibleCategorySections
+                    groups={PACIN_SHELL_CATEGORIES.map(item => ({
+                      id: item.id,
+                      label: item.label,
+                      accent: item.accent,
+                      logo: item.logo,
+                      modules: libraryModules.filter(module =>
+                        module.primaryCategory === item.id &&
+                        (librarySearch !== "__favorites__" || favorites.includes(module.id)
+                      )),
+                    })).filter(group => group.modules.length > 0)}
+                    query={librarySearch === "__favorites__" ? "" : librarySearch}
+                    ariaLabel="All library modules by category"
+                    renderModule={module => (
+                      <ShellModuleCard
+                        key={module.id}
+                        module={module}
+                        favorite={favorites.includes(module.id)}
+                        recent={recentMap.get(module.id)}
+                        onOpen={openModule}
+                        onToggleFavorite={toggleFavorite}
+                        onShare={shareModule}
+                        onMenu={setModuleMenu}
+                      />
+                    )}
+                  />
                 )}
               </section>
             )}
@@ -2158,8 +2235,17 @@ export default function PacinPlayShellV4() {
                         CLEAR
                       </button>
                     </div>
-                    <div className="shell-card-grid">
-                      {searchResults.map(module => (
+                    <CollapsibleCategorySections
+                      groups={PACIN_SHELL_CATEGORIES.map(item => ({
+                        id: item.id,
+                        label: item.label,
+                        accent: item.accent,
+                        logo: item.logo,
+                        modules: searchResults.filter(module => module.primaryCategory === item.id),
+                      })).filter(group => group.modules.length > 0)}
+                      query={search}
+                      ariaLabel="Search results by category"
+                      renderModule={module => (
                         <ShellModuleCard
                           key={module.id}
                           module={module}
@@ -2171,8 +2257,8 @@ export default function PacinPlayShellV4() {
                           onShare={shareModule}
                           onMenu={setModuleMenu}
                         />
-                      ))}
-                    </div>
+                      )}
+                    />
                       {searchResults.length === 0 && (
                       <div className="shell-empty">
                         <Search size={24} />
