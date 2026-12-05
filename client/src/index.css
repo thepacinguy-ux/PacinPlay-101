@@ -5296,3 +5296,15 @@ html[data-pacinplay-menu-open] .p-global-menu-body { overflow-y: auto; }
   .module-guide-grid { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 700px) { .module-guide-controls { display: grid; grid-template-columns: 1fr 1fr; } .module-guide-search { grid-column: 1 / -1; } .module-guide-controls select, .module-guide-controls > button { width: 100%; } }
+
+/* Scoped Read Aloud controls: manual start only, compact on mobile. */
+.read-aloud-control { display: grid; gap: .45rem; margin: .45rem 0 .7rem; }
+.read-aloud-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.read-aloud-actions button, .read-aloud-actions select { min-height: 2rem; border: 1px solid rgba(255,255,255,.18); border-radius: .55rem; background: rgba(0,0,0,.28); color: inherit; padding: .35rem .55rem; font: inherit; font-size: .72rem; font-weight: 800; }
+.read-aloud-actions button { display: inline-flex; align-items: center; gap: .25rem; cursor: pointer; }
+.read-aloud-actions button:hover, .read-aloud-actions button:focus-visible { border-color: #00c2a8; }
+.read-aloud-highlight { border-left: 3px solid #ff7a00; border-radius: .35rem; padding: .35rem .55rem; background: rgba(255,122,0,.08); font-size: .78rem; line-height: 1.45; }
+.read-aloud-highlight .is-reading { border-radius: .2rem; background: #ffd166; color: #0a0f2a; padding: .08rem .18rem; }
+.read-aloud-control.is-compact { margin-top: .25rem; }
+.read-aloud-control.is-compact .read-aloud-highlight { max-height: 7rem; overflow: auto; }
+@media (max-width: 640px) { .read-aloud-actions button, .read-aloud-actions select { font-size: .68rem; } .read-aloud-actions select { max-width: 9rem; } }

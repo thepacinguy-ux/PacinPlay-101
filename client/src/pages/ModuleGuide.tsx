@@ -1,6 +1,7 @@
 import { ArrowLeft, BookOpen, ChevronDown, ChevronRight, Download, Printer, Search } from "lucide-react";
 import { useLocation } from "wouter";
 import { useMemo, useState } from "react";
+import ReadAloudControls from "@/components/ReadAloudControls";
 
 type GuideModule = {
   name: string;
@@ -264,9 +265,11 @@ function downloadOfficialGuide() {
 
 function ModuleCard({ item }: { item: GuideModule }) {
   const lines = audienceLines(item);
+  const readText = [item.name, item.category, item.what, item.use, ...lines].join(". ");
   return (
     <article className="module-guide-card">
       <h3>{item.name}</h3>
+      <ReadAloudControls text={readText} label="Read This Module" compact />
       <p className="module-guide-category">{item.category} · {item.what}</p>
       <p><strong>Description:</strong> {item.use}</p>
       {lines.map(line => { const [label, ...rest] = line.split(": "); return <p key={label}><strong>{label}:</strong> {rest.join(": ")}</p>; })}
@@ -321,7 +324,10 @@ export default function ModuleGuide() {
       <div className="module-guide-groups">
         {groups.map(group => (
           <section key={group.title} className="module-guide-group">
-            <button type="button" className="module-guide-group-heading" onClick={() => toggleCategory(group.title)} aria-expanded={openCategories.includes(group.title)}><div><span>CATEGORY</span><h2>{group.title}</h2><p>{group.intro} ({group.modules.length})</p></div>{openCategories.includes(group.title) ? <ChevronDown size={22} aria-hidden="true" /> : <ChevronRight size={22} aria-hidden="true" />}</button>
+            <div className="module-guide-group-heading-row">
+              <button type="button" className="module-guide-group-heading" onClick={() => toggleCategory(group.title)} aria-expanded={openCategories.includes(group.title)}><div><span>CATEGORY</span><h2>{group.title}</h2><p>{group.intro} ({group.modules.length})</p></div>{openCategories.includes(group.title) ? <ChevronDown size={22} aria-hidden="true" /> : <ChevronRight size={22} aria-hidden="true" />}</button>
+              <ReadAloudControls text={[group.title, group.intro, ...group.modules.flatMap(item => [item.name, item.what, item.use])].join(". ")} label="Read This Section" compact />
+            </div>
             {openCategories.includes(group.title) && <div className="module-guide-grid">{group.modules.map((item, index) => <ModuleCard key={`${group.title}-${item.name}-${index}`} item={item} />)}</div>}
           </section>
         ))}

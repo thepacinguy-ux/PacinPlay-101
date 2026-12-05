@@ -2827,7 +2827,7 @@ export default function PacinPlayShellV4() {
             </header>
             <p>Choose up to 10 modules. Your order is saved on this device.</p>
             <div className="shell-favorite-picker-grid">
-              {PACIN_SHELL_MODULES.filter(module => module.status === "active").map(module => (
+              {[...PACIN_SHELL_MODULES].filter(module => module.status === "active").sort(compareModuleNames).map(module => (
                 <button
                   type="button"
                   key={module.id}

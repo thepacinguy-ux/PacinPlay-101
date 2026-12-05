@@ -7,6 +7,7 @@ import { getCursiveLetterData } from "@/data/cursiveLetterData";
 import { usePlaywriteGlyph } from "@/lib/playwriteGlyph";
 import { applyStylusCalibration } from "@/lib/stylusCalibration";
 import TextToolbar from "@/components/TextToolbar";
+import ReadAloudControls from "@/components/ReadAloudControls";
 import "@fontsource-variable/playwrite-us-trad";
 
 /* Public Scribe contracts retained for existing integrations. */
@@ -955,6 +956,7 @@ export default function PacinScribe() {
           Type a word to generate a plain Playwrite US Traditional cursive text guide.
         </p>
         <TextToolbar targetRef={customWordRef} value={customWordInput} onChange={setCustomWordInput} label="Scribe text tools" />
+        <ReadAloudControls text={customWordInput} label="Read Aloud" />
         <div style={{ display: "flex", gap: 8, alignItems: "stretch" }}>
           <input
             ref={customWordRef}
