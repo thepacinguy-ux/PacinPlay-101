@@ -106,19 +106,16 @@ const moduleNameForId = (id: string, modules: ShellModule[]) =>
 function ShellModuleImage({
   source,
   alt,
-  fallback,
   className,
 }: {
   source: string;
   alt: string;
-  fallback: ReactNode;
   className?: string;
 }) {
   return (
     <LazyModuleThumbnail
       source={source}
       alt={alt}
-      fallback={fallback}
       className={className}
     />
   );
@@ -194,9 +191,9 @@ function FavoritesBar({
               >
                 <span className="shell-fav-image">
                   {module.image ? (
-                    <ShellModuleImage source={module.image!} alt={module.name} fallback={module.name} />
+                    <ShellModuleImage source={module.image!} alt={module.name} />
                   ) : (
-                    module.name
+                    null
                   )}
                 </span>
                 <b>{module.name}</b>
@@ -273,9 +270,9 @@ function FreeToolbar({
           >
             <span>
               {module.image ? (
-                <ShellModuleImage source={module.image!} alt={module.name} fallback={module.name} />
+                <ShellModuleImage source={module.image!} alt={module.name} />
               ) : (
-                module.name
+                null
               )}
             </span>
             <b>{module.name}</b>
@@ -334,9 +331,9 @@ function DashboardGridTile({
       >
         <span>
           {dashboardImage ? (
-            <ShellModuleImage source={dashboardImage!} alt={module.name} fallback={module.name} />
+            <ShellModuleImage source={dashboardImage!} alt={module.name} />
           ) : (
-            module.name
+            null
           )}
         </span>
         <b title={module.name}>{module.name}</b>
@@ -406,9 +403,9 @@ function DashboardTextFirstRow({
     >
       <span className="shell-dashboard-list-thumb" aria-hidden="true">
         {module.image ? (
-          <ShellModuleImage source={module.image} alt={module.name} fallback={module.name} />
+          <ShellModuleImage source={module.image} alt={module.name} />
         ) : (
-          module.name
+          null
         )}
       </span>
       <span className="shell-dashboard-list-copy">
@@ -621,9 +618,9 @@ function DashboardView({
                 >
                   <span>
                     {module.image ? (
-                      <ShellModuleImage source={module.image!} alt={module.name} fallback={module.name} />
+                      <ShellModuleImage source={module.image!} alt={module.name} />
                     ) : (
-                      module.name
+                      null
                     )}
                   </span>
                   <b>{module.name}</b>
@@ -893,9 +890,9 @@ function ShellModuleCard({
       <div className="shell-card-topline">
         <span className="shell-card-icon">
           {module.image ? (
-            <ShellModuleImage source={module.image!} alt={module.name} fallback={module.name} />
+            <ShellModuleImage source={module.image!} alt={module.name} />
           ) : (
-            module.name
+            null
           )}
         </span>
         <button
@@ -2593,9 +2590,9 @@ export default function PacinPlayShellV4() {
                 >
                   <span>
                     {module.image ? (
-                      <ShellModuleImage source={module.image!} alt={module.name} fallback={module.name} />
+                      <ShellModuleImage source={module.image!} alt={module.name} />
                     ) : (
-                      module.name
+                      null
                     )}
                   </span>
                   <b>{module.name}</b>
@@ -2684,9 +2681,9 @@ export default function PacinPlayShellV4() {
                     <div className="shell-favorite-manage-row" key={module.id}>
                       <span className="shell-favorite-manage-image">
                         {module.image ? (
-                          <ShellModuleImage source={module.image!} alt={module.name} fallback={module.name} />
+                          <ShellModuleImage source={module.image!} alt={module.name} />
                         ) : (
-                          module.name
+                          null
                         )}
                       </span>
                       <b>{module.name}</b>
@@ -2730,9 +2727,9 @@ export default function PacinPlayShellV4() {
                     <div className="shell-favorite-manage-row" key={module.id}>
                       <span className="shell-favorite-manage-image">
                         {module.image ? (
-                          <ShellModuleImage source={module.image!} alt={module.name} fallback={module.name} />
+                          <ShellModuleImage source={module.image!} alt={module.name} />
                         ) : (
-                          module.name
+                          null
                         )}
                       </span>
                       <b>{module.name}</b>
