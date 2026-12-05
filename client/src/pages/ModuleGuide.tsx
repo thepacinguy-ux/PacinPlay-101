@@ -1,5 +1,6 @@
-import { ArrowLeft, BookOpen, ChevronRight } from "lucide-react";
+import { ArrowLeft, BookOpen, ChevronDown, ChevronRight, Printer, Search } from "lucide-react";
 import { useLocation } from "wouter";
+import { useMemo, useState } from "react";
 
 type GuideModule = {
   name: string;
@@ -57,7 +58,6 @@ const GUIDE_GROUPS: GuideGroup[] = [
       module("PacinGraph", "Mind & Puzzle", "Connected number-pattern challenges.", "Follow the links, solve the sequence, and complete the graph.", "Builds relational thinking; use for data and pattern lessons."),
       module("PacinDrum", "Mind & Puzzle", "Rhythm echo exercises for timing memory.", "Listen to a rhythm, repeat it, and improve your streak.", "Builds auditory memory; use for rhythm and sequencing."),
       module("PacinSort", "Mind & Puzzle", "Calm colour-sorting puzzles.", "Move colours into the correct order and clear each cascade.", "Builds classification and planning; use for sorting concepts."),
-      module("PacinDoodle", "Mind & Puzzle · Workshop / Create", "A drawing pad for sketches and simple animation.", "Choose a colour, draw on the canvas, and save or animate your work.", "Builds creativity and fine-motor practice; use for visual projects."),
       module("PacinPoker", "Card Table", "Community-card strategy with play-only stakes.", "Read the cards, choose actions, and improve your table decisions.", "Builds probability and decision-making; use fictional examples only."),
       module("PacinDojo", "Card Table", "Card and board drills for practice.", "Choose a drill, follow the prompt, and repeat until confident.", "Builds focus and recall; use for short skills practice."),
       module("PacinSolitaire", "Card Table", "Classic solo card stacking.", "Tap or drag cards, build suit piles, and clear the table.", "Builds sequencing and patience; use for independent quiet work."),
@@ -104,34 +104,92 @@ const GUIDE_GROUPS: GuideGroup[] = [
   },
 ];
 
+const CATEGORY_ORDER = ["Arcade", "Boardroom", "Mind & Puzzle", "Card Table", "Life & Wellness", "Workshop / Create"] as const;
+const CATEGORY_INTROS: Record<string, string> = {
+  Arcade: "Fast sessions for timing, movement, reaction, and playful control.",
+  Boardroom: "Strategy boards, planning, deduction, and turn-based decisions.",
+  "Mind & Puzzle": "Recall, words, numbers, patterns, and focused thinking.",
+  "Card Table": "Solo and table games using play-only cards, tiles, and chips.",
+  "Life & Wellness": "Calm routines, movement, reflection, and everyday wellbeing.",
+  "Workshop / Create": "Writing, tracking, recording, making, saving, and building.",
+};
+
+function primaryCategory(item: GuideModule) {
+  if (item.category.includes("Workshop")) return "Workshop / Create";
+  return item.category.split(" · ")[0];
+}
+
+function categoriesFor(item: GuideModule) {
+  const categories: string[] = [];
+  if (item.category.includes("Mind & Puzzle")) categories.push("Mind & Puzzle");
+  if (item.category.includes("Workshop")) categories.push("Workshop / Create");
+  if (categories.length === 0) categories.push(primaryCategory(item));
+  return categories;
+}
+
 function ModuleCard({ item }: { item: GuideModule }) {
   return (
     <article className="module-guide-card">
       <h3>{item.name}</h3>
       <p className="module-guide-category">{item.category} · {item.what}</p>
       <p><strong>Description:</strong> {item.use}</p>
-      <p><strong>FOR PARENTS:</strong> Safe, family-friendly module. No chat, purchases, or public sharing.</p>
+      <p><strong>FOR PARENTS:</strong> Safe, family-friendly activity; no chat, purchases, or public sharing; suitable for supervised age-fit use.</p>
       <p><strong>FOR EDUCATORS:</strong> {item.skill}</p>
-      <p><strong>FOR USERS:</strong> Open it for a focused five-minute activity with a clear result.</p>
+      <p><strong>FOR OPERATORS:</strong> Open it for a focused five-minute activity with a clear result.</p>
+      <p><strong>FOR EXPERIENCED OPERATORS:</strong> Easy on eyes and hands, no rush, and plain language for grown folks.</p>
+      <p><strong>FOR SPONSORS / ADVERTISERS:</strong> Operators use it in short focused sessions; marquee tier: Tier 2 Category.</p>
     </article>
   );
 }
 
 export default function ModuleGuide() {
   const [, navigate] = useLocation();
-  const total = new Set(GUIDE_GROUPS.flatMap(group => group.modules.map(item => item.name))).size;
+  const [query, setQuery] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("all");
+  const [openCategories, setOpenCategories] = useState<string[]>(() => {
+    try {
+      const saved = JSON.parse(window.localStorage.getItem("pacinplay:module-guide-open") || "null");
+      return Array.isArray(saved) ? saved : [CATEGORY_ORDER[0]];
+    } catch { return [CATEGORY_ORDER[0]]; }
+  });
+  const allModules = GUIDE_GROUPS.flatMap(group => group.modules);
+  const total = CATEGORY_ORDER.reduce((sum, category) => sum + allModules.filter(item => categoriesFor(item).includes(category)).length, 0);
+  const groups = useMemo(() => CATEGORY_ORDER.map(category => ({
+    title: category,
+    intro: CATEGORY_INTROS[category],
+    modules: allModules.filter(item => categoriesFor(item).includes(category) && (
+      categoryFilter === "all" || category === categoryFilter
+    ) && (!query.trim() || `${categoriesFor(item).join(" ")} ${item.name} ${item.category} ${item.what} ${item.use}`.toLowerCase().includes(query.trim().toLowerCase()))),
+  })).filter(group => group.modules.length > 0), [categoryFilter, query]);
+  const persistOpen = (next: string[]) => {
+    setOpenCategories(next);
+    window.localStorage.setItem("pacinplay:module-guide-open", JSON.stringify(next));
+  };
+  const toggleCategory = (category: string) => persistOpen(openCategories.includes(category) ? openCategories.filter(item => item !== category) : [...openCategories, category]);
+  const expandAll = () => persistOpen([...CATEGORY_ORDER]);
+  const collapseAll = () => persistOpen([]);
   return (
     <main className="module-guide-page">
       <header className="module-guide-header">
         <button type="button" onClick={() => navigate("/")}><ArrowLeft size={17} /> Back to PacinPlay</button>
         <div className="module-guide-title"><BookOpen size={26} /><div><span>REFERENCE</span><h1>Module Guide</h1></div></div>
-        <p>{total} unique modules · Short guide for parents, educators, and users.</p>
+        <p>{total} modules in the PacinGuy Universe · PacinPlay is operator access hosted by Ry.</p>
+        <div className="module-guide-controls">
+          <label className="module-guide-search"><Search size={16} /><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search module or group" aria-label="Search module or group" /></label>
+          <select value={categoryFilter} onChange={event => setCategoryFilter(event.target.value)} aria-label="Filter by category">
+            <option value="all">All categories</option>
+            {CATEGORY_ORDER.map(category => <option key={category} value={category}>{category}</option>)}
+          </select>
+          <button type="button" onClick={expandAll}>Expand All</button>
+          <button type="button" onClick={collapseAll}>Collapse All</button>
+          <button type="button" onClick={() => window.print()}><Printer size={15} /> Export PDF / Print</button>
+        </div>
       </header>
       <div className="module-guide-groups">
-        {GUIDE_GROUPS.map(group => (
+        {groups.map(group => (
           <section key={group.title} className="module-guide-group">
-            <div className="module-guide-group-heading"><div><span>MODULE GROUP</span><h2>{group.title}</h2><p>{group.intro}</p></div><ChevronRight size={22} aria-hidden="true" /></div>
-            <div className="module-guide-grid">{group.modules.map(item => <ModuleCard key={item.name} item={item} />)}</div>
+            <button type="button" className="module-guide-group-heading" onClick={() => toggleCategory(group.title)} aria-expanded={openCategories.includes(group.title)}><div><span>CATEGORY</span><h2>{group.title}</h2><p>{group.intro} ({group.modules.length})</p></div>{openCategories.includes(group.title) ? <ChevronDown size={22} aria-hidden="true" /> : <ChevronRight size={22} aria-hidden="true" />}</button>
+            {openCategories.includes(group.title) && <div className="module-guide-grid">{group.modules.map((item, index) => <ModuleCard key={`${group.title}-${item.name}-${index}`} item={item} />)}</div>}
           </section>
         ))}
       </div>

@@ -5278,3 +5278,21 @@ html[data-pacinplay-menu-open] .p-global-menu-body { overflow-y: auto; }
 .module-guide-card .module-guide-category { margin-top: 0; color: #20cbb7; font-size: .7rem; font-weight: 800; }
 .module-guide-card strong { color: #ffb44a; font-weight: 800; }
 @media (max-width: 700px) { .module-guide-page { padding: 16px 12px 110px; } .module-guide-title { margin-top: 18px; } .module-guide-grid { grid-template-columns: 1fr; padding: 10px; } .module-guide-group-heading { padding: 15px; } }
+
+/* Module Guide controls and print layout */
+.module-guide-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 18px 0 4px; }
+.module-guide-search { display: flex; align-items: center; gap: 8px; flex: 1 1 240px; min-height: 38px; padding: 0 11px; color: #a9bed3; border: 1px solid #294668; border-radius: 9px; background: #102b4d; }
+.module-guide-search input { width: 100%; min-width: 0; color: #fff; border: 0; outline: 0; background: transparent; font: inherit; font-size: .78rem; }
+.module-guide-controls select, .module-guide-controls > button { min-height: 38px; padding: 0 10px; color: #dce9f5; border: 1px solid #294668; border-radius: 9px; background: #102b4d; font-size: .72rem; font-weight: 800; cursor: pointer; }
+.module-guide-controls > button { display: inline-flex; align-items: center; gap: 6px; }
+.module-guide-controls > button:hover, .module-guide-controls select:hover { border-color: #20cbb7; }
+.module-guide-group-heading { width: 100%; color: inherit; text-align: left; cursor: pointer; }
+.module-guide-group-heading:focus-visible { outline: 2px solid #20cbb7; outline-offset: -2px; }
+@media print {
+  .module-guide-page { padding: 0; color: #111; background: #fff; }
+  .module-guide-header > button, .module-guide-controls { display: none; }
+  .module-guide-title h1, .module-guide-header > p, .module-guide-group-heading h2, .module-guide-group-heading p, .module-guide-card h3, .module-guide-card p, .module-guide-card strong { color: #111; }
+  .module-guide-group, .module-guide-card { border-color: #bbb; background: #fff; box-shadow: none; }
+  .module-guide-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 700px) { .module-guide-controls { display: grid; grid-template-columns: 1fr 1fr; } .module-guide-search { grid-column: 1 / -1; } .module-guide-controls select, .module-guide-controls > button { width: 100%; } }
