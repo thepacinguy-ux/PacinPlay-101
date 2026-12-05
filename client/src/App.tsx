@@ -1,5 +1,3 @@
-import { Toaster } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import NotFound from "@/pages/NotFound";
 import { Route, Switch, useLocation } from "wouter";
@@ -111,7 +109,6 @@ import {
 } from "./pages/PacinModuleScreens";
 const AboutUs = lazy(() => import("./pages/AboutUs"));
 const LoadoutPage = lazy(() => import("./pages/LoadoutPage"));
-import GlobalControlDock from "./components/GlobalControlDock";
 import OperatorToolbar from "./components/OperatorToolbar";
 import { SoundProvider } from "./contexts/SoundContext";
 import { HapticsProvider } from "./contexts/HapticsContext";
@@ -223,7 +220,6 @@ function Router() {
     <>
       <PacinGuyTicker />
       <OperatorToolbar />
-      <GlobalControlDock />
       <PWAInstallManager />
       <Suspense fallback={<div className="route-loading" role="status">Opening module…</div>}>
         <Switch>
@@ -380,10 +376,7 @@ function App() {
       <ThemeProvider defaultTheme="light" switchable>
         <SoundProvider>
           <HapticsProvider>
-            <TooltipProvider>
-              <Toaster />
-              <Router />
-            </TooltipProvider>
+            <Router />
           </HapticsProvider>
         </SoundProvider>
       </ThemeProvider>
