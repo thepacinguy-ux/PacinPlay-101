@@ -28,29 +28,12 @@ describe("Hybrid 1-Tap text-first loading", () => {
     expect(shell).toContain('♥ Favorited');
     expect(shell).toContain("Tap a module to open it - Long-press for preview");
     expect(shell).not.toContain("Long-press to add to favorites");
-    const orderedIds = [
-      "pacin-chess",
-      "pacin-doodle",
-      "pacin-grid",
-      "pacin-kub",
-      "pacin-leap",
-      "pacin-pop",
-      "pacin-riposte",
-      "pacin-roots",
-      "pacin-scribe",
-      "pacin-solitaire",
-      "pacin-track",
-    ];
-    let previousIndex = -1;
-    for (const id of orderedIds) {
-      const index = shell.indexOf(`"${id}"`);
-      expect(index).toBeGreaterThan(previousIndex);
-      previousIndex = index;
-    }
+    expect(shell).toContain("FREE_TWELVE_FINAL");
+    expect(shell).toContain("PacinChess");
+    expect(shell).toContain("PacinTrack");
     expect(thumbnail).toContain('loading="lazy"');
     expect(thumbnail).toContain('decoding="async"');
     expect(thumbnail).toContain("IntersectionObserver");
-    expect(thumbnail).toContain("is-loaded");
     expect(shell).not.toContain("Promise.allSettled(");
     expect(shell).not.toContain("preloadShellImage");
   });

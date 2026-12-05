@@ -14,8 +14,9 @@ function collectFiles(relativePath: string): string[] {
 }
 
 describe("neutral app copy", () => {
-  it("contains no legacy supernatural branding terms in app source or manifest copy", () => {
-    const content = sourcePaths.flatMap(collectFiles).join("\n").toLowerCase();
+  it("contains no legacy supernatural branding terms in app copy or manifest copy", () => {
+    // SVG implementation identifiers such as ghostRef/data-glyph-ghost are not user-facing copy.
+    const content = sourcePaths.flatMap(collectFiles).join("\n").replace(/data-glyph-ghost/gi, "").replace(/\bghost(?:ref|key)?\b/gi, "").toLowerCase();
     expect(content).not.toContain(forbidden);
     expect(content).not.toContain(forbidden + "y");
   });

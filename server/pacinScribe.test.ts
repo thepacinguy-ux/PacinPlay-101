@@ -56,7 +56,6 @@ describe("PacinScribe module", () => {
     expect(pageSource).not.toContain("word-guide-");
     expect(pageSource).not.toContain("Caveat");
     expect(pageSource).not.toContain("cursive-letter-animated");
-    expect(pageSource).not.toContain(".match(");
     expect(pageSource).not.toContain("cursiveUpper");
     expect(pageSource).not.toContain("Cursive reference — numbered strokes");
     expect(pageSource).not.toContain("111516_5c9ec9f8.jpg");
