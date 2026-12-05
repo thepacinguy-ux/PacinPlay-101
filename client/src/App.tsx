@@ -6,6 +6,7 @@ import { Route, Switch, useLocation } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { initApp } from "./lib/purchaseCheck";
 import { ThemeProvider } from "./contexts/ThemeContext";
+import TouchIsolation from "./pages/TouchIsolation";
 const Game = lazy(() => import("./pages/Game"));
 const AIGame = lazy(() => import("./pages/AIGame"));
 const PacinChess = lazy(() => import("./pages/PacinChess"));
@@ -205,6 +206,7 @@ function RootHome() {
 
 function Router() {
   const [location] = useLocation();
+  if (location === "/touch-isolation") return <TouchIsolation />;
   const previousLocation = useRef(location);
   useLayoutEffect(() => {
     const wasModule =
