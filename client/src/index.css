@@ -3803,6 +3803,13 @@ html:has(#pacin-home-scroll),body:has(#pacin-home-scroll){overflow:auto!importan
 .shell-nav button.is-active { color: var(--shell-teal); }
 .shell-nav button span { line-height: 1; }
 .pacinplay-shell-v4 > .shell-nav { position: fixed; right: 0; bottom: 0; left: 0; z-index: 50; padding: 3px max(9px, env(safe-area-inset-left)) max(3px, env(safe-area-inset-bottom)); background: rgba(7,16,31,.97); border-top: 1px solid var(--shell-line); backdrop-filter: blur(14px); }
+.pacinplay-shell-v4 .shell-main,
+.pacinplay-shell-v4 .shell-dashboard-list,
+.pacinplay-shell-v4 .shell-dashboard-list-row,
+.pacinplay-shell-v4 > .shell-nav { position: relative; z-index: 1; pointer-events: auto; }
+.pacinplay-shell-v4 > .shell-nav { position: fixed; z-index: 50; }
+.pacinplay-shell-v4 .lazy-module-thumbnail,
+.pacinplay-shell-v4 .lazy-module-thumbnail * { pointer-events: none; }
 .shell-overlay { position: fixed; inset: 0; z-index: 100; display: flex; justify-content: flex-end; background: rgba(0,0,0,.55); }
 .shell-classics-drawer { width: min(100%, 460px); height: 100%; overflow-y: auto; padding: max(18px, env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom)); background: #0a172b; border-left: 1px solid rgba(45,212,191,.28); box-shadow: -20px 0 45px rgba(0,0,0,.35); }
 .shell-classics-drawer > header { display: flex; align-items: start; justify-content: space-between; gap: 15px; margin-bottom: 10px; }
@@ -4414,6 +4421,53 @@ html[data-pacinplay-menu-open] .shell-jump-top{display:none!important}
   .shell-free-tile, .shell-dashboard-reused-tile { height:184px; min-height:184px; padding:6px; border-radius:13px; }
 }
 
+/* Touch feedback only: keep rows and bottom navigation responsive while making taps visible. */
+.pacinplay-shell-v4 .shell-dashboard-list-row,
+.pacinplay-shell-v4 > .shell-nav button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition: transform .12s ease-out, box-shadow .12s ease-out, background-color .12s ease-out;
+}
+.pacinplay-shell-v4 .shell-dashboard-list-row::after,
+.pacinplay-shell-v4 > .shell-nav button::after {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(45,212,191,.42) 0%, rgba(45,212,191,.18) 42%, transparent 72%);
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0);
+  z-index: 0;
+}
+.pacinplay-shell-v4 .shell-dashboard-list-row > *,
+.pacinplay-shell-v4 > .shell-nav button > * {
+  position: relative;
+  z-index: 1;
+}
+.pacinplay-shell-v4 .shell-dashboard-list-row:active,
+.pacinplay-shell-v4 > .shell-nav button:active {
+  transform: scale(.985);
+  box-shadow: 0 2px 7px rgba(0,0,0,.28), 0 0 0 2px rgba(45,212,191,.24);
+}
+.pacinplay-shell-v4 .shell-dashboard-list-row:active::after,
+.pacinplay-shell-v4 > .shell-nav button:active::after {
+  animation: shell-tap-ripple .42s ease-out;
+}
+@keyframes shell-tap-ripple {
+  0% { opacity: .82; transform: translate(-50%, -50%) scale(.2); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(18); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pacinplay-shell-v4 .shell-dashboard-list-row,
+  .pacinplay-shell-v4 > .shell-nav button { transition: none; }
+  .pacinplay-shell-v4 .shell-dashboard-list-row:active::after,
+  .pacinplay-shell-v4 > .shell-nav button:active::after { animation: none; opacity: .42; transform: translate(-50%, -50%) scale(2); }
+}
+
 /* PacinJong tile sets and PacinChess board skins */
 .jong-settings { margin: 1rem 0; padding: 1rem; border: 1px solid rgba(255,255,255,.14); border-radius: 18px; background: rgba(0,0,0,.22); }
 .jong-settings > strong { display:block; margin-bottom:.7rem; color:#ffd166; letter-spacing:.12em; font-size:.72rem; }
@@ -4827,9 +4881,9 @@ html[data-pacinplay-menu-open] .p-global-menu-body { overflow-y: auto; }
 .shell-module-art.is-loading img { opacity: .35; }
 .shell-module-art img { transition: opacity .18s ease; }
 
-/* Hybrid text-first artwork: geometry is reserved, but loading is never a placeholder. */
+/* Public storage artwork loads near the viewport; fallback art stays visible while deferred. */
 .lazy-module-thumbnail { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 100%; height: 100%; min-width: 0; min-height: 0; overflow: hidden; background: transparent; }
-.lazy-module-thumbnail img { display: block; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity 180ms ease-out; }
+.lazy-module-thumbnail img { display: block; width: 100%; height: 100%; object-fit: contain; opacity: 1; transition: opacity 180ms ease-out; }
 .lazy-module-thumbnail.is-loaded img { opacity: 1; }
 .lazy-module-thumbnail-fallback { display: grid; place-items: center; width: 100%; height: 100%; font-size: 1.65rem; }
 @media (prefers-reduced-motion: reduce) { .lazy-module-thumbnail img { transition: none; } }
@@ -5144,3 +5198,27 @@ html[data-pacinplay-menu-open] .p-global-menu-body { overflow-y: auto; }
 .pacin-tune-footer { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; max-width: 980px; margin: 16px auto 0; color: #59717b; font-size: .85rem; }
 .pacin-tune-footer button { min-width: 44px; min-height: 44px; border: 1px solid #bfd5d8; border-radius: 10px; background: white; color: var(--tune-teal); font-weight: 950; cursor: pointer; }
 @media (max-width: 650px) { .pacin-tune-header { align-items: flex-start; flex-wrap: wrap; } .pacin-tune-header img { width: 62px; height: 62px; } .pacin-tune-back { order: 3; width: 100%; justify-content: flex-start; } .pacin-tune-permission { align-items: flex-start; flex-wrap: wrap; } .pacin-tune-permission p { flex-basis: calc(100% - 38px); } .pacin-tune-permission .pacin-tune-primary { width: 100%; } .pacin-tune-readout { grid-template-columns: 1fr; } .pacin-tune-meter { margin-top: 8px; } .pacin-tune-success button { width: 100%; margin-left: 0; } .pacin-tune-history-list div { display: grid; gap: 3px; } }
+
+
+
+/* Stylus Pointer Reset — uses the existing PacinPlay dark navy / teal language. */
+.stylus-reset-page { min-height: 100dvh; padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) 2rem max(1rem, env(safe-area-inset-left)); background: #0a0f2a; color: #f4f7fb; }
+.stylus-reset-header { display: flex; align-items: center; gap: 1rem; width: min(100%, 720px); margin: 0 auto 1rem; }
+.stylus-reset-header h1 { margin: .15rem 0 0; font-size: clamp(1.25rem, 5vw, 2rem); }
+.stylus-reset-header span { color: #2dd4cf; font-size: .65rem; font-weight: 900; letter-spacing: .12em; }
+.stylus-reset-back { display: inline-flex; align-items: center; gap: .35rem; border: 1px solid #2dd4cf; border-radius: 9px; padding: .55rem .7rem; background: #12294a; color: #fff; font-weight: 800; }
+.stylus-reset-card { width: min(100%, 720px); margin: 0 auto; padding: clamp(1rem, 4vw, 1.5rem); border: 1px solid #2dd4cf; border-radius: 16px; background: #111b38; box-shadow: 0 16px 44px rgba(0,0,0,.3); }
+.stylus-reset-intro { display: flex; gap: .8rem; align-items: flex-start; }
+.stylus-reset-intro svg { flex: 0 0 auto; color: #ff9a3c; }
+.stylus-reset-intro h2 { margin: 0; font-size: clamp(1rem, 3.6vw, 1.35rem); line-height: 1.25; }
+.stylus-reset-intro p { margin: .45rem 0 0; color: #b8c3d8; font-size: .82rem; line-height: 1.45; }
+.stylus-reset-stage { position: relative; width: 100%; min-height: min(68vh, 520px); margin: 1.2rem 0 .8rem; overflow: hidden; border: 1px solid rgba(45,212,207,.38); border-radius: 14px; background: #071426; touch-action: none; }
+.stylus-reset-crosshair { position: absolute; inset: 50% auto auto 50%; width: 42px; height: 42px; transform: translate(-50%, -50%); border: 1px dashed rgba(255,255,255,.18); border-radius: 50%; }
+.stylus-reset-target { position: absolute; width: 64px; height: 64px; transform: translate(-50%, -50%); border: 3px solid #ff2d78; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px rgba(255,45,120,.2), 0 0 22px rgba(255,45,120,.38); touch-action: none; }
+.stylus-reset-target span, .stylus-reset-target i { position: absolute; inset: 50% auto auto 50%; display: block; background: #ff2d78; transform: translate(-50%, -50%); }
+.stylus-reset-target span { width: 42px; height: 3px; }.stylus-reset-target i { width: 3px; height: 42px; }
+.stylus-reset-status { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem; color: #b8c3d8; font-size: .76rem; }.stylus-reset-status strong { color: #fff; }.stylus-reset-status em { color: #2dd4cf; font-style: normal; font-weight: 800; }
+.stylus-reset-default { display: inline-flex; align-items: center; gap: .45rem; margin-top: 1rem; border: 1px solid #ff9a3c; border-radius: 9px; padding: .65rem .8rem; background: #3a2440; color: #fff; font-weight: 800; }
+.p-global-item-copy { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 2px; }.p-global-item-copy strong { font-size: 10px; }.p-global-item-copy small { color: #aabbd0; font: 700 8px ui-monospace,SFMono-Regular,Menlo,monospace; line-height: 1.2; white-space: normal; }
+.pacin-tune-instrument-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: .65rem; }.pacin-tune-instrument-grid > button { display: grid; grid-template-columns: 2.35rem minmax(0, 1fr); grid-template-rows: auto auto; align-items: center; column-gap: .55rem; row-gap: .12rem; min-width: 0; padding: .65rem; text-align: left; }.pacin-tune-instrument-grid .pacin-tune-diagram { grid-row: 1 / span 2; display: grid; place-items: center; width: 2.35rem; height: 2.35rem; border-radius: .55rem; background: #12294a; color: #2dd4cf; font-weight: 900; line-height: 1; }.pacin-tune-instrument-grid strong, .pacin-tune-instrument-grid small { min-width: 0; overflow-wrap: anywhere; }.pacin-tune-instrument-grid strong { display: block; line-height: 1.1; }.pacin-tune-instrument-grid small { display: block; line-height: 1.2; }
+@media (max-width: 520px) { .stylus-reset-stage { min-height: 58vh; }.pacin-tune-instrument-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }.pacin-tune-instrument-grid > button { grid-template-columns: 1.9rem minmax(0, 1fr); padding: .5rem; }.pacin-tune-instrument-grid .pacin-tune-diagram { width: 1.9rem; height: 1.9rem; font-size: .76rem; } }

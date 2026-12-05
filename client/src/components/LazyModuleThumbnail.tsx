@@ -8,8 +8,9 @@ type LazyModuleThumbnailProps = {
 };
 
 /**
- * Artwork is deliberately secondary to the module name. The wrapper owns the
- * fixed geometry, so artwork can arrive later without shifting or blocking UI.
+ * Keep the card responsive by requesting artwork only near the viewport. The
+ * fallback remains visible while an asset is deferred or unavailable, so lazy
+ * loading never produces an empty card box.
  */
 export default function LazyModuleThumbnail({
   source,
@@ -19,7 +20,6 @@ export default function LazyModuleThumbnail({
 }: LazyModuleThumbnailProps) {
   const containerRef = useRef<HTMLSpanElement>(null);
   const [nearViewport, setNearViewport] = useState(false);
-  const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -37,22 +37,21 @@ export default function LazyModuleThumbnail({
           observer.disconnect();
         }
       },
-      { rootMargin: "220px 0px" }
+      { rootMargin: "240px 0px" }
     );
     observer.observe(element);
     return () => observer.disconnect();
   }, [source]);
 
   useEffect(() => {
-    setLoaded(false);
-    setFailed(false);
     setNearViewport(false);
+    setFailed(false);
   }, [source]);
 
   return (
     <span
       ref={containerRef}
-      className={`lazy-module-thumbnail${loaded ? " is-loaded" : ""}${className ? ` ${className}` : ""}`}
+      className={`lazy-module-thumbnail${className ? ` ${className}` : ""}`}
       aria-label={alt}
     >
       {source && nearViewport && !failed ? (
@@ -62,11 +61,10 @@ export default function LazyModuleThumbnail({
           loading="lazy"
           decoding="async"
           fetchPriority="low"
-          onLoad={() => setLoaded(true)}
           onError={() => setFailed(true)}
         />
       ) : null}
-      {(!source || failed) && <span className="lazy-module-thumbnail-fallback">{fallback}</span>}
+      {(!source || !nearViewport || failed) && <span className="lazy-module-thumbnail-fallback">{fallback}</span>}
     </span>
   );
 }

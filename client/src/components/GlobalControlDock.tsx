@@ -232,6 +232,7 @@ export default function GlobalControlDock() {
               <button type="button" className="p-global-item" role="menuitem" onClick={toggleSound}><span>{soundEnabled ? <Volume2 size={15} /> : <VolumeX size={15} />}</span><span>Sound</span><b>{soundEnabled ? "ON" : "OFF"}</b></button>
               <button type="button" className="p-global-item" role="menuitem" onClick={toggleHaptics}><Vibrate size={15} /><span>Vibration</span><b>{hapticsEnabled ? "ON" : "OFF"}</b></button>
               <button type="button" className="p-global-item" role="menuitem" onClick={() => setCalibrationOpen(true)}><span>🎯</span><span>Screen Realignment</span><b>OPEN</b></button>
+              <button type="button" className="p-global-item p-global-stylus-reset" role="menuitem" onClick={() => { setOpen(false); navigate("/stylus-reset"); }}><span>🎯</span><span className="p-global-item-copy"><strong>Stylus Pointer Reset</strong><small>Fixes pointer drift / misalignment</small></span></button>
               <button type="button" className="p-global-item" role="menuitem" onClick={() => setAutoSave((value) => !value)}><span>💾</span><span>Auto-Save</span><b>{autoSave ? "ON" : "OFF"}</b></button>
             </div>}
           </section>

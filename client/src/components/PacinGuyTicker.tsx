@@ -1,15 +1,12 @@
 // Communication statements supplied for the PacinPlay operator experience.
-// Keep these as one ordered stream so every statement appears in the marquee
-// without timed replacement, flashing, or a reset between messages.
+// Paused modules are intentionally excluded from this shared marquee.
 const PACINGUY_COMMUNICATIONS = [
   "OPERATOR USE · BUILD WITH PURPOSE",
   "LEARNING VALUE · PRACTICE BECOMES PROGRESS",
   "WELLBEING · MAKE SPACE TO RESET",
   "IMPACT · SMALL ACTIONS COMPOUND",
   "SUGGESTED USE · PLAY · CREATE · TRACK · GROW",
-  "PACINWAVE · LAYER YOUR VOICE · FIND YOUR RHYTHM",
   "PACINTRACK · SEE WHAT YOU WORK · WHERE YOU GO · WHAT YOU EARN",
-  "VIRTUAL OPPONENTS READY · YOUR NEXT MOVE IS YOURS",
   "PACINGUY PRODUCTIONS · PACINPLAY",
 ];
 
