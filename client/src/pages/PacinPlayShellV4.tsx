@@ -857,7 +857,6 @@ export default function PacinPlayShellV4() {
     const value = window.localStorage.getItem(RETURN_BEHAVIOR_KEY);
     return value === "last" || value === "ask" ? value : "top";
   });
-  const [showJumpTop, setShowJumpTop] = useState(false);
   const [returnPromptOpen, setReturnPromptOpen] = useState(false);
   const [rememberReturnChoice, setRememberReturnChoice] = useState(false);
   const [autoBackup, setAutoBackup] = useState(
@@ -912,13 +911,6 @@ export default function PacinPlayShellV4() {
     );
     return () => window.clearTimeout(timer);
   }, [notice]);
-  useEffect(() => {
-    const onScroll = () => setShowJumpTop(window.scrollY > 300);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
   const recentMap = useMemo(
     () => new Map(recents.map(item => [item.id, item])),
     [recents]
@@ -1163,7 +1155,6 @@ export default function PacinPlayShellV4() {
   };
   const jumpToTop = () => {
     window.scrollTo({ top: 0, left: 0, behavior: "auto" });
-    setShowJumpTop(false);
   };
   const completeReturnToMain = (
     message = "Back to Main Menu ✓",
@@ -2133,16 +2124,6 @@ export default function PacinPlayShellV4() {
           </main>
         </ShellAssetGate>
       </div>
-      {showJumpTop && (
-        <button
-          type="button"
-          className="shell-jump-top"
-          onClick={jumpToTop}
-          aria-label="Jump to top"
-        >
-          ⬆ <span>Top</span>
-        </button>
-      )}
       {!largeScreen && shellNav}
       {returnPromptOpen && (
         <div className="shell-overlay" role="presentation">

@@ -242,8 +242,6 @@ export default function PacinPlayHub() {
   });
   const [layoutLocked, setLayoutLocked] = useState(() => localStorage.getItem("pacinPlay_home_layout_locked") === "true");
   const [draggingSector, setDraggingSector] = useState<SectorId | null>(null);
-  const [homeScrollPercent, setHomeScrollPercent] = useState(0);
-  const homeScrollRef = useRef<HTMLElement>(null);
   const dragRef = useRef<{ id: SectorId; startX: number; startY: number; moved: boolean; kind: "move" | "resize"; startW?: number; startH?: number } | null>(null);
   const recentlyDraggedRef = useRef(false);
   const persistHomeLayout = (next: HomeLayout) => { localStorage.setItem(HOME_LAYOUT_KEY, JSON.stringify(next)); return next; };
@@ -524,8 +522,7 @@ export default function PacinPlayHub() {
   };
 
   return (
-    <main id="pacin-home-scroll" ref={homeScrollRef} className="operator-hub-shell" onScroll={(event) => { const element = event.currentTarget; const max = element.scrollHeight - element.clientHeight; setHomeScrollPercent(max > 0 ? Math.round((element.scrollTop / max) * 100) : 100); }}>
-      <div className="pacin-home-scroll-progress" style={{ width: `${homeScrollPercent}%` }} aria-hidden="true" />
+    <main id="pacin-home-scroll" className="operator-hub-shell">
       <header className="operator-hub-header">
         <button type="button" className="operator-brand" onClick={() => { setAboutDeveloperOpen(true); tap(); }} aria-label="Open About Developer">
           <PacinGuyLogo />
@@ -621,7 +618,6 @@ export default function PacinPlayHub() {
           </article>;
         })}
       </section>
-      {homeScrollPercent < 98 && <div className="pacin-home-scroll-hint" aria-live="polite">↓ Scroll for more</div>}
 
       <section id="home-missions" className={`operator-home-missions${missionsOpen ? " is-open" : ""}`} aria-label="Home screen Missions catalogue">
         <button type="button" className="operator-home-missions-toggle" onClick={() => { setMissionsOpen((value) => !value); tap(); }} aria-expanded={missionsOpen} aria-controls="home-missions-content">
