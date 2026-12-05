@@ -13,6 +13,8 @@ describe("PacinPlay revamp regression guards", () => {
     expect(source).toContain('exportPage("pdf", true)');
     expect(source).toContain('exportPage("png")');
     expect(source).toContain('exportPage("jpeg")');
+    expect(source).toContain("canvas.toBlob");
+    expect(source).not.toContain("new Blob([win.document.documentElement.outerHTML]");
     for (const template of ["Blank", "2-panel", "4-panel", "6-panel", "8-panel"]) {
       expect(source).toContain(template);
     }
