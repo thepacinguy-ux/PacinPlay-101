@@ -6,16 +6,7 @@ import { MARQUEE_CONTENT } from "./PacinGuyTicker";
 export default function BottomMarquee() {
   return (
     <div id="thinBottomMarquee" className="pacin-guy-ticker pacin-guy-ticker-bottom" aria-label="PacinPlay bottom communication marquee">
-      <div className="pacin-guy-ticker-fade" aria-hidden="true" />
-      <div className="pacin-guy-ticker-track">
-        {[0, 1].map((copy) => (
-          <span className="pacin-guy-ticker-segment" key={copy} aria-hidden={copy === 1}>
-            <span className="pacin-guy-ticker-item">
-              <span className="pacin-guy-ticker-message">{MARQUEE_CONTENT}</span>
-            </span>
-          </span>
-        ))}
-      </div>
+      <span className="pacin-guy-ticker-message">{MARQUEE_CONTENT}</span>
     </div>
   );
 }

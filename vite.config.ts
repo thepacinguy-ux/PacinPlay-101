@@ -150,7 +150,17 @@ function vitePluginManusDebugCollector(): Plugin {
   };
 }
 
-const plugins = [react(), tailwindcss(), jsxLocPlugin(), vitePluginManusRuntime(), vitePluginManusDebugCollector()];
+function vitePluginBuildVersion(): Plugin {
+  const buildVersion = process.env.GITHUB_SHA?.slice(0, 12) || `${Date.now().toString(36)}`;
+  return {
+    name: "pacinplay-build-version",
+    transformIndexHtml(html) {
+      return html.replace("<meta name=\"application-name\" content=\"PacinPlay\" />", `<meta name="application-name" content="PacinPlay" />\n    <meta name="pacinplay-build" content="${buildVersion}" />`);
+    },
+  };
+}
+
+const plugins = [react(), tailwindcss(), jsxLocPlugin(), vitePluginManusRuntime(), vitePluginManusDebugCollector(), vitePluginBuildVersion()];
 
 export default defineConfig({
   plugins,

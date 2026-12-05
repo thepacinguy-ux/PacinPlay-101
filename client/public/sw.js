@@ -1,5 +1,5 @@
 // PACINPLAY KINETIC OFFLINE CACHE PROTOCOL V6
-const CACHE_NAME = "pacinplay-kinetic-cache-v6";
+const CACHE_NAME = "pacinplay-kinetic-cache-v7";
 const THUMBNAIL_CACHE_NAME = "pacinplay-thumbnails-v1";
 const MAX_THUMBNAILS = 100;
 const APP_SHELL = [
@@ -106,31 +106,20 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  const needsFreshNetwork = request.mode === "navigate" || url.pathname.startsWith("/assets/");
   event.respondWith(
-    caches.match(request).then((cachedResponse) => {
-      const networkUpdate = fetch(request).then((networkResponse) => {
-        if (networkResponse.ok && networkResponse.type === "basic") {
-          return caches.open(CACHE_NAME)
-            .then((cache) => cache.put(request, networkResponse.clone()))
-            .then(() => networkResponse);
-        }
-        return networkResponse;
-      });
-
-      if (cachedResponse) {
-        event.waitUntil(networkUpdate.catch(() => undefined));
-        return cachedResponse;
+    fetch(request, { cache: needsFreshNetwork ? "no-store" : "default" }).then((networkResponse) => {
+      if (networkResponse.ok && networkResponse.type === "basic") {
+        event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.put(request, networkResponse.clone())));
       }
-
-      return networkUpdate.catch(() => {
-        if (request.mode === "navigate") {
-          return caches.match("/dashboard").then((dashboard) => dashboard || caches.match("/"));
-        }
-        return new Response("Network connection required.", {
-          status: 503,
-          statusText: "Offline Service Unavailable",
-        });
-      });
+      return networkResponse;
+    }).catch(async () => {
+      const cachedResponse = await caches.match(request);
+      if (cachedResponse) return cachedResponse;
+      if (request.mode === "navigate") {
+        return (await caches.match("/dashboard")) || (await caches.match("/"));
+      }
+      return new Response("Network connection required.", { status: 503, statusText: "Network unavailable" });
     })
   );
 });
