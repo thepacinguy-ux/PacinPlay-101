@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, Bell, Clock3, Moon, Sun, Volume2, VolumeX } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowLeft, Bell, Check, ChevronLeft, ChevronRight, Clock3, GripVertical, Moon, Pencil, Pin, Plus, RotateCcw, Search, Settings, Sun, Trash2, Volume2, VolumeX } from "lucide-react";
 import { useLocation } from "wouter";
 import { PACINGARI_LOGO } from "@/const";
 
 export type RyganThemeId = "zen" | "operator" | "night" | "sunrise" | "temple";
-export const RYGAN_THEMES: Record<RyganThemeId, { name: string; bg: string; card: string; accent: string; text: string; clockRim: string; }> = {
+export const RYGAN_THEMES: Record<RyganThemeId, { name: string; bg: string; card: string; accent: string; text: string; clockRim: string }> = {
   zen: { name: "RyGan Zen · Meditation", bg: "#f7f4ee", card: "#ffffff", accent: "#f59e0b", text: "#111827", clockRim: "#111111" },
   operator: { name: "RyGan Operator · Work Mode", bg: "#eef2ff", card: "#ffffff", accent: "#1a2744", text: "#121f3a", clockRim: "#1a2744" },
   night: { name: "RyGan Night Watch", bg: "#0a0e1a", card: "#141c32", accent: "#3b82f6", text: "#ffffff", clockRim: "#ffffff" },
@@ -12,108 +12,87 @@ export const RYGAN_THEMES: Record<RyganThemeId, { name: string; bg: string; card
   temple: { name: "RyGan Temple Ghari", bg: "#fff7e6", card: "#fffbeb", accent: "#92400e", text: "#451a03", clockRim: "#92400e" },
 };
 
-type City = { label: string; tz: string; flag: string };
-const CITIES: City[] = [
-  { label: "Toronto", tz: "America/Toronto", flag: "🇨🇦" },
-  { label: "New York", tz: "America/New_York", flag: "🇺🇸" },
-  { label: "London", tz: "Europe/London", flag: "🇬🇧" },
-  { label: "Dubai", tz: "Asia/Dubai", flag: "🇦🇪" },
-  { label: "Mumbai", tz: "Asia/Kolkata", flag: "🇮🇳" },
-  { label: "Tokyo", tz: "Asia/Tokyo", flag: "🇯🇵" },
-  { label: "Sydney", tz: "Australia/Sydney", flag: "🇦🇺" },
-  { label: "Singapore", tz: "Asia/Singapore", flag: "🇸🇬" },
+type ClockFormat = "12-hour" | "24-hour";
+type FaceStyle = "12-hour face" | "24-hour face" | "Digital only" | "Analog + Digital";
+type RingColour = "Orange" | "Teal" | "Pink" | "Blue" | "Black";
+type City = {
+  id: string; label: string; tz: string; flag: string; nickname: string; format: ClockFormat; showSeconds: boolean;
+  faceStyle: FaceStyle; ring: RingColour; showDate: boolean; showSleepTag: boolean; hidden?: boolean; pinned?: boolean;
+};
+
+const DEFAULT_CITIES: City[] = [
+  { id: "toronto", label: "Toronto", tz: "America/Toronto", flag: "🇨🇦", nickname: "RyGan", format: "24-hour", showSeconds: true, faceStyle: "Analog + Digital", ring: "Orange", showDate: false, showSleepTag: true, pinned: true },
+  { id: "new-york", label: "New York", tz: "America/New_York", flag: "🇺🇸", nickname: "RyGan", format: "24-hour", showSeconds: true, faceStyle: "Analog + Digital", ring: "Blue", showDate: false, showSleepTag: true },
+  { id: "london", label: "London", tz: "Europe/London", flag: "🇬🇧", nickname: "RyGan", format: "24-hour", showSeconds: true, faceStyle: "Analog + Digital", ring: "Teal", showDate: false, showSleepTag: true },
+  { id: "dubai", label: "Dubai", tz: "Asia/Dubai", flag: "🇦🇪", nickname: "RyGan", format: "24-hour", showSeconds: true, faceStyle: "Analog + Digital", ring: "Pink", showDate: false, showSleepTag: true },
+  { id: "mumbai", label: "Mumbai", tz: "Asia/Kolkata", flag: "🇮🇳", nickname: "RyGan", format: "24-hour", showSeconds: true, faceStyle: "Analog + Digital", ring: "Orange", showDate: false, showSleepTag: true },
+  { id: "tokyo", label: "Tokyo", tz: "Asia/Tokyo", flag: "🇯🇵", nickname: "RyGan", format: "24-hour", showSeconds: true, faceStyle: "Analog + Digital", ring: "Blue", showDate: false, showSleepTag: true },
+  { id: "sydney", label: "Sydney", tz: "Australia/Sydney", flag: "🇦🇺", nickname: "RyGan", format: "24-hour", showSeconds: true, faceStyle: "Analog + Digital", ring: "Teal", showDate: false, showSleepTag: true },
+  { id: "singapore", label: "Singapore", tz: "Asia/Singapore", flag: "🇸🇬", nickname: "RyGan", format: "24-hour", showSeconds: true, faceStyle: "Analog + Digital", ring: "Orange", showDate: false, showSleepTag: true },
 ];
+const CITY_OPTIONS: City[] = [
+  ...DEFAULT_CITIES,
+  { id: "paris", label: "Paris", tz: "Europe/Paris", flag: "🇫🇷", nickname: "RyGan", format: "24-hour", showSeconds: true, faceStyle: "Analog + Digital", ring: "Blue", showDate: false, showSleepTag: true },
+  { id: "berlin", label: "Berlin", tz: "Europe/Berlin", flag: "🇩🇪", nickname: "RyGan", format: "24-hour", showSeconds: true, faceStyle: "Analog + Digital", ring: "Teal", showDate: false, showSleepTag: true },
+  { id: "los-angeles", label: "Los Angeles", tz: "America/Los_Angeles", flag: "🇺🇸", nickname: "RyGan", format: "24-hour", showSeconds: true, faceStyle: "Analog + Digital", ring: "Pink", showDate: false, showSleepTag: true },
+  { id: "sao-paulo", label: "São Paulo", tz: "America/Sao_Paulo", flag: "🇧🇷", nickname: "RyGan", format: "24-hour", showSeconds: true, faceStyle: "Analog + Digital", ring: "Orange", showDate: false, showSleepTag: true },
+  { id: "hong-kong", label: "Hong Kong", tz: "Asia/Hong_Kong", flag: "🇭🇰", nickname: "RyGan", format: "24-hour", showSeconds: true, faceStyle: "Analog + Digital", ring: "Blue", showDate: false, showSleepTag: true },
+  { id: "auckland", label: "Auckland", tz: "Pacific/Auckland", flag: "🇳🇿", nickname: "RyGan", format: "24-hour", showSeconds: true, faceStyle: "Analog + Digital", ring: "Teal", showDate: false, showSleepTag: true },
+];
+const RING_COLOURS: Record<RingColour, string> = { Orange: "#f59e0b", Teal: "#14b8a6", Pink: "#ec4899", Blue: "#3b82f6", Black: "#111827" };
+const STORAGE_KEY = "pacinGari.clocks.v2";
+const DEFAULT_ORDER = DEFAULT_CITIES.map((city) => city.id);
+
+function timeInZone(now: Date, tz: string) { try { return new Date(now.toLocaleString("en-US", { timeZone: tz })); } catch { return now; } }
+function formatClock(time: Date, city: City) { return time.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", ...(city.showSeconds ? { second: "2-digit" } : {}), hour12: city.format === "12-hour" }); }
+function cloneDefault(city: City): City { return { ...city }; }
 
 function AnalogFace({ time, large, rim, show24 }: { time: Date; large: boolean; rim: string; show24: boolean }) {
-  const dim = large ? 250 : 150;
-  const hour = (time.getHours() % 12) * 30 + time.getMinutes() * 0.5;
-  const minute = time.getMinutes() * 6;
-  const second = time.getSeconds() * 6;
-  return (
-    <div className="pacingari-face" style={{ width: dim, height: dim, borderColor: rim }}>
-      {Array.from({ length: 12 }, (_, i) => {
-        const angle = (i * 30 - 90) * Math.PI / 180;
-        const radius = large ? 39 : 38;
-        return <span key={i} className="pacingari-number" style={{ left: `${50 + radius * Math.cos(angle)}%`, top: `${50 + radius * Math.sin(angle)}%`, fontSize: large ? 18 : 11 }}>{i === 0 ? 12 : i}</span>;
-      })}
-      {show24 && <span className="pacingari-24">24-hour face</span>}
-      <i className="pacingari-hand hour" style={{ transform: `rotate(${hour - 90}deg)` }} />
-      <i className="pacingari-hand minute" style={{ transform: `rotate(${minute - 90}deg)` }} />
-      <i className="pacingari-hand second" style={{ transform: `rotate(${second - 90}deg)` }} />
-      <b className="pacingari-pin" />
-      <img src={PACINGARI_LOGO} alt="PacinPlay" className="pacingari-face-mark" />
-    </div>
-  );
+  const dim = large ? 250 : 150; const hour = (time.getHours() % 12) * 30 + time.getMinutes() * 0.5; const minute = time.getMinutes() * 6; const second = time.getSeconds() * 6;
+  return <div className="pacingari-face" style={{ width: dim, height: dim, borderColor: rim }}>{Array.from({ length: 12 }, (_, i) => { const angle = (i * 30 - 90) * Math.PI / 180; const radius = large ? 39 : 38; return <span key={i} className="pacingari-number" style={{ left: `${50 + radius * Math.cos(angle)}%`, top: `${50 + radius * Math.sin(angle)}%`, fontSize: large ? 18 : 11 }}>{i === 0 ? 12 : i}</span>; })}{show24 && <span className="pacingari-24">24-hour face</span>}<i className="pacingari-hand hour" style={{ transform: `rotate(${hour - 90}deg)` }} /><i className="pacingari-hand minute" style={{ transform: `rotate(${minute - 90}deg)` }} /><i className="pacingari-hand second" style={{ transform: `rotate(${second - 90}deg)` }} /><b className="pacingari-pin" /><img src={PACINGARI_LOGO} alt="PacinPlay" className="pacingari-face-mark" /></div>;
 }
 
 function DigitalFace({ time, city, large, sleeping, onToggle }: { time: Date; city: City; large: boolean; sleeping: boolean; onToggle: () => void }) {
-  return (
-    <button type="button" onClick={onToggle} className={`pacingari-digital ${large ? "large" : ""}`} aria-label={`${city.label} digital clock`}>
-      {sleeping ? <><img src={PACINGARI_LOGO} alt="PacinPlay" /><small>RyGan · Mmm... Zzz</small></> : <><strong>{time.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</strong><small>{city.flag} {city.label} · RyGan awake</small></>}
-    </button>
-  );
+  return <button type="button" onClick={onToggle} className={`pacingari-digital ${large ? "large" : ""}`} aria-label={`${city.label} digital clock`}>{sleeping ? <><img src={PACINGARI_LOGO} alt="PacinPlay" /><small>{city.nickname} · Mmm... Zzz</small></> : <><strong>{formatClock(time, city)}</strong><small>{city.flag} {city.label}{city.showSleepTag ? ` · ${city.nickname} awake` : ""}</small></>}</button>;
 }
 
 export default function PacinGari() {
-  const [, navigate] = useLocation();
-  const [now, setNow] = useState(new Date());
-  const [themeId, setThemeId] = useState<RyganThemeId>("zen");
-  const [selected, setSelected] = useState(0);
-  const [sleeping, setSleeping] = useState<Record<number, boolean>>({});
-  const [soundOn, setSoundOn] = useState(true);
-  const theme = RYGAN_THEMES[themeId];
-  const selectedCity = CITIES[selected];
-  const selectedTime = useMemo(() => { try { return new Date(now.toLocaleString("en-US", { timeZone: selectedCity.tz })); } catch { return now; } }, [now, selectedCity.tz]);
-
+  const [, navigate] = useLocation(); const wallRef = useRef<HTMLDivElement>(null); const dragId = useRef<string | null>(null);
+  const [now, setNow] = useState(new Date()); const [themeId, setThemeId] = useState<RyganThemeId>("zen"); const [selected, setSelected] = useState(0); const [sleeping, setSleeping] = useState<Record<string, boolean>>({}); const [soundOn, setSoundOn] = useState(true);
+  const [cities, setCities] = useState<City[]>(() => { try { const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"); return Array.isArray(saved) && saved.length ? saved : DEFAULT_CITIES.map(cloneDefault); } catch { return DEFAULT_CITIES.map(cloneDefault); } });
+  const [editMode, setEditMode] = useState(false); const [swapId, setSwapId] = useState<string | null>(null); const [zoom, setZoom] = useState<"Small" | "Medium" | "Large">("Medium"); const [addOpen, setAddOpen] = useState(false); const [search, setSearch] = useState(""); const [customId, setCustomId] = useState<string | null>(null); const [message, setMessage] = useState("");
+  const theme = RYGAN_THEMES[themeId]; const visibleCities = cities.filter((city) => !city.hidden); const selectedCity = visibleCities[selected] || visibleCities[0] || cities[0];
+  const selectedTime = useMemo(() => timeInZone(now, selectedCity?.tz || "America/Toronto"), [now, selectedCity?.tz]);
   useEffect(() => { const id = window.setInterval(() => setNow(new Date()), 1000); return () => window.clearInterval(id); }, []);
-  const toggleSleep = (id: number) => {
-    const next = !sleeping[id];
-    setSleeping((value) => ({ ...value, [id]: next }));
-    if (soundOn && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-      window.speechSynthesis.speak(new SpeechSynthesisUtterance(next ? "Mmm..." : "Let's go!"));
+  useEffect(() => { localStorage.setItem(STORAGE_KEY, JSON.stringify(cities)); }, [cities]);
+  useEffect(() => { if (selected >= visibleCities.length) setSelected(Math.max(0, visibleCities.length - 1)); }, [selected, visibleCities.length]);
+  const updateCity = (id: string, patch: Partial<City>) => setCities((list) => {
+    const updated = list.map((city) => city.id === id ? { ...city, ...patch } : city);
+    if (patch.pinned) {
+      const pinned = updated.find((city) => city.id === id);
+      return pinned ? [pinned, ...updated.filter((city) => city.id !== id)] : updated;
     }
-  };
+    return updated;
+  });
+  const toggleSleep = (id: string) => { const next = !sleeping[id]; setSleeping((value) => ({ ...value, [id]: next })); if (soundOn && "speechSynthesis" in window) { window.speechSynthesis.cancel(); window.speechSynthesis.speak(new SpeechSynthesisUtterance(next ? "Mmm..." : "Let's go!")); } };
+  const swapCities = (a: string, b: string) => setCities((list) => { const next = [...list]; const ai = next.findIndex((city) => city.id === a); const bi = next.findIndex((city) => city.id === b); if (ai >= 0 && bi >= 0) [next[ai], next[bi]] = [next[bi], next[ai]]; return next; });
+  const moveCity = (id: string, direction: -1 | 1) => setCities((list) => { const next = [...list]; const index = next.findIndex((city) => city.id === id); const target = index + direction; if (index >= 0 && target >= 0 && target < next.length) [next[index], next[target]] = [next[target], next[index]]; return next; });
+  const resetOrder = () => setCities((list) => [...DEFAULT_ORDER.map((id) => list.find((city) => city.id === id)).filter(Boolean) as City[], ...list.filter((city) => !DEFAULT_ORDER.includes(city.id))]);
+  const resetDefaults = () => { if (window.confirm("Reset the entire clock wall to the original defaults?")) { setCities(DEFAULT_CITIES.map(cloneDefault)); setCustomId(null); setMessage("Clock wall reset to defaults"); } };
+  const addCity = (city: City) => { if (cities.length >= 12 || cities.some((item) => item.id === city.id)) return; setCities((list) => [...list, { ...city }]); setAddOpen(false); setSearch(""); setMessage(`${city.label} added`); };
+  const handleCardClick = (city: City, index: number) => { setSelected(index); if (editMode) { if (swapId && swapId !== city.id) { swapCities(swapId, city.id); setSwapId(null); setMessage("Clocks swapped"); } else setSwapId(city.id); } else toggleSleep(city.id); };
+  const scrollWall = (direction: -1 | 1) => wallRef.current?.scrollBy({ left: direction * Math.max(260, wallRef.current.clientWidth * 0.85), behavior: "smooth" });
+  const filteredOptions = CITY_OPTIONS.filter((city) => city.label.toLowerCase().includes(search.toLowerCase()) && !cities.some((item) => item.id === city.id));
+  const custom = customId ? cities.find((city) => city.id === customId) : null;
 
-  return (
-    <main className="pacingari-page" style={{ background: theme.bg, color: theme.text, ["--pacingari-accent" as string]: theme.accent, ["--pacingari-card" as string]: theme.card }}>
-      <header className="pacingari-header">
-        <button type="button" onClick={() => navigate("/")} className="pacingari-back" aria-label="Back to PacinPlay Universe"><ArrowLeft size={16} /></button>
-        <img src={PACINGARI_LOGO} alt="PacinPlay" />
-        <div><strong>PACIN GARI · RYGAN</strong><small>WORLD CLOCK WALL · LOCAL TIME TOOL</small></div>
-        <button type="button" className="pacingari-sound" onClick={() => setSoundOn((value) => !value)} aria-label={soundOn ? "Mute clock voice" : "Enable clock voice"}>{soundOn ? <Volume2 size={16} /> : <VolumeX size={16} />}</button>
-      </header>
-
-      <section className="pacingari-theme-bar" aria-label="RyGan clock themes">
-        <div><b>RYGAN THEMES</b><small>{theme.name}</small></div>
-        <div className="pacingari-theme-buttons">{(Object.keys(RYGAN_THEMES) as RyganThemeId[]).map((id) => <button type="button" key={id} className={themeId === id ? "active" : ""} onClick={() => setThemeId(id)}>{id === "night" ? <Moon size={13} /> : id === "sunrise" ? <Sun size={13} /> : <Clock3 size={13} />} {id}</button>)}</div>
-      </section>
-
-      <section className="pacingari-layout">
-        <aside className="pacingari-info" style={{ background: theme.card }}>
-          <img src={PACINGARI_LOGO} alt="PacinPlay" className="pacingari-hero-logo" />
-          <h1>PacinGari RyGan</h1>
-          <p>One calm clock wall for cities, schedules, focus blocks, and shared time awareness.</p>
-          <div className="pacingari-selected"><span>SELECTED CITY</span><b>{selectedCity.flag} {selectedCity.label}</b><strong>{selectedTime.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</strong><small>{selectedCity.tz}</small></div>
-          <div className="pacingari-city-list">{CITIES.map((city, index) => <button type="button" key={city.label} className={index === selected ? "active" : ""} onClick={() => setSelected(index)}>{city.flag} {city.label}<span>{new Date(now.toLocaleString("en-US", { timeZone: city.tz })).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span></button>)}</div>
-          <div className="pacingari-note"><Bell size={14} /> Tap a clock to let RyGan sleep or wake.</div>
-        </aside>
-
-        <section className="pacingari-wall" style={{ background: theme.card }} aria-label="PacinGari world clock wall">
-          <div className="pacingari-watermark"><img src={PACINGARI_LOGO} alt="PacinPlay" /></div>
-          <div className="pacingari-clock-grid">{CITIES.map((city, index) => {
-            const time = new Date(now.toLocaleString("en-US", { timeZone: city.tz }));
-            const isLarge = index < 3;
-            return <button type="button" key={city.label} className={`pacingari-clock-card ${index === selected ? "selected" : ""}`} onClick={() => { setSelected(index); toggleSleep(index); }} aria-label={`Select ${city.label} clock`}>
-              <div className="pacingari-clock-stack"><AnalogFace time={time} large={isLarge} rim={theme.clockRim} show24 /><DigitalFace time={time} city={city} large={isLarge} sleeping={Boolean(sleeping[index])} onToggle={() => toggleSleep(index)} /></div>
-              <span>{city.flag} {city.label} · {sleeping[index] ? "Mmm..." : "RyGan"}</span>
-            </button>;
-          })}</div>
-        </section>
-      </section>
-      <footer className="pacingari-footer">OPERATOR NOTE · USE PACIN GARI FOR TIME AWARENESS, FOCUS BLOCKS, AND CALM TRANSITIONS · NOT MEDICAL</footer>
-    </main>
-  );
+  return <main className="pacingari-page" style={{ background: theme.bg, color: theme.text, ["--pacingari-accent" as string]: theme.accent, ["--pacingari-card" as string]: theme.card }}>
+    <header className="pacingari-header"><button type="button" onClick={() => navigate("/")} className="pacingari-back" aria-label="Back to PacinPlay Universe"><ArrowLeft size={16} /></button><img src={PACINGARI_LOGO} alt="PacinPlay" /><div><strong>PACIN GARI · RYGAN</strong><small>WORLD CLOCK WALL · LOCAL TIME TOOL</small></div><button type="button" className="pacingari-sound" onClick={() => setSoundOn((value) => !value)} aria-label={soundOn ? "Mute clock voice" : "Enable clock voice"}>{soundOn ? <Volume2 size={16} /> : <VolumeX size={16} />}</button></header>
+    <section className="pacingari-theme-bar"><div><b>RYGAN THEMES</b><small>{theme.name}</small></div><div className="pacingari-theme-buttons">{(Object.keys(RYGAN_THEMES) as RyganThemeId[]).map((id) => <button type="button" key={id} className={themeId === id ? "active" : ""} onClick={() => setThemeId(id)}>{id === "night" ? <Moon size={13} /> : id === "sunrise" ? <Sun size={13} /> : <Clock3 size={13} />} {id}</button>)}</div></section>
+    <section className="pacingari-layout"><aside className="pacingari-info" style={{ background: theme.card }}><img src={PACINGARI_LOGO} alt="PacinPlay" className="pacingari-hero-logo" /><h1>PacinGari - World Clocks</h1><p>Your world, at a glance.</p><div className="pacingari-selected"><span>SELECTED CITY</span><b>{selectedCity?.flag} {selectedCity?.label}{selectedCity?.nickname ? ` · ${selectedCity.nickname}` : ""}</b><strong>{formatClock(selectedTime, selectedCity || DEFAULT_CITIES[0])}</strong><small>{selectedCity?.tz}</small></div><div className="pacingari-city-list">{visibleCities.map((city, index) => <button type="button" key={city.id} className={index === selected ? "active" : ""} onClick={() => setSelected(index)}>{city.flag} {city.label}<span>{formatClock(timeInZone(now, city.tz), { ...city, showSeconds: false })}</span></button>)}</div><div className="pacingari-note"><Bell size={14} /> Tap a clock to let RyGan sleep or wake.</div></aside>
+      <section className="pacingari-wall" style={{ background: theme.card }} aria-label="PacinGari world clock wall"><div className="pacingari-wall-heading"><div><b>WALL OF CLOCKS</b><small>{visibleCities.length} of 12 clocks · swipe or use arrows</small></div><div className="pacingari-wall-actions"><button type="button" onClick={() => setAddOpen(true)} disabled={cities.length >= 12}><Plus size={14} /> Add Clock</button><button type="button" className={editMode ? "active" : ""} onClick={() => { setEditMode((value) => !value); setSwapId(null); }}><Pencil size={14} /> {editMode ? "Done" : "Edit Clocks"}</button><button type="button" onClick={resetDefaults}><RotateCcw size={14} /> Reset</button></div></div>{editMode && <div className="pacingari-edit-hint">{swapId ? "Now tap another clock to swap" : "Tap 2 clocks to swap · drag on desktop or use arrows"}<button type="button" onClick={resetOrder}>Reset Order</button></div>}{message && <button type="button" className="pacingari-message" onClick={() => setMessage("")}>{message} ×</button>}<div className="pacingari-wall-tools"><button type="button" onClick={() => scrollWall(-1)} aria-label="Previous clocks"><ChevronLeft size={18} /></button><div className="pacingari-zoom"><Search size={14} /> Zoom: {( ["Small", "Medium", "Large"] as const).map((size) => <button type="button" key={size} className={zoom === size ? "active" : ""} onClick={() => setZoom(size)}>{size}</button>)}</div><button type="button" onClick={() => scrollWall(1)} aria-label="Next clocks"><ChevronRight size={18} /></button></div>
+        <div className="pacingari-clock-grid" ref={wallRef}>{visibleCities.map((city, index) => { const time = timeInZone(now, city.tz); const large = zoom === "Large" || (zoom === "Medium" && index < 3); const rim = RING_COLOURS[city.ring]; return <div key={city.id} draggable={editMode} onDragStart={() => { dragId.current = city.id; }} onDragOver={(event) => event.preventDefault()} onDrop={() => { if (dragId.current && dragId.current !== city.id) swapCities(dragId.current, city.id); dragId.current = null; }} className={`pacingari-clock-card ${index === selected ? "selected" : ""} ${swapId === city.id ? "swap-selected" : ""}`}><button type="button" className="pacingari-clock-hit" onClick={() => handleCardClick(city, index)} aria-label={`Select ${city.label} clock`}><div className="pacingari-clock-stack">{city.faceStyle !== "Digital only" && <AnalogFace time={time} large={large} rim={rim} show24={city.faceStyle === "24-hour face" || city.faceStyle === "Analog + Digital"} />}{city.faceStyle !== "12-hour face" && <DigitalFace time={time} city={city} large={large} sleeping={Boolean(sleeping[city.id])} onToggle={() => toggleSleep(city.id)} />}</div><span>{city.flag} {city.label}{city.nickname ? ` · ${city.nickname}` : ""}{city.showDate ? ` · ${time.toLocaleDateString()}` : ""}</span></button>{editMode ? <div className="pacingari-card-edit"><GripVertical size={14} /><button type="button" onClick={() => moveCity(city.id, -1)} aria-label="Move clock left">◀</button><button type="button" onClick={() => moveCity(city.id, 1)} aria-label="Move clock right">▶</button><button type="button" onClick={() => setCustomId(city.id)} aria-label="Customize clock"><Settings size={13} /></button><button type="button" onClick={() => setCities((list) => list.filter((item) => item.id !== city.id))} aria-label="Remove clock"><Trash2 size={13} /></button></div> : <button type="button" className="pacingari-customize-link" onClick={() => setCustomId(city.id)}><Settings size={12} /> Customize</button>}</div>; })}</div>
+        {addOpen && <div className="pacingari-sheet"><div className="pacingari-sheet-heading"><b>Add a clock</b><button type="button" onClick={() => setAddOpen(false)}>×</button></div><label><Search size={14} /> <input autoFocus value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search city, e.g. Tokyo" /></label><div className="pacingari-city-options">{filteredOptions.map((city) => <button type="button" key={city.id} onClick={() => addCity(city)}>{city.flag} {city.label}<small>{city.tz}</small></button>)}{!filteredOptions.length && <small>No new city matches.</small>}</div></div>}
+        {custom && <div className="pacingari-sheet"><div className="pacingari-sheet-heading"><b>Customize {custom.label}</b><button type="button" onClick={() => setCustomId(null)}><Check size={15} /></button></div><div className="pacingari-form-grid"><label>City Name<input value={custom.label} onChange={(event) => updateCity(custom.id, { label: event.target.value })} /></label><label>Label / Nickname<input value={custom.nickname} onChange={(event) => updateCity(custom.id, { nickname: event.target.value })} /></label><label>Flag / Emoji<input value={custom.flag} onChange={(event) => updateCity(custom.id, { flag: event.target.value })} /></label><label>Timezone<select value={custom.tz} onChange={(event) => updateCity(custom.id, { tz: event.target.value })}>{CITY_OPTIONS.map((city) => <option key={city.tz} value={city.tz}>{city.label} · {city.tz}</option>)}</select></label><label>Format<select value={custom.format} onChange={(event) => updateCity(custom.id, { format: event.target.value as ClockFormat })}><option>12-hour</option><option>24-hour</option></select></label><label>Face Style<select value={custom.faceStyle} onChange={(event) => updateCity(custom.id, { faceStyle: event.target.value as FaceStyle })}><option>12-hour face</option><option>24-hour face</option><option>Digital only</option><option>Analog + Digital</option></select></label><label>Ring Colour<select value={custom.ring} onChange={(event) => updateCity(custom.id, { ring: event.target.value as RingColour })}>{Object.keys(RING_COLOURS).map((ring) => <option key={ring}>{ring}</option>)}</select></label><label className="pacingari-check"><input type="checkbox" checked={custom.showSeconds} onChange={(event) => updateCity(custom.id, { showSeconds: event.target.checked })} /> Show Seconds</label><label className="pacingari-check"><input type="checkbox" checked={custom.showDate} onChange={(event) => updateCity(custom.id, { showDate: event.target.checked })} /> Show Date</label><label className="pacingari-check"><input type="checkbox" checked={custom.showSleepTag} onChange={(event) => updateCity(custom.id, { showSleepTag: event.target.checked })} /> Show RyGan awake / asleep</label></div><div className="pacingari-form-actions"><button type="button" onClick={() => updateCity(custom.id, { pinned: true })}><Pin size={13} /> Pin to Top</button><button type="button" onClick={() => updateCity(custom.id, { hidden: !custom.hidden })}>{custom.hidden ? "Show Clock" : "Hide Clock"}</button><button type="button" className="danger" onClick={() => { setCities((list) => list.filter((item) => item.id !== custom.id)); setCustomId(null); }}>Remove Clock</button></div></div>}</section></section><footer className="pacingari-footer">OPERATOR NOTE · USE PACIN GARI FOR TIME AWARENESS, FOCUS BLOCKS, AND CALM TRANSITIONS · NOT MEDICAL</footer></main>;
 }
 
 export const PacinGariConfig = { id: "pacinGari", name: "PacinGari", sector: "Life & Wellness", description: "RyGan world clock wall with city time zones, themes, analog/digital faces, and calm wake/sleep interactions.", icon: PACINGARI_LOGO } as const;
