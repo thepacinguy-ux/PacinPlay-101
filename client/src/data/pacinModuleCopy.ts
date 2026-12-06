@@ -70,6 +70,7 @@ export const PACIN_MODULE_COPY: Record<string, PacinModuleCopy> = {
   "PacinSession": { subtitle: "Focused Creative Workspace", description: "Plan one useful block of time with an intention, task list, timer, and local notes. PacinSession is a standalone Workshop module and is not part of PacinRoots." },
   "PacinProduction": { subtitle: "Creative Publishing Studio", description: "Create multi-page comics, storybooks, zines, and activity books with templates, text, drawing, images, speech bubbles, and local browser exports." },
   "PacinTune": { subtitle: "Grown Folks Violin Tuner", description: "Tune violin strings one at a time with live pitch guidance, a real waveform, safety reminders, reference tones, and local tuning history." },
+  "PacinParty": { subtitle: "Pass-and-Play Party Hub", description: "Play together on one device with teams, timers, five party modes, operator-supplied prompt decks, and persistent no-repeat play." },
   "PacinDoodle": { subtitle: "Doodle Pad", description: "Doodle pad. Draw, sketch, and save your doodles." },
   "PacinDRONE": { subtitle: "Drone Flight", description: "Virtual drone flight. Fly, steer, and explore flight challenges." },
   "PacinTRUCK": { subtitle: "Truck Driving", description: "Virtual truck driving. Drive routes, park, and complete deliveries." },

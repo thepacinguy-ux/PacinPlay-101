@@ -284,7 +284,8 @@
         "PacinGear",
         "PacinDoll",
         "PacinDoodle",
-        "PacinCar"
+        "PacinCar",
+        "PacinParty"
       ]
     },
     {
@@ -1335,6 +1336,21 @@
       ],
       "subtitle": "Grown Folks Violin Tuner",
       "description": "Tune violin strings one at a time with live pitch guidance, a real waveform, safety reminders, reference tones, and local tuning history."
+    },
+    {
+      "id": "pacin-party",
+      "name": "PacinParty",
+      "category": "Workshop",
+      "bundles": [
+        "pacin_create"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Workshop"
+      ],
+      "subtitle": "Pass-and-Play Party Hub",
+      "description": "Play together on one device with teams, timers, five party modes, operator-supplied prompt decks, and persistent no-repeat play."
     }
   ],
   "free_module_ids": [
@@ -1352,8 +1368,8 @@
     "PacinPatch"
   ],
   "counts": {
-    "unique_modules": 68,
+    "unique_modules": 69,
     "category_slots": 69,
-    "free_10": 10
+    "free_10": 12
   }
 }
