@@ -2493,7 +2493,2630 @@ export const PACIN_PARTY_PROMPTS = {
       "source": "operator-headbands"
     }
   ],
-  "charades": [],
+  "charades": [
+    {
+      "text": "Hopping frog",
+      "category": "Animals",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Sleeping bear",
+      "category": "Animals",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Flying eagle",
+      "category": "Animals",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Waddling penguin",
+      "category": "Animals",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Swinging monkey",
+      "category": "Animals",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Stomping elephant",
+      "category": "Animals",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Galloping horse",
+      "category": "Animals",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Mooing cow",
+      "category": "Animals",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Oinking pig",
+      "category": "Animals",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Clucking chicken",
+      "category": "Animals",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Quacking duck",
+      "category": "Animals",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Slithering snake",
+      "category": "Animals",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Pouncing cat",
+      "category": "Animals",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Fetching dog",
+      "category": "Animals",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Bouncing kangaroo",
+      "category": "Animals",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Roaring lion",
+      "category": "Animals",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Sneaking tiger",
+      "category": "Animals",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Swimming dolphin",
+      "category": "Animals",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Flapping butterfly",
+      "category": "Animals",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Buzzing bee",
+      "category": "Animals",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Hooting owl",
+      "category": "Animals",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Peeking turtle",
+      "category": "Animals",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Chomping crocodile",
+      "category": "Animals",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Stretching giraffe",
+      "category": "Animals",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Scratching bear",
+      "category": "Animals",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Waddling goose",
+      "category": "Animals",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Pecking woodpecker",
+      "category": "Animals",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Grooming a rabbit",
+      "category": "Animals",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Climbing squirrel",
+      "category": "Animals",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Crawling crab",
+      "category": "Animals",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Spinning spider",
+      "category": "Animals",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Flapping parrot",
+      "category": "Animals",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Swimming shark",
+      "category": "Animals",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Blowing like a whale",
+      "category": "Animals",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Hopping mouse",
+      "category": "Animals",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Trotting zebra",
+      "category": "Animals",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Peacocking",
+      "category": "Animals",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Balancing flamingo",
+      "category": "Animals",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Rolling panda",
+      "category": "Animals",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Paddling otter",
+      "category": "Animals",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Peeking meerkat",
+      "category": "Animals",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Moving in slow motion like a sloth",
+      "category": "Animals",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Rummaging raccoon",
+      "category": "Animals",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Curling into a hedgehog ball",
+      "category": "Animals",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Building a beaver dam",
+      "category": "Animals",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Floating like a jellyfish",
+      "category": "Animals",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Scuttling like a lobster",
+      "category": "Animals",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Marching like an ostrich",
+      "category": "Animals",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Showing off like a peacock",
+      "category": "Animals",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Fishing like a pelican",
+      "category": "Animals",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Napping like a koala",
+      "category": "Animals",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Digging like a badger",
+      "category": "Animals",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Stomping like a moose",
+      "category": "Animals",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Spraying like a skunk",
+      "category": "Animals",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Spinning like a seal",
+      "category": "Animals",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Wobbling like a walrus",
+      "category": "Animals",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Shaking water off like a wet dog",
+      "category": "Animals",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Poking around like an anteater",
+      "category": "Animals",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Hiding nuts like a chipmunk",
+      "category": "Animals",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Leaping like a gazelle",
+      "category": "Animals",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Prowling like a cheetah",
+      "category": "Animals",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Swinging like a gibbon",
+      "category": "Animals",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Grooming like a lemur",
+      "category": "Animals",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Paddling like a beaver",
+      "category": "Animals",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Pecking like a toucan",
+      "category": "Animals",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Diving like a kingfisher",
+      "category": "Animals",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Blending in like a chameleon",
+      "category": "Animals",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Puffing up like a pufferfish",
+      "category": "Animals",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Swaying like a seahorse",
+      "category": "Animals",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Digging like a wombat",
+      "category": "Animals",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Nibbling like a guinea pig",
+      "category": "Animals",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Bouncing like a wallaby",
+      "category": "Animals",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Strutting like a rooster",
+      "category": "Animals",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Grooming like an orangutan",
+      "category": "Animals",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Sniffing like a bloodhound",
+      "category": "Animals",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Waddling like a platypus",
+      "category": "Animals",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Curling up like a pangolin",
+      "category": "Animals",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Reaching with a tapir’s snout",
+      "category": "Animals",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Strolling like a capybara",
+      "category": "Animals",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Swimming like a narwhal",
+      "category": "Animals",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Gliding like a manatee",
+      "category": "Animals",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Wriggling like an axolotl",
+      "category": "Animals",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Walking like an echidna",
+      "category": "Animals",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Peeking like an okapi",
+      "category": "Animals",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Tilting your head like a shoebill",
+      "category": "Animals",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Hopping like a wallaby",
+      "category": "Animals",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Swaying like a leafy seadragon",
+      "category": "Animals",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Stalking like a fennec fox",
+      "category": "Animals",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Wobbling like a kiwi bird",
+      "category": "Animals",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Scuttling like a mantis shrimp",
+      "category": "Animals",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Tiptoeing like a flamingo chick",
+      "category": "Animals",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Staring like a slow loris",
+      "category": "Animals",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Sniffing like a kinkajou",
+      "category": "Animals",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Bouncing like a quokka",
+      "category": "Animals",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Tiptoeing like a fennec fox",
+      "category": "Animals",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Flapping like a secretary bird",
+      "category": "Animals",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Wriggling like a sea cucumber",
+      "category": "Animals",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Tapping like a horseshoe crab",
+      "category": "Animals",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Bobbing like a puffin",
+      "category": "Animals",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Swaying like a sea anemone",
+      "category": "Animals",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Brushing your teeth",
+      "category": "Actions",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Combing your hair",
+      "category": "Actions",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Washing your hands",
+      "category": "Actions",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Taking a shower",
+      "category": "Actions",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Eating soup",
+      "category": "Actions",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Drinking from a cup",
+      "category": "Actions",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Tying your shoes",
+      "category": "Actions",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Putting on a jacket",
+      "category": "Actions",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Reading a book",
+      "category": "Actions",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Writing a letter",
+      "category": "Actions",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Drawing a picture",
+      "category": "Actions",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Taking a photograph",
+      "category": "Actions",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Making a phone call",
+      "category": "Actions",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Typing on a keyboard",
+      "category": "Actions",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Opening a present",
+      "category": "Actions",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Blowing out birthday candles",
+      "category": "Actions",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Clapping your hands",
+      "category": "Actions",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Waving hello",
+      "category": "Actions",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Shaking hands",
+      "category": "Actions",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Yawning",
+      "category": "Actions",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Sneezing",
+      "category": "Actions",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Stretching after waking up",
+      "category": "Actions",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Falling asleep",
+      "category": "Actions",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Dancing at a party",
+      "category": "Actions",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Skipping rope",
+      "category": "Actions",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Running a race",
+      "category": "Actions",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Walking upstairs",
+      "category": "Actions",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Riding a horse",
+      "category": "Actions",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Riding a bicycle",
+      "category": "Actions",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Flying a kite",
+      "category": "Actions",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Building a snowman",
+      "category": "Actions",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Throwing a ball",
+      "category": "Actions",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Catching a ball",
+      "category": "Actions",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Kicking a soccer ball",
+      "category": "Actions",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Bowling",
+      "category": "Actions",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Swimming",
+      "category": "Actions",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Rowing a boat",
+      "category": "Actions",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Fishing with a rod",
+      "category": "Actions",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Watering a plant",
+      "category": "Actions",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Sweeping the floor",
+      "category": "Actions",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Vacuuming a room",
+      "category": "Actions",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Washing a window",
+      "category": "Actions",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Peeling a banana",
+      "category": "Actions",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Making a sandwich",
+      "category": "Actions",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Folding a blanket",
+      "category": "Actions",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Brushing a doll’s hair",
+      "category": "Actions",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Opening a stuck jar",
+      "category": "Actions",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Carrying a heavy backpack",
+      "category": "Actions",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Wrapping a gift",
+      "category": "Actions",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Sewing on a button",
+      "category": "Actions",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Knitting a scarf",
+      "category": "Actions",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Folding a paper airplane",
+      "category": "Actions",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Juggling three balls",
+      "category": "Actions",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Hula-hooping",
+      "category": "Actions",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Doing a cartwheel",
+      "category": "Actions",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Balancing on one foot",
+      "category": "Actions",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Walking a tightrope",
+      "category": "Actions",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Ice skating",
+      "category": "Actions",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Skiing downhill",
+      "category": "Actions",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Paddling a kayak",
+      "category": "Actions",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Scuba diving",
+      "category": "Actions",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Climbing a ladder",
+      "category": "Actions",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Playing hopscotch",
+      "category": "Actions",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Blowing bubbles",
+      "category": "Actions",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Building a sandcastle",
+      "category": "Actions",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Shoveling snow",
+      "category": "Actions",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Raking leaves",
+      "category": "Actions",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Planting a seed",
+      "category": "Actions",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Picking apples",
+      "category": "Actions",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Making pottery",
+      "category": "Actions",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Painting a fence",
+      "category": "Actions",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Repairing a flat tire",
+      "category": "Actions",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Assembling a bookshelf",
+      "category": "Actions",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Changing a light bulb",
+      "category": "Actions",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Searching for lost keys",
+      "category": "Actions",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Untangling headphones",
+      "category": "Actions",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Chasing a runaway hat",
+      "category": "Actions",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Carrying an oversized box",
+      "category": "Actions",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Sneaking past a sleeping baby",
+      "category": "Actions",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Getting caught in the rain",
+      "category": "Actions",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Hailing a taxi",
+      "category": "Actions",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Missing the bus",
+      "category": "Actions",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Looking through binoculars",
+      "category": "Actions",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Reading a map upside down",
+      "category": "Actions",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Trying to remember a name",
+      "category": "Actions",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Pretending to be a statue",
+      "category": "Actions",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Walking against a strong wind",
+      "category": "Actions",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Chopping vegetables",
+      "category": "Actions",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Blowing up a balloon",
+      "category": "Actions",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Trying on a pair of shoes",
+      "category": "Actions",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Swatting a tiny fly",
+      "category": "Actions",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Stepping onto a squeaky floorboard",
+      "category": "Actions",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Carrying a full tray through a crowd",
+      "category": "Actions",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Balancing books on your head",
+      "category": "Actions",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Unrolling a very long carpet",
+      "category": "Actions",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Trying to catch a falling feather",
+      "category": "Actions",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Walking through deep imaginary snow",
+      "category": "Actions",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Tiptoeing across a creaky bridge",
+      "category": "Actions",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Sitting on an invisible chair",
+      "category": "Actions",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Pushing a very heavy door",
+      "category": "Actions",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Pulling a wagon stuck in mud",
+      "category": "Actions",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Walking in oversized shoes",
+      "category": "Actions",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Chasing your own shadow",
+      "category": "Actions",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Dodging imaginary raindrops",
+      "category": "Actions",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Keeping a balloon from floating away",
+      "category": "Actions",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Sneaking a cookie from a high shelf",
+      "category": "Actions",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Reaching for something just out of grasp",
+      "category": "Actions",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Carrying a wobbly stack of plates",
+      "category": "Actions",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Pretending the floor is hot lava",
+      "category": "Actions",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Walking as if the ground is a trampoline",
+      "category": "Actions",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Paddling a boat in circles",
+      "category": "Actions",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Getting tangled in a garden hose",
+      "category": "Actions",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Catching a soap bubble",
+      "category": "Actions",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Tiptoeing while carrying a sleeping kitten",
+      "category": "Actions",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Walking in a gusty wind with an umbrella",
+      "category": "Actions",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Getting stuck in an invisible revolving door",
+      "category": "Actions",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Trying to carry a dripping ice cream cone",
+      "category": "Actions",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Reaching the last step of an endless staircase",
+      "category": "Actions",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Trying to fold a fitted sheet",
+      "category": "Actions",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Walking with a book balanced on your nose",
+      "category": "Actions",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "The Lion King",
+      "category": "Movies / Stories",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Finding Nemo",
+      "category": "Movies / Stories",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Cinderella",
+      "category": "Movies / Stories",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Snow White and the Seven Dwarfs",
+      "category": "Movies / Stories",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "The Three Little Pigs",
+      "category": "Movies / Stories",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Little Red Riding Hood",
+      "category": "Movies / Stories",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Goldilocks and the Three Bears",
+      "category": "Movies / Stories",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "The Wizard of Oz",
+      "category": "Movies / Stories",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Peter Pan",
+      "category": "Movies / Stories",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Alice in Wonderland",
+      "category": "Movies / Stories",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Pinocchio",
+      "category": "Movies / Stories",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "The Little Mermaid",
+      "category": "Movies / Stories",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Beauty and the Beast",
+      "category": "Movies / Stories",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Sleeping Beauty",
+      "category": "Movies / Stories",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "The Jungle Book",
+      "category": "Movies / Stories",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Toy Story",
+      "category": "Movies / Stories",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Frozen",
+      "category": "Movies / Stories",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Shrek",
+      "category": "Movies / Stories",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Jack and the Beanstalk",
+      "category": "Movies / Stories",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "The Gingerbread Man",
+      "category": "Movies / Stories",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "The Tortoise and the Hare",
+      "category": "Movies / Stories",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "The Ugly Duckling",
+      "category": "Movies / Stories",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "The Princess and the Pea",
+      "category": "Movies / Stories",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "The Frog Prince",
+      "category": "Movies / Stories",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "The Emperor’s New Clothes",
+      "category": "Movies / Stories",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "The Boy Who Cried Wolf",
+      "category": "Movies / Stories",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Winnie-the-Pooh",
+      "category": "Movies / Stories",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Curious George",
+      "category": "Movies / Stories",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "The Very Hungry Caterpillar",
+      "category": "Movies / Stories",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "The Cat in the Hat",
+      "category": "Movies / Stories",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Ratatouille",
+      "category": "Movies / Stories",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "The Incredibles",
+      "category": "Movies / Stories",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Mary Poppins",
+      "category": "Movies / Stories",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Matilda",
+      "category": "Movies / Stories",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Charlie and the Chocolate Factory",
+      "category": "Movies / Stories",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "How to Train Your Dragon",
+      "category": "Movies / Stories",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "The Sound of Music",
+      "category": "Movies / Stories",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "The Princess Bride",
+      "category": "Movies / Stories",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "The Secret Garden",
+      "category": "Movies / Stories",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Charlotte’s Web",
+      "category": "Movies / Stories",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "The Wind in the Willows",
+      "category": "Movies / Stories",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "The Tale of Peter Rabbit",
+      "category": "Movies / Stories",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "The Little Prince",
+      "category": "Movies / Stories",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "The Snow Queen",
+      "category": "Movies / Stories",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "The Nutcracker",
+      "category": "Movies / Stories",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "The Elves and the Shoemaker",
+      "category": "Movies / Stories",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "The Twelve Dancing Princesses",
+      "category": "Movies / Stories",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "The Pied Piper of Hamelin",
+      "category": "Movies / Stories",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "The Velveteen Rabbit",
+      "category": "Movies / Stories",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "The BFG",
+      "category": "Movies / Stories",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "The Lego Movie",
+      "category": "Movies / Stories",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Up",
+      "category": "Movies / Stories",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Finding Dory",
+      "category": "Movies / Stories",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Babe",
+      "category": "Movies / Stories",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "The Muppet Christmas Carol",
+      "category": "Movies / Stories",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "The Princess Diaries",
+      "category": "Movies / Stories",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "The Polar Express",
+      "category": "Movies / Stories",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "The Great Mouse Detective",
+      "category": "Movies / Stories",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "The Rescuers",
+      "category": "Movies / Stories",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "The Phantom Tollbooth",
+      "category": "Movies / Stories",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "The NeverEnding Story",
+      "category": "Movies / Stories",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "The Twelve Labors of Hercules",
+      "category": "Movies / Stories",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "The Odyssey",
+      "category": "Movies / Stories",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "The Swiss Family Robinson",
+      "category": "Movies / Stories",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "The Secret Life of Walter Mitty",
+      "category": "Movies / Stories",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "The Mysterious Island",
+      "category": "Movies / Stories",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "The Wonderful Adventures of Nils",
+      "category": "Movies / Stories",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "The Borrowers",
+      "category": "Movies / Stories",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "The Railway Children",
+      "category": "Movies / Stories",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "The Paper Bag Princess",
+      "category": "Movies / Stories",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "The Magic School Bus",
+      "category": "Movies / Stories",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "The Boxcar Children",
+      "category": "Movies / Stories",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "The Tale of Despereaux",
+      "category": "Movies / Stories",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "The Chronicles of Narnia",
+      "category": "Movies / Stories",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "The Hunchback of Notre-Dame",
+      "category": "Movies / Stories",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "The Adventures of Pippi Longstocking",
+      "category": "Movies / Stories",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "The Enormous Turnip",
+      "category": "Movies / Stories",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "The Fisherman and His Wife",
+      "category": "Movies / Stories",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Baker kneading dough",
+      "category": "Jobs",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Teacher writing on a board",
+      "category": "Jobs",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Chef flipping pancakes",
+      "category": "Jobs",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Farmer milking a cow",
+      "category": "Jobs",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Doctor checking a heartbeat",
+      "category": "Jobs",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Dentist checking teeth",
+      "category": "Jobs",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Firefighter spraying a hose",
+      "category": "Jobs",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Police officer directing traffic",
+      "category": "Jobs",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Mail carrier delivering letters",
+      "category": "Jobs",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Painter painting a wall",
+      "category": "Jobs",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Singer performing onstage",
+      "category": "Jobs",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Dancer rehearsing a routine",
+      "category": "Jobs",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Photographer taking portraits",
+      "category": "Jobs",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Hairdresser styling hair",
+      "category": "Jobs",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Gardener trimming a hedge",
+      "category": "Jobs",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Cashier scanning groceries",
+      "category": "Jobs",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Waiter carrying a tray",
+      "category": "Jobs",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Bus driver steering a bus",
+      "category": "Jobs",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Pilot flying a plane",
+      "category": "Jobs",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Construction worker hammering a nail",
+      "category": "Jobs",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Plumber fixing a pipe",
+      "category": "Jobs",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Mechanic checking an engine",
+      "category": "Jobs",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Librarian shelving books",
+      "category": "Jobs",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Fisher catching a fish",
+      "category": "Jobs",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Coach demonstrating a stretch",
+      "category": "Jobs",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Musician playing a trumpet",
+      "category": "Jobs",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Magician pulling a rabbit from a hat",
+      "category": "Jobs",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Clown juggling",
+      "category": "Jobs",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Tailor sewing a seam",
+      "category": "Jobs",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Delivery driver carrying a package",
+      "category": "Jobs",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Veterinarian examining a pet",
+      "category": "Jobs",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Lifeguard scanning a pool",
+      "category": "Jobs",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Architect drawing a building plan",
+      "category": "Jobs",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Carpenter measuring a board",
+      "category": "Jobs",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Electrician connecting a wire",
+      "category": "Jobs",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Scientist examining a sample",
+      "category": "Jobs",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Astronaut floating in zero gravity",
+      "category": "Jobs",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Sculptor shaping clay",
+      "category": "Jobs",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "News reporter speaking into a microphone",
+      "category": "Jobs",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Judge listening to a case",
+      "category": "Jobs",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Flight attendant demonstrating seatbelts",
+      "category": "Jobs",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Train conductor checking tickets",
+      "category": "Jobs",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Chef decorating a wedding cake",
+      "category": "Jobs",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Ice-cream maker scooping a cone",
+      "category": "Jobs",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Watchmaker repairing a tiny clock",
+      "category": "Jobs",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Shoe cobbler polishing a shoe",
+      "category": "Jobs",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Blacksmith hammering metal",
+      "category": "Jobs",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Beekeeper tending a hive",
+      "category": "Jobs",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Translator interpreting a conversation",
+      "category": "Jobs",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Meteorologist presenting a forecast",
+      "category": "Jobs",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Archaeologist brushing dirt from a discovery",
+      "category": "Jobs",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Cartographer drawing a map",
+      "category": "Jobs",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Auctioneer selling an item",
+      "category": "Jobs",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Puppeteer operating a marionette",
+      "category": "Jobs",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Zookeeper feeding a giraffe",
+      "category": "Jobs",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Referee signaling a point",
+      "category": "Jobs",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Bowling alley technician resetting pins",
+      "category": "Jobs",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Makeup artist preparing a performer",
+      "category": "Jobs",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Sound engineer adjusting a mixing board",
+      "category": "Jobs",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Train station announcer making an announcement",
+      "category": "Jobs",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Chocolatier tempering chocolate",
+      "category": "Jobs",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Perfumer blending scents",
+      "category": "Jobs",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Foley artist creating sound effects",
+      "category": "Jobs",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Lighthouse keeper polishing a lens",
+      "category": "Jobs",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Clock tower bell ringer pulling ropes",
+      "category": "Jobs",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Forensic scientist examining footprints",
+      "category": "Jobs",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Sign-language interpreter translating a speech",
+      "category": "Jobs",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Aquarium diver cleaning a tank",
+      "category": "Jobs",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Stage manager cueing a performance",
+      "category": "Jobs",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Museum conservator restoring a painting",
+      "category": "Jobs",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Bridge inspector checking bolts",
+      "category": "Jobs",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Elevator mechanic testing controls",
+      "category": "Jobs",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Stained-glass artist fitting colored pieces",
+      "category": "Jobs",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Weather balloon technician preparing a launch",
+      "category": "Jobs",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Food stylist arranging a plate",
+      "category": "Jobs",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Gem cutter polishing a stone",
+      "category": "Jobs",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Train signal operator switching tracks",
+      "category": "Jobs",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Puppetry designer building a marionette",
+      "category": "Jobs",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Aquarium guide introducing a sea creature",
+      "category": "Jobs",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Film projectionist threading a projector",
+      "category": "Jobs",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Playing a guitar",
+      "category": "Objects",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Playing the piano",
+      "category": "Objects",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Playing the drums",
+      "category": "Objects",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Riding a scooter",
+      "category": "Objects",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Riding a skateboard",
+      "category": "Objects",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Swinging a tennis racket",
+      "category": "Objects",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Throwing a frisbee",
+      "category": "Objects",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Flying a paper airplane",
+      "category": "Objects",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Reading a newspaper",
+      "category": "Objects",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Brushing with a toothbrush",
+      "category": "Objects",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Opening an umbrella",
+      "category": "Objects",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Wearing a backpack",
+      "category": "Objects",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Using a flashlight",
+      "category": "Objects",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Pretending to use a hair dryer",
+      "category": "Objects",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Operating a vacuum cleaner",
+      "category": "Objects",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Winding an old-fashioned clock",
+      "category": "Objects",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Hammering with a hammer",
+      "category": "Objects",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Typing on a typewriter",
+      "category": "Objects",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Watering with a watering can",
+      "category": "Objects",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Pretending to steer a ship’s wheel",
+      "category": "Objects",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Playing a violin",
+      "category": "Objects",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Using a sewing machine",
+      "category": "Objects",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Looking through a telescope",
+      "category": "Objects",
+      "difficulty": "Easy",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Operating a hand-cranked ice-cream maker",
+      "category": "Objects",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Playing a xylophone",
+      "category": "Objects",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Finding your way with a compass",
+      "category": "Objects",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Walking in snowshoes",
+      "category": "Objects",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Searching with a metal detector",
+      "category": "Objects",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Stamping paper with an ink pad",
+      "category": "Objects",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Pretending to steer a tractor",
+      "category": "Objects",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Using a hand bell",
+      "category": "Objects",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Pretending to operate a cash register",
+      "category": "Objects",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Spinning thread on a spinning wheel",
+      "category": "Objects",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Pretending to crank a butter churn",
+      "category": "Objects",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Checking the time on a sundial",
+      "category": "Objects",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Pretending to play a theremin",
+      "category": "Objects",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Shaping clay on a potter’s wheel",
+      "category": "Objects",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Pretending to operate a printing press",
+      "category": "Objects",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Swinging a lasso",
+      "category": "Objects",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Tuning a radio antenna",
+      "category": "Objects",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Playing a concertina",
+      "category": "Objects",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Looking through a ship’s sextant",
+      "category": "Objects",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Weaving on a hand loom",
+      "category": "Objects",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Operating a vintage hand water pump",
+      "category": "Objects",
+      "difficulty": "Medium",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Cranking a film projector",
+      "category": "Objects",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Reading an abacus",
+      "category": "Objects",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Looking through a periscope",
+      "category": "Objects",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Peering into a kaleidoscope",
+      "category": "Objects",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Keeping time with a metronome",
+      "category": "Objects",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Measuring air pressure with a barometer",
+      "category": "Objects",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Drafting with a slide rule",
+      "category": "Objects",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Using a plumb bob to check a wall",
+      "category": "Objects",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Finding north with an astrolabe",
+      "category": "Objects",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Turning a pulley to lift a bucket",
+      "category": "Objects",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Pressing garlic with a garlic press",
+      "category": "Objects",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Separating an egg with an egg separator",
+      "category": "Objects",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Using a shoehorn to put on a shoe",
+      "category": "Objects",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Cracking a nut with a nutcracker",
+      "category": "Objects",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    },
+    {
+      "text": "Checking a surface with a carpenter’s level",
+      "category": "Objects",
+      "difficulty": "Hard",
+      "source": "operator-charades"
+    }
+  ],
   "twentyQuestions": [
     {
       "text": "Dog",
@@ -8533,7 +11156,7 @@ export const PACIN_PARTY_PROMPTS = {
 } as const;
 export const PACIN_PARTY_COUNTS = {
   "headbands": 415,
-  "charades": 0,
+  "charades": 437,
   "twentyQuestions": 500,
   "drawGuess": 499,
   "categoryCountdown": 6

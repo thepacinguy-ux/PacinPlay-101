@@ -25,10 +25,17 @@ animals_hard = "Platypus|Aardvark|Pangolin|Tapir|Capybara|Narwhal|Manatee|Axolot
 for text in animals_easy: add_unique(head, seen, text, 'Animals', 'Easy', 'operator-headbands')
 for text in animals_medium: add_unique(head, seen, text, 'Animals', 'Medium', 'operator-headbands')
 for text in animals_hard: add_unique(head, seen, text, 'Animals', 'Hard', 'operator-headbands')
-for raw in (UPLOAD/'pasted_content.txt').read_text(encoding='utf-8').splitlines():
+for raw in (Path(__file__).parent/'source_headbands_continuation.txt').read_text(encoding='utf-8').splitlines():
     line=raw.strip()
     m=re.search(r'^\d+\.\s+(.+?)\s+[—-]\s+([^,]+),\s*(Easy|Medium|Hard)\s*$', line, re.I)
     if m: add_unique(head, seen, m.group(1), m.group(2).strip(), m.group(3).title(), 'operator-headbands')
+
+# Charades: the newly attached numbered deck is preserved as its own stable source.
+charades=[]; seen=set()
+for raw in (Path(__file__).parent/'source_charades_latest.txt').read_text(encoding='utf-8').splitlines():
+    line=raw.strip()
+    m=re.match(r'^\d+\.\s+(.+?)\s+[—-]\s+([^,]+),\s*(Easy|Medium|Hard)\s*$', line, re.I)
+    if m: add_unique(charades, seen, m.group(1), m.group(2).strip(), m.group(3).title(), 'operator-charades')
 
 # Twenty Questions: category/difficulty headings are inherited by numbered answers.
 twenty=[]; seen=set(); category=''; difficulty=''
@@ -58,7 +65,7 @@ for p in head:
 
 payload = {
   'headbands': head,
-  'charades': [],
+  'charades': charades,
   'twentyQuestions': twenty,
   'drawGuess': draw,
   'categoryCountdown': categories,
