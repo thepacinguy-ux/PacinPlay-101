@@ -15,18 +15,20 @@ def add_unique(out, seen, text, category, difficulty, source):
     seen.add(key)
     out.append({'text': text, 'category': category, 'difficulty': difficulty, 'source': source})
 
-# Headbands: original first fragment, then the operator's 94–500 continuation.
+# Headbands: the user's replacement Animals 1–93, then the attached operator's
+# numbered 94–500 continuation. The older incomplete fragment is intentionally
+# excluded so unnecessary extras cannot leak into the replacement deck.
 head=[]; seen=set()
-for fn in ['pasted_content_5.txt','pasted_content.txt']:
-    for raw in (UPLOAD/fn).read_text(encoding='utf-8').splitlines():
-        line=raw.strip()
-        m=re.search(r'^\d+\.\s+(.+?)\s+[—-]\s+([^,]+),\s*(Easy|Medium|Hard)\s*$', line, re.I)
-        if m:
-            add_unique(head, seen, m.group(1), m.group(2).strip(), m.group(3).title(), 'operator-headbands')
-            continue
-        m=re.match(r'^(.+?)\s+\((Animals|Food|Jobs|Movies / Characters|Objects|Sports)\s*[·/]\s*(Easy|Medium|Hard)\)\s*$', line, re.I)
-        if m:
-            add_unique(head, seen, m.group(1), m.group(2), m.group(3).title(), 'operator-headbands')
+animals_easy = "Dog|Cat|Rabbit|Horse|Cow|Pig|Sheep|Goat|Chicken|Duck|Goose|Turkey|Elephant|Giraffe|Lion|Tiger|Bear|Panda|Monkey|Kangaroo|Penguin|Dolphin|Whale|Shark|Octopus|Crab|Turtle|Frog|Snake|Crocodile|Zebra|Flamingo|Parrot|Owl|Butterfly|Bee|Ant|Spider|Mouse|Squirrel".split("|")
+animals_medium = "Meerkat|Sloth|Raccoon|Hedgehog|Beaver|Otter|Badger|Skunk|Armadillo|Porcupine|Llama|Moose|Bison|Yak|Warthog|Hyena|Cheetah|Gorilla|Lemur|Orangutan|Toucan|Pelican|Ostrich|Swan|Woodpecker|Hummingbird|Seagull|Lobster|Jellyfish|Seahorse|Walrus|Reindeer|Mongoose|Chinchilla|Macaw".split("|")
+animals_hard = "Platypus|Aardvark|Pangolin|Tapir|Capybara|Narwhal|Manatee|Axolotl|Komodo dragon|Anteater|Wombat|Echidna|Okapi|Shoebill|Kiwi|Mantis shrimp|Sea urchin|Pufferfish".split("|")
+for text in animals_easy: add_unique(head, seen, text, 'Animals', 'Easy', 'operator-headbands')
+for text in animals_medium: add_unique(head, seen, text, 'Animals', 'Medium', 'operator-headbands')
+for text in animals_hard: add_unique(head, seen, text, 'Animals', 'Hard', 'operator-headbands')
+for raw in (UPLOAD/'pasted_content.txt').read_text(encoding='utf-8').splitlines():
+    line=raw.strip()
+    m=re.search(r'^\d+\.\s+(.+?)\s+[—-]\s+([^,]+),\s*(Easy|Medium|Hard)\s*$', line, re.I)
+    if m: add_unique(head, seen, m.group(1), m.group(2).strip(), m.group(3).title(), 'operator-headbands')
 
 # Twenty Questions: category/difficulty headings are inherited by numbered answers.
 twenty=[]; seen=set(); category=''; difficulty=''

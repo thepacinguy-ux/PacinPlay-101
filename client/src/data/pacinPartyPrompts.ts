@@ -3,2683 +3,571 @@ export type PartyPrompt = { text: string; category: string; difficulty: string; 
 export const PACIN_PARTY_PROMPTS = {
   "headbands": [
     {
-      "text": "ELEPHANT",
+      "text": "Dog",
       "category": "Animals",
       "difficulty": "Easy",
       "source": "operator-headbands"
     },
     {
-      "text": "PENGUIN",
+      "text": "Cat",
       "category": "Animals",
       "difficulty": "Easy",
       "source": "operator-headbands"
     },
     {
-      "text": "BUTTERFLY",
+      "text": "Rabbit",
       "category": "Animals",
       "difficulty": "Easy",
       "source": "operator-headbands"
     },
     {
-      "text": "OCTOPUS",
+      "text": "Horse",
       "category": "Animals",
       "difficulty": "Easy",
       "source": "operator-headbands"
     },
     {
-      "text": "KANGAROO",
+      "text": "Cow",
       "category": "Animals",
       "difficulty": "Easy",
       "source": "operator-headbands"
     },
     {
-      "text": "CAT",
+      "text": "Pig",
       "category": "Animals",
       "difficulty": "Easy",
       "source": "operator-headbands"
     },
     {
-      "text": "DOG",
+      "text": "Sheep",
       "category": "Animals",
       "difficulty": "Easy",
       "source": "operator-headbands"
     },
     {
-      "text": "HORSE",
+      "text": "Goat",
       "category": "Animals",
       "difficulty": "Easy",
       "source": "operator-headbands"
     },
     {
-      "text": "COW",
+      "text": "Chicken",
       "category": "Animals",
       "difficulty": "Easy",
       "source": "operator-headbands"
     },
     {
-      "text": "PIG",
+      "text": "Duck",
       "category": "Animals",
       "difficulty": "Easy",
       "source": "operator-headbands"
     },
     {
-      "text": "SHEEP",
+      "text": "Goose",
       "category": "Animals",
       "difficulty": "Easy",
       "source": "operator-headbands"
     },
     {
-      "text": "GOAT",
+      "text": "Turkey",
       "category": "Animals",
       "difficulty": "Easy",
       "source": "operator-headbands"
     },
     {
-      "text": "CHICKEN",
+      "text": "Elephant",
       "category": "Animals",
       "difficulty": "Easy",
       "source": "operator-headbands"
     },
     {
-      "text": "DUCK",
+      "text": "Giraffe",
       "category": "Animals",
       "difficulty": "Easy",
       "source": "operator-headbands"
     },
     {
-      "text": "TURTLE",
+      "text": "Lion",
       "category": "Animals",
       "difficulty": "Easy",
       "source": "operator-headbands"
     },
     {
-      "text": "FROG",
+      "text": "Tiger",
       "category": "Animals",
       "difficulty": "Easy",
       "source": "operator-headbands"
     },
     {
-      "text": "LION",
+      "text": "Bear",
       "category": "Animals",
       "difficulty": "Easy",
       "source": "operator-headbands"
     },
     {
-      "text": "TIGER",
+      "text": "Panda",
       "category": "Animals",
       "difficulty": "Easy",
       "source": "operator-headbands"
     },
     {
-      "text": "BEAR",
+      "text": "Monkey",
       "category": "Animals",
       "difficulty": "Easy",
       "source": "operator-headbands"
     },
     {
-      "text": "GIRAFFE",
+      "text": "Kangaroo",
       "category": "Animals",
       "difficulty": "Easy",
       "source": "operator-headbands"
     },
     {
-      "text": "ZEBRA",
+      "text": "Penguin",
       "category": "Animals",
       "difficulty": "Easy",
       "source": "operator-headbands"
     },
     {
-      "text": "MONKEY",
+      "text": "Dolphin",
       "category": "Animals",
       "difficulty": "Easy",
       "source": "operator-headbands"
     },
     {
-      "text": "GORILLA",
+      "text": "Whale",
       "category": "Animals",
       "difficulty": "Easy",
       "source": "operator-headbands"
     },
     {
-      "text": "DOLPHIN",
+      "text": "Shark",
       "category": "Animals",
       "difficulty": "Easy",
       "source": "operator-headbands"
     },
     {
-      "text": "WHALE",
+      "text": "Octopus",
       "category": "Animals",
       "difficulty": "Easy",
       "source": "operator-headbands"
     },
     {
-      "text": "SHARK",
+      "text": "Crab",
       "category": "Animals",
       "difficulty": "Easy",
       "source": "operator-headbands"
     },
     {
-      "text": "SEAL",
+      "text": "Turtle",
       "category": "Animals",
       "difficulty": "Easy",
       "source": "operator-headbands"
     },
     {
-      "text": "DEER",
+      "text": "Frog",
       "category": "Animals",
       "difficulty": "Easy",
       "source": "operator-headbands"
     },
     {
-      "text": "FOX",
+      "text": "Snake",
       "category": "Animals",
       "difficulty": "Easy",
       "source": "operator-headbands"
     },
     {
-      "text": "WOLF",
+      "text": "Crocodile",
       "category": "Animals",
       "difficulty": "Easy",
       "source": "operator-headbands"
     },
     {
-      "text": "SQUIRREL",
+      "text": "Zebra",
       "category": "Animals",
       "difficulty": "Easy",
       "source": "operator-headbands"
     },
     {
-      "text": "MOUSE",
+      "text": "Flamingo",
       "category": "Animals",
       "difficulty": "Easy",
       "source": "operator-headbands"
     },
     {
-      "text": "OWL",
+      "text": "Parrot",
       "category": "Animals",
       "difficulty": "Easy",
       "source": "operator-headbands"
     },
     {
-      "text": "EAGLE",
+      "text": "Owl",
       "category": "Animals",
       "difficulty": "Easy",
       "source": "operator-headbands"
     },
     {
-      "text": "BEE",
+      "text": "Butterfly",
       "category": "Animals",
       "difficulty": "Easy",
       "source": "operator-headbands"
     },
     {
-      "text": "PARROT",
+      "text": "Bee",
       "category": "Animals",
       "difficulty": "Easy",
       "source": "operator-headbands"
     },
     {
-      "text": "RABBIT",
+      "text": "Ant",
       "category": "Animals",
       "difficulty": "Easy",
       "source": "operator-headbands"
     },
     {
-      "text": "SNAKE",
+      "text": "Spider",
       "category": "Animals",
       "difficulty": "Easy",
       "source": "operator-headbands"
     },
     {
-      "text": "GOLDFISH",
+      "text": "Mouse",
       "category": "Animals",
       "difficulty": "Easy",
       "source": "operator-headbands"
     },
     {
-      "text": "HAMSTER",
+      "text": "Squirrel",
       "category": "Animals",
       "difficulty": "Easy",
       "source": "operator-headbands"
     },
     {
-      "text": "LLAMA",
+      "text": "Meerkat",
       "category": "Animals",
       "difficulty": "Medium",
       "source": "operator-headbands"
     },
     {
-      "text": "CAMEL",
+      "text": "Sloth",
       "category": "Animals",
       "difficulty": "Medium",
       "source": "operator-headbands"
     },
     {
-      "text": "DONKEY",
+      "text": "Raccoon",
       "category": "Animals",
       "difficulty": "Medium",
       "source": "operator-headbands"
     },
     {
-      "text": "MOOSE",
+      "text": "Hedgehog",
       "category": "Animals",
       "difficulty": "Medium",
       "source": "operator-headbands"
     },
     {
-      "text": "BISON",
+      "text": "Beaver",
       "category": "Animals",
       "difficulty": "Medium",
       "source": "operator-headbands"
     },
     {
-      "text": "RHINOCEROS",
+      "text": "Otter",
       "category": "Animals",
       "difficulty": "Medium",
       "source": "operator-headbands"
     },
     {
-      "text": "HIPPOPOTAMUS",
+      "text": "Badger",
       "category": "Animals",
       "difficulty": "Medium",
       "source": "operator-headbands"
     },
     {
-      "text": "CHEETAH",
+      "text": "Skunk",
       "category": "Animals",
       "difficulty": "Medium",
       "source": "operator-headbands"
     },
     {
-      "text": "LEOPARD",
+      "text": "Armadillo",
       "category": "Animals",
       "difficulty": "Medium",
       "source": "operator-headbands"
     },
     {
-      "text": "HYENA",
+      "text": "Porcupine",
       "category": "Animals",
       "difficulty": "Medium",
       "source": "operator-headbands"
     },
     {
-      "text": "MEERKAT",
+      "text": "Llama",
       "category": "Animals",
       "difficulty": "Medium",
       "source": "operator-headbands"
     },
     {
-      "text": "RACCOON",
+      "text": "Moose",
       "category": "Animals",
       "difficulty": "Medium",
       "source": "operator-headbands"
     },
     {
-      "text": "SKUNK",
+      "text": "Bison",
       "category": "Animals",
       "difficulty": "Medium",
       "source": "operator-headbands"
     },
     {
-      "text": "BEAVER",
+      "text": "Yak",
       "category": "Animals",
       "difficulty": "Medium",
       "source": "operator-headbands"
     },
     {
-      "text": "OTTER",
+      "text": "Warthog",
       "category": "Animals",
       "difficulty": "Medium",
       "source": "operator-headbands"
     },
     {
-      "text": "BADGER",
+      "text": "Hyena",
       "category": "Animals",
       "difficulty": "Medium",
       "source": "operator-headbands"
     },
     {
-      "text": "PORCUPINE",
+      "text": "Cheetah",
       "category": "Animals",
       "difficulty": "Medium",
       "source": "operator-headbands"
     },
     {
-      "text": "HEDGEHOG",
+      "text": "Gorilla",
       "category": "Animals",
       "difficulty": "Medium",
       "source": "operator-headbands"
     },
     {
-      "text": "ARMADILLO",
+      "text": "Lemur",
       "category": "Animals",
       "difficulty": "Medium",
       "source": "operator-headbands"
     },
     {
-      "text": "SLOTH",
+      "text": "Orangutan",
       "category": "Animals",
       "difficulty": "Medium",
       "source": "operator-headbands"
     },
     {
-      "text": "ANTEATER",
+      "text": "Toucan",
       "category": "Animals",
       "difficulty": "Medium",
       "source": "operator-headbands"
     },
     {
-      "text": "LEMUR",
+      "text": "Pelican",
       "category": "Animals",
       "difficulty": "Medium",
       "source": "operator-headbands"
     },
     {
-      "text": "BABOON",
+      "text": "Ostrich",
       "category": "Animals",
       "difficulty": "Medium",
       "source": "operator-headbands"
     },
     {
-      "text": "FLAMINGO",
+      "text": "Swan",
       "category": "Animals",
       "difficulty": "Medium",
       "source": "operator-headbands"
     },
     {
-      "text": "PEACOCK",
+      "text": "Woodpecker",
       "category": "Animals",
       "difficulty": "Medium",
       "source": "operator-headbands"
     },
     {
-      "text": "OSTRICH",
+      "text": "Hummingbird",
       "category": "Animals",
       "difficulty": "Medium",
       "source": "operator-headbands"
     },
     {
-      "text": "TOUCAN",
+      "text": "Seagull",
       "category": "Animals",
       "difficulty": "Medium",
       "source": "operator-headbands"
     },
     {
-      "text": "PELICAN",
+      "text": "Lobster",
       "category": "Animals",
       "difficulty": "Medium",
       "source": "operator-headbands"
     },
     {
-      "text": "SEAHORSE",
+      "text": "Jellyfish",
       "category": "Animals",
       "difficulty": "Medium",
       "source": "operator-headbands"
     },
     {
-      "text": "STINGRAY",
+      "text": "Seahorse",
       "category": "Animals",
       "difficulty": "Medium",
       "source": "operator-headbands"
     },
     {
-      "text": "CRAB",
+      "text": "Walrus",
       "category": "Animals",
       "difficulty": "Medium",
       "source": "operator-headbands"
     },
     {
-      "text": "LOBSTER",
+      "text": "Reindeer",
       "category": "Animals",
       "difficulty": "Medium",
       "source": "operator-headbands"
     },
     {
-      "text": "STARFISH",
+      "text": "Mongoose",
       "category": "Animals",
       "difficulty": "Medium",
       "source": "operator-headbands"
     },
     {
-      "text": "WALRUS",
+      "text": "Chinchilla",
       "category": "Animals",
       "difficulty": "Medium",
       "source": "operator-headbands"
     },
     {
-      "text": "GOOSE",
+      "text": "Macaw",
       "category": "Animals",
       "difficulty": "Medium",
       "source": "operator-headbands"
     },
     {
-      "text": "AXOLOTL",
+      "text": "Platypus",
       "category": "Animals",
       "difficulty": "Hard",
       "source": "operator-headbands"
     },
     {
-      "text": "NARWHAL",
+      "text": "Aardvark",
       "category": "Animals",
       "difficulty": "Hard",
       "source": "operator-headbands"
     },
     {
-      "text": "PANGOLIN",
+      "text": "Pangolin",
       "category": "Animals",
       "difficulty": "Hard",
       "source": "operator-headbands"
     },
     {
-      "text": "CAPYBARA",
+      "text": "Tapir",
       "category": "Animals",
       "difficulty": "Hard",
       "source": "operator-headbands"
     },
     {
-      "text": "PLATYPUS",
+      "text": "Capybara",
       "category": "Animals",
       "difficulty": "Hard",
       "source": "operator-headbands"
     },
     {
-      "text": "WOMBAT",
+      "text": "Narwhal",
       "category": "Animals",
       "difficulty": "Hard",
       "source": "operator-headbands"
     },
     {
-      "text": "ECHIDNA",
+      "text": "Manatee",
       "category": "Animals",
       "difficulty": "Hard",
       "source": "operator-headbands"
     },
     {
-      "text": "TAPIR",
+      "text": "Axolotl",
       "category": "Animals",
       "difficulty": "Hard",
       "source": "operator-headbands"
     },
     {
-      "text": "OKAPI",
+      "text": "Komodo dragon",
       "category": "Animals",
       "difficulty": "Hard",
       "source": "operator-headbands"
     },
     {
-      "text": "QUOKKA",
+      "text": "Anteater",
       "category": "Animals",
       "difficulty": "Hard",
       "source": "operator-headbands"
     },
     {
-      "text": "KIWI",
+      "text": "Wombat",
       "category": "Animals",
       "difficulty": "Hard",
       "source": "operator-headbands"
     },
     {
-      "text": "CASSOWARY",
+      "text": "Echidna",
       "category": "Animals",
       "difficulty": "Hard",
       "source": "operator-headbands"
     },
     {
-      "text": "PUFFIN",
+      "text": "Okapi",
       "category": "Animals",
       "difficulty": "Hard",
       "source": "operator-headbands"
     },
     {
-      "text": "IBIS",
+      "text": "Shoebill",
       "category": "Animals",
       "difficulty": "Hard",
       "source": "operator-headbands"
     },
     {
-      "text": "ALBATROSS",
+      "text": "Kiwi",
       "category": "Animals",
       "difficulty": "Hard",
       "source": "operator-headbands"
     },
     {
-      "text": "KOMODO DRAGON",
+      "text": "Mantis shrimp",
       "category": "Animals",
       "difficulty": "Hard",
       "source": "operator-headbands"
     },
     {
-      "text": "CHAMELEON",
+      "text": "Sea urchin",
       "category": "Animals",
       "difficulty": "Hard",
       "source": "operator-headbands"
     },
     {
-      "text": "IGUANA",
+      "text": "Pufferfish",
       "category": "Animals",
       "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "GECKO",
-      "category": "Animals",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "TARANTULA",
-      "category": "Animals",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "PRAYING MANTIS",
-      "category": "Animals",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "STICK INSECT",
-      "category": "Animals",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "FIREFLY",
-      "category": "Animals",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "PUFFERFISH",
-      "category": "Animals",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "FOSSA",
-      "category": "Animals",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "PIZZA",
-      "category": "Food",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "BANANA",
-      "category": "Food",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "POPCORN",
-      "category": "Food",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "TACO",
-      "category": "Food",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "APPLE",
-      "category": "Food",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "SANDWICH",
-      "category": "Food",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "HAMBURGER",
-      "category": "Food",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "FRENCH FRIES",
-      "category": "Food",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "COOKIE",
-      "category": "Food",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "CAKE",
-      "category": "Food",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "ICE CREAM",
-      "category": "Food",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "CEREAL",
-      "category": "Food",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "PANCAKE",
-      "category": "Food",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "SPAGHETTI",
-      "category": "Food",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "CHEESE",
-      "category": "Food",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "BREAD",
-      "category": "Food",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "ORANGE",
-      "category": "Food",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "STRAWBERRY",
-      "category": "Food",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "WATERMELON",
-      "category": "Food",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "GRAPES",
-      "category": "Food",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "CARROT",
-      "category": "Food",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "CORN",
-      "category": "Food",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "PEAS",
-      "category": "Food",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "POTATO",
-      "category": "Food",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "TOMATO",
-      "category": "Food",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "SOUP",
-      "category": "Food",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "SALAD",
-      "category": "Food",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "YOGURT",
-      "category": "Food",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "MILK",
-      "category": "Food",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "LEMONADE",
-      "category": "Food",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "HOT DOG",
-      "category": "Food",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "DONUT",
-      "category": "Food",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "MUFFIN",
-      "category": "Food",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "PEANUT BUTTER",
-      "category": "Food",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "RICE",
-      "category": "Food",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "EGG",
-      "category": "Food",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "BACON",
-      "category": "Food",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "CHOCOLATE",
-      "category": "Food",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "CHICKEN NUGGETS",
-      "category": "Food",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "PRETZEL",
-      "category": "Food",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "BLUEBERRY",
-      "category": "Food",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "PINEAPPLE",
-      "category": "Food",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "MANGO",
-      "category": "Food",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "PEAR",
-      "category": "Food",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "PEACH",
-      "category": "Food",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "CHERRY",
-      "category": "Food",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "AVOCADO",
-      "category": "Food",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "CUCUMBER",
-      "category": "Food",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "BROCCOLI",
-      "category": "Food",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "SPINACH",
-      "category": "Food",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "MUSHROOM",
-      "category": "Food",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "OLIVES",
-      "category": "Food",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "PICKLES",
-      "category": "Food",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "NACHOS",
-      "category": "Food",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "BURRITO",
-      "category": "Food",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "QUESADILLA",
-      "category": "Food",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "LASAGNA",
-      "category": "Food",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "DUMPLING",
-      "category": "Food",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "SUSHI",
-      "category": "Food",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "RAMEN",
-      "category": "Food",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "MEATBALL",
-      "category": "Food",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "GRILLED CHEESE",
-      "category": "Food",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "WAFFLES",
-      "category": "Food",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "HUMMUS",
-      "category": "Food",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "CUPCAKE",
-      "category": "Food",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "BROWNIE",
-      "category": "Food",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "MARSHMALLOW",
-      "category": "Food",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "JELLYBEAN",
-      "category": "Food",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "SMOOTHIE",
-      "category": "Food",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "MILKSHAKE",
-      "category": "Food",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "HOT CHOCOLATE",
-      "category": "Food",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "COCONUT",
-      "category": "Food",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "POMEGRANATE",
-      "category": "Food",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "BAGEL",
-      "category": "Food",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "FALAFEL",
-      "category": "Food",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "ARTICHOKE",
-      "category": "Food",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "ASPARAGUS",
-      "category": "Food",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "BRUSSELS SPROUTS",
-      "category": "Food",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "EGGPLANT",
-      "category": "Food",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "RADISH",
-      "category": "Food",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "TURNIP",
-      "category": "Food",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "PARSNIP",
-      "category": "Food",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "OKRA",
-      "category": "Food",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "LEEK",
-      "category": "Food",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "FENNEL",
-      "category": "Food",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "QUINOA",
-      "category": "Food",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "COUSCOUS",
-      "category": "Food",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "RISOTTO",
-      "category": "Food",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "GNOCCHI",
-      "category": "Food",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "BAKLAVA",
-      "category": "Food",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "TIRAMISU",
-      "category": "Food",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "CANNOLI",
-      "category": "Food",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "CHURRO",
-      "category": "Food",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "MOCHI",
-      "category": "Food",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "KIMCHI",
-      "category": "Food",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "SAUERKRAUT",
-      "category": "Food",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "GUACAMOLE",
-      "category": "Food",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "PESTO",
-      "category": "Food",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "EMPANADA",
-      "category": "Food",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "BRUSCHETTA",
-      "category": "Food",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "TEACHER",
-      "category": "Jobs",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "FIREFIGHTER",
-      "category": "Jobs",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "ASTRONAUT",
-      "category": "Jobs",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "CHEF",
-      "category": "Jobs",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "VETERINARIAN",
-      "category": "Jobs",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "DOCTOR",
-      "category": "Jobs",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "NURSE",
-      "category": "Jobs",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "POLICE OFFICER",
-      "category": "Jobs",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "PILOT",
-      "category": "Jobs",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "FARMER",
-      "category": "Jobs",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "BAKER",
-      "category": "Jobs",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "DENTIST",
-      "category": "Jobs",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "BUS DRIVER",
-      "category": "Jobs",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "MAIL CARRIER",
-      "category": "Jobs",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "LIBRARIAN",
-      "category": "Jobs",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "SINGER",
-      "category": "Jobs",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "ACTOR",
-      "category": "Jobs",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "DANCER",
-      "category": "Jobs",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "ARTIST",
-      "category": "Jobs",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "ATHLETE",
-      "category": "Jobs",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "MECHANIC",
-      "category": "Jobs",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "BUILDER",
-      "category": "Jobs",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "GARDENER",
-      "category": "Jobs",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "PHOTOGRAPHER",
-      "category": "Jobs",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "BARBER",
-      "category": "Jobs",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "CASHIER",
-      "category": "Jobs",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "WAITER",
-      "category": "Jobs",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "JANITOR",
-      "category": "Jobs",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "SCIENTIST",
-      "category": "Jobs",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "MAGICIAN",
-      "category": "Jobs",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "COACH",
-      "category": "Jobs",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "PLUMBER",
-      "category": "Jobs",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "ARCHITECT",
-      "category": "Jobs",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "ENGINEER",
-      "category": "Jobs",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "VETERINARIAN ASSISTANT",
-      "category": "Jobs",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "FLIGHT ATTENDANT",
-      "category": "Jobs",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "LIFEGUARD",
-      "category": "Jobs",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "PAINTER",
-      "category": "Jobs",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "CARPENTER",
-      "category": "Jobs",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "ELECTRICIAN",
-      "category": "Jobs",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "HAIRDRESSER",
-      "category": "Jobs",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "JOURNALIST",
-      "category": "Jobs",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "RADIO HOST",
-      "category": "Jobs",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "MOVIE DIRECTOR",
-      "category": "Jobs",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "GAME DESIGNER",
-      "category": "Jobs",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "ANIMATOR",
-      "category": "Jobs",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "WEB DESIGNER",
-      "category": "Jobs",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "MUSICIAN",
-      "category": "Jobs",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "CONDUCTOR",
-      "category": "Jobs",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "JUDGE",
-      "category": "Jobs",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "LAWYER",
-      "category": "Jobs",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "DETECTIVE",
-      "category": "Jobs",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "PARK RANGER",
-      "category": "Jobs",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "ZOO KEEPER",
-      "category": "Jobs",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "FLORIST",
-      "category": "Jobs",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "TAXI DRIVER",
-      "category": "Jobs",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "DELIVERY DRIVER",
-      "category": "Jobs",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "ICE CREAM VENDOR",
-      "category": "Jobs",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "MUSEUM GUIDE",
-      "category": "Jobs",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "SCUBA INSTRUCTOR",
-      "category": "Jobs",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "PUPPETEER",
-      "category": "Jobs",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "MIME",
-      "category": "Jobs",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "CHIMNEY SWEEP",
-      "category": "Jobs",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "CLOCKMAKER",
-      "category": "Jobs",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "WATCHMAKER",
-      "category": "Jobs",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "METEOROLOGIST",
-      "category": "Jobs",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "PALEONTOLOGIST",
-      "category": "Jobs",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "MARINE BIOLOGIST",
-      "category": "Jobs",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "BOTANIST",
-      "category": "Jobs",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "ENTOMOLOGIST",
-      "category": "Jobs",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "ARCHEOLOGIST",
-      "category": "Jobs",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "CARTOGRAPHER",
-      "category": "Jobs",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "TRANSLATOR",
-      "category": "Jobs",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "SOMMELIER",
-      "category": "Jobs",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "GLASSBLOWER",
-      "category": "Jobs",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "POTTER",
-      "category": "Jobs",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "FALCONER",
-      "category": "Jobs",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "ICE SCULPTOR",
-      "category": "Jobs",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "STUNT PERFORMER",
-      "category": "Jobs",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "TOY DESIGNER",
-      "category": "Jobs",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "MICKEY MOUSE",
-      "category": "Movies / Characters",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "MINNIE MOUSE",
-      "category": "Movies / Characters",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "DONALD DUCK",
-      "category": "Movies / Characters",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "GOOFY",
-      "category": "Movies / Characters",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "WINNIE THE POOH",
-      "category": "Movies / Characters",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "TIGGER",
-      "category": "Movies / Characters",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "ELSA",
-      "category": "Movies / Characters",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "ANNA",
-      "category": "Movies / Characters",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "OLAF",
-      "category": "Movies / Characters",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "SIMBA",
-      "category": "Movies / Characters",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "BUZZ LIGHTYEAR",
-      "category": "Movies / Characters",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "WOODY",
-      "category": "Movies / Characters",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "NEMO",
-      "category": "Movies / Characters",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "DORY",
-      "category": "Movies / Characters",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "SHREK",
-      "category": "Movies / Characters",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "FIONA",
-      "category": "Movies / Characters",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "SPONGEBOB SQUAREPANTS",
-      "category": "Movies / Characters",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "PATRICK STAR",
-      "category": "Movies / Characters",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "MARIO",
-      "category": "Movies / Characters",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "LUIGI",
-      "category": "Movies / Characters",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "SONIC",
-      "category": "Movies / Characters",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "PIKACHU",
-      "category": "Movies / Characters",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "HARRY POTTER",
-      "category": "Movies / Characters",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "HERMIONE GRANGER",
-      "category": "Movies / Characters",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "RON WEASLEY",
-      "category": "Movies / Characters",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "SPIDER-MAN",
-      "category": "Movies / Characters",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "BATMAN",
-      "category": "Movies / Characters",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "SUPERMAN",
-      "category": "Movies / Characters",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "WONDER WOMAN",
-      "category": "Movies / Characters",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "CINDERELLA",
-      "category": "Movies / Characters",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "SNOW WHITE",
-      "category": "Movies / Characters",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "MOANA",
-      "category": "Movies / Characters",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "MAUI",
-      "category": "Movies / Characters",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "RAPUNZEL",
-      "category": "Movies / Characters",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "FLYNN RIDER",
-      "category": "Movies / Characters",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "BELLE",
-      "category": "Movies / Characters",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "BEAST",
-      "category": "Movies / Characters",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "ARIEL",
-      "category": "Movies / Characters",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "ALADDIN",
-      "category": "Movies / Characters",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "GENIE",
-      "category": "Movies / Characters",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "JASMINE",
-      "category": "Movies / Characters",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "MULAN",
-      "category": "Movies / Characters",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "MUSHU",
-      "category": "Movies / Characters",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "STITCH",
-      "category": "Movies / Characters",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "LILO",
-      "category": "Movies / Characters",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "LIGHTNING MCQUEEN",
-      "category": "Movies / Characters",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "MATER",
-      "category": "Movies / Characters",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "WALL-E",
-      "category": "Movies / Characters",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "EVE",
-      "category": "Movies / Characters",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "GRU",
-      "category": "Movies / Characters",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "MINION",
-      "category": "Movies / Characters",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "PO",
-      "category": "Movies / Characters",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "TOOTHLESS",
-      "category": "Movies / Characters",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "HICCUP",
-      "category": "Movies / Characters",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "DORA",
-      "category": "Movies / Characters",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "BLUEY",
-      "category": "Movies / Characters",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "BINGO",
-      "category": "Movies / Characters",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "PADDINGTON BEAR",
-      "category": "Movies / Characters",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "CURIOUS GEORGE",
-      "category": "Movies / Characters",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "TOTORO",
-      "category": "Movies / Characters",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "KIKI",
-      "category": "Movies / Characters",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "JIJI",
-      "category": "Movies / Characters",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "MARY POPPINS",
-      "category": "Movies / Characters",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "WILLY WONKA",
-      "category": "Movies / Characters",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "MAD HATTER",
-      "category": "Movies / Characters",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "CHESHIRE CAT",
-      "category": "Movies / Characters",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "ROBIN HOOD",
-      "category": "Movies / Characters",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "PETER PAN",
-      "category": "Movies / Characters",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "TINKER BELL",
-      "category": "Movies / Characters",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "BALOO",
-      "category": "Movies / Characters",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "BAGHEERA",
-      "category": "Movies / Characters",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "MERIDA",
-      "category": "Movies / Characters",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "MIGUEL RIVERA",
-      "category": "Movies / Characters",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "MIRABEL MADRIGAL",
-      "category": "Movies / Characters",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "BAYMAX",
-      "category": "Movies / Characters",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "HIRO HAMADA",
-      "category": "Movies / Characters",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "MEGAMIND",
-      "category": "Movies / Characters",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "ARTHUR",
-      "category": "Movies / Characters",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "SNOOPY",
-      "category": "Movies / Characters",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "TOOTHBRUSH",
-      "category": "Objects",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "UMBRELLA",
-      "category": "Objects",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "GUITAR",
-      "category": "Objects",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "BACKPACK",
-      "category": "Objects",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "ROBOT",
-      "category": "Objects",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "CHAIR",
-      "category": "Objects",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "TABLE",
-      "category": "Objects",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "LAMP",
-      "category": "Objects",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "PILLOW",
-      "category": "Objects",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "BLANKET",
-      "category": "Objects",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "MIRROR",
-      "category": "Objects",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "CLOCK",
-      "category": "Objects",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "BOOK",
-      "category": "Objects",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "PENCIL",
-      "category": "Objects",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "CRAYON",
-      "category": "Objects",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "SCISSORS",
-      "category": "Objects",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "TELEPHONE",
-      "category": "Objects",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "TELEVISION",
-      "category": "Objects",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "COMPUTER",
-      "category": "Objects",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "CAMERA",
-      "category": "Objects",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "KEY",
-      "category": "Objects",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "DOOR",
-      "category": "Objects",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "WINDOW",
-      "category": "Objects",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "SHOE",
-      "category": "Objects",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "HAT",
-      "category": "Objects",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "CUP",
-      "category": "Objects",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "PLATE",
-      "category": "Objects",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "SPOON",
-      "category": "Objects",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "BICYCLE",
-      "category": "Objects",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "BALL",
-      "category": "Objects",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "KITE",
-      "category": "Objects",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "SUITCASE",
-      "category": "Objects",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "BINOCULARS",
-      "category": "Objects",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "TELESCOPE",
-      "category": "Objects",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "MICROSCOPE",
-      "category": "Objects",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "THERMOMETER",
-      "category": "Objects",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "FLASHLIGHT",
-      "category": "Objects",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "WATERING CAN",
-      "category": "Objects",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "VACUUM CLEANER",
-      "category": "Objects",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "TOASTER",
-      "category": "Objects",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "BLENDER",
-      "category": "Objects",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "WASHING MACHINE",
-      "category": "Objects",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "IRON",
-      "category": "Objects",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "SEWING MACHINE",
-      "category": "Objects",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "RULER",
-      "category": "Objects",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "COMPASS",
-      "category": "Objects",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "GOGGLES",
-      "category": "Objects",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "SKATEBOARD",
-      "category": "Objects",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "ROLLER SKATE",
-      "category": "Objects",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "YO-YO",
-      "category": "Objects",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "JUMP ROPE",
-      "category": "Objects",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "LUNCHBOX",
-      "category": "Objects",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "PIGGY BANK",
-      "category": "Objects",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "SNOW GLOBE",
-      "category": "Objects",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "MUSIC BOX",
-      "category": "Objects",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "ALARM CLOCK",
-      "category": "Objects",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "DOORBELL",
-      "category": "Objects",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "CURTAIN",
-      "category": "Objects",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "BOOKMARK",
-      "category": "Objects",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "PAINTBRUSH",
-      "category": "Objects",
-      "difficulty": "Medium",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "ABACUS",
-      "category": "Objects",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "PERISCOPE",
-      "category": "Objects",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "METRONOME",
-      "category": "Objects",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "KAZOO",
-      "category": "Objects",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "THERMOS",
-      "category": "Objects",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "COLANDER",
-      "category": "Objects",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "CORKSCREW",
-      "category": "Objects",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "CAN OPENER",
-      "category": "Objects",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "TAPE MEASURE",
-      "category": "Objects",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "STAPLER",
-      "category": "Objects",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "HOLE PUNCH",
-      "category": "Objects",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "PAPERCLIP",
-      "category": "Objects",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "PULLEY",
-      "category": "Objects",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "WINDMILL",
-      "category": "Objects",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "WEATHER VANE",
-      "category": "Objects",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "HOURGLASS",
-      "category": "Objects",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "SNOWSHOE",
-      "category": "Objects",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "Kaleidoscope",
-      "category": "Objects",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "COMPASS ROSE",
-      "category": "Objects",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "DREAMCATCHER",
-      "category": "Objects",
-      "difficulty": "Hard",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "SOCCER",
-      "category": "Sports",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "BASKETBALL",
-      "category": "Sports",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "BASEBALL",
-      "category": "Sports",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "TENNIS",
-      "category": "Sports",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "SWIMMING",
-      "category": "Sports",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "HOCKEY",
-      "category": "Sports",
-      "difficulty": "Easy",
-      "source": "operator-headbands"
-    },
-    {
-      "text": "FOOTBALL",
-      "category": "Sports",
-      "difficulty": "Easy",
       "source": "operator-headbands"
     },
     {
       "text": "Fennec fox",
+      "category": "Animal",
+      "difficulty": "Hard",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Quokka",
       "category": "Animal",
       "difficulty": "Hard",
       "source": "operator-headbands"
@@ -2715,7 +603,109 @@ export const PACIN_PARTY_PROMPTS = {
       "source": "operator-headbands"
     },
     {
+      "text": "Pizza",
+      "category": "Food",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Banana",
+      "category": "Food",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Popcorn",
+      "category": "Food",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Ice cream",
+      "category": "Food",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Taco",
+      "category": "Food",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Apple",
+      "category": "Food",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Orange",
+      "category": "Food",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Grapes",
+      "category": "Food",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Strawberry",
+      "category": "Food",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Watermelon",
+      "category": "Food",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Sandwich",
+      "category": "Food",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Spaghetti",
+      "category": "Food",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Hamburger",
+      "category": "Food",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "French fries",
+      "category": "Food",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Pancake",
+      "category": "Food",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
       "text": "Waffle",
+      "category": "Food",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Cookie",
+      "category": "Food",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Cupcake",
       "category": "Food",
       "difficulty": "Easy",
       "source": "operator-headbands"
@@ -2727,7 +717,115 @@ export const PACIN_PARTY_PROMPTS = {
       "source": "operator-headbands"
     },
     {
+      "text": "Cheese",
+      "category": "Food",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Yogurt",
+      "category": "Food",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Cereal",
+      "category": "Food",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
       "text": "Toast",
+      "category": "Food",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Egg",
+      "category": "Food",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Carrot",
+      "category": "Food",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Broccoli",
+      "category": "Food",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Corn",
+      "category": "Food",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Potato",
+      "category": "Food",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Tomato",
+      "category": "Food",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Cucumber",
+      "category": "Food",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Rice",
+      "category": "Food",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Soup",
+      "category": "Food",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Sushi",
+      "category": "Food",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Pretzel",
+      "category": "Food",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Muffin",
+      "category": "Food",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Pear",
+      "category": "Food",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Peach",
+      "category": "Food",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Pineapple",
       "category": "Food",
       "difficulty": "Easy",
       "source": "operator-headbands"
@@ -2736,6 +834,18 @@ export const PACIN_PARTY_PROMPTS = {
       "text": "Cherries",
       "category": "Food",
       "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Lemonade",
+      "category": "Food",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Bagel",
+      "category": "Food",
+      "difficulty": "Medium",
       "source": "operator-headbands"
     },
     {
@@ -2752,6 +862,48 @@ export const PACIN_PARTY_PROMPTS = {
     },
     {
       "text": "Crepe",
+      "category": "Food",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Nachos",
+      "category": "Food",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Dumpling",
+      "category": "Food",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Hummus",
+      "category": "Food",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Falafel",
+      "category": "Food",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Guacamole",
+      "category": "Food",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Gnocchi",
+      "category": "Food",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Risotto",
       "category": "Food",
       "difficulty": "Medium",
       "source": "operator-headbands"
@@ -2781,7 +933,37 @@ export const PACIN_PARTY_PROMPTS = {
       "source": "operator-headbands"
     },
     {
+      "text": "Couscous",
+      "category": "Food",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Kimchi",
+      "category": "Food",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Pesto",
+      "category": "Food",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Tiramisu",
+      "category": "Food",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
       "text": "Cheesecake",
+      "category": "Food",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Baklava",
       "category": "Food",
       "difficulty": "Medium",
       "source": "operator-headbands"
@@ -2799,7 +981,43 @@ export const PACIN_PARTY_PROMPTS = {
       "source": "operator-headbands"
     },
     {
+      "text": "Churro",
+      "category": "Food",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
       "text": "Fondue",
+      "category": "Food",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Artichoke",
+      "category": "Food",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Eggplant",
+      "category": "Food",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Asparagus",
+      "category": "Food",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Pomegranate",
+      "category": "Food",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Coconut",
       "category": "Food",
       "difficulty": "Medium",
       "source": "operator-headbands"
@@ -2817,7 +1035,19 @@ export const PACIN_PARTY_PROMPTS = {
       "source": "operator-headbands"
     },
     {
+      "text": "Mango",
+      "category": "Food",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
       "text": "Cranberry",
+      "category": "Food",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Smoothie",
       "category": "Food",
       "difficulty": "Medium",
       "source": "operator-headbands"
@@ -2895,6 +1125,18 @@ export const PACIN_PARTY_PROMPTS = {
       "source": "operator-headbands"
     },
     {
+      "text": "Fennel",
+      "category": "Food",
+      "difficulty": "Hard",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Okra",
+      "category": "Food",
+      "difficulty": "Hard",
+      "source": "operator-headbands"
+    },
+    {
       "text": "Tempeh",
       "category": "Food",
       "difficulty": "Hard",
@@ -2961,7 +1203,181 @@ export const PACIN_PARTY_PROMPTS = {
       "source": "operator-headbands"
     },
     {
+      "text": "Teacher",
+      "category": "Job",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Doctor",
+      "category": "Job",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Chef",
+      "category": "Job",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Farmer",
+      "category": "Job",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Firefighter",
+      "category": "Job",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Mail carrier",
+      "category": "Job",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Bus driver",
+      "category": "Job",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Pilot",
+      "category": "Job",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Singer",
+      "category": "Job",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Dancer",
+      "category": "Job",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Painter",
+      "category": "Job",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Baker",
+      "category": "Job",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Dentist",
+      "category": "Job",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Nurse",
+      "category": "Job",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Librarian",
+      "category": "Job",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Coach",
+      "category": "Job",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Cashier",
+      "category": "Job",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Waiter",
+      "category": "Job",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Gardener",
+      "category": "Job",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Mechanic",
+      "category": "Job",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Photographer",
+      "category": "Job",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Veterinarian",
+      "category": "Job",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
       "text": "Babysitter",
+      "category": "Job",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Plumber",
+      "category": "Job",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Carpenter",
+      "category": "Job",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Hairdresser",
+      "category": "Job",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Actor",
+      "category": "Job",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Astronaut",
+      "category": "Job",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Magician",
+      "category": "Job",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Lifeguard",
       "category": "Job",
       "difficulty": "Easy",
       "source": "operator-headbands"
@@ -2973,6 +1389,48 @@ export const PACIN_PARTY_PROMPTS = {
       "source": "operator-headbands"
     },
     {
+      "text": "Police officer",
+      "category": "Job",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Architect",
+      "category": "Job",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Engineer",
+      "category": "Job",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Scientist",
+      "category": "Job",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Detective",
+      "category": "Job",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Judge",
+      "category": "Job",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Flight attendant",
+      "category": "Job",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
       "text": "Train conductor",
       "category": "Job",
       "difficulty": "Medium",
@@ -2980,6 +1438,12 @@ export const PACIN_PARTY_PROMPTS = {
     },
     {
       "text": "Archaeologist",
+      "category": "Job",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Journalist",
       "category": "Job",
       "difficulty": "Medium",
       "source": "operator-headbands"
@@ -3009,6 +1473,18 @@ export const PACIN_PARTY_PROMPTS = {
       "source": "operator-headbands"
     },
     {
+      "text": "Translator",
+      "category": "Job",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Meteorologist",
+      "category": "Job",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
       "text": "Sculptor",
       "category": "Job",
       "difficulty": "Medium",
@@ -3022,6 +1498,12 @@ export const PACIN_PARTY_PROMPTS = {
     },
     {
       "text": "Referee",
+      "category": "Job",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Electrician",
       "category": "Job",
       "difficulty": "Medium",
       "source": "operator-headbands"
@@ -3045,7 +1527,31 @@ export const PACIN_PARTY_PROMPTS = {
       "source": "operator-headbands"
     },
     {
+      "text": "Animator",
+      "category": "Job",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Game designer",
+      "category": "Job",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
       "text": "Construction worker",
+      "category": "Job",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Musician",
+      "category": "Job",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Delivery driver",
       "category": "Job",
       "difficulty": "Medium",
       "source": "operator-headbands"
@@ -3057,7 +1563,25 @@ export const PACIN_PARTY_PROMPTS = {
       "source": "operator-headbands"
     },
     {
+      "text": "Cartographer",
+      "category": "Job",
+      "difficulty": "Hard",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Paleontologist",
+      "category": "Job",
+      "difficulty": "Hard",
+      "source": "operator-headbands"
+    },
+    {
       "text": "Volcanologist",
+      "category": "Job",
+      "difficulty": "Hard",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Entomologist",
       "category": "Job",
       "difficulty": "Hard",
       "source": "operator-headbands"
@@ -3069,7 +1593,19 @@ export const PACIN_PARTY_PROMPTS = {
       "source": "operator-headbands"
     },
     {
+      "text": "Marine biologist",
+      "category": "Job",
+      "difficulty": "Hard",
+      "source": "operator-headbands"
+    },
+    {
       "text": "Actuary",
+      "category": "Job",
+      "difficulty": "Hard",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Sommelier",
       "category": "Job",
       "difficulty": "Hard",
       "source": "operator-headbands"
@@ -3135,9 +1671,87 @@ export const PACIN_PARTY_PROMPTS = {
       "source": "operator-headbands"
     },
     {
+      "text": "Falconer",
+      "category": "Job",
+      "difficulty": "Hard",
+      "source": "operator-headbands"
+    },
+    {
       "text": "Gemologist",
       "category": "Job",
       "difficulty": "Hard",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Mickey Mouse",
+      "category": "Character",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Minnie Mouse",
+      "category": "Character",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Donald Duck",
+      "category": "Character",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Goofy",
+      "category": "Character",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Elsa",
+      "category": "Character",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Olaf",
+      "category": "Character",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Shrek",
+      "category": "Character",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Donkey",
+      "category": "Character",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Harry Potter",
+      "category": "Character",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Hermione Granger",
+      "category": "Character",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "SpongeBob SquarePants",
+      "category": "Character",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Patrick Star",
+      "category": "Character",
+      "difficulty": "Easy",
       "source": "operator-headbands"
     },
     {
@@ -3153,7 +1767,103 @@ export const PACIN_PARTY_PROMPTS = {
       "source": "operator-headbands"
     },
     {
+      "text": "Winnie-the-Pooh",
+      "category": "Character",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Tigger",
+      "category": "Character",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Peter Pan",
+      "category": "Character",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Tinker Bell",
+      "category": "Character",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Cinderella",
+      "category": "Character",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Snow White",
+      "category": "Character",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
       "text": "Pinocchio",
+      "category": "Character",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Ariel",
+      "category": "Character",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Simba",
+      "category": "Character",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Woody",
+      "category": "Character",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Buzz Lightyear",
+      "category": "Character",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Nemo",
+      "category": "Character",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Dory",
+      "category": "Character",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Lightning McQueen",
+      "category": "Character",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Mater",
+      "category": "Character",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Paddington Bear",
+      "category": "Character",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Curious George",
       "category": "Character",
       "difficulty": "Easy",
       "source": "operator-headbands"
@@ -3165,13 +1875,115 @@ export const PACIN_PARTY_PROMPTS = {
       "source": "operator-headbands"
     },
     {
+      "text": "Moana",
+      "category": "Character",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Maui",
+      "category": "Character",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Rapunzel",
+      "category": "Character",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Flynn Rider",
+      "category": "Character",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Mulan",
+      "category": "Character",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Mushu",
+      "category": "Character",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Merida",
+      "category": "Character",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Wall-E",
+      "category": "Character",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Eve",
+      "category": "Character",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
       "text": "Remy",
       "category": "Character",
       "difficulty": "Medium",
       "source": "operator-headbands"
     },
     {
+      "text": "Miguel Rivera",
+      "category": "Character",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Baymax",
+      "category": "Character",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Hiro Hamada",
+      "category": "Character",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Po",
+      "category": "Character",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
       "text": "Master Shifu",
+      "category": "Character",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Hiccup",
+      "category": "Character",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Toothless",
+      "category": "Character",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Gru",
+      "category": "Character",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Minion",
       "category": "Character",
       "difficulty": "Medium",
       "source": "operator-headbands"
@@ -3195,7 +2007,31 @@ export const PACIN_PARTY_PROMPTS = {
       "source": "operator-headbands"
     },
     {
+      "text": "Mad Hatter",
+      "category": "Character",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Cheshire Cat",
+      "category": "Character",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Mary Poppins",
+      "category": "Character",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
       "text": "Matilda Wormwood",
+      "category": "Character",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Willy Wonka",
       "category": "Character",
       "difficulty": "Medium",
       "source": "operator-headbands"
@@ -3204,6 +2040,12 @@ export const PACIN_PARTY_PROMPTS = {
       "text": "Charlie Bucket",
       "category": "Character",
       "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Mirabel Madrigal",
+      "category": "Character",
+      "difficulty": "Hard",
       "source": "operator-headbands"
     },
     {
@@ -3321,13 +2163,109 @@ export const PACIN_PARTY_PROMPTS = {
       "source": "operator-headbands"
     },
     {
+      "text": "Toothbrush",
+      "category": "Object",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Umbrella",
+      "category": "Object",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Guitar",
+      "category": "Object",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Backpack",
+      "category": "Object",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Robot",
+      "category": "Object",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Pillow",
+      "category": "Object",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Blanket",
+      "category": "Object",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Lamp",
+      "category": "Object",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Mirror",
+      "category": "Object",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Clock",
+      "category": "Object",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Spoon",
+      "category": "Object",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
       "text": "Fork",
       "category": "Object",
       "difficulty": "Easy",
       "source": "operator-headbands"
     },
     {
+      "text": "Plate",
+      "category": "Object",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Cup",
+      "category": "Object",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Book",
+      "category": "Object",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Pencil",
+      "category": "Object",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
       "text": "Eraser",
+      "category": "Object",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Scissors",
       "category": "Object",
       "difficulty": "Easy",
       "source": "operator-headbands"
@@ -3351,6 +2289,18 @@ export const PACIN_PARTY_PROMPTS = {
       "source": "operator-headbands"
     },
     {
+      "text": "Key",
+      "category": "Object",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Suitcase",
+      "category": "Object",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
       "text": "Sunglasses",
       "category": "Object",
       "difficulty": "Easy",
@@ -3358,6 +2308,24 @@ export const PACIN_PARTY_PROMPTS = {
     },
     {
       "text": "Water bottle",
+      "category": "Object",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Lunchbox",
+      "category": "Object",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Camera",
+      "category": "Object",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Television",
       "category": "Object",
       "difficulty": "Easy",
       "source": "operator-headbands"
@@ -3375,7 +2343,49 @@ export const PACIN_PARTY_PROMPTS = {
       "source": "operator-headbands"
     },
     {
+      "text": "Toaster",
+      "category": "Object",
+      "difficulty": "Easy",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Telescope",
+      "category": "Object",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Binoculars",
+      "category": "Object",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Thermometer",
+      "category": "Object",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Compass",
+      "category": "Object",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
       "text": "Magnifying glass",
+      "category": "Object",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Flashlight",
+      "category": "Object",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Sewing machine",
       "category": "Object",
       "difficulty": "Medium",
       "source": "operator-headbands"
@@ -3411,6 +2421,18 @@ export const PACIN_PARTY_PROMPTS = {
       "source": "operator-headbands"
     },
     {
+      "text": "Paintbrush",
+      "category": "Object",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Watering can",
+      "category": "Object",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
       "text": "Wheelbarrow",
       "category": "Object",
       "difficulty": "Medium",
@@ -3435,7 +2457,37 @@ export const PACIN_PARTY_PROMPTS = {
       "source": "operator-headbands"
     },
     {
+      "text": "Stapler",
+      "category": "Object",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Hourglass",
+      "category": "Object",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Snow globe",
+      "category": "Object",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
       "text": "Record player",
+      "category": "Object",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Blender",
+      "category": "Object",
+      "difficulty": "Medium",
+      "source": "operator-headbands"
+    },
+    {
+      "text": "Colander",
       "category": "Object",
       "difficulty": "Medium",
       "source": "operator-headbands"
@@ -9448,37 +8500,13 @@ export const PACIN_PARTY_PROMPTS = {
       "source": "derived-from-operator-headbands"
     },
     {
-      "text": "Food",
-      "category": "Category",
-      "difficulty": "Mixed",
-      "source": "derived-from-operator-headbands"
-    },
-    {
-      "text": "Jobs",
-      "category": "Category",
-      "difficulty": "Mixed",
-      "source": "derived-from-operator-headbands"
-    },
-    {
-      "text": "Movies / Characters",
-      "category": "Category",
-      "difficulty": "Mixed",
-      "source": "derived-from-operator-headbands"
-    },
-    {
-      "text": "Objects",
-      "category": "Category",
-      "difficulty": "Mixed",
-      "source": "derived-from-operator-headbands"
-    },
-    {
-      "text": "Sports",
-      "category": "Category",
-      "difficulty": "Mixed",
-      "source": "derived-from-operator-headbands"
-    },
-    {
       "text": "Animal",
+      "category": "Category",
+      "difficulty": "Mixed",
+      "source": "derived-from-operator-headbands"
+    },
+    {
+      "text": "Food",
       "category": "Category",
       "difficulty": "Mixed",
       "source": "derived-from-operator-headbands"
@@ -9504,10 +8532,10 @@ export const PACIN_PARTY_PROMPTS = {
   ]
 } as const;
 export const PACIN_PARTY_COUNTS = {
-  "headbands": 573,
+  "headbands": 415,
   "charades": 0,
   "twentyQuestions": 500,
   "drawGuess": 499,
-  "categoryCountdown": 10
+  "categoryCountdown": 6
 } as const;
 export type PacinPartyMode = keyof typeof PACIN_PARTY_PROMPTS;
