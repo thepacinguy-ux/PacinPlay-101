@@ -5655,3 +5655,72 @@ html, body { max-width: 100%; overflow-x: hidden; }
 @media(max-width:640px){.hockey-nav-row-one{gap:5px}.hockey-nav button{padding-inline:7px;font-size:.68rem}.hockey-nav-actions button{padding-inline:6px}.hockey-settings-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.hockey-settings-fields .hockey-start-button{grid-column:1/-1}.hockey-game-container canvas{width:min(100%,calc(100dvh - 255px),380px)}.hockey-result-actions{grid-template-columns:1fr}.hockey-result-actions button{width:100%;}}
 @media(max-width:390px){.hockey-brand-lockup strong{font-size:.65rem}.hockey-nav-mascot{width:27px;height:27px}.hockey-nav-row-one>.hockey-nav-actions button{font-size:.6rem}.hockey-settings-theme-row button{font-size:.5rem}.hockey-settings-fields select{font-size:.68rem}.hockey-score{font-size:.56rem}.hockey-score-divider{font-size:.5rem;letter-spacing:.04em;}}
 @media(prefers-reduced-motion:reduce){.hockey-goal-flash{animation:none;opacity:1}.hockey-page *{scroll-behavior:auto!important;transition:none!important;}}
+
+/* PacinPlay pre-release: restored Home top marquee. */
+.pacin-guy-ticker {
+  position: relative;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 100vw;
+  height: 28px;
+  min-height: 28px;
+  box-sizing: border-box;
+  overflow: hidden;
+  border-top: 1px solid rgba(255, 176, 71, .55);
+  border-bottom: 1px solid rgba(255, 176, 71, .55);
+  background: #0b1020;
+  color: #fff;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.pacin-guy-ticker-fade {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(90deg, #0b1020 0%, transparent 9%, transparent 91%, #0b1020 100%);
+}
+.pacin-guy-ticker-track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  min-width: max-content;
+  height: 100%;
+  padding: 0;
+  white-space: nowrap;
+  will-change: transform;
+  animation: pacinGuyTickerScroll 34s linear infinite;
+}
+.pacin-guy-ticker.is-paused .pacin-guy-ticker-track {
+  animation-play-state: paused;
+}
+.pacin-guy-ticker-segment,
+.pacin-guy-ticker-item {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 2rem;
+  min-width: max-content;
+}
+.pacin-guy-ticker-message {
+  display: inline-block;
+  width: auto;
+  max-width: none;
+  overflow: visible;
+  padding: 0;
+  color: #ffe066;
+  font: 800 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: .06em;
+  white-space: nowrap;
+  text-overflow: clip;
+}
+@media (max-width: 640px) {
+  .pacin-guy-ticker { height: 28px; min-height: 28px; }
+  .pacin-guy-ticker-message { font-size: 10px; letter-spacing: .035em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pacin-guy-ticker-track { animation-duration: 1ms; animation-iteration-count: 1; }
+}
