@@ -15,6 +15,7 @@ export type HockeyState = {
   maxSpeed: number;
   score: { player: number; ai: number };
   puck: HockeyCircle;
+  serveSpeed: number;
   player: HockeyPaddle;
   ai: HockeyPaddle;
   mode: HockeyMode;
@@ -28,7 +29,7 @@ export function createHockeyState(width = 400, height = 800): HockeyState {
   return {
     width, height, goalWidth: 120, friction: 0.99, maxSpeed: 25,
     score: { player: 0, ai: 0 },
-    puck: { x: width / 2, y: height / 2, vx: 0, vy: 0, radius: 15 },
+    puck: { x: width / 2, y: height / 2, vx: 0, vy: 0, radius: 15 }, serveSpeed: 5,
     player: { x: width / 2, y: height - 100, radius: 30, speed: 8 },
     ai: { x: width / 2, y: 100, radius: 30, speed: 3.5 },
     mode: "ai", difficulty: "rookie", theme: "classic", running: false, winner: null,
@@ -37,12 +38,14 @@ export function createHockeyState(width = 400, height = 800): HockeyState {
 
 export function configureHockeyMatch(state: HockeyState, mode: HockeyMode, difficulty: HockeyDifficulty, theme: HockeyThemeId) {
   state.mode = mode; state.difficulty = difficulty; state.theme = theme;
+  state.serveSpeed = 5;
   state.ai.speed = difficulty === "minimymy" ? 9.5 : difficulty === "pro" ? 6 : 3.5;
 }
 
-export function resetHockeyPuck(state: HockeyState, direction: 1 | -1) {
+export function resetHockeyPuck(state: HockeyState, direction: 1 | -1, afterGoal = false) {
+  if (afterGoal) state.serveSpeed = Math.min(8.5, state.serveSpeed + 0.45);
   state.puck.x = state.width / 2; state.puck.y = state.height / 2;
-  state.puck.vx = 0; state.puck.vy = 5 * direction;
+  state.puck.vx = 0; state.puck.vy = state.serveSpeed * direction;
   state.player.x = state.width / 2; state.player.y = state.height - 100;
   state.ai.x = state.width / 2; state.ai.y = 100;
 }
@@ -109,9 +112,9 @@ export function stepHockey(state: HockeyState): { goal: HockeySide | null; hit: 
   const left = state.width / 2 - state.goalWidth / 2; const right = state.width / 2 + state.goalWidth / 2;
   let goal: HockeySide | null = null;
   if (puck.y - puck.radius < 0) {
-    if (puck.x > left && puck.x < right) { state.score.player += 1; goal = "player"; resetHockeyPuck(state, 1); } else { puck.y = puck.radius; puck.vy *= -1; }
+    if (puck.x > left && puck.x < right) { state.score.player += 1; goal = "player"; resetHockeyPuck(state, 1, true); } else { puck.y = puck.radius; puck.vy *= -1; }
   } else if (puck.y + puck.radius > state.height) {
-    if (puck.x > left && puck.x < right) { state.score.ai += 1; goal = "ai"; resetHockeyPuck(state, -1); } else { puck.y = state.height - puck.radius; puck.vy *= -1; }
+    if (puck.x > left && puck.x < right) { state.score.ai += 1; goal = "ai"; resetHockeyPuck(state, -1, true); } else { puck.y = state.height - puck.radius; puck.vy *= -1; }
   }
   const hit = collide(state, state.player, false) || collide(state, state.ai, true);
   if (state.score.player >= 7) { state.winner = "player"; state.running = false; }
