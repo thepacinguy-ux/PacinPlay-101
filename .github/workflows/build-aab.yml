@@ -46,7 +46,7 @@ jobs:
       - name: Verify release metadata
         run: |
           test "$(node -p "require('./package.json').version")" = "1.0.1"
-          grep -q 'versionCode 2' android/app/build.gradle
+          grep -q 'versionCode 3' android/app/build.gradle
           grep -q 'versionName "1.0.1"' android/app/build.gradle
           test "$(grep -c "applicationId \"com.pacinguy.pacinplay\"" android/app/build.gradle)" -eq 1
 
@@ -82,10 +82,27 @@ jobs:
         working-directory: android
         run: ./gradlew bundleRelease --no-daemon
 
+      - name: Verify signed AAB certificate
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        working-directory: android
+        run: |
+          set -euo pipefail
+          AAB=app/build/outputs/bundle/release/app-release.aab
+          test -s "$AAB"
+          unzip -Z1 "$AAB" | grep -E '^META-INF/[^/]+\.(RSA|DSA|EC)$' | head -1 > /tmp/cert-entry
+          CERT_ENTRY=$(cat /tmp/cert-entry)
+          unzip -p "$AAB" "$CERT_ENTRY" > /tmp/aab-cert.bin
+          SHA1=$(keytool -printcert -file /tmp/aab-cert.bin | awk -F': ' '/SHA1:/{print $2; exit}')
+          EXPECTED='AD:80:49:D6:C3:2C:AC:7D:F4:9C:8D:41:1E:16:64:10:1E:96:E5:AA'
+          echo "AAB signer SHA-1: $SHA1"
+          test "$SHA1" = "$EXPECTED"
+
       - name: Upload signed AAB
         uses: actions/upload-artifact@v4
         with:
-          name: pacinplay-1.0.1-signed-aab
+          name: pacinplay-1.0.1-v3-signed-aab
           path: android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
           retention-days: 30
