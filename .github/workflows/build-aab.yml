@@ -46,7 +46,7 @@ jobs:
       - name: Verify release metadata
         run: |
           test "$(node -p "require('./package.json').version")" = "1.0.1"
-          grep -q 'versionCode 3' android/app/build.gradle
+          grep -q 'versionCode 4' android/app/build.gradle
           grep -q 'versionName "1.0.1"' android/app/build.gradle
           test "$(grep -c "applicationId \"com.pacinguy.pacinplay\"" android/app/build.gradle)" -eq 1
 
@@ -102,7 +102,7 @@ jobs:
       - name: Upload signed AAB
         uses: actions/upload-artifact@v4
         with:
-          name: pacinplay-1.0.1-v3-signed-aab
+          name: pacinplay-1.0.1-v4-signed-aab
           path: android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
           retention-days: 30
