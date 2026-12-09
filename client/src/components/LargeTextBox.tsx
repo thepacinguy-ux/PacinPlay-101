@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import TextToolbar from "@/components/TextToolbar";
+import ReadAloudControls from "@/components/ReadAloudControls";
 
 type LargeTextBoxProps = {
   value: string;
@@ -7,9 +8,11 @@ type LargeTextBoxProps = {
   placeholder?: string;
   ariaLabel?: string;
   className?: string;
+  listMode?: "checklist" | "numbered" | "alphabetical" | "normal";
+  onListModeChange?: () => void;
 };
 
-export default function LargeTextBox({ value, onChange, placeholder = "Type here...", ariaLabel = "Large text editor", className = "" }: LargeTextBoxProps) {
+export default function LargeTextBox({ value, onChange, placeholder = "Type here...", ariaLabel = "Large text editor", className = "", listMode, onListModeChange }: LargeTextBoxProps) {
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const toolbarRef = useRef<HTMLTextAreaElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -36,7 +39,8 @@ export default function LargeTextBox({ value, onChange, placeholder = "Type here
   </div>;
 
   return <div className={`large-text-box ${className}`}>
-    <TextToolbar targetRef={toolbarRef} value={value} onChange={onChange} label="Text tools" />
+    <TextToolbar targetRef={toolbarRef} value={value} onChange={onChange} listMode={listMode} onListModeChange={onListModeChange} label="Text tools" />
+    <ReadAloudControls text={value} label="Read Aloud" />
     {controls}
     <div ref={scrollRef} className="large-text-box-scroll">
       <textarea

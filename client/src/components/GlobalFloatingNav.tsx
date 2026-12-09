@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useLocation } from "wouter";
+import { toggleGlobalMenu } from "@/components/GlobalControlDock";
 
 type ShellTarget = "dashboard" | "search";
 
@@ -15,7 +16,7 @@ function parentPath(current: string) {
   return parts.length ? `/${parts.join("/")}` : "/";
 }
 
-export default function GlobalFloatingNav({ onOpenMenu }: { onOpenMenu: () => void }) {
+export default function GlobalFloatingNav({ onOpenMenu }: { onOpenMenu?: () => void }) {
   const [location, setLocation] = useLocation();
   const previousLocation = useRef(location);
   const forwardStack = useRef<string[]>([]);
@@ -54,7 +55,7 @@ export default function GlobalFloatingNav({ onOpenMenu }: { onOpenMenu: () => vo
         <span aria-hidden="true">←</span>
         <b>Back</b>
       </button>
-      <button type="button" className="pacin-global-control pacin-global-menu" onClick={onOpenMenu} aria-label="Open PacinPlay menu">
+      <button type="button" className="pacin-global-control pacin-global-menu" onClick={() => { toggleGlobalMenu(); onOpenMenu?.(); }} aria-label="Open PacinPlay menu">
         <span aria-hidden="true">☰</span>
         <b>Menu</b>
       </button>

@@ -5724,3 +5724,25 @@ html, body { max-width: 100%; overflow-x: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .pacin-guy-ticker-track { animation-duration: 1ms; animation-iteration-count: 1; }
 }
+
+/* PacinPlay operator controls: shared 48px touch targets and reliable stacking. */
+.p-global-dock { z-index: 240; pointer-events: auto; }
+.p-global-fab,
+.p-global-close,
+.operator-toolbar-top > button,
+.operator-toolbar-floating button,
+.pacin-global-control { min-width: 48px; min-height: 48px; touch-action: manipulation; pointer-events: auto; }
+.p-global-fab { z-index: 241; }
+.p-global-menu { z-index: 242; pointer-events: auto; }
+.operator-toolbar-top,
+.operator-toolbar-floating { z-index: 230; pointer-events: auto; }
+.read-aloud-speeds button.is-active { background: #00C2A8; color: #07111f; border-color: #00C2A8; font-weight: 900; box-shadow: 0 0 0 2px #00C2A855; }
+.pacin-memo-list button,
+.pacin-memo-detail button { min-height: 44px; touch-action: manipulation; }
+.pacin-memo-list textarea,
+.pacin-memo-detail textarea { min-height: 48px; }
+@media (max-width: 640px) {
+  .operator-toolbar-top > button,
+  .operator-toolbar-floating button { min-height: 48px; }
+  .p-global-menu { max-height: calc(100dvh - 16px); }
+}
