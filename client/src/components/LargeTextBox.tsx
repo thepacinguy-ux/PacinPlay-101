@@ -10,9 +10,10 @@ type LargeTextBoxProps = {
   className?: string;
   listMode?: "checklist" | "numbered" | "alphabetical" | "normal";
   onListModeChange?: () => void;
-};
+  inputRef?: { current: HTMLTextAreaElement | null };
+}
 
-export default function LargeTextBox({ value, onChange, placeholder = "Type here...", ariaLabel = "Large text editor", className = "", listMode, onListModeChange }: LargeTextBoxProps) {
+export default function LargeTextBox({ value, onChange, placeholder = "Type here...", ariaLabel = "Large text editor", className = "", listMode, onListModeChange, inputRef: externalInputRef }: LargeTextBoxProps) {
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const toolbarRef = useRef<HTMLTextAreaElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -44,7 +45,7 @@ export default function LargeTextBox({ value, onChange, placeholder = "Type here
     {controls}
     <div ref={scrollRef} className="large-text-box-scroll">
       <textarea
-        ref={(node) => { inputRef.current = node; toolbarRef.current = node; }}
+        ref={(node) => { inputRef.current = node; toolbarRef.current = node; if (externalInputRef) externalInputRef.current = node; }}
         aria-label={ariaLabel}
         value={value}
         onChange={(event) => onChange(event.target.value)}
