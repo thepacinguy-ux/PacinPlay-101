@@ -5862,3 +5862,39 @@ html, body { max-width: 100%; overflow-x: hidden; }
 
 /* Hockey owns its rink input area; keep the top toolbar menu available but remove the closed floating pill. */
 .p-global-dock.is-hockey:not(.is-open) { display: none !important; }
+
+/* PacinHockey V2 action, celebration, trail, power-up, and chaos layer. */
+.simple-hockey-page { position: relative; }
+.simple-hockey-status.goal { animation: hockey-status-pop .35s ease-out; }
+.simple-hockey-powerup-banner,.simple-hockey-burst,.simple-hockey-chaos { width: min(100%, 620px); box-sizing: border-box; padding: 7px 10px; border: 2px solid #111827; border-radius: 10px; color: #111827; text-align: center; font-size: .72rem; font-weight: 1000; letter-spacing: .06em; }
+.simple-hockey-powerup-banner { background: #fde68a; }
+.simple-hockey-burst { background: #facc15; animation: hockey-burst-pulse .55s ease-in-out infinite alternate; }
+.simple-hockey-chaos { background: #f0abfc; }
+.simple-hockey-rink { isolation: isolate; }
+.simple-hockey-trail-dot { position: absolute; z-index: 2; width: 24px; height: 24px; transform: translate(-50%,-50%); border-radius: 50%; background: #facc15; pointer-events: none; filter: blur(1px); }
+.simple-hockey-rink.is-rainbow-trail .simple-hockey-trail-dot { background: linear-gradient(135deg,#ef4444,#facc15,#22c55e,#38bdf8,#a855f7); }
+.simple-hockey-puck { transition: width .1s ease, height .1s ease, background .1s ease; }
+.simple-hockey-puck.is-lightning { background: #fef08a; box-shadow: 0 0 0 5px #facc15, 0 0 20px #facc15; }
+.simple-hockey-puck.is-golden { background: #f59e0b; box-shadow: 0 0 0 4px #fde68a, 0 0 18px #f59e0b; }
+.simple-hockey-rink.is-ghost .simple-hockey-puck { opacity: .52; }
+.simple-hockey-powerup { position: absolute; z-index: 4; display: grid; place-items: center; width: 48px; height: 48px; transform: translate(-50%,-50%); border: 3px solid #111827; border-radius: 50%; background: #fef08a; font-size: 1.45rem; box-shadow: 0 0 0 4px rgba(255,255,255,.7), 0 0 18px rgba(250,204,21,.9); animation: hockey-power-pulse .8s ease-in-out infinite alternate; pointer-events: none; }
+.simple-hockey-powerup.power-big { background: #fca5a5; }.simple-hockey-powerup.power-slow { background: #93c5fd; }.simple-hockey-powerup.power-ghost { background: #c4b5fd; }.simple-hockey-powerup.power-bomb { background: #fb7185; }
+.simple-hockey-floating-emoji { position: fixed; z-index: 15; left: 50%; top: 42%; transform: translate(-50%,-50%); font-size: clamp(2rem, 11vw, 4rem); pointer-events: none; animation: hockey-emoji-float 1.2s ease-out forwards; }
+.simple-hockey-celebration { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; overflow: hidden; padding: 20px; background: rgba(15,23,42,.74); color: #fff; text-align: center; }
+.simple-hockey-celebration.is-loss { background: rgba(15,23,42,.88); }
+.simple-hockey-celebration-card { position: relative; z-index: 2; width: min(100%, 430px); padding: 24px 18px; border: 3px solid #f97316; border-radius: 22px; background: #172554; box-shadow: 0 10px 0 #020617; }
+.simple-hockey-celebration.is-loss .simple-hockey-celebration-card { border-color: #64748b; background: #1e293b; }
+.simple-hockey-celebration-emoji { font-size: 2.7rem; line-height: 1.1; }
+.simple-hockey-celebration h1 { margin: 8px 0; color: #fbbf24; font-size: clamp(2rem, 10vw, 4.5rem); line-height: .95; }
+.simple-hockey-celebration.is-loss h1 { color: #cbd5e1; }
+.simple-hockey-celebration p { margin: 0 0 16px; font-weight: 800; }
+.simple-hockey-winner-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.simple-hockey-winner-actions button { min-width: 125px; min-height: 48px; border: 2px solid #111827; border-radius: 10px; background: #f97316; color: #fff; font-weight: 1000; }
+.simple-hockey-winner-actions button+button { background: #f8fafc; color: #111827; }
+.simple-hockey-confetti { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.simple-hockey-confetti i { position: absolute; left: calc((var(--i) * 41) % 100 * 1%); top: -10%; width: 10px; height: 18px; background: hsl(calc(var(--i) * 47), 90%, 60%); transform: rotate(calc(var(--i) * 29deg)); animation: hockey-confetti-fall 2.2s linear infinite; animation-delay: calc(var(--i) * -0.08s); }
+@keyframes hockey-status-pop { 0% { transform: scale(.85); } 70% { transform: scale(1.12); } 100% { transform: scale(1); } }
+@keyframes hockey-power-pulse { from { transform: translate(-50%,-50%) scale(.9); } to { transform: translate(-50%,-50%) scale(1.08); } }
+@keyframes hockey-burst-pulse { from { filter: brightness(1); } to { filter: brightness(1.25); } }
+@keyframes hockey-emoji-float { 0% { opacity: 0; transform: translate(-50%,-20%) scale(.7); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%,-150%) scale(1.1); } }
+@keyframes hockey-confetti-fall { to { top: 110%; transform: translateX(40px) rotate(480deg); } }
