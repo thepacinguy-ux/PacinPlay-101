@@ -56,18 +56,23 @@ export default function PacinHockey() {
       next.opponent.x += clamp(next.puck.x - next.opponent.x, -0.8, 0.8);
       const rink = rinkRef.current?.getBoundingClientRect();
       if (rink) {
+        const paddleRadius = 36;
+        const puckRadius = 18;
+        const minimumSpeed = 2.4;
         const collide = (paddle: { x: number; y: number }) => {
           const dx = (next.puck.x - paddle.x) * rink.width / 100;
           const dy = (next.puck.y - paddle.y) * rink.height / 100;
           const distance = Math.hypot(dx, dy);
-          if (distance >= 54) return;
-          const nx = distance > 0 ? dx / distance : 0;
+          const combinedRadius = paddleRadius + puckRadius;
+          if (distance >= combinedRadius) return;
+          const nx = distance > 0 ? dx / distance : (Math.random() > 0.5 ? 1 : -1);
           const ny = distance > 0 ? dy / distance : (next.puck.dy >= 0 ? 1 : -1);
-          const speed = Math.max(0.55, Math.hypot(next.puck.dx, next.puck.dy));
-          next.puck.dx = (nx * speed) * 100 / rink.width;
-          next.puck.dy = (ny * speed) * 100 / rink.height;
-          next.puck.x = paddle.x + nx * 5;
-          next.puck.y = paddle.y + ny * 5;
+          const speed = Math.max(minimumSpeed, Math.hypot(next.puck.dx * rink.width / 100, next.puck.dy * rink.height / 100));
+          const pushedDistance = combinedRadius + 1;
+          next.puck.x = paddle.x + (nx * pushedDistance * 100) / rink.width;
+          next.puck.y = paddle.y + (ny * pushedDistance * 100) / rink.height;
+          next.puck.dx = (nx * speed * 100) / rink.width;
+          next.puck.dy = (ny * speed * 100) / rink.height;
         };
         collide(next.player);
         collide(next.opponent);

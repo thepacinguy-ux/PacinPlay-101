@@ -5859,3 +5859,6 @@ html, body { max-width: 100%; overflow-x: hidden; }
   .simple-hockey-paddle { width: 72px; height: 72px; }
   .simple-hockey-puck { width: 36px; height: 36px; }
 }
+
+/* Hockey owns its rink input area; keep the top toolbar menu available but remove the closed floating pill. */
+.p-global-dock.is-hockey:not(.is-open) { display: none !important; }
