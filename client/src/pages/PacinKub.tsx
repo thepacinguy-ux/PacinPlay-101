@@ -1,220 +1,287 @@
-// PacinKub.tsx — TABLE LAYOUT REBUILD — ONE FILE — Paste & Replace
-// Rummikub-style. 2 or 4 players. Custom opponents. Collapsible menus. Sidebars inside margins.
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from "react";
 
-type Diff = 'Easy' | 'Normal' | 'Hard';
-type PType = 'YOU' | 'CPU' | 'HUMAN';
+type Diff = "Easy" | "Normal" | "Hard";
+type PType = "YOU" | "CPU" | "HUMAN";
+type TileColor = "red" | "blue" | "yellow" | "black";
+type Tile = { id: number; n: number; color: TileColor; joker?: boolean };
 type Player = { id: number; name: string; avatar: string; color: string; type: PType; diff: Diff; score: number };
-type Tile = { id: number; n: number; c: string; joker?: boolean };
-const COLORS = ['#FF3B30', '#2563EB', '#FF9F0A', '#111111'];
-const COLOR_NAMES = ['Red', 'Blue', 'Orange', 'Black'];
-const AVATARS = ['🐲', '🦊', '🐻', '🦁', '🐼', '🦄', '🐸', '👾', '😎', '👑'];
-const PLAYER_COLORS = ['#FF7A00', '#00C7BE', '#FFD60A', '#FF3B30', '#8B5CF6', '#2563EB'];
+type Selection = { id: number; source: "rack" | "table"; setIndex?: number };
+type Snapshot = { hand: Tile[]; table: Tile[][]; pool: Tile[] };
+
+const TILE_COLORS: TileColor[] = ["red", "blue", "yellow", "black"];
+const COLOR_LABELS: Record<TileColor, string> = { red: "Red", blue: "Blue", yellow: "Yellow", black: "Black" };
+const COLOR_SHAPES: Record<TileColor, string> = { red: "●", blue: "▲", yellow: "■", black: "★" };
+const AVATARS = ["🐲", "🦊", "🐻", "🦁", "🐼", "🦄", "🐸", "👾", "😎", "👑"];
+const PLAYER_COLORS = ["#ff7a00", "#20d4ff", "#ffd447", "#ff5964", "#a78bfa", "#66e3a4"];
 
 function makeDeck(): Tile[] {
-  let id = 1; const d: Tile[] = [];
-  for (let set = 0; set < 2; set++) for (const c of COLORS) for (let n = 1; n <= 13; n++) d.push({ id: id++, n, c });
-  d.push({ id: id++, n: 0, c: '#8B5CF6', joker: true }); d.push({ id: id++, n: 0, c: '#8B5CF6', joker: true });
-  return d.sort(() => Math.random() - 0.5);
+  let id = 1;
+  const deck: Tile[] = [];
+  for (let copy = 0; copy < 2; copy += 1) {
+    for (const color of TILE_COLORS) for (let n = 1; n <= 13; n += 1) deck.push({ id: id++, n, color });
+  }
+  deck.push({ id: id++, n: 0, color: "yellow", joker: true }, { id: id++, n: 0, color: "yellow", joker: true });
+  return deck.sort(() => Math.random() - 0.5);
 }
-function tileLabel(t: Tile) { return t.joker ? '★' : String(t.n); }
+
+function labelForTile(tile: Tile) { return tile.joker ? "JOKER" : String(tile.n); }
+function scoreForTile(tile: Tile) { return tile.joker ? 30 : tile.n; }
+
+function isValidSet(tiles: Tile[]) {
+  if (tiles.length < 3) return false;
+  const jokers = tiles.filter((tile) => tile.joker).length;
+  const normal = tiles.filter((tile) => !tile.joker);
+  if (!normal.length) return tiles.length >= 3;
+  const numbers = normal.map((tile) => tile.n);
+  const sameNumber = numbers.every((n) => n === numbers[0]);
+  const differentColors = new Set(normal.map((tile) => tile.color)).size === normal.length;
+  if (sameNumber && differentColors && tiles.length <= 4) return true;
+  const sameColor = normal.every((tile) => tile.color === normal[0].color);
+  const sorted = [...numbers].sort((a, b) => a - b);
+  if (!sameColor || new Set(sorted).size !== sorted.length) return false;
+  let gaps = 0;
+  for (let i = 1; i < sorted.length; i += 1) gaps += sorted[i] - sorted[i - 1] - 1;
+  return gaps <= jokers && sorted[0] + tiles.length - 1 <= 13;
+}
+
+function findHint(hand: Tile[]) {
+  for (let i = 0; i < hand.length; i += 1) for (let j = i + 1; j < hand.length; j += 1) for (let k = j + 1; k < hand.length; k += 1) {
+    const candidate = [hand[i], hand[j], hand[k]];
+    if (isValidSet(candidate)) return candidate.map((tile) => tile.id);
+  }
+  return [];
+}
+
+function TileFace({ tile, selected, compact = false, onClick, onPointerDown, onDragStart, onDrop }: {
+  tile: Tile; selected?: boolean; compact?: boolean; onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void; onPointerDown?: () => void; onDragStart?: (event: React.DragEvent) => void; onDrop?: (event: React.DragEvent) => void;
+}) {
+  return <button
+    type="button"
+    className={`kub-tile kub-tile-${tile.color}${selected ? " is-selected" : ""}${compact ? " is-compact" : ""}${tile.joker ? " is-joker" : ""}`}
+    onClick={onClick}
+    onPointerDown={onPointerDown}
+    draggable
+    onDragStart={onDragStart}
+    onDrop={onDrop}
+    aria-label={tile.joker ? "Joker tile" : `${COLOR_LABELS[tile.color]} ${tile.n}`}
+  >
+    <span className="kub-tile-number">{labelForTile(tile)}</span>
+    <span className="kub-tile-shape" aria-hidden="true">{tile.joker ? "★" : COLOR_SHAPES[tile.color]}</span>
+  </button>;
+}
 
 export default function PacinKub() {
   const [started, setStarted] = useState(false);
   const [playerCount, setPlayerCount] = useState<2 | 4>(4);
   const [players, setPlayers] = useState<Player[]>([
-    { id: 0, name: 'You', avatar: '🐲', color: '#FF7A00', type: 'YOU', diff: 'Normal', score: 0 },
-    { id: 1, name: 'Rygan', avatar: '🐲', color: '#00C7BE', type: 'CPU', diff: 'Normal', score: 0 },
-    { id: 2, name: 'Milo', avatar: '🦊', color: '#FFD60A', type: 'CPU', diff: 'Easy', score: 0 },
-    { id: 3, name: 'Zara', avatar: '🦁', color: '#FF3B30', type: 'CPU', diff: 'Hard', score: 0 },
+    { id: 0, name: "You", avatar: "🐲", color: "#ff7a00", type: "YOU", diff: "Normal", score: 0 },
+    { id: 1, name: "Rygan", avatar: "🐲", color: "#20d4ff", type: "CPU", diff: "Normal", score: 0 },
+    { id: 2, name: "Milo", avatar: "🦊", color: "#ffd447", type: "CPU", diff: "Easy", score: 0 },
+    { id: 3, name: "Zara", avatar: "🦁", color: "#ff5964", type: "CPU", diff: "Hard", score: 0 },
   ]);
-  const [hands, setHands] = useState<Tile[][]>([]);
-  const [tableSets, setTableSets] = useState<Tile[][]>([[{ id: 101, n: 7, c: '#FF3B30' }, { id: 102, n: 8, c: '#FF3B30' }, { id: 103, n: 9, c: '#FF3B30' }], [{ id: 104, n: 11, c: '#2563EB' }, { id: 105, n: 11, c: '#FF3B30' }, { id: 106, n: 11, c: '#111111' }]]);
+  const [hands, setHands] = useState<Tile[][]>([[], [], [], []]);
+  const [tableSets, setTableSets] = useState<Tile[][]>([]);
   const [pool, setPool] = useState<Tile[]>([]);
   const [turn, setTurn] = useState(0);
-  const [selected, setSelected] = useState<number[]>([]);
-  const [sortMode, setSortMode] = useState<'number' | 'color'>('number');
-  const [msg, setMsg] = useState('Your turn — Tap tiles, then Play Set or Draw.');
+  const [selected, setSelected] = useState<Selection | null>(null);
+  const [sortMode, setSortMode] = useState<"number" | "color">("number");
+  const [message, setMessage] = useState("Start a game, then tap a tile and tap a table row to place it.");
   const [openSetup, setOpenSetup] = useState(true);
   const [openPlayers, setOpenPlayers] = useState(false);
-  const [openTable, setOpenTable] = useState(true);
-  const [openHelp, setOpenHelp] = useState(false);
-  const [showLeft, setShowLeft] = useState(false);
-  const [showRight, setShowRight] = useState(false);
+  const [showScores, setShowScores] = useState(false);
+  const [opened, setOpened] = useState(false);
+  const [turnStartRack, setTurnStartRack] = useState<number[]>([]);
+  const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
+  const [invalidSets, setInvalidSets] = useState<number[]>([]);
+  const [hintIds, setHintIds] = useState<number[]>([]);
+  const [hintUses, setHintUses] = useState(0);
+  const [winner, setWinner] = useState<string | null>(null);
+  const pointerDrag = useRef<Selection | null>(null);
 
   const activePlayers = useMemo(() => players.slice(0, playerCount), [players, playerCount]);
   const myHand = hands[0] || [];
+  const sortedHand = useMemo(() => [...myHand].sort((a, b) => sortMode === "number" ? a.n - b.n || a.color.localeCompare(b.color) : a.color.localeCompare(b.color) || a.n - b.n), [myHand, sortMode]);
+  const openingTotal = tableSets.flat().filter((tile) => turnStartRack.includes(tile.id)).reduce((sum, tile) => sum + scoreForTile(tile), 0);
+  const allTableValid = tableSets.length > 0 && tableSets.every(isValidSet);
+
+  const startTurnSnapshot = (hand = hands[0], table = tableSets, bag = pool) => {
+    setSnapshot({ hand: [...hand], table: table.map((set) => [...set]), pool: [...bag] });
+    setTurnStartRack(hand.map((tile) => tile.id));
+    setInvalidSets([]);
+    setHintIds([]);
+    setSelected(null);
+  };
 
   const startGame = () => {
     const deck = makeDeck();
-    const h: Tile[][] = [];
-    for (let p = 0; p < playerCount; p++) h.push(deck.splice(0, 14));
-    setHands(h); setPool(deck); setTurn(0); setSelected([]); setTableSets([
-      [{ id: 9001, n: 5, c: '#2563EB' }, { id: 9002, n: 6, c: '#2563EB' }, { id: 9003, n: 7, c: '#2563EB' }],
-    ]);
-    setStarted(true); setOpenSetup(false); setOpenPlayers(false); setOpenTable(true);
-    setMsg(`Game started — ${playerCount} players. ${activePlayers[0].name}, your turn.`);
+    const nextHands: Tile[][] = [];
+    for (let i = 0; i < playerCount; i += 1) nextHands.push(deck.splice(0, 14));
+    while (nextHands.length < 4) nextHands.push([]);
+    setHands(nextHands); setPool(deck); setTableSets([]); setStarted(true); setOpened(false); setTurn(0); setWinner(null); setHintUses(0); setMessage(`Your turn. Build an opening meld worth 30+ points, or draw a tile.`);
+    startTurnSnapshot(nextHands[0], [], deck);
+    setOpenSetup(false);
   };
 
-  const updatePlayer = (id: number, patch: Partial<Player>) => setPlayers(prev => prev.map(p => p.id === id ? { ...p, ...patch } : p));
+  const updatePlayer = (id: number, patch: Partial<Player>) => setPlayers((current) => current.map((player) => player.id === id ? { ...player, ...patch } : player));
 
-  const sortedHand = useMemo(() => {
-    const h = [...myHand];
-    if (sortMode === 'number') h.sort((a, b) => a.n - b.n || a.c.localeCompare(b.c));
-    else h.sort((a, b) => a.c.localeCompare(b.c) || a.n - b.n);
-    return h;
-  }, [myHand, sortMode]);
-
-  const toggleTile = (id: number) => setSelected(s => s.includes(id) ? s.filter(x => x !== id) : [...s, id]);
-  const selectedTiles = myHand.filter(t => selected.includes(t.id));
-
-  const isValidSet = (tiles: Tile[]) => {
-    if (tiles.length < 3) return false;
-    const nums = tiles.map(t => t.n);
-    const cols = tiles.map(t => t.c);
-    const sameNum = nums.every(n => n === nums[0]);
-    const diffColors = new Set(cols).size === tiles.length;
-    const isGroup = sameNum && diffColors;
-    const sorted = [...nums].sort((a, b) => a - b);
-    const sameColor = cols.every(c => c === cols[0]);
-    const isRun = sameColor && sorted.every((n, i) => i === 0 || n === sorted[i - 1] + 1);
-    return isGroup || isRun;
+  const removeFromSource = (selection: Selection, tileId: number) => {
+    if (selection.source === "rack") {
+      setHands((current) => current.map((hand, index) => index === 0 ? hand.filter((tile) => tile.id !== tileId) : hand));
+      return;
+    }
+    setTableSets((current) => current.map((set, index) => index === selection.setIndex ? set.filter((tile) => tile.id !== tileId) : set).filter((set) => set.length > 0));
   };
 
-  const playCpuTurn = (playerIndex: number) => {
-    setHands(prev => {
-      const hand = [...(prev[playerIndex] || [])];
-      const candidates: Tile[][] = [];
-      for (let i = 0; i < hand.length; i++) for (let j = i + 1; j < hand.length; j++) for (let k = j + 1; k < hand.length; k++) {
-        const candidate = [hand[i], hand[j], hand[k]];
-        if (isValidSet(candidate)) candidates.push(candidate);
-      }
-      const chosen = candidates.sort((a, b) => b.length - a.length)[0];
-      if (chosen) {
-        const ids = new Set(chosen.map(tile => tile.id));
-        setTableSets(prevSets => [...prevSets, chosen]);
-        const next = [...prev];
-        next[playerIndex] = hand.filter(tile => !ids.has(tile.id));
-        setPlayers(prevPlayers => prevPlayers.map(player => player.id === playerIndex ? { ...player, score: player.score + chosen.length } : player));
-        if (next[playerIndex].length === 0) setMsg(`${activePlayers[playerIndex].name} emptied their rack and wins the round.`);
-        return next;
-      }
-      if (!pool.length) return prev;
-      const [drawn, ...rest] = pool;
-      setPool(rest);
-      const next = [...prev];
-      next[playerIndex] = [...hand, drawn];
-      return next;
+  const placeSelection = (targetSetIndex?: number) => {
+    if (!selected) return;
+    const source = selected;
+    const tile = source.source === "rack" ? myHand.find((item) => item.id === source.id) : tableSets[source.setIndex ?? -1]?.find((item) => item.id === source.id);
+    if (!tile) return;
+    removeFromSource(source, tile.id);
+    setTableSets((current) => {
+      if (targetSetIndex === undefined || targetSetIndex >= current.length) return [...current, [tile]];
+      return current.map((set, index) => index === targetSetIndex ? [...set, tile] : set);
     });
+    setMessage("Tile placed. Sets may be temporarily invalid while you edit; finish validates the whole table.");
+    setSelected(null);
   };
 
-  const playSet = () => {
-    if (selectedTiles.length < 3) return setMsg('⚠️ Pick at least 3 tiles to make a set.');
-    if (!isValidSet(selectedTiles)) return setMsg('❌ Not a valid set. Try: Same number, different colors (e.g. 11 Red, 11 Blue, 11 Black) OR Run: Same color, 7-8-9.');
-    setTableSets(prev => [...prev, selectedTiles]);
-    setHands(prev => { const nh = [...prev]; nh[0] = nh[0].filter(t => !selected.includes(t.id)); return nh; });
-    setSelected([]);
-    if (myHand.length - selectedTiles.length === 0) { setMsg('🏆 YOU WIN! You emptied your rack!'); return; }
-    setPlayers(prev => prev.map(player => player.id === 0 ? { ...player, score: player.score + selectedTiles.length } : player));
-    setMsg(`✅ Valid set played! ${selectedTiles.length} tiles on table.`);
-    nextTurn();
+  const returnSelectedToRack = () => {
+    if (!selected) return;
+    if (selected.source === "rack") return setSelected(null);
+    const tile = tableSets[selected.setIndex ?? -1]?.find((item) => item.id === selected.id);
+    if (!tile) return;
+    removeFromSource(selected, selected.id);
+    setHands((current) => [[...current[0], tile], ...current.slice(1)]);
+    setSelected(null); setMessage("Tile returned to your rack.");
+  };
+
+  const selectRackTile = (tile: Tile) => {
+    pointerDrag.current = { id: tile.id, source: "rack" };
+    setSelected((current) => current?.id === tile.id ? null : { id: tile.id, source: "rack" });
+  };
+
+  const selectTableTile = (tile: Tile, setIndex: number) => {
+    pointerDrag.current = { id: tile.id, source: "table", setIndex };
+    setSelected((current) => current?.id === tile.id ? null : { id: tile.id, source: "table", setIndex });
   };
 
   const drawTile = () => {
-    if (!pool.length) return setMsg('Pool is empty.');
-    const [drawn, ...rest] = pool; setPool(rest);
-    setHands(prev => { const nh = [...prev]; nh[0] = [...nh[0], drawn]; return nh; });
-    setMsg(`🃏 Drew ${tileLabel(drawn)}. Turn passes.`);
-    nextTurn();
+    if (!started || turn !== 0) return;
+    if (!pool.length) return setMessage("Draw pile is empty. Finish the table to score the lowest rack.");
+    const [drawn, ...rest] = pool;
+    setHands((current) => [[...current[0], drawn], ...current.slice(1)]);
+    setPool(rest); setSelected(null); setMessage(`Drew ${labelForTile(drawn)}. Turn passes to the next player.`); advanceTurn();
   };
-  const nextTurn = () => {
-    setSelected([]);
-    setTurn(t => {
-      const nt = (t + 1) % playerCount;
-      if (activePlayers[nt]?.type === 'CPU') {
-        setTimeout(() => {
-          playCpuTurn(nt);
-          setMsg(`${activePlayers[nt].name} (${activePlayers[nt].diff}) completed a turn. Your turn again.`);
-          setTurn(0);
-        }, 900);
-        return nt;
+
+  const restoreTable = () => {
+    if (!snapshot) return;
+    setHands((current) => [snapshot.hand, ...current.slice(1)]); setTableSets(snapshot.table); setPool(snapshot.pool); setSelected(null); setInvalidSets([]); setMessage("Turn restored. Your rack and table are back to the start of this turn.");
+  };
+
+  const finishTurn = () => {
+    if (!started || turn !== 0) return;
+    const bad = tableSets.map((set, index) => isValidSet(set) ? -1 : index).filter((index) => index >= 0);
+    if (bad.length) { setInvalidSets(bad); setMessage(`Fix ${bad.length === 1 ? "the highlighted row" : "the highlighted rows"} before finishing. Every set needs 3+ valid tiles.`); return; }
+    if (!opened && openingTotal < 30) { setMessage(`Opening meld is ${openingTotal} / 30. Add ${30 - openingTotal} more points from your rack.`); return; }
+    setOpened(true); setInvalidSets([]);
+    if (hands[0].length === 0) { setWinner("You emptied your rack"); return; }
+    setMessage("Valid table ✓ Turn complete. Opponents are thinking…"); advanceTurn();
+  };
+
+  const cpuPlay = (playerIndex: number) => {
+    setHands((currentHands) => {
+      const hand = [...(currentHands[playerIndex] || [])];
+      const hint = findHint(hand);
+      if (hint.length) {
+        const chosen = hand.filter((tile) => hint.includes(tile.id));
+        setTableSets((currentSets) => [...currentSets, chosen]);
+        const ids = new Set(hint);
+        const next = currentHands.map((current, index) => index === playerIndex ? current.filter((tile) => !ids.has(tile.id)) : current);
+        setPlayers((currentPlayers) => currentPlayers.map((player) => player.id === playerIndex ? { ...player, score: player.score + chosen.length } : player));
+        return next;
       }
-      setMsg(`${activePlayers[nt].name}'s turn.`);
-      return nt;
+      if (!pool.length) return currentHands;
+      const [drawn, ...rest] = pool;
+      setPool(rest);
+      return currentHands.map((current, index) => index === playerIndex ? [...current, drawn] : current);
     });
+    setTurn(0); setMessage("Your turn. Tap a tile, then tap a table row, or draw.");
+    setTimeout(() => startTurnSnapshot(), 20);
   };
-  const endTurn = () => { setMsg('Turn ended. Next player.'); nextTurn(); };
 
-  return (
-    <div style={{ maxWidth: 760, margin: '0 auto', background: '#0A1230', color: '#fff', minHeight: '100vh', paddingBottom: 110, fontFamily: 'inherit' }}>
-      <div style={{ background: '#FF7A00', color: '#000', padding: '12px 14px', position: 'sticky', top: 0, zIndex: 50 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div><div style={{ fontSize: 11, letterSpacing: 2, fontWeight: 900 }}>PACINKUB • TILE TABLE</div><div style={{ fontSize: 20, fontWeight: 900 }}>🧩 PacinKub {started ? `• ${playerCount}P • Turn: ${activePlayers[turn]?.name}` : '• Setup'}</div></div>
-          <div style={{ display: 'flex', gap: 6 }}><button onClick={() => setShowLeft(!showLeft)} style={topBtn}>◀ Menu</button><button onClick={() => setShowRight(!showRight)} style={topBtn}>Scores ▶</button></div>
-        </div>
-        <div style={{ fontSize: 12, fontWeight: 700, marginTop: 4, background: '#FFF', borderRadius: 999, padding: '6px 10px', color: '#111' }}>{msg}</div>
-      </div>
+  const advanceTurn = () => {
+    setSelected(null);
+    const next = (turn + 1) % playerCount;
+    setTurn(next);
+    if (next === 0) { setTimeout(() => startTurnSnapshot(), 20); return; }
+    setMessage(`${activePlayers[next]?.name || "Opponent"} is thinking…`);
+    window.setTimeout(() => cpuPlay(next), 900);
+  };
 
-      {showLeft && <div style={{ position: 'fixed', top: 0, left: 0, bottom: 0, width: 280, maxWidth: '82vw', background: '#111C44', zIndex: 80, padding: '14px 14px 100px', overflowY: 'auto', borderRight: '3px solid #FF7A00' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><h3 style={{ margin: 0 }}>◀ Menu</h3><button onClick={() => setShowLeft(false)} style={miniBtnDark}>✕ Close</button></div>
-        <button onClick={() => { setStarted(false); setOpenSetup(true); setShowLeft(false); }} style={{ ...wideBtn, background: '#FF7A00', color: '#000', marginTop: 12 }}>🏠 New Game / Setup</button>
-        <button onClick={() => { setOpenHelp(!openHelp); }} style={{ ...wideBtn, background: '#1E2A5A' }}>❓ How To Play</button>
-        {openHelp && <div style={{ background: '#FFF', color: '#111', borderRadius: 12, padding: 12, fontSize: 13, lineHeight: 1.6 }}><b>Goal:</b> Empty your rack.<br /><b>Group:</b> Same number, different colors — 11 Red + 11 Blue + 11 Black<br /><b>Run:</b> Same color, in order — 7-8-9 Red<br /><b>Turn:</b> Play a set OR Draw 1 tile. Then End Turn.<br /><b>Joker ★</b> = Any tile.</div>}
-        <button onClick={() => { setHands([]); setTableSets([]); setPool([]); setStarted(false); }} style={{ ...wideBtn, background: '#FF3B30' }}>🔄 Reset Table</button>
-        <p style={{ fontSize: 11, color: '#AAB' }}>Sidebar is inside the screen margin. Table stays centered — nothing overlaps.</p>
+  const showHint = () => {
+    if (hintUses >= 3) return setMessage("You have used all 3 hints this game.");
+    const ids = findHint(myHand);
+    setHintUses((count) => count + 1); setHintIds(ids); setMessage(ids.length ? "Hint: the highlighted tiles make a valid set." : "No simple 3-tile set found. Draw or rearrange the table.");
+  };
+
+  const showExample = () => {
+    setTableSets([[{ id: 8001, n: 7, color: "red" }, { id: 8002, n: 7, color: "blue" }, { id: 8003, n: 7, color: "black" }], [{ id: 8010, n: 2, color: "yellow" }, { id: 8011, n: 3, color: "yellow" }, { id: 8012, n: 4, color: "yellow" }]]);
+    setMessage("Example loaded: Group 7-7-7 and Run 2-3-4. Start a game to play with your own rack.");
+  };
+
+  const reset = () => { setHands([[], [], [], []]); setTableSets([]); setPool([]); setStarted(false); setWinner(null); setSelected(null); setMessage("Table reset. Choose players and start a new game."); setOpenSetup(true); };
+
+  return <main className="pacin-kub-page">
+    <style>{PACINKUB_CSS}</style>
+    <header className="kub-header">
+      <a className="kub-hub-link" href="/" aria-label="Back to Hub">← Hub</a>
+      <div className="kub-title"><span>PACINKUB</span><strong>TABLE ARENA</strong></div>
+      <div className="kub-header-actions"><button type="button" onClick={() => setShowScores((open) => !open)}>{showScores ? "Hide" : "Scores"}</button><button type="button" onClick={reset}>Reset</button></div>
+    </header>
+
+    <section className="kub-status"><span className={turn === 0 && started ? "is-your-turn" : ""}>{started && turn === 0 ? "YOUR TURN" : started ? `${activePlayers[turn]?.name || "AI"} TURN` : "READY"}</span><b>{message}</b><span>DRAW PILE: {pool.length || (started ? 78 : "—")} · YOUR RACK: {myHand.length || (started ? 14 : "—")}</span></section>
+
+    <section className="kub-opponent-strip" aria-label="Opponents">
+      {activePlayers.slice(1).map((player, index) => <div className={`kub-opponent-card ${turn === index + 1 && started ? "is-active" : ""}`} key={player.id}><div className="kub-avatar">{player.avatar}<small>{player.diff}</small></div><div><strong>{player.name}</strong><span>{hands[index + 1]?.length ?? (started ? 14 : "—")} tiles</span></div><div className="kub-mini-rack">{Array.from({ length: Math.min(7, hands[index + 1]?.length ?? 7) }).map((_, i) => <i key={i} />)}</div></div>)}
+    </section>
+
+    <Section title={`GAME SETUP · ${playerCount} PLAYERS`} open={openSetup} setOpen={setOpenSetup}>
+      <div className="kub-choice-row"><button className={playerCount === 2 ? "is-active" : ""} onClick={() => setPlayerCount(2)}>2 PLAYERS</button><button className={playerCount === 4 ? "is-active" : ""} onClick={() => setPlayerCount(4)}>4 PLAYERS</button></div>
+      <button className="kub-primary-button" onClick={startGame}>{started ? "RESTART GAME" : "START GAME"} · {playerCount} PLAYERS</button>
+      <p className="kub-helper">106 tiles · 14 tiles dealt each · build groups or same-colour runs · first rack empty wins.</p>
+    </Section>
+
+    <Section title="PLAYERS · OPPONENT SETTINGS" open={openPlayers} setOpen={setOpenPlayers}>
+      <div className="kub-player-editor">{activePlayers.map((player, index) => <div className="kub-player-edit" key={player.id}><span className="kub-edit-avatar">{player.avatar}</span><div><strong>{index === 0 ? "YOU" : `PLAYER ${index + 1}`}</strong><input value={player.name} onChange={(event) => updatePlayer(player.id, { name: event.target.value })} aria-label={`Name for ${player.name}`} /></div>{index > 0 && <select value={player.diff} onChange={(event) => updatePlayer(player.id, { diff: event.target.value as Diff })}><option>Easy</option><option>Normal</option><option>Hard</option></select>}</div>)}</div>
+    </Section>
+
+    <section className="kub-table-shell">
+      <div className="kub-table-heading"><div><span>TABLE</span><strong>Build your sets</strong></div><div className="kub-table-stats"><b>{tableSets.length}</b> SETS <b>{pool.length || (started ? 78 : "—")}</b> DRAW</div></div>
+      {!tableSets.length ? <div className="kub-empty-table"><strong>Your table is empty</strong><span>Play 30+ to open · then build runs and groups.</span><button type="button" onClick={showExample}>SHOW EXAMPLE</button></div> : <div className="kub-set-list">
+        {tableSets.map((set, setIndex) => <div key={`${setIndex}-${set.map((tile) => tile.id).join("-")}`} className={`kub-set-row ${invalidSets.includes(setIndex) ? "is-invalid" : ""}`} onClick={() => selected && placeSelection(setIndex)} onPointerUp={() => { if (pointerDrag.current) { setSelected(pointerDrag.current); pointerDrag.current = null; } }} onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); if (selected) placeSelection(setIndex); }}><span className="kub-set-label">{isValidSet(set) ? "VALID" : "EDIT"}<small>ROW {setIndex + 1}</small></span><div className="kub-set-tiles">{set.map((tile) => <TileFace key={tile.id} tile={tile} compact selected={selected?.id === tile.id || hintIds.includes(tile.id)} onClick={(event) => { event.stopPropagation(); selectTableTile(tile, setIndex); }} onPointerDown={() => { pointerDrag.current = { id: tile.id, source: "table", setIndex }; }} onDragStart={() => { const drag = { id: tile.id, source: "table" as const, setIndex }; pointerDrag.current = drag; setSelected(drag); }} />)}</div>{invalidSets.includes(setIndex) && <span className="kub-invalid-note">✕ Fix this row</span>}</div>)}
+        <button type="button" className="kub-drop-row" onClick={() => placeSelection()} onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); if (selected) placeSelection(); }}>+ DROP SELECTED TILE HERE · NEW SET</button>
       </div>}
+    </section>
 
-      {showRight && <div style={{ position: 'fixed', top: 0, right: 0, bottom: 0, width: 280, maxWidth: '82vw', background: '#111C44', zIndex: 80, padding: '14px 14px 100px', overflowY: 'auto', borderLeft: '3px solid #00C7BE' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><h3 style={{ margin: 0 }}>Scores ▶</h3><button onClick={() => setShowRight(false)} style={miniBtnDark}>✕ Close</button></div>
-        {activePlayers.map((p, i) => <div key={p.id} style={{ background: i === turn && started ? '#FF7A00' : '#0A1230', color: i === turn && started ? '#000' : '#fff', borderRadius: 14, padding: 12, marginTop: 10, border: `2px solid ${p.color}` }}>
-          <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}><span style={{ fontSize: 28 }}>{p.avatar}</span><div><b>{p.name} {i === turn && started ? '• YOUR TURN' : ''}</b><br /><span style={{ fontSize: 12 }}>{p.type} • {p.diff} • {p.color}</span></div><span style={{ marginLeft: 'auto', fontWeight: 900 }}>{hands[i]?.length ?? 14} tiles</span></div>
-          <div style={{ fontSize: 12, marginTop: 6 }}>Score: <b>{p.score}</b> • Tiles left: <b>{hands[i]?.length ?? 14}</b></div>
-        </div>)}
-        <div style={{ background: '#FFF', color: '#111', borderRadius: 12, padding: 12, marginTop: 12, fontSize: 13 }}><b>Pool:</b> {pool.length} tiles left<br /><b>Table Sets:</b> {tableSets.length}<br /><b>Your Tiles:</b> {myHand.length}</div>
-      </div>}
-      {(showLeft || showRight) && <div onClick={() => { setShowLeft(false); setShowRight(false); }} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 70 }} />}
+    <section className="kub-rack-panel" onPointerUp={() => { if (selected?.source === "table") returnSelectedToRack(); }} onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); if (selected?.source === "table") returnSelectedToRack(); }}>
+      <div className="kub-rack-heading"><div><span>YOUR RACK</span><strong>{myHand.length || (started ? 14 : 0)} TILES · {selected ? "TILE SELECTED" : "TAP A TILE TO SELECT"}</strong></div><div className="kub-rack-tools"><button type="button" onClick={() => setSortMode((mode) => mode === "number" ? "color" : "number")}>SORT {sortMode === "number" ? "1–13" : "COLOUR"}</button><button type="button" onClick={showHint}>HINT {hintUses}/3</button></div></div>
+      <div className="kub-rack-scroll">{started ? sortedHand.map((tile) => <TileFace key={tile.id} tile={tile} selected={selected?.id === tile.id || hintIds.includes(tile.id)} onClick={() => selectRackTile(tile)} onPointerDown={() => { pointerDrag.current = { id: tile.id, source: "rack" }; }} onDragStart={() => { const drag = { id: tile.id, source: "rack" as const }; pointerDrag.current = drag; setSelected(drag); }} />) : <span className="kub-rack-empty">Start a game to deal your 14 tiles.</span>}</div>
+      {selected && <div className="kub-selection-bar"><span>Selected: <b>{selected.source === "rack" ? labelForTile(myHand.find((tile) => tile.id === selected.id) || { id: 0, n: 0, color: "black" }) : "table tile"}</b></span><button type="button" onClick={() => placeSelection()}>NEW SET</button><button type="button" onClick={returnSelectedToRack}>RETURN TO RACK</button><button type="button" onClick={() => setSelected(null)}>CLEAR</button></div>}
+    </section>
 
-      <Section title={`⚙️ Setup — ${playerCount} Players • Tap To ${openSetup ? 'Collapse' : 'Expand'}`} open={openSetup} set={setOpenSetup}>
-        <div style={{ display: 'flex', gap: 8 }}><button onClick={() => setPlayerCount(2)} style={{ flex: 1, background: playerCount === 2 ? '#FF7A00' : '#1E2A5A', color: playerCount === 2 ? '#000' : '#fff', border: 0, borderRadius: 999, padding: '14px 0', fontWeight: 900 }}>👥 2 Players</button><button onClick={() => setPlayerCount(4)} style={{ flex: 1, background: playerCount === 4 ? '#FF7A00' : '#1E2A5A', color: playerCount === 4 ? '#000' : '#fff', border: 0, borderRadius: 999, padding: '14px 0', fontWeight: 900 }}>👥👥 4 Players</button></div>
-        <p style={{ fontSize: 13, color: '#AAB', margin: '8px 0 0' }}>{playerCount === 2 ? 'You + 1 opponent. Faster game, 14 tiles each.' : 'You + 3 opponents. Full table, like your photo — 4 racks around the table.'}</p>
-        {!started && <button onClick={startGame} style={{ width: '100%', background: '#00C7BE', color: '#000', border: 0, borderRadius: 999, padding: '16px 0', fontWeight: 900, fontSize: 16, marginTop: 10 }}>▶️ Start Game — {playerCount} Players</button>}
-        {started && <button onClick={startGame} style={{ width: '100%', background: '#FFD60A', color: '#000', border: 0, borderRadius: 999, padding: '14px 0', fontWeight: 900, marginTop: 10 }}>🔄 Restart With These Players</button>}
-      </Section>
+    <nav className="kub-action-bar" aria-label="PacinKub controls"><button type="button" onClick={drawTile} disabled={!started || turn !== 0}>DRAW</button><button type="button" onClick={restoreTable} disabled={!started}>UNDO / RESTORE</button><button type="button" onClick={finishTurn} disabled={!started || turn !== 0} className={allTableValid && openingTotal >= 30 ? "is-ready" : ""}>FINISH TURN</button></nav>
 
-      <Section title={`👥 Players — Customize Opponents • ${openPlayers ? 'Collapse' : 'Expand'}`} open={openPlayers} set={setOpenPlayers}>
-        <p style={{ fontSize: 13, color: '#AAB', margin: '0 0 10px' }}>Tap any player to customize. Player 1 is always YOU. Others can be CPU or a second Human on same device.</p>
-        {players.slice(0, playerCount).map((p, idx) => <div key={p.id} style={{ background: '#111C44', border: `2px solid ${p.color}`, borderRadius: 16, padding: 12, marginBottom: 10 }}>
-          <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}><span style={{ fontSize: 30 }}>{p.avatar}</span><div><b>{idx === 0 ? 'Player 1 — YOU' : `Player ${idx + 1} — Opponent`}</b><br /><span style={{ fontSize: 12, color: '#AAB' }}>{p.type} • {p.diff}</span></div><span style={{ marginLeft: 'auto', background: p.color, color: '#000', padding: '6px 10px', borderRadius: 999, fontSize: 12, fontWeight: 900 }}>{p.name}</span></div>
-          <label style={lbl}>Name <input value={p.name} onChange={e => updatePlayer(p.id, { name: e.target.value })} style={inp} placeholder="Name" /></label>
-          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}><span style={lbl}>Avatar:</span>{AVATARS.map(a => <button key={a} onClick={() => updatePlayer(p.id, { avatar: a })} style={{ background: p.avatar === a ? '#FF7A00' : '#1E2A5A', border: 0, borderRadius: 999, padding: '8px 10px', fontSize: 18 }}>{a}</button>)}</div>
-          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}><span style={lbl}>Color:</span>{PLAYER_COLORS.map(c => <button key={c} onClick={() => updatePlayer(p.id, { color: c })} style={{ width: 28, height: 28, background: c, border: p.color === c ? '3px solid #fff' : '1px solid #555', borderRadius: 999 }} />)}</div>
-          <div style={{ display: 'flex', gap: 6, marginTop: 10 }}>{idx !== 0 && <><button onClick={() => updatePlayer(p.id, { type: 'CPU' })} style={{ flex: 1, background: p.type === 'CPU' ? '#FF7A00' : '#1E2A5A', color: p.type === 'CPU' ? '#000' : '#fff', border: 0, borderRadius: 999, padding: '10px 0', fontWeight: 800 }}>🤖 CPU</button><button onClick={() => updatePlayer(p.id, { type: 'HUMAN' })} style={{ flex: 1, background: p.type === 'HUMAN' ? '#FF7A00' : '#1E2A5A', color: p.type === 'HUMAN' ? '#000' : '#fff', border: 0, borderRadius: 999, padding: '10px 0', fontWeight: 800 }}>👤 Human</button></>}{p.type === 'CPU' && <select value={p.diff} onChange={e => updatePlayer(p.id, { diff: e.target.value as Diff })} style={{ flex: 1, background: '#1E2A5A', color: '#fff', borderRadius: 999, padding: '10px', border: 0 }}><option>Easy</option><option>Normal</option><option>Hard</option></select>}</div>
-          {p.type === 'CPU' && <p style={{ fontSize: 11, color: '#AAB', margin: '6px 0 0' }}>{p.diff === 'Easy' ? 'Easy: Draws often, slow. Good for kids.' : p.diff === 'Normal' ? 'Normal: Balanced. Plays sets when it sees them.' : 'Hard: Aggressive, plays fast, holds Joker.'}</p>}
-        </div>)}
-        <div style={{ background: '#FFF', color: '#111', borderRadius: 12, padding: 10, fontSize: 12 }}><b>Quick Presets:</b> <button onClick={() => setPlayers([{ id: 0, name: 'You', avatar: '🐲', color: '#FF7A00', type: 'YOU', diff: 'Normal', score: 0 }, { id: 1, name: 'Rygan', avatar: '🐲', color: '#00C7BE', type: 'CPU', diff: 'Normal', score: 0 }, { id: 2, name: 'Milo', avatar: '🦊', color: '#FFD60A', type: 'CPU', diff: 'Easy', score: 0 }, { id: 3, name: 'Zara', avatar: '🦁', color: '#FF3B30', type: 'CPU', diff: 'Hard', score: 0 }])} style={miniBtnLight}>🐲 Rygan Family</button> <button onClick={() => setPlayers(players.map((p, i) => i === 0 ? p : { ...p, type: 'HUMAN' as PType }))} style={miniBtnLight}>👥 All Human — Pass & Play</button> <button onClick={() => setPlayers(players.map((p, i) => i === 0 ? p : { ...p, type: 'CPU' as PType }))} style={miniBtnLight}>🤖 All CPU</button></div>
-      </Section>
-
-      <div style={{ padding: '12px 12px 0' }}><div style={{ background: '#7A4A22', borderRadius: 20, padding: 12, border: '4px solid #5A3418', boxShadow: '0 10px 24px rgba(0,0,0,0.4)' }}>
-        <div style={{ display: 'flex', justifyContent: 'center', gap: 6, marginBottom: 10 }}>{playerCount === 4 && <OpponentRack p={activePlayers[2]} count={hands[2]?.length ?? 14} isTurn={turn === 2 && started} />}{playerCount === 2 && <div style={{ background: '#5A3418', color: '#FFF', borderRadius: 999, padding: '8px 14px', fontSize: 12, fontWeight: 800 }}>👥 2-Player Table — Top is empty, focus on center</div>}</div>
-        <div style={{ display: 'flex', gap: 8 }}>
-          <div style={{ width: 62, flexShrink: 0, background: '#8B5A2B', borderRadius: 14, padding: 8, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, border: `2px solid ${activePlayers[1]?.color || '#fff'}` }}><span style={{ fontSize: 22 }}>{activePlayers[1]?.avatar}</span><span style={{ fontSize: 10, fontWeight: 900, textAlign: 'center', lineHeight: 1.2 }}>{activePlayers[1]?.name}</span><span style={{ fontSize: 10, background: '#FFF', color: '#111', borderRadius: 999, padding: '3px 7px', fontWeight: 800 }}>{hands[1]?.length ?? 14} tiles</span><div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>{Array.from({ length: Math.min(6, hands[1]?.length ?? 14) }).map((_, i) => <div key={i} style={{ width: 38, height: 22, background: '#F5E6C8', borderRadius: 4, border: '1px solid #B89A6A', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 10 }}>🂠</div>)}</div>{turn === 1 && started && <span style={{ fontSize: 10, background: '#FF7A00', padding: '4px 6px', borderRadius: 999, fontWeight: 900 }}>▶ TURN</span>}</div>
-          <div style={{ flex: 1, background: '#0F7A4A', borderRadius: 14, padding: 10, minHeight: 210, border: '2px solid #0A5A36' }}><div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><b style={{ fontSize: 13 }}>🃏 Center Table</b><span style={{ fontSize: 11, background: '#FFF', color: '#111', borderRadius: 999, padding: '4px 8px', fontWeight: 800 }}>Pool: {pool.length} • Sets: {tableSets.length}</span></div><div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 10, maxHeight: 220, overflowY: 'auto' }}>{tableSets.length === 0 && <div style={{ background: 'rgba(255,255,255,0.9)', color: '#111', borderRadius: 10, padding: 12, textAlign: 'center', fontSize: 13 }}>No sets yet.<br />Play 7-8-9 same color or 11-11-11 different colors.</div>}{tableSets.map((set, si) => <div key={si} style={{ background: '#FFF', borderRadius: 10, padding: 8, display: 'flex', gap: 4, flexWrap: 'wrap' }}>{set.map(t => <span key={t.id} style={{ minWidth: 30, height: 38, background: '#FFFDF5', border: `2px solid ${t.c}`, borderRadius: 6, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 900, color: t.c, fontSize: 15 }}>{tileLabel(t)}</span>)}</div>)}</div><button onClick={drawTile} style={{ width: '100%', background: '#FFD60A', color: '#000', border: 0, borderRadius: 999, padding: '10px 0', fontWeight: 900, marginTop: 10 }}>🃏 Draw 1 Tile From Pool ({pool.length})</button></div>
-          {playerCount === 4 && <RackSide p={activePlayers[3]} count={hands[3]?.length ?? 14} isTurn={turn === 3 && started} />}{playerCount === 2 && <div style={{ width: 62, flexShrink: 0, background: '#5A3418', borderRadius: 14, padding: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', fontSize: 11, lineHeight: 1.3 }}>2P<br />Mode<br />Center<br />is<br />Bigger</div>}
-        </div>
-        <div style={{ background: '#8B5A2B', borderRadius: 14, padding: 10, marginTop: 10, border: `3px solid ${activePlayers[0].color}` }}><div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><b style={{ fontSize: 14 }}>{activePlayers[0].avatar} {activePlayers[0].name} — Your Rack • {myHand.length} tiles {selected.length > 0 ? `• ${selected.length} selected` : ''}</b><div style={{ display: 'flex', gap: 4 }}><button onClick={() => setSortMode('number')} style={{ background: sortMode === 'number' ? '#FF7A00' : '#5A3418', color: '#fff', border: 0, borderRadius: 999, padding: '6px 10px', fontSize: 11, fontWeight: 800 }}>1-13</button><button onClick={() => setSortMode('color')} style={{ background: sortMode === 'color' ? '#FF7A00' : '#5A3418', color: '#fff', border: 0, borderRadius: 999, padding: '6px 10px', fontSize: 11, fontWeight: 800 }}>Color</button></div></div><div style={{ display: 'flex', gap: 5, flexWrap: 'wrap', marginTop: 10, minHeight: 52 }}>{started ? sortedHand.map(t => { const isSel = selected.includes(t.id); return <button key={t.id} onClick={() => toggleTile(t.id)} style={{ minWidth: 42, height: 52, background: isSel ? '#FFD60A' : '#FFFDF5', border: isSel ? '3px solid #FF7A00' : `2px solid ${t.c}`, borderRadius: 8, fontWeight: 900, color: t.c, fontSize: 18, transform: isSel ? 'translateY(-4px)' : 'none' }}>{tileLabel(t)}<span style={{ display: 'block', fontSize: 8, color: '#888' }}>{t.joker ? 'JOKER' : COLOR_NAMES[COLORS.indexOf(t.c)]}</span></button>; }) : <div style={{ color: '#FFF', fontSize: 13, padding: 8 }}>Tap <b>▶️ Start Game</b> above to deal 14 tiles. Your rack will appear here.</div>}</div>{selected.length > 0 && <div style={{ background: '#FFF', color: '#111', borderRadius: 10, padding: '8px 10px', marginTop: 8, fontSize: 13 }}>Selected: <b>{selectedTiles.map(tileLabel).join(' • ')}</b> — {isValidSet(selectedTiles) ? '✅ Valid set!' : '❌ Not valid yet — need 3+ (Group or Run)'} <button onClick={() => setSelected([])} style={miniBtnLight}>Clear</button></div>}</div>
-      </div></div>
-
-      <div style={{ position: 'fixed', bottom: 0, left: 0, right: 0, background: '#0A1230', padding: '10px 10px max(10px,env(safe-area-inset-bottom))', display: 'flex', gap: 6, zIndex: 60, maxWidth: 760, margin: '0 auto', borderTop: '2px solid #1E2A5A' }}><button onClick={playSet} disabled={!started} style={{ flex: 1.2, background: '#00C7BE', color: '#000', border: 0, borderRadius: 999, padding: '14px 0', fontWeight: 900 }}>▶️ Play Set</button><button onClick={drawTile} disabled={!started} style={{ flex: 1, background: '#FFD60A', color: '#000', border: 0, borderRadius: 999, padding: '14px 0', fontWeight: 900 }}>🃏 Draw</button><button onClick={endTurn} disabled={!started} style={{ flex: 1, background: '#FF7A00', color: '#000', border: 0, borderRadius: 999, padding: '14px 0', fontWeight: 900 }}>End Turn →</button></div>
-    </div>
-  );
+    {showScores && <div className="kub-score-overlay" onClick={() => setShowScores(false)}><aside className="kub-score-panel" onClick={(event) => event.stopPropagation()}><button type="button" className="kub-close" onClick={() => setShowScores(false)}>×</button><h2>SCORES & RACKS</h2>{activePlayers.map((player, index) => <div className={`kub-score-row ${turn === index && started ? "is-turn" : ""}`} key={player.id}><span>{player.avatar}</span><strong>{player.name}</strong><small>{hands[index]?.length ?? 14} tiles · {player.score} pts</small></div>)}<p>Opening meld: <b>{openingTotal} / 30</b></p><p>Sets on table: <b>{tableSets.length}</b></p></aside></div>}
+    {winner && <div className="kub-win-overlay"><div><span>ROUND COMPLETE</span><h2>{winner}!</h2><p>Other racks score against the winner. Start another table when ready.</p><button type="button" onClick={startGame}>PLAY AGAIN</button></div></div>}
+  </main>;
 }
 
-function OpponentRack({ p, count, isTurn }: { p: Player; count: number; isTurn: boolean }) { return <div style={{ background: '#8B5A2B', borderRadius: 999, padding: '8px 12px', display: 'flex', gap: 8, alignItems: 'center', border: `2px solid ${p.color}` }}><span style={{ fontSize: 20 }}>{p.avatar}</span><b style={{ fontSize: 13 }}>{p.name}</b><span style={{ fontSize: 11, background: '#FFF', color: '#111', borderRadius: 999, padding: '3px 8px', fontWeight: 800 }}>{count} tiles</span>{isTurn && <span style={{ fontSize: 11, background: '#FF7A00', padding: '4px 8px', borderRadius: 999, fontWeight: 900 }}>▶ TURN</span>}</div>; }
-function RackSide({ p, count, isTurn }: { p: Player; count: number; isTurn: boolean }) { return <div style={{ width: 62, flexShrink: 0, background: '#8B5A2B', borderRadius: 14, padding: 8, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, border: `2px solid ${p.color}` }}><span style={{ fontSize: 22 }}>{p.avatar}</span><span style={{ fontSize: 10, fontWeight: 900, textAlign: 'center', lineHeight: 1.2 }}>{p.name}</span><span style={{ fontSize: 10, background: '#FFF', color: '#111', borderRadius: 999, padding: '3px 7px', fontWeight: 800 }}>{count} tiles</span><div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>{Array.from({ length: Math.min(6, count) }).map((_, i) => <div key={i} style={{ width: 38, height: 22, background: '#F5E6C8', borderRadius: 4, border: '1px solid #B89A6A', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 10 }}>🂠</div>)}</div>{isTurn && <span style={{ fontSize: 10, background: '#FF7A00', padding: '4px 6px', borderRadius: 999, fontWeight: 900 }}>▶ TURN</span>}</div>; }
-function Section({ title, open, set, children }: { title: string; open: boolean; set: (v: boolean) => void; children: React.ReactNode }) { return <div style={{ background: '#111C44', margin: '10px 12px 0', borderRadius: 16, border: '1px solid #1E2A5A', overflow: 'hidden' }}><button onClick={() => set(!open)} style={{ width: '100%', background: open ? '#1E2A5A' : '#111C44', color: '#fff', border: 0, padding: '14px 12px', display: 'flex', justifyContent: 'space-between', fontWeight: 900, fontSize: 14, textAlign: 'left' }}><span>{title}</span><span>{open ? '▲' : '▼'}</span></button>{open && <div style={{ padding: 12 }}>{children}</div>}</div>; }
-const topBtn: React.CSSProperties = { background: '#FFF', color: '#000', border: 0, borderRadius: 999, padding: '8px 12px', fontWeight: 900, fontSize: 13 };
-const miniBtnDark: React.CSSProperties = { background: '#0A1230', color: '#fff', border: 0, borderRadius: 999, padding: '8px 12px', fontWeight: 800 };
-const miniBtnLight: React.CSSProperties = { background: '#EEE', color: '#111', border: 0, borderRadius: 999, padding: '8px 10px', fontWeight: 800, fontSize: 12 };
-const wideBtn: React.CSSProperties = { width: '100%', border: 0, borderRadius: 999, padding: '14px 0', fontWeight: 900, color: '#fff', marginTop: 8 };
-const lbl: React.CSSProperties = { fontSize: 12, fontWeight: 800, display: 'block', marginTop: 10, color: '#AAB' };
-const inp: React.CSSProperties = { width: '100%', boxSizing: 'border-box', background: '#0A1230', color: '#fff', border: '1px solid #2A3A6A', borderRadius: 10, padding: '10px', marginTop: 4 };
+function Section({ title, open, setOpen, children }: { title: string; open: boolean; setOpen: (value: boolean) => void; children: React.ReactNode }) {
+  return <section className={`kub-section ${open ? "is-open" : ""}`}><button type="button" className="kub-section-toggle" onClick={() => setOpen(!open)}><span>{title}</span><b>{open ? "−" : "+"}</b></button>{open && <div className="kub-section-body">{children}</div>}</section>;
+}
+
+const PACINKUB_CSS = `
+.pacin-kub-page{--felt:#0e4e93;--felt-deep:#082b5b;--ink:#eff7ff;--muted:#a9c8e6;--orange:#ff9f1c;--cyan:#27d7ff;min-height:100vh;padding:0 12px 138px;background:radial-gradient(circle at 50% -12%,#1e6ac0 0,#0b3771 38%,#061b3c 100%);color:var(--ink);font-family:inherit;box-sizing:border-box}.pacin-kub-page *{box-sizing:border-box}.kub-header{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:88px 1fr 118px;align-items:center;gap:8px;min-height:62px;padding:9px 4px;background:linear-gradient(180deg,#0c376e,#082756);border-bottom:1px solid rgba(167,220,255,.24);box-shadow:0 8px 25px rgba(0,0,0,.22)}.kub-hub-link,.kub-header-actions button{border:1px solid rgba(182,223,255,.35);border-radius:10px;background:rgba(255,255,255,.08);color:#fff;padding:10px 8px;font-weight:900;text-align:center;text-decoration:none;font-size:11px}.kub-header-actions{display:flex;gap:5px;justify-content:flex-end}.kub-header-actions button{font:inherit;cursor:pointer}.kub-title{text-align:center;line-height:1}.kub-title span{display:block;color:var(--cyan);font-size:11px;letter-spacing:3px;font-weight:1000}.kub-title strong{display:block;margin-top:5px;font-size:17px;letter-spacing:1px}.kub-status{display:grid;grid-template-columns:auto 1fr auto;gap:9px;align-items:center;margin:10px auto 8px;max-width:920px;padding:8px 10px;border:1px solid rgba(168,218,255,.26);border-radius:12px;background:rgba(4,22,53,.7);font-size:10px}.kub-status span:first-child{color:var(--orange);font-weight:1000;letter-spacing:1px}.kub-status span.is-your-turn{color:#76f5ae}.kub-status b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}.kub-status span:last-child{color:var(--muted);white-space:nowrap}.kub-opponent-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;max-width:920px;margin:0 auto 10px}.kub-opponent-card{display:grid;grid-template-columns:30px minmax(0,1fr);gap:7px;align-items:center;min-height:57px;padding:7px;border-radius:12px;background:linear-gradient(145deg,rgba(28,94,161,.95),rgba(8,38,82,.95));border:1px solid rgba(174,220,255,.22);box-shadow:0 6px 12px rgba(0,0,0,.16)}.kub-opponent-card.is-active{border-color:var(--orange);box-shadow:0 0 0 2px rgba(255,159,28,.2)}.kub-avatar{font-size:24px;text-align:center}.kub-avatar small{display:block;color:var(--muted);font-size:7px;text-transform:uppercase}.kub-opponent-card strong,.kub-opponent-card span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kub-opponent-card strong{font-size:11px}.kub-opponent-card span{margin-top:3px;color:var(--muted);font-size:9px}.kub-mini-rack{grid-column:1/-1;display:flex;gap:2px}.kub-mini-rack i{display:block;flex:1;height:8px;border-radius:2px;background:linear-gradient(135deg,#eff5fb,#aabbd0);border:1px solid #d7e6f7}.kub-section{max-width:920px;margin:8px auto 0;border:1px solid rgba(160,215,255,.2);border-radius:12px;background:rgba(5,26,60,.72);overflow:hidden}.kub-section-toggle{width:100%;display:flex;justify-content:space-between;align-items:center;padding:11px 13px;border:0;background:rgba(255,255,255,.06);color:#fff;font:900 11px inherit;letter-spacing:1px;text-align:left;cursor:pointer}.kub-section-toggle b{color:var(--cyan);font-size:19px}.kub-section-body{padding:11px}.kub-choice-row{display:flex;gap:7px}.kub-choice-row button,.kub-primary-button,.kub-rack-tools button{min-height:40px;border:1px solid rgba(165,220,255,.24);border-radius:9px;background:#123b75;color:#fff;font:900 11px inherit;cursor:pointer}.kub-choice-row button{flex:1}.kub-choice-row button.is-active{background:var(--orange);color:#141b25;border-color:#ffc86a}.kub-primary-button{width:100%;margin-top:8px;background:linear-gradient(135deg,#20d4ff,#0b89d5);color:#031a36;border:0}.kub-helper{margin:8px 0 0;color:var(--muted);font-size:10px;line-height:1.45}.kub-player-editor{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.kub-player-edit{display:grid;grid-template-columns:30px 1fr;gap:6px;align-items:center;padding:7px;border-radius:9px;background:#0a356e}.kub-edit-avatar{font-size:22px}.kub-player-edit strong{display:block;font-size:9px;color:var(--cyan)}.kub-player-edit input,.kub-player-edit select{width:100%;margin-top:5px;padding:5px;border:1px solid #3975ae;border-radius:5px;background:#061e45;color:#fff;font:700 10px inherit}.kub-table-shell{max-width:920px;margin:10px auto 8px;padding:10px;border:1px solid rgba(160,215,255,.28);border-radius:15px;background:linear-gradient(155deg,#145ba4,#0b3d7c 65%,#082c61);box-shadow:inset 0 1px rgba(255,255,255,.12),0 13px 30px rgba(0,0,0,.22)}.kub-table-heading,.kub-rack-heading{display:flex;justify-content:space-between;align-items:center;gap:8px}.kub-table-heading span,.kub-rack-heading span{display:block;color:var(--cyan);font-size:9px;letter-spacing:2px;font-weight:1000}.kub-table-heading strong,.kub-rack-heading strong{display:block;margin-top:4px;font-size:14px}.kub-table-stats{display:flex;gap:5px;align-items:center;color:var(--muted);font-size:8px}.kub-table-stats b{display:inline-grid;place-items:center;min-width:23px;height:23px;border-radius:6px;background:#0a295b;color:#fff;font-size:11px}.kub-empty-table{display:grid;place-items:center;gap:7px;min-height:170px;margin-top:9px;padding:20px;border:1px dashed rgba(176,224,255,.45);border-radius:11px;background:rgba(3,27,62,.38);text-align:center}.kub-empty-table strong{font-size:18px}.kub-empty-table span{color:var(--muted);font-size:12px}.kub-empty-table button,.kub-drop-row{border:1px solid #6ce3ff;border-radius:8px;background:rgba(28,212,255,.15);color:#baf4ff;padding:9px 12px;font:900 10px inherit;cursor:pointer}.kub-set-list{display:flex;flex-direction:column;gap:8px;max-height:390px;overflow-y:auto;margin-top:9px;padding-right:3px}.kub-set-row{position:relative;display:flex;align-items:center;gap:8px;min-height:74px;padding:8px;border-radius:9px;background:linear-gradient(180deg,#f8fbff,#dce8f4);border:2px solid rgba(255,255,255,.78);color:#17263a;cursor:pointer;transition:.15s}.kub-set-row:hover{transform:translateY(-1px);border-color:var(--orange)}.kub-set-row.is-invalid{border-color:#ff5964;box-shadow:0 0 0 2px rgba(255,89,100,.22)}.kub-set-label{width:43px;color:#1b568a;font-size:8px;font-weight:1000;text-align:center}.kub-set-label small{display:block;margin-top:3px;color:#71849a;font-size:7px}.kub-set-tiles{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.kub-invalid-note{margin-left:auto;color:#bd2635;font-size:9px;font-weight:1000}.kub-drop-row{width:100%;min-height:34px}.kub-tile{position:relative;display:grid;place-items:center;flex:0 0 54px;width:54px;height:62px;padding:5px 3px;border:2px solid currentColor;border-radius:7px;background:linear-gradient(150deg,#fff,#e8eef5);box-shadow:0 3px 4px rgba(15,39,70,.22);color:#111;font:900 22px/1 inherit;cursor:pointer;touch-action:manipulation;transition:transform .14s,box-shadow .14s}.kub-tile:hover{transform:translateY(-2px)}.kub-tile.is-selected{transform:translateY(-8px);border-color:#ffe16b!important;box-shadow:0 0 0 3px #ffbd23,0 10px 16px rgba(0,0,0,.28);z-index:2}.kub-tile.is-compact{flex-basis:48px;width:48px;height:56px;font-size:20px}.kub-tile-number{display:block;font-weight:1000;letter-spacing:-1px}.kub-tile-shape{display:block;margin-top:1px;font-size:10px;line-height:1}.kub-tile-red{color:#d8333e}.kub-tile-blue{color:#2563eb}.kub-tile-yellow{color:#df8511}.kub-tile-black{color:#1c2735}.kub-tile.is-joker{color:#922bc2;background:linear-gradient(135deg,#fff6a5,#b6f4ff 45%,#ffc2e7)}.kub-rack-panel{max-width:920px;margin:0 auto;padding:10px;border:1px solid rgba(160,215,255,.26);border-radius:15px;background:linear-gradient(180deg,#0d4a8c,#072d63);box-shadow:0 10px 25px rgba(0,0,0,.2)}.kub-rack-tools{display:flex;gap:5px}.kub-rack-tools button{min-height:32px;padding:0 8px;font-size:9px}.kub-rack-scroll{display:flex;gap:6px;min-height:72px;margin-top:9px;padding:8px 4px 12px;overflow-x:auto;overflow-y:visible}.kub-rack-empty{align-self:center;color:var(--muted);font-size:12px}.kub-selection-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px;border-radius:8px;background:rgba(2,19,46,.62);font-size:11px}.kub-selection-bar span{margin-right:auto}.kub-selection-bar button{border:1px solid rgba(172,224,255,.3);border-radius:6px;background:#123b75;color:#fff;padding:7px;font:900 9px inherit}.kub-action-bar{position:fixed;z-index:15;bottom:0;left:50%;display:flex;gap:6px;width:min(920px,calc(100% - 24px));padding:9px 0 max(9px,env(safe-area-inset-bottom));transform:translateX(-50%);background:linear-gradient(180deg,rgba(6,28,62,.88),#061d40 35%);border-top:1px solid rgba(159,214,255,.3)}.kub-action-bar button{flex:1;min-height:50px;border:1px solid rgba(185,229,255,.25);border-radius:9px;background:#173f76;color:#fff;font:1000 10px inherit;cursor:pointer}.kub-action-bar button:first-child{background:#174b86}.kub-action-bar button.is-ready{background:#39d98a;color:#062c1c}.kub-action-bar button:disabled{cursor:not-allowed;opacity:.42}.kub-score-overlay,.kub-win-overlay{position:fixed;z-index:80;inset:0;display:grid;place-items:center;padding:20px;background:rgba(1,10,26,.73)}.kub-score-panel,.kub-win-overlay>div{position:relative;width:min(420px,100%);padding:20px;border:1px solid rgba(165,225,255,.35);border-radius:15px;background:linear-gradient(160deg,#12559a,#071f48);box-shadow:0 18px 60px rgba(0,0,0,.42)}.kub-score-panel h2,.kub-win-overlay h2{margin:0 0 12px;font-size:20px}.kub-close{position:absolute;top:10px;right:10px;border:0;background:transparent;color:#fff;font-size:25px;cursor:pointer}.kub-score-row{display:grid;grid-template-columns:34px 1fr auto;gap:7px;align-items:center;margin:7px 0;padding:9px;border-radius:9px;background:rgba(0,0,0,.2)}.kub-score-row.is-turn{outline:2px solid var(--orange)}.kub-score-row span{font-size:24px}.kub-score-row strong{font-size:12px}.kub-score-row small{color:var(--muted);font-size:10px}.kub-win-overlay{text-align:center}.kub-win-overlay span{color:var(--cyan);font-size:10px;letter-spacing:2px;font-weight:1000}.kub-win-overlay h2{margin:8px 0;font-size:32px;color:#ffd447}.kub-win-overlay p{color:var(--muted);font-size:12px}.kub-win-overlay button{min-width:170px;border:0;border-radius:8px;background:var(--orange);color:#081e41;padding:13px;font:1000 12px inherit;cursor:pointer}
+@media (max-width:700px){.pacin-kub-page{padding-left:7px;padding-right:7px}.kub-header{grid-template-columns:61px 1fr 94px}.kub-hub-link,.kub-header-actions button{padding:9px 4px;font-size:9px}.kub-title span{font-size:9px;letter-spacing:2px}.kub-title strong{font-size:14px}.kub-status{grid-template-columns:auto 1fr;gap:4px 7px}.kub-status span:last-child{grid-column:1/-1}.kub-status b{font-size:10px}.kub-opponent-strip{gap:4px}.kub-opponent-card{min-height:52px;padding:5px;grid-template-columns:25px minmax(0,1fr)}.kub-avatar{font-size:20px}.kub-opponent-card strong{font-size:10px}.kub-mini-rack i{height:6px}.kub-player-editor{grid-template-columns:repeat(2,minmax(0,1fr))}.kub-table-shell,.kub-rack-panel{padding:8px}.kub-table-heading strong,.kub-rack-heading strong{font-size:12px}.kub-table-stats{font-size:7px}.kub-set-list{max-height:330px}.kub-set-row{min-height:67px;padding:6px;gap:4px}.kub-set-label{width:32px;font-size:7px}.kub-tile{flex-basis:51px;width:51px;height:59px;font-size:20px}.kub-tile.is-compact{flex-basis:44px;width:44px;height:52px;font-size:18px}.kub-rack-scroll{gap:5px}.kub-rack-scroll .kub-tile{flex-basis:54px;width:54px;height:62px}.kub-action-bar button{font-size:9px;padding:0 3px}.kub-selection-bar span{width:100%}}
+`;
