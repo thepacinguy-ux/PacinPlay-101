@@ -45,7 +45,7 @@ export default function OperatorGuide({ moduleId }: Props) {
     <section className="operator-guide" aria-label="Operator Guide">
       <button type="button" className="operator-guide-toggle" onClick={() => setOpen((value) => !value)} aria-expanded={open}>
         <span>Operator Guide</span>
-        <span className="operator-guide-count">{PacinGuideLabel(entry)} · {PACIN_MASTER_MODULE_COUNT} modules</span>
+        <span className="operator-guide-count">{PacinGuideLabel(entry)}</span>
         <span aria-hidden="true">{open ? "−" : "+"}</span>
       </button>
       {open && (
@@ -75,7 +75,7 @@ export default function OperatorGuide({ moduleId }: Props) {
             <button type="button" onClick={() => navigate("/ark#missions")}>OPEN FULL MISSIONS CATALOGUE</button>
           </div>
           <details className="operator-guide-catalogue">
-            <summary>Browse all {PacinGuideLabel(entry)} modules</summary>
+            <summary>{entry ? `Browse all ${entry.title} Missions` : "Browse full module catalogue"}</summary>
             <div className="operator-guide-category-pills">{categories.map((category) => <span key={category}>{category}</span>)}</div>
             <div className="operator-guide-list">
               {Object.values(PACIN_MODULES_FULL).map((item) => (
@@ -89,6 +89,14 @@ export default function OperatorGuide({ moduleId }: Props) {
   );
 }
 
-function PacinGuideLabel(entry: { title: string } | undefined) {
-  return entry?.title ?? "64-module master guide";
+function formatGuideCategory(category: string) {
+  return category
+    .toLowerCase()
+    .replace(/\b\w/g, character => character.toUpperCase());
+}
+
+function PacinGuideLabel(entry: { title: string; cat: string; n: number } | undefined) {
+  if (!entry) return `PacinPlay · Master Catalogue (${PACIN_MASTER_MODULE_COUNT} modules)`;
+  const record = PACIN_MODULES_FULL[entry.title as keyof typeof PACIN_MODULES_FULL];
+  return `${record?.title ?? entry.title} · ${formatGuideCategory(record?.cat ?? entry.cat)} #${record?.n ?? entry.n}`;
 }
