@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { useLocation } from "wouter";
 import { PACIN_MODULES_FULL, PACIN_MASTER_MODULE_COUNT } from "@shared/pacinMasterRegistry";
+import { PACIN_SHELL_MODULES } from "@/data/pacinPlayShellCatalogue";
 
 type Props = { moduleId?: string };
 
@@ -39,13 +40,15 @@ export default function OperatorGuide({ moduleId }: Props) {
     use: "Short strategy lesson, family pass-and-play, Virtual Opponent practice, or a garage-style tournament with a trophy-only finish."
   } : undefined;
   const entry = moduleId ? (PACIN_MODULES_FULL[moduleId as keyof typeof PACIN_MODULES_FULL] ?? standaloneGuide) : undefined;
+  const guideLabel = PacinGuideLabel(entry, moduleId);
+  const aggregateGuide = !moduleId || moduleId === "PacinARK";
   const categories = useMemo(() => Array.from(new Set(Object.values(PACIN_MODULES_FULL).map((item) => item.cat))), []);
 
   return (
     <section className="operator-guide" aria-label="Operator Guide">
       <button type="button" className="operator-guide-toggle" onClick={() => setOpen((value) => !value)} aria-expanded={open}>
         <span>Operator Guide</span>
-        <span className="operator-guide-count">{PacinGuideLabel(entry)}</span>
+        <span className="operator-guide-count">{guideLabel}</span>
         <span aria-hidden="true">{open ? "−" : "+"}</span>
       </button>
       {open && (
@@ -75,7 +78,7 @@ export default function OperatorGuide({ moduleId }: Props) {
             <button type="button" onClick={() => navigate("/ark#missions")}>OPEN FULL MISSIONS CATALOGUE</button>
           </div>
           <details className="operator-guide-catalogue">
-            <summary>{entry ? `Browse all ${entry.title} Missions` : "Browse full module catalogue"}</summary>
+            <summary>{aggregateGuide ? "Browse full module catalogue" : `Browse all ${guideLabel} Missions`}</summary>
             <div className="operator-guide-category-pills">{categories.map((category) => <span key={category}>{category}</span>)}</div>
             <div className="operator-guide-list">
               {Object.values(PACIN_MODULES_FULL).map((item) => (
@@ -95,7 +98,18 @@ function formatGuideCategory(category: string) {
     .replace(/\b\w/g, character => character.toUpperCase());
 }
 
-function PacinGuideLabel(entry: { title: string; cat: string; n: number } | undefined) {
+function PacinGuideLabel(entry: { title: string; cat: string; n: number } | undefined, moduleId?: string) {
+  if (moduleId === "PacinARK") return `PacinPlay · Master Catalogue (${PACIN_MASTER_MODULE_COUNT} modules)`;
+  if (!entry && moduleId === "PacinPummell") return "PacinPummell · Arcade · nested in PacinDrop";
+  if (!entry && moduleId) {
+    const shellIndex = PACIN_SHELL_MODULES.findIndex(module => module.name === moduleId);
+    const shellModule = shellIndex >= 0 ? PACIN_SHELL_MODULES[shellIndex] : undefined;
+    if (shellModule) {
+      const category = shellModule.primaryCategory.replace(/(^|-)(\w)/g, (_match, _separator, character) => character.toUpperCase()).replace(/-/g, " ");
+      return `${shellModule.name} · ${category} #${shellIndex + 1}`;
+    }
+    return `${moduleId} · Module`;
+  }
   if (!entry) return `PacinPlay · Master Catalogue (${PACIN_MASTER_MODULE_COUNT} modules)`;
   const record = PACIN_MODULES_FULL[entry.title as keyof typeof PACIN_MODULES_FULL];
   return `${record?.title ?? entry.title} · ${formatGuideCategory(record?.cat ?? entry.cat)} #${record?.n ?? entry.n}`;
