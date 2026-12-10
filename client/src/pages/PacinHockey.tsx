@@ -81,6 +81,7 @@ export default function PacinHockey() {
   const recoveryRef = useRef({ aiIdleMs: 0, puckIdleMs: 0 });
   const celebratedWinnerRef = useRef<"player" | "ai" | null>(null);
   const flashTimerRef = useRef<number | null>(null);
+  const serveTimerRef = useRef<number | null>(null);
   const { soundEnabled, toggleSound } = useSound();
   const { theme, setTheme } = useTheme();
   const [preferences, setPreferences] = useState(readHockeyPreferences);
@@ -92,6 +93,7 @@ export default function PacinHockey() {
   const [goalFlash, setGoalFlash] = useState(false);
   const [recoveryAlert, setRecoveryAlert] = useState(false);
   const [recoveryCountdown, setRecoveryCountdown] = useState(3);
+  const [controlMode, setControlMode] = useState<"drag" | "tap">("drag");
 
   useEffect(() => { soundRef.current = soundEnabled; }, [soundEnabled]);
 
@@ -129,13 +131,30 @@ export default function PacinHockey() {
     if (soundRef.current) sounds.playMove();
   };
 
+  const serveMatch = () => {
+    const state = stateRef.current;
+    if (!started || winner) return;
+    resetHockeyPuck(state, Math.random() > 0.5 ? 1 : -1);
+    state.running = true;
+    setRecoveryAlert(false);
+    setLastEvent("Playing · puck served");
+    if (serveTimerRef.current !== null) window.clearTimeout(serveTimerRef.current);
+    serveTimerRef.current = window.setTimeout(() => {
+      if (Math.hypot(state.puck.vx, state.puck.vy) < 0.3) setLastEvent("Serve failed - tap again");
+    }, 1000);
+    if (soundRef.current) sounds.playMove();
+  };
+
   const startMatch = () => {
     const state = stateRef.current;
     configureHockeyMatch(state, preferences.mode, preferences.difficulty, preferences.theme);
-    state.running = true;
+    state.running = false;
     state.winner = null;
     state.score = { ai: 0, player: 0 };
-    resetHockeyPuck(state, 1);
+    state.puck.x = state.width / 2;
+    state.puck.y = state.height / 2;
+    state.puck.vx = 0;
+    state.puck.vy = 0;
     recoveryRef.current = { aiIdleMs: 0, puckIdleMs: 0 };
     setRecoveryAlert(false);
     setRecoveryCountdown(3);
@@ -144,8 +163,7 @@ export default function PacinHockey() {
     setWinner(null);
     setStarted(true);
     setSettingsOpen(false);
-    setLastEvent(preferences.mode === "local" ? "Pass-and-play live · both paddles active" : `Virtual Opponent live · ${DIFFICULTY_LABELS[preferences.difficulty]} tracking active`);
-    if (soundRef.current) sounds.playMove();
+    setLastEvent("Ready for serve");
   };
 
   const resetMatch = () => {
@@ -161,6 +179,7 @@ export default function PacinHockey() {
     setScore({ ai: 0, player: 0 });
     setGoalFlash(false);
     setLastEvent("Ready for serve");
+    if (serveTimerRef.current !== null) window.clearTimeout(serveTimerRef.current);
   };
 
   const openSettings = () => {
@@ -193,7 +212,7 @@ export default function PacinHockey() {
       const rect = canvas.getBoundingClientRect();
       return { x: (clientX - rect.left) * (state.width / rect.width), y: (clientY - rect.top) * (state.height / rect.height) };
     };
-    const applyPointer = (event: PointerEvent, tapOnly = false) => {
+    const applyPointer = (event: PointerEvent) => {
       const point = mapPointer(event.clientX, event.clientY);
       let side = pointerSidesRef.current.get(event.pointerId);
       if (!side) {
@@ -202,20 +221,22 @@ export default function PacinHockey() {
         pointerSidesRef.current.set(event.pointerId, side);
       }
       if (side === "bottom") {
-        constrainPaddle(state, state.player, point.x, tapOnly ? state.height - 100 : point.y, "bottom");
+        constrainPaddle(state, state.player, point.x, point.y, "bottom");
       } else if (state.mode === "local") {
         constrainPaddle(state, state.ai, point.x, point.y, "top");
       }
     };
     const pointerDown = (event: PointerEvent) => {
-      if (!state.running) return;
+      if (!started || winner) return;
       event.preventDefault();
+      if (!state.running || Math.hypot(state.puck.vx, state.puck.vy) < 0.3) serveMatch();
       canvas.setPointerCapture?.(event.pointerId);
-      applyPointer(event, true);
+      applyPointer(event);
     };
-    const pointerMove = (event: PointerEvent) => { if (state.running) { event.preventDefault(); applyPointer(event); } };
+    const pointerMove = (event: PointerEvent) => { if (started && state.running) { event.preventDefault(); applyPointer(event); } };
+    const touchMove = (event: TouchEvent) => { if (started) event.preventDefault(); };
     const pointerUp = (event: PointerEvent) => { pointerSidesRef.current.delete(event.pointerId); try { canvas.releasePointerCapture?.(event.pointerId); } catch { /* pointer already released */ } };
-    canvas.addEventListener("pointerdown", pointerDown); canvas.addEventListener("pointermove", pointerMove); canvas.addEventListener("pointerup", pointerUp); canvas.addEventListener("pointercancel", pointerUp);
+    canvas.addEventListener("pointerdown", pointerDown); canvas.addEventListener("pointermove", pointerMove); canvas.addEventListener("pointerup", pointerUp); canvas.addEventListener("pointercancel", pointerUp); canvas.addEventListener("touchmove", touchMove, { passive: false });
     let previousAi = { x: state.ai.x, y: state.ai.y };
     const loop = () => {
       const result = stepHockey(state);
@@ -255,10 +276,10 @@ export default function PacinHockey() {
     frameRef.current = requestAnimationFrame(loop);
     return () => {
       if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
-      canvas.removeEventListener("pointerdown", pointerDown); canvas.removeEventListener("pointermove", pointerMove); canvas.removeEventListener("pointerup", pointerUp); canvas.removeEventListener("pointercancel", pointerUp);
+      canvas.removeEventListener("pointerdown", pointerDown); canvas.removeEventListener("pointermove", pointerMove); canvas.removeEventListener("pointerup", pointerUp); canvas.removeEventListener("pointercancel", pointerUp); canvas.removeEventListener("touchmove", touchMove);
       pointerSidesRef.current.clear();
     };
-  }, []);
+  }, [controlMode, started, winner]);
 
   const topLabel = preferences.mode === "local" ? "PLAYER 2" : `VIRTUAL OPPONENT · ${DIFFICULTY_LABELS[preferences.difficulty]}`;
   return (
@@ -285,10 +306,10 @@ export default function PacinHockey() {
         </div>
       </section> : null}
 
-      <div className="hockey-move-control" role="note"><strong>MOVE / TAP = MOVE</strong><span>Tap left or right on the rink, or drag your paddle.</span></div>
+      <div className="hockey-move-control" role="group" aria-label="Paddle controls"><strong>MOVE / TAP = MOVE</strong><button type="button" className={controlMode === "drag" ? "is-active" : ""} onClick={() => setControlMode("drag")} aria-pressed={controlMode === "drag"}>Move</button><button type="button" className={controlMode === "tap" ? "is-active" : ""} onClick={() => setControlMode("tap")} aria-pressed={controlMode === "tap"}>Tap</button><span>{controlMode === "drag" ? "Drag your paddle anywhere on the rink." : "Tap the rink to jump your paddle."}</span></div>
       <section className="hockey-scoreboard" aria-live="polite"><div className="hockey-score hockey-score-ai"><span>{topLabel}</span><b>{score.ai}</b></div><div className="hockey-score-divider">FIRST TO 7</div><div className="hockey-score hockey-score-player"><span>PLAYER 1</span><b>{score.player}</b></div></section>
       <p className="hockey-status"><span className="hockey-status-mark" aria-hidden="true" />{lastEvent}</p>
-      <section className="hockey-game-container"><canvas ref={canvasRef} width={400} height={800} aria-label={preferences.mode === "local" ? "Air hockey table. Drag in either half for local two-player." : "Air hockey table. Tap left or right or drag the blue paddle in the lower half."} /></section>
+      <section className="hockey-game-container"><canvas ref={canvasRef} width={400} height={800} aria-label={preferences.mode === "local" ? "Air hockey table. Drag in either half for local two-player." : "Air hockey table. Tap left or right or drag the blue paddle in the lower half."} />{started && !winner && !stateRef.current.running ? <button type="button" className="hockey-serve-button" onClick={serveMatch}>TAP TO SERVE</button> : null}</section>
       {goalFlash ? <div className="hockey-goal-flash" aria-live="assertive">GOAL!</div> : null}
       {started && !settingsOpen && !winner && recoveryAlert ? <div className="hockey-stuck-alert" role="alertdialog" aria-live="assertive"><strong>STUCK DETECTED</strong><span>Auto reset in {recoveryCountdown}s</span><Button size="sm" className="hockey-reset-puck" onClick={() => hardResetPuck(true)}>Reset Puck Now</Button></div> : null}
       {winner ? <div className="hockey-result-panel" role="dialog" aria-label="Game over"><img className="hockey-logo hockey-logo-result" src={PACINHOCKEY_LOGO} alt="PacinPlay" /><div className="hockey-kicker">MATCH COMPLETE · FIRST TO 7</div><h1>{winner === "player" ? "YOU WIN" : "YOU LOSE"}</h1><p>Final score · Player {score.player} — {score.ai} {preferences.mode === "local" ? "· Player 2" : "· Virtual Opponent"}</p><div className="hockey-result-actions"><Button className="hockey-start-button" onClick={startMatch}>PLAY AGAIN</Button><Button variant="outline" className="hockey-hub-button" onClick={() => navigate("/")}>BACK TO HUB</Button></div></div> : null}
