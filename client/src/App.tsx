@@ -125,6 +125,7 @@ const PacinStore = lazy(() => retryDynamicImport(() => import("./pages/PacinStor
 const PacinCatalogReview = lazy(() => retryDynamicImport(() => import("./pages/PacinCatalogReview")));
 const PacinRevampLab = lazy(() => retryDynamicImport(() => import("./pages/PacinRevampLab")));
 import PWAInstallManager from "./components/PWAInstallManager";
+import { PacinModalHost } from "./components/PacinModal";
 
 const GUIDE_BY_ROUTE: Record<string, string> = {
   chess: "PacinChess",
@@ -404,6 +405,7 @@ function App() {
           <HapticsProvider>
             <TooltipProvider>
               <Toaster />
+              <PacinModalHost />
               <Router />
             </TooltipProvider>
           </HapticsProvider>

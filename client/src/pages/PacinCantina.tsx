@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { pacinConfirm } from "@/components/PacinModal";
 import { useHaptics } from "@/contexts/HapticsContext";
 import { useSound } from "@/contexts/SoundContext";
 import { PACINCANTINA_LOGO } from "@/const";
@@ -206,7 +207,7 @@ export default function PacinCantina() {
 
   useEffect(() => { const stored = window.localStorage.getItem("pacincantina_pin"); if (stored) { setSavedPin(stored); setView("locked"); } }, []);
   useEffect(() => { window.localStorage.setItem("pacincantina_card_deck", deckRegion); }, [deckRegion]);
-  const unlock = () => { if (pin === savedPin) setView("dashboard"); else if (!savedPin && pin) { window.localStorage.setItem("pacincantina_pin", pin); setSavedPin(pin); setView("dashboard"); } else window.alert("ERR: INVALID PIN"); };
+  const unlock = () => { if (pin === savedPin) setView("dashboard"); else if (!savedPin && pin) { window.localStorage.setItem("pacincantina_pin", pin); setSavedPin(pin); setView("dashboard"); } else void pacinConfirm("The PIN is not valid.", "PacinPlay"); };
   const stopMusic = useCallback(() => {
     if (musicTimerRef.current !== null) window.clearInterval(musicTimerRef.current);
     musicTimerRef.current = null;

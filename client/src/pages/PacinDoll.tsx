@@ -1,4 +1,5 @@
 // START — PacinDoll.tsx — V4 FULL FILE — DELETE V3
+import { pacinConfirm } from "@/components/PacinModal";
 import React, { useEffect, useState, useRef } from 'react';
 import { PACINPEOPLE_LOGO } from '@/const';
 type D = { skin: string; name: string; build: number; head: number; hair: string; hc: string; hl: number; eye: string; top: string; tc: string; bot: string; bc: string; pose: string; expression: string; framing: string; view: string; wire: string; bg: string };
@@ -83,7 +84,7 @@ export default function PacinDoll(){
     img.src=url;
   };
   const save=()=>{ const n=prompt('Name this person:','Person '+(saved.length+1)); if(!n) return; setSaved(v=>[...v,{n:n.trim(),doll:{...d}}]); show('Saved on this device - '+n.trim()); };
-  const reset=()=>{ if(!confirm('Reset?')) return; setD(BASE); setRot(0); setZoom(1); setIsSelfie(false); show('Reset'); };
+  const reset=()=>{ void pacinConfirm('Reset this item? This cannot be undone.', 'Reset this item?').then((accepted) => { if (!accepted) return; setD(BASE); setRot(0); setZoom(1); setIsSelfie(false); show('Reset'); }); };
 
   // Arm + Leg as groups so hands / feet move with them
   const Arm=(side:-1|1,ang:number)=>{

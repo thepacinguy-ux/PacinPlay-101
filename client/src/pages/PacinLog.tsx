@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useHaptics } from "@/contexts/HapticsContext";
 import ReadAloudControls from "@/components/ReadAloudControls";
 import TextToolbar from "@/components/TextToolbar";
+import { pacinConfirm } from "@/components/PacinModal";
 
 export type PacinLogMood = { id: string; label: string; color: string; icon: string };
 export type PacinLogNote = { id: string; text: string; color: string; mood: PacinLogMood; date: string; day: string };
@@ -85,7 +86,7 @@ export default function PacinLog() {
     const note: PacinLogNote = { id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, text: text.trim(), color, mood, date: now.toLocaleString(), day: now.toDateString() };
     persist([note, ...notes]); setText(""); cyclePrompt(); setNotice("ARCHIVE FRAGMENT STORED"); vibrate("complete");
   };
-  const deleteNote = (id: string) => { if (!window.confirm("Purge this archive fragment?")) return; persist(notes.filter(note => note.id !== id)); setNotice("ARCHIVE FRAGMENT PURGED"); vibrate("progress"); };
+  const deleteNote = (id: string) => { void pacinConfirm("Delete this archive fragment? This cannot be undone.", "Delete this item?").then((accepted) => { if (!accepted) return; persist(notes.filter(note => note.id !== id)); setNotice("ARCHIVE FRAGMENT PURGED"); vibrate("progress"); }); };
   const filteredNotes = useMemo(() => filterPacinLogNotes(notes, search), [notes, search]);
 
   if (view === "loading") return <main className="grid min-h-[70vh] place-items-center rounded-3xl border-2 border-cyan-400 bg-[#080d1d] p-6 text-cyan-300"><p className="font-mono text-sm tracking-widest">BOOTING ARCHIVE...</p></main>;

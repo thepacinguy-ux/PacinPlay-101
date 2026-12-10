@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { pacinConfirm } from "@/components/PacinModal";
 import { ArrowLeft, Bell, ChevronLeft, ChevronRight, Clock3, Moon, Pencil, Plus, RotateCcw, Search, Settings, Sun, Trash2, Volume2, VolumeX, X } from "lucide-react";
 import { useLocation } from "wouter";
 import { PACINGARI_LOGO } from "@/const";
@@ -57,7 +58,7 @@ export default function PacinGari() {
   const closeSheet = () => { setSheetOpen(false); setSearch(""); setAdvanced(false); };
   const addCity = (base: City) => { const existing = cities.find((city) => city.id === base.id); if (existing) { setSelectedId(existing.id); closeSheet(); setToast(`${existing.label} selected ✅`); return; } if (cities.length >= 12) return; const city = clone(base); setCities((list) => [...list, city]); setSelectedId(city.id); closeSheet(); setToast(`${city.label} added ✅`); };
   const removeCity = (id: string) => { if (cities.length <= 1) return; setCities((list) => list.filter((city) => city.id !== id)); if (selectedId === id) setSelectedId(visible.find((city) => city.id !== id)?.id || "toronto"); setMenuId(null); setToast("Clock removed"); };
-  const reset = () => { if (window.confirm("Reset clocks to Toronto, New York, London, Dubai, Mumbai, Tokyo, Sydney, and Singapore?")) { setCities(DEFAULTS.map(clone)); setSelectedId("toronto"); setToast("Clock wall reset ✅"); } };
+  const reset = () => { void pacinConfirm("Reset all clocks to the default cities? This cannot be undone.", "Reset this item?").then((accepted) => { if (accepted) { setCities(DEFAULTS.map(clone)); setSelectedId("toronto"); setToast("Clock wall reset ✅"); } }); };
   const choose = (city: City) => { setSelectedId(city.id); setMenuId(null); };
   const rotate = (dir: -1 | 1) => { if (!visible.length) return; setSelectedId(visible[(selectedIndex + dir + visible.length) % visible.length].id); };
   const filtered = CATALOG.filter((city) => city.label.toLowerCase().includes(search.trim().toLowerCase()));

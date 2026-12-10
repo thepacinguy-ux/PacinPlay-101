@@ -1,4 +1,5 @@
 // PacinPeople.tsx — MAKEUP PRACTICE — REBUILT — ONE FILE — Paste & Replace Old
+import { pacinConfirm } from "@/components/PacinModal";
 // Emulates pro practice mannequin: realistic head, blush, liner, gloss. No old code.
 import React, { useState, useMemo } from 'react';
 import { Link } from 'wouter';
@@ -88,7 +89,7 @@ export default function PacinPeople() {
   };
   const setIntensity = (v: number) => { if (!makeup[activeTool]) return; setMakeup(m => ({ ...m, [activeTool]: { ...m[activeTool], intensity: v } })); };
   const undo = () => { if (!history.length) return; const prev = history[history.length - 1]; setMakeup(prev); setHistory(h => h.slice(0, -1)); show('↩️ Undone'); };
-  const resetAll = () => { if (!confirm('Reset all makeup? Avatar stays.')) return; setHistory(h => [...h, makeup]); setMakeup({}); setPiercings([]); setTattoo('none'); show('✨ Fresh face — all makeup removed'); };
+  const resetAll = () => { void pacinConfirm('Reset all makeup? This cannot be undone.', 'Reset this item?').then((accepted) => { if (!accepted) return; setHistory(h => [...h, makeup]); setMakeup({}); setPiercings([]); setTattoo('none'); show('✨ Fresh face — all makeup removed'); }); };
   const saveLook = () => { const n = prompt('Name this look:', `Look ${saved.length + 1}`); if (!n) return; setSaved(s => [...s, { name: n, makeup, skin: skinIdx }]); show(`💾 Saved privately — ${n}`); };
   const show = (t: string) => { setToast(t); setTimeout(() => setToast(''), 2200); };
   const applyLook = (l: typeof LOOKS[0]) => { setHistory(h => [...h, makeup]); const nm: any = {}; Object.entries(l.set).forEach(([k, v]) => nm[k] = { color: v, intensity: 75 }); setMakeup(nm); show(`✨ Applied — ${l.name}`); };

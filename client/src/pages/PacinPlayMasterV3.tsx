@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { pacinConfirm } from "@/components/PacinModal";
 import { ChevronDown, ChevronRight, GripVertical, Lock, RotateCcw, Search, Unlock, X } from "lucide-react";
 import { useLocation } from "wouter";
 import { BRAND } from "@/config/brand";
@@ -77,8 +78,8 @@ export default function PacinPlayMasterV3() {
   const toggleFavorite = (name: string) => setFavorites(current => { if (current.includes(name)) { const index = current.indexOf(name); const next = current.filter(value => value !== name); localStorage.setItem("pacinplay:favorites", JSON.stringify(next)); setLastRemovedFavorite({ name, index }); setFavToast(`Removed ${name} - ${next.length}/10`); return next; } if (current.length >= 10) { setWarning(true); setFavToast("Favourites Full - Remove one first"); window.setTimeout(() => setWarning(false), 2400); return current; } const next = [...current, name]; localStorage.setItem("pacinplay:favorites", JSON.stringify(next)); setFavToast(`Added to Favs - ${next.length}/10`); return next; });
   const removeFavorite = (name: string) => toggleFavorite(name);
   const undoFavorite = () => { if (!lastRemovedFavorite) return; const next = [...favorites]; next.splice(Math.min(lastRemovedFavorite.index, next.length), 0, lastRemovedFavorite.name); persistFavorites(next); setLastRemovedFavorite(null); setFavToast(`Restored ${lastRemovedFavorite.name} - ${next.length}/10`); };
-  const resetFavorites = () => { if (window.confirm("Reset favs to defaults?")) persistFavorites(["PacinVault", "PacinFlow", "PacinMemo", "PacinPeople", "PacinARK"]); };
-  const removeAllFavorites = () => { if (window.confirm(`Remove all ${favorites.length} favs?`)) persistFavorites([]); };
+  const resetFavorites = () => { void pacinConfirm("Reset favorites to defaults?", "Delete this item?").then((accepted) => { if (accepted) persistFavorites(["PacinVault", "PacinFlow", "PacinMemo", "PacinPeople", "PacinARK"]); }); };
+  const removeAllFavorites = () => { void pacinConfirm(`Remove all ${favorites.length} favorites?`, "Delete this item?").then((accepted) => { if (accepted) persistFavorites([]); }); };
   const moveFavorite = (name: string, direction: -1 | 1) => { const index = favorites.indexOf(name); const nextIndex = index + direction; if (index < 0 || nextIndex < 0 || nextIndex >= favorites.length) return; const next = [...favorites]; [next[index], next[nextIndex]] = [next[nextIndex], next[index]]; persistFavorites(next); };
   const favoriteModules = favorites.map((name) => allModules.find((module) => module.name === name)).filter((module): module is Module => Boolean(module));
   const favPickerResults = allModules.filter((module) => `${module.name} ${module.note}`.toLowerCase().includes(favSearch.trim().toLowerCase()) && !favorites.includes(module.name)).slice(0, 12);

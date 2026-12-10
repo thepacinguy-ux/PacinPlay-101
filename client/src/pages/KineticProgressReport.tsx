@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { pacinConfirm } from "@/components/PacinModal";
 import { ArrowLeft, Activity, Brain, ChevronRight, Clock3, Download, Flame, RefreshCw, Save, Target, UserRound } from "lucide-react";
 import { Link } from "wouter";
 import { buildKineticProgressReport, formatKineticProgressDownload, KINETIC_PROGRESS_TIMEFRAMES, summarizeOperatorRows, type ProgressTimeframe } from "@shared/kineticProgress";
@@ -51,7 +52,8 @@ export default function KineticProgressReport() {
   };
 
   const resetMetrics = () => {
-    if (!window.confirm("WARNING: This will wipe the local Operator identity and reset this session timer. Proceed?")) return;
+    void pacinConfirm("This will wipe the local Operator identity and reset this session timer.", "Delete this item?").then((accepted) => {
+      if (!accepted) return;
     window.localStorage.removeItem("pacinplay:user-profile:v1");
     const nextProfile = readUserProfile();
     setProfile(nextProfile);
@@ -61,6 +63,7 @@ export default function KineticProgressReport() {
     window.setTimeout(() => setResetMessage(""), 2400);
     playEcosystemSound("click");
     triggerHapticFeedback("light");
+    });
   };
 
   return (
