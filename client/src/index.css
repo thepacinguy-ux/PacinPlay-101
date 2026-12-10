@@ -1547,6 +1547,24 @@ html.dark .gta-wallet-empty { color: #cbd5e1; }
 .pacinpets-roster button.selected::after { content:"SELECTED EGG"; position:absolute; top:3px; left:50%; transform:translateX(-50%); padding:2px 5px; border:1px solid #25c2d8; background:#0a0d10; color:#25c2d8; font-size:7px; white-space:nowrap; }
 .pacinpets-roster button { position:relative; }
 
+.pacinpets-real-adoptions { width:100%; max-width:680px; margin-top:10px; padding:10px; box-sizing:border-box; border:1px solid #334155; background:#0b0b0b; }
+.pacinpets-breed-tabs { display:flex; gap:6px; overflow-x:auto; margin:10px 0; padding-bottom:2px; scrollbar-width:none; }
+.pacinpets-breed-tabs::-webkit-scrollbar { display:none; }
+.pacinpets-breed-tabs button { flex:0 0 auto; border:1px solid #334155; background:#050505; color:#94a3b8; padding:8px 10px; font:inherit; font-size:10px; font-weight:900; letter-spacing:.05em; cursor:pointer; }
+.pacinpets-breed-tabs button.active { border-color:#facc15; color:#facc15; background:#211d08; }
+.pacinpets-breed-grid { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:8px; }
+.pacinpets-breed-card { min-width:0; display:flex; flex-direction:column; gap:4px; padding:6px; border:1px solid #334155; background:#050505; color:#e2e8f0; }
+.pacinpets-breed-card.selected { border-color:#22d3ee; box-shadow:0 0 12px rgba(34,211,238,.2); }
+.pacinpets-breed-photo { position:relative; width:100%; aspect-ratio:1; overflow:hidden; background:#151515; display:grid; place-items:center; }
+.pacinpets-breed-photo img { width:100%; height:100%; display:block; object-fit:cover; }
+.pacinpets-photo-fallback { font-size:30px; }
+.pacinpets-breed-card strong { font-size:10px; line-height:1.2; }
+.pacinpets-breed-card small { min-height:22px; color:#64748b; font-size:8px; line-height:1.3; }
+.pacinpets-breed-card button { margin-top:auto; border:1px solid #22d3ee; background:#09242a; color:#67e8f9; padding:7px 4px; font:inherit; font-size:9px; font-weight:900; cursor:pointer; }
+.pacinpets-coming-soon { justify-content:center; text-align:center; }
+.pacinpets-coming-soon > div { font-size:28px; }
+@media (max-width:560px) { .pacinpets-breed-grid { grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px; } .pacinpets-breed-card { padding:5px; } .pacinpets-breed-card strong { font-size:9px; } .pacinpets-breed-card button { min-height:34px; } }
+
 /* PacinPuzzle light operational surface and tactile command controls */
 .pacinpuzzle-shell { background: #f4f8fb; color: #172033; min-height: 100vh; }
 .pacinpuzzle-hud, .pacinpuzzle-view, .pacinpuzzle-nav { background: #ffffff; color: #172033; border-color: #b8c7d4; }
