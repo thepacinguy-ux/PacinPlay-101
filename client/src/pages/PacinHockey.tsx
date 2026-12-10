@@ -30,6 +30,7 @@ export default function PacinHockey() {
   const { soundEnabled, toggleSound } = useSound();
   const [game, setGame] = useState<HockeyState>(freshState);
   const gameRef = useRef(game);
+  const rinkRef = useRef<HTMLDivElement>(null);
   const goalTimerRef = useRef<number | null>(null);
   const draggingRef = useRef(false);
 
@@ -53,6 +54,24 @@ export default function PacinHockey() {
         next.puck.dx *= -1;
       }
       next.opponent.x += clamp(next.puck.x - next.opponent.x, -0.8, 0.8);
+      const rink = rinkRef.current?.getBoundingClientRect();
+      if (rink) {
+        const collide = (paddle: { x: number; y: number }) => {
+          const dx = (next.puck.x - paddle.x) * rink.width / 100;
+          const dy = (next.puck.y - paddle.y) * rink.height / 100;
+          const distance = Math.hypot(dx, dy);
+          if (distance >= 54) return;
+          const nx = distance > 0 ? dx / distance : 0;
+          const ny = distance > 0 ? dy / distance : (next.puck.dy >= 0 ? 1 : -1);
+          const speed = Math.max(0.55, Math.hypot(next.puck.dx, next.puck.dy));
+          next.puck.dx = (nx * speed) * 100 / rink.width;
+          next.puck.dy = (ny * speed) * 100 / rink.height;
+          next.puck.x = paddle.x + nx * 5;
+          next.puck.y = paddle.y + ny * 5;
+        };
+        collide(next.player);
+        collide(next.opponent);
+      }
       if (next.puck.y < 8) {
         next.score.player += 1;
         next.running = false;
@@ -129,7 +148,7 @@ export default function PacinHockey() {
       </header>
       <section className="simple-hockey-score" aria-live="polite"><span>OPPONENT <b>{game.score.opponent}</b></span><strong>FIRST TO 7</strong><span>PLAYER <b>{game.score.player}</b></span></section>
       <p className={`simple-hockey-status${game.message === "GOAL!" ? " goal" : ""}`}>{game.message}</p>
-      <div className="simple-hockey-rink" role="application" aria-label="Touch hockey rink" onTouchStart={handleTouchStart} onTouchMove={handleTouchMove} onTouchEnd={stopDragging} onMouseDown={handleMouseDown} onMouseMove={handleMouseMove} onMouseUp={stopDragging} onMouseLeave={stopDragging}>
+      <div ref={rinkRef} className="simple-hockey-rink" role="application" aria-label="Touch hockey rink" onTouchStart={handleTouchStart} onTouchMove={handleTouchMove} onTouchEnd={stopDragging} onMouseDown={handleMouseDown} onMouseMove={handleMouseMove} onMouseUp={stopDragging} onMouseLeave={stopDragging}>
         <div className="simple-hockey-goal simple-hockey-goal-top" aria-hidden="true" />
         <div className="simple-hockey-goal simple-hockey-goal-bottom" aria-hidden="true" />
         <div className="simple-hockey-paddle simple-hockey-opponent-paddle" style={{ left: `${game.opponent.x}%`, top: `${game.opponent.y}%` }} aria-label="Blue opponent paddle" />
@@ -138,6 +157,7 @@ export default function PacinHockey() {
         {!game.running && !game.winner ? <button type="button" className="simple-hockey-serve" onClick={(event) => { event.stopPropagation(); serve(); }}>TAP TO SERVE</button> : null}
       </div>
       <div className="simple-hockey-hint">Drag your finger on the rink to move the red paddle.</div>
+      <section className="simple-hockey-howto"><strong>HOW TO PLAY</strong><span>Tap TAP TO SERVE, then drag the red circle to defend your goal. Bounce the yellow puck past the blue opponent. First to 7 wins.</span></section>
       {game.winner ? <section className="simple-hockey-winner" role="dialog" aria-label="Game over"><h1>{game.winner === "player" ? "YOU WIN!" : "YOU LOSE!"}</h1><p>Player {game.score.player} — Opponent {game.score.opponent}</p><button type="button" onClick={reset}>PLAY AGAIN</button></section> : null}
     </main>
   );
