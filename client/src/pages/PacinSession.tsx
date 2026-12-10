@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useLocation } from "wouter";
 import { PACINSESSION_LOGO } from "@/const";
+import { pacinConfirm, pacinPrompt } from "@/components/PacinModal";
 import {
   MidiNote,
   SavedProject,
@@ -958,12 +959,14 @@ export default function PacinSession() {
     setSaveAsTitle("");
     showToast(`Saved As: ${saved.title} — New file created`);
   };
-  const openFile = (project: Project) => {
+  const openFile = async (project: Project) => {
     if (
       isDirty &&
-      !window.confirm(
-        `You have unsaved changes in "${currentFileTitle}". Open "${project.title}" anyway? Unsaved changes will be lost.`
-      )
+      !(await pacinConfirm(
+        `You have unsaved changes in "${currentFileTitle}". Open "${project.title}" anyway? Unsaved changes will be lost.`,
+        "Open another project?",
+        "Open anyway"
+      ))
     )
       return;
     setIsPlaying(false);
@@ -1811,8 +1814,8 @@ export default function PacinSession() {
               </button>
             ))}
             <button
-              onClick={() => {
-                const name = window.prompt("New track name:");
+              onClick={async () => {
+                const name = await pacinPrompt("New track name:", "Add track");
                 if (name?.trim()) {
                   const clean = name.trim();
                   setTracks(prev => [

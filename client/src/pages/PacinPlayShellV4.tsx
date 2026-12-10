@@ -74,6 +74,7 @@ import {
   type PacinPlayBackupCategorySummary,
 } from "@/lib/pacinPlayBackup";
 import { FREE_TWELVE_FINAL } from "@/data/bundleManager";
+import { pacinConfirm } from "@/components/PacinModal";
 
 type ShellTab = "dashboard" | "home" | "library" | "search" | "settings";
 type LibraryView = "category" | "all";
@@ -1827,14 +1828,11 @@ export default function PacinPlayShellV4() {
     announce("Classics menus restored.");
   };
   const revertToV3 = () => {
-    if (
-      !window.confirm(
-        "Go back to old navigation? Your modules, docs, saves, favs will be kept."
-      )
-    )
-      return;
-    window.localStorage.setItem(SHELL_MODE_KEY, "v3");
-    window.location.reload();
+    void pacinConfirm("Your modules, docs, saves, and favorites will be kept.", "Go back to old navigation?", "Continue").then((accepted) => {
+      if (!accepted) return;
+      window.localStorage.setItem(SHELL_MODE_KEY, "v3");
+      window.location.reload();
+    });
   };
   const tryV4 = () => {
     window.localStorage.setItem(SHELL_MODE_KEY, "v4");

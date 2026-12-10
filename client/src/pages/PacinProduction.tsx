@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import { ArrowLeft, ChevronDown, Copy, Download, Eraser, ImagePlus, Minus, Move, Pen, Plus, Redo2, Save, Scissors, Trash2, Undo2 } from "lucide-react";
 import TextToolbar from "@/components/TextToolbar";
 import ReadAloudControls from "@/components/ReadAloudControls";
+import { pacinConfirm } from "@/components/PacinModal";
 
 type PageSize = "Letter" | "A4"; type Orientation = "portrait" | "landscape"; type Tool = "select" | "text" | "caption" | "arrow" | "line" | "draw" | "eraser";
 type Panel = { id: string; scene: number; x: number; y: number; w: number; h: number; shot: string; movement: string; action: string; dialogue: string; sound: string; timing: string; image?: string; fit: "fit" | "fill"; cropX?: number; cropY?: number; };
@@ -29,7 +30,7 @@ export default function PacinProduction() {
   const renumber = (panels: Panel[]) => panels.map((item, index) => ({ ...item, scene: index + 1 }));
   const addPage = (template = "4-panel") => { const next = [...project.pages, makePage(template, page.size, page.orientation)]; updateProject({ pages: next }); setPageIndex(next.length - 1); setSelected(null); };
   const duplicatePage = () => { const copy = { ...page, id: uid("page"), panels: page.panels.map((item, index) => ({ ...item, id: uid("panel"), scene: index + 1 })) }; const next = [...project.pages, copy]; updateProject({ pages: next }); setPageIndex(next.length - 1); };
-  const deletePage = () => { if (project.pages.length <= 1 || !window.confirm("Delete this storyboard page?")) return; updateProject({ pages: project.pages.filter((_, index) => index !== pageIndex) }); setPageIndex(Math.max(0, pageIndex - 1)); setSelected(null); };
+  const deletePage = () => { if (project.pages.length <= 1) return; void pacinConfirm("Delete this storyboard page? This cannot be undone.", "Delete this page?").then((accepted) => { if (!accepted) return; updateProject({ pages: project.pages.filter((_, index) => index !== pageIndex) }); setPageIndex(Math.max(0, pageIndex - 1)); setSelected(null); }); };
   const applyTemplate = (template: string) => { const count = templates.find((item) => item.id === template)?.count || 0; const next = Array.from({ length: count }, (_, index) => panel(index + 1, index)); updatePage({ template, panels: next }); setSelected(null); };
   const addPanel = () => updatePage({ panels: renumber([...page.panels, panel(page.panels.length + 1, page.panels.length)]) });
   const deletePanel = () => { if (!active) return; updatePage({ panels: renumber(page.panels.filter((item) => item.id !== active.id)) }); setSelected(null); };
