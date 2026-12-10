@@ -10,6 +10,7 @@ import {
   beginPacinConquestFortify,
   claimPacinConquestTerritory,
   configurePacinConquest,
+  PACIN_CONQUEST_CONTINENTS,
   createPacinConquestState,
   deployPacinConquestRecruit,
   endPacinConquestTurn,
@@ -55,6 +56,7 @@ export default function PacinConquest() {
   const [showBattle, setShowBattle] = useState(false);
   const [fortifySource, setFortifySource] = useState<string | null>(null);
   const [rolling, setRolling] = useState(false);
+  const [mapZoom, setMapZoom] = useState(1);
   const { vibrate } = useHaptics();
 
   const cue = (kind: "select" | "win" | "loss" | "invalid" | "combat" | "conquest") => {
@@ -124,12 +126,14 @@ export default function PacinConquest() {
   }, [state.turn, state.phase]);
 
   const reset = () => { setState(resetPacinConquest()); setShowBattle(false); setFortifySource(null); cue("select"); };
-  const configure = (key: "playerCount" | "operatorColor", value: string) => update(configurePacinConquest(state, key === "playerCount" ? { playerCount: Number(value) as 2 | 3 | 4 | 5 | 6 } : { operatorColor: value as ConquestState["setup"]["operatorColor"] }));
+  const configure = (key: "playerCount" | "operatorColor", value: string) => update(configurePacinConquest(state, key === "playerCount" ? { playerCount: Number(value) as 2 | 3 | 4 } : { operatorColor: value as ConquestState["setup"]["operatorColor"] }));
   const buttonLabel = state.phase === "setup" ? "Initialize Claim Phase" : state.phase === "claim" ? "Claim Territories on Map" : state.phase === "recruit" ? "Begin Attack Phase" : state.phase === "attack" ? "Begin Fortification" : state.phase === "fortify" ? "End Operator Turn" : "Reset Protocol";
   const phaseHelp = state.phase === "recruit" ? `Deploy ${state.recruits} troop${state.recruits === 1 ? "" : "s"} to blue territories, or select a blue origin then a connected blue destination to move troops.` : state.phase === "claim" ? `Claim a neutral territory for the ${state.turn === "OP" ? "operator" : "Hostile Virtual Opponent"}. ${42 - state.claimIndex} territories remain.` : state.phase === "attack" ? "Select a blue territory with 2+ troops, then an adjacent red territory." : state.phase === "fortify" ? "Select a connected blue origin and destination to move troops, or end the turn." : state.phase === "setup" ? "Choose the player count and operator color, then initialize the classic claim phase." : state.phase === "complete" ? `${state.winner === "OP" ? "MISSION ACCOMPLISHED" : "PROTOCOL FAILED"}.` : "";
   const mapTerritories = Object.values(state.territories);
   const controlled = mapTerritories.filter((territory) => territory.owner === "OP").length;
   const hostile = Object.values(state.territories).filter((territory) => territory.owner === "AI").length;
+  const leader = hostile > controlled ? "Blue" : "You";
+  const continentSummary = (Object.keys(PACIN_CONQUEST_CONTINENTS) as ConquestState["territories"][string]["continent"][]).map((continent) => ({ continent, owned: mapTerritories.filter((territory) => territory.continent === continent && territory.owner === "OP").length, total: mapTerritories.filter((territory) => territory.continent === continent).length }));
   const aiColorForTerritory = (territoryId: string) => PACIN_CONQUEST_PLAYER_COLORS[(territoryId.split("").reduce((sum, character) => sum + character.charCodeAt(0), 0) + 1) % PACIN_CONQUEST_PLAYER_COLORS.length];
   const territoryFill = (territory: ConquestState["territories"][string]) => territory.owner === "OP" ? PACIN_CONQUEST_PLAYER_COLOR_HEX[state.setup.operatorColor] : territory.owner === "AI" ? PACIN_CONQUEST_PLAYER_COLOR_HEX[aiColorForTerritory(territory.id)] : PACIN_CONQUEST_CONTINENT_COLORS[territory.continent];
 
@@ -147,13 +151,16 @@ export default function PacinConquest() {
     </aside>
 
     <section className="pacinconquest-main">
-      <div className="pacinconquest-main-header"><div><span>CLASSIC RISK PROTOCOL · WORKDAY OPERATIONS DASHBOARD</span><h2>Global Territory Allocation</h2></div><div className="pacinconquest-rule-chip"><Dice6 size={16} /> ATTACK ≤ 3 · DEFENSE ≤ 2 · TIES DEFEND</div></div>
-      <div className="pacinconquest-classic-strip" role="note"><strong>FIXED BUILD v4</strong><span>42 territories</span><span>6 continent bonuses</span><span>no-zero display · no overlap labels</span><span>claim → reinforce → attack → fortify</span><span>South America ↔ Africa links active</span><span>Alaska ↔ Siberia active</span></div>
-      {state.phase === "setup" && <section className="pacinconquest-setup-matrix" aria-label="PacinConquest setup matrix"><label><small>PLAYERS</small><select value={state.setup.playerCount} onChange={(event) => configure("playerCount", event.target.value)}>{[2, 3, 4, 5, 6].map((count) => <option value={count} key={count}>{count} Players</option>)}</select></label><label><small>OPERATOR COLOR</small><select value={state.setup.operatorColor} onChange={(event) => configure("operatorColor", event.target.value)}>{PACIN_CONQUEST_PLAYER_COLORS.map((color) => <option value={color} key={color}>{color[0].toUpperCase() + color.slice(1)}</option>)}</select></label><span className="pacinconquest-color-preview" style={{ background: PACIN_CONQUEST_PLAYER_COLOR_HEX[state.setup.operatorColor] }} aria-label={`${state.setup.operatorColor} operator color`} /><div className="pacinconquest-color-legend" aria-label="Player color legend">{PACIN_CONQUEST_PLAYER_COLORS.slice(0, state.setup.playerCount).map((color, index) => <span key={color}><i style={{ background: PACIN_CONQUEST_PLAYER_COLOR_HEX[color] }} />{index === 0 ? "OP" : `VIRTUAL OPPONENT ${index}`}</span>)}</div></section>}
-      <div className="pacinconquest-kpi-row"><div><small>BOARD COVERAGE</small><strong>42 / 42</strong><span>territories online</span></div><div><small>CONTINENTS</small><strong>6</strong><span>bonus schedules</span></div><div><small>ACTIVE PHASE</small><strong>{phaseLabel[state.phase]}</strong><span>{state.turn === "OP" ? "Operator queue" : "Hostile Virtual Opponent queue"}</span></div><div><small>KC PROTOCOL</small><strong>LIVE</strong><span>local simulation</span></div></div>
-      <div className="pacinconquest-geographic-map pacinconquest-shape-map" aria-label="42-territory shaped geographic tactical map">
-        <div className="pacinconquest-map-label"><span>GLOBAL COMMAND MAP · SHAPED REGIONS</span><strong>42 NODES · 6 CONTINENTS · NO OVERLAP LABELS</strong></div>
-        <svg className="pacinconquest-shape-svg" viewBox="0 0 950 620" role="img" aria-label="PacinConquest shaped world map">
+      <div className="pacinconquest-main-header"><div><span>CLASSIC RISK PROTOCOL · ORIGINAL ATLAS MAP</span><h2>Global Territory Allocation</h2></div><div className="pacinconquest-rule-chip"><Dice6 size={16} /> ATTACK ≤ 3 · DEFENSE ≤ 2 · TIES DEFEND</div></div>
+      <div className="pacinconquest-phase-bar" aria-label="Turn phase status"><strong>{state.turn === "OP" ? "YOU" : "AI TURN"}</strong><span className={state.phase === "recruit" ? "active" : ""}>REINFORCE</span><b>›</b><span className={state.phase === "attack" ? "active" : ""}>ATTACK</span><b>›</b><span className={state.phase === "fortify" ? "active" : ""}>FORTIFY</span><span className="pacinconquest-phase-armies">ARMIES LEFT: {state.recruits}</span><span className="pacinconquest-phase-progress">You: {controlled}/42 · Leader: {leader} {Math.max(controlled, hostile)}/42</span></div>
+      <div className="pacinconquest-classic-strip" role="note"><strong>{phaseLabel[state.phase]}</strong><span>42 territories</span><span>6 continent bonuses</span><span>claim → reinforce → attack → fortify</span><span>Alaska ↔ Kamchatka sea route active</span></div>
+      {state.phase === "setup" && <section className="pacinconquest-setup-matrix" aria-label="PacinConquest setup matrix"><label><small>PLAYERS</small><select value={state.setup.playerCount} onChange={(event) => configure("playerCount", event.target.value)}>{[2, 3, 4].map((count) => <option value={count} key={count}>{count} Players</option>)}</select></label><label><small>OPERATOR COLOR</small><select value={state.setup.operatorColor} onChange={(event) => configure("operatorColor", event.target.value)}>{PACIN_CONQUEST_PLAYER_COLORS.slice(0, 4).map((color) => <option value={color} key={color}>{color[0].toUpperCase() + color.slice(1)}</option>)}</select></label><span className="pacinconquest-color-preview" style={{ background: PACIN_CONQUEST_PLAYER_COLOR_HEX[state.setup.operatorColor] }} aria-label={`${state.setup.operatorColor} operator color`} /><div className="pacinconquest-color-legend" aria-label="Player color legend">{PACIN_CONQUEST_PLAYER_COLORS.slice(0, state.setup.playerCount).map((color, index) => <span key={color}><i style={{ background: PACIN_CONQUEST_PLAYER_COLOR_HEX[color] }} />{index === 0 ? "YOU" : `AI ${index}`}</span>)}</div></section>}
+      <div className="pacinconquest-kpi-row"><div><small>BOARD COVERAGE</small><strong>{controlled} / 42</strong><span>territories controlled</span></div><div><small>CONTINENTS</small><strong>6</strong><span>bonus schedules</span></div><div><small>ACTIVE PHASE</small><strong>{phaseLabel[state.phase]}</strong><span>{state.turn === "OP" ? "Operator queue" : "AI queue"}</span></div><div><small>KC PROTOCOL</small><strong>LIVE</strong><span>local simulation</span></div></div>
+      <div className="pacinconquest-continent-legend" aria-label="Continent bonus legend">{continentSummary.map(({ continent, owned, total }) => <span key={continent} title={`${PACIN_CONQUEST_CONTINENTS[continent].name}: +${PACIN_CONQUEST_CONTINENTS[continent].bonus} armies`}><i style={{ background: PACIN_CONQUEST_CONTINENT_COLORS[continent] }} />{PACIN_CONQUEST_CONTINENTS[continent].name} <b>{owned}/{total}</b> <small>+{PACIN_CONQUEST_CONTINENTS[continent].bonus}</small></span>)}</div>
+      <div className="pacinconquest-map-tools"><span>ATLAS MAP · TAP A TERRITORY</span><label>ZOOM <input type="range" min="1" max="1.8" step="0.1" value={mapZoom} onChange={(event) => setMapZoom(Number(event.target.value))} aria-label="Map zoom" /></label><button type="button" onClick={() => setMapZoom(1)}>RESET ZOOM</button></div>
+      <div className="pacinconquest-geographic-map pacinconquest-shape-map" aria-label="42-territory atlas-style world map">
+        <div className="pacinconquest-map-label"><span>GLOBAL COMMAND MAP · RECOGNIZABLE CONTINENTS</span><strong>42 NODES · 6 CONTINENTS · WHITE BORDER TERRITORIES</strong></div>
+        <div className="pacinconquest-map-viewport"><svg className="pacinconquest-shape-svg" style={{ transform: `scale(${mapZoom})` }} viewBox="0 0 950 620" role="img" aria-label="PacinConquest atlas world map">
           {PACIN_CONQUEST_SHAPE_LINKS.map(([fromId, toId], index) => {
             const from = PACIN_CONQUEST_SHAPES.find(([id]) => id === fromId);
             const to = PACIN_CONQUEST_SHAPES.find(([id]) => id === toId);
@@ -173,7 +180,7 @@ export default function PacinConquest() {
               <text className="pacinconquest-shape-name" x="15" y="42" textAnchor="middle">{territory.name}</text>
             </g>;
           })}
-        </svg>
+        </svg></div>
       </div>
 
       {showBattle && state.battle && <section className="pacinconquest-combat-panel" aria-live="polite"><div className="pacinconquest-combat-heading"><div><span>COMBAT RESOLUTION</span><h2>{state.battle.conquered ? "Territory secured" : "Defense held"}</h2></div><button type="button" onClick={() => setShowBattle(false)} aria-label="Close combat resolution">×</button></div><div className="pacinconquest-dice-columns"><div><small>ATTACKER ROLLS</small><div className="pacinconquest-dice-row">{state.battle.attacker.map((die, index) => <b className={`pacinconquest-die die-attacker${rolling ? " pacinconquest-die-rolling" : ""}`} key={`${die}-${index}`}>{die}</b>)}</div></div><div><small>DEFENDER ROLLS</small><div className="pacinconquest-dice-row">{state.battle.defender.map((die, index) => <b className={`pacinconquest-die die-defender${rolling ? " pacinconquest-die-rolling" : ""}`} key={`${die}-${index}`}>{die}</b>)}</div></div></div><p>Attacker lost <strong>{state.battle.attackerLosses}</strong>. Defender lost <strong>{state.battle.defenderLosses}</strong>. {state.battle.conquered ? `Advance ${state.battle.movedArmies} troop${state.battle.movedArmies === 1 ? "" : "s"} into the secured territory.` : "Ties were awarded to the defender."}</p></section>}
