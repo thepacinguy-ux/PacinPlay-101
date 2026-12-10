@@ -65,6 +65,8 @@ export default function GlobalControlDock() {
   const togglePlaying = () => { closeMenu(); setPlaying((current) => { const next = !current; window.localStorage.setItem(PLAYING_KEY, String(next)); window.dispatchEvent(new CustomEvent("pacinplay:toggle-play", { detail: next })); return next; }); };
   const goTo = (target: "home" | "library" | "search" | "settings" | "classics") => { setOpen(false); if (target === "home") { if (isHome) emitShellNavigation("home"); else navigate("/"); return; } if (target === "classics") { if (!isHome) { navigate("/"); window.setTimeout(() => emitShellNavigation("classics"), 0); } else emitShellNavigation("classics"); return; } if (!isHome) { navigate("/"); window.setTimeout(() => emitShellNavigation(target), 0); } else emitShellNavigation(target); };
 
+  if (location === "/conquest") return null;
+
   return <><div className={`p-global-menu-backdrop${open ? " is-visible" : ""}`} aria-hidden="true" onPointerDown={closeMenu} />
   <aside ref={menuRef} className={`p-global-dock${open ? " is-open" : ""}${location === "/hockey" ? " is-hockey" : ""}`} style={style} aria-label="Global PacinPlay controls">
     <span id="pGlobalFab" hidden aria-hidden="true" />
