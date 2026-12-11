@@ -46,7 +46,7 @@ jobs:
       - name: Verify release metadata
         run: |
           test "$(node -p "require('./package.json').version")" = "1.0.0"
-          grep -q 'versionCode 5' android/app/build.gradle
+          grep -q 'versionCode 6' android/app/build.gradle
           grep -q 'versionName "1.0.0"' android/app/build.gradle
           test "$(grep -c "applicationId \"com.pacinguy.pacinplay\"" android/app/build.gradle)" -eq 1
 
@@ -95,14 +95,14 @@ jobs:
           CERT_ENTRY=$(cat /tmp/cert-entry)
           unzip -p "$AAB" "$CERT_ENTRY" > /tmp/aab-cert.bin
           SHA1=$(keytool -printcert -file /tmp/aab-cert.bin | awk -F': ' '/SHA1:/{print $2; exit}')
-          EXPECTED='AD:80:49:D6:C3:2C:AC:7D:F4:9C:8D:41:1E:16:64:10:1E:96:E5:AA'
+          EXPECTED='6A:A3:77:06:E0:0C:95:40:B7:28:6D:F5:64:23:47:DB:B8:4B:25:47'
           echo "AAB signer SHA-1: $SHA1"
           test "$SHA1" = "$EXPECTED"
 
       - name: Upload signed AAB
         uses: actions/upload-artifact@v4
         with:
-          name: pacinplay-1.0.0-v5-signed-aab
+          name: pacinplay-1.0.0-v6-signed-aab
           path: android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
           retention-days: 30

@@ -11,6 +11,6 @@
 ## Build metadata
 
 - Version name: 1.0.0
-- Version code: 5
+- Version code: 6
 - Package: com.pacinguy.pacinplay
 - Build type: signed release Android App Bundle (.aab)
