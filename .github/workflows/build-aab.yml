@@ -45,9 +45,9 @@ jobs:
 
       - name: Verify release metadata
         run: |
-          test "$(node -p "require('./package.json').version")" = "1.0.1"
-          grep -q 'versionCode 4' android/app/build.gradle
-          grep -q 'versionName "1.0.1"' android/app/build.gradle
+          test "$(node -p "require('./package.json').version")" = "1.0.0"
+          grep -q 'versionCode 5' android/app/build.gradle
+          grep -q 'versionName "1.0.0"' android/app/build.gradle
           test "$(grep -c "applicationId \"com.pacinguy.pacinplay\"" android/app/build.gradle)" -eq 1
 
       - name: Configure release signing from repository secrets
@@ -102,7 +102,7 @@ jobs:
       - name: Upload signed AAB
         uses: actions/upload-artifact@v4
         with:
-          name: pacinplay-1.0.1-v4-signed-aab
+          name: pacinplay-1.0.0-v5-signed-aab
           path: android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
           retention-days: 30
@@ -110,8 +110,8 @@ jobs:
       - name: Upload release notes
         uses: actions/upload-artifact@v4
         with:
-          name: pacinplay-1.0.1-release-notes
-          path: RELEASE_NOTES_1.0.1.md
+          name: pacinplay-1.0.0-release-notes
+          path: RELEASE_NOTES_1.0.0.md
           if-no-files-found: error
           retention-days: 30
 
