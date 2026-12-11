@@ -95,7 +95,7 @@ jobs:
           CERT_ENTRY=$(cat /tmp/cert-entry)
           unzip -p "$AAB" "$CERT_ENTRY" > /tmp/aab-cert.bin
           SHA1=$(keytool -printcert -file /tmp/aab-cert.bin | awk -F': ' '/SHA1:/{print $2; exit}')
-          EXPECTED='6A:A3:77:06:E0:0C:95:40:B7:28:6D:F5:64:23:47:DB:B8:4B:25:47'
+          EXPECTED='2A:72:3F:8C:B9:10:B2:B6:E5:0B:13:8E:A7:B9:01:FC:A0:34:F8:B5'
           echo "AAB signer SHA-1: $SHA1"
           test "$SHA1" = "$EXPECTED"
 
