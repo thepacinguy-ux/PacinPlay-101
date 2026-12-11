@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PACIN_PARTY_COUNTS, PACIN_PARTY_PROMPTS, type PacinPartyMode, type PartyPrompt } from "@/data/pacinPartyPrompts";
 
-const LOGO = "/manus-storage/public/116912_afefadfa.jpg";
+const LOGO = "/pacinplay-art/public__116912_afefadfa.jpg";
 const STORAGE = "pacin_party_decks_v1";
 const MODES: Array<{ id: PacinPartyMode; name: string; icon: string; help: string }> = [
   { id: "headbands", name: "Headbands", icon: "🎭", help: "Pass the device, show the word, and let teammates give clues without saying it." },

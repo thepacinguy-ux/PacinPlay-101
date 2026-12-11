@@ -138,15 +138,15 @@ export function createFlashcardReport(tracker: FlashcardTracker): string { const
 export type AssemblyDifficulty = "easy" | "medium" | "hard";
 export type AssemblyPuzzle = { id: number; name: string; src: string; difficulty: AssemblyDifficulty; grade: string };
 export const ASSEMBLY_PUZZLES: AssemblyPuzzle[] = [
-  { id: 1, name: "Cat", src: "/manus-storage/93418_6cddda07.jpg", grade: "EASY", difficulty: "easy" },
-  { id: 2, name: "Dog", src: "/manus-storage/93419_a5e12c49.jpg", grade: "EASY", difficulty: "easy" },
-  { id: 3, name: "OhElle Deer", src: "/manus-storage/93417_0b763da1.jpg", grade: "EASY", difficulty: "easy" },
-  { id: 4, name: "CN Tower", src: "/manus-storage/93420_5b722e03.jpg", grade: "MED", difficulty: "medium" },
-  { id: 5, name: "Union Station", src: "/manus-storage/93421_40794e8d.jpg", grade: "MED", difficulty: "medium" },
-  { id: 6, name: "Kensington Market", src: "/manus-storage/93422_0c0c94d3.jpg", grade: "MED", difficulty: "medium" },
-  { id: 7, name: "Bunny Spirit", src: "/manus-storage/93423_2ed99913.jpg", grade: "HARD", difficulty: "hard" },
-  { id: 8, name: "6ix Skyline", src: "/manus-storage/93424_9b67fdad.jpg", grade: "HARD", difficulty: "hard" },
-  { id: 9, name: "GTA Board", src: "/manus-storage/93425_0a4a2286.jpg", grade: "HARD", difficulty: "hard" },
+  { id: 1, name: "Cat", src: "/pacinplay-art/93418_6cddda07.jpg", grade: "EASY", difficulty: "easy" },
+  { id: 2, name: "Dog", src: "/pacinplay-art/93419_a5e12c49.jpg", grade: "EASY", difficulty: "easy" },
+  { id: 3, name: "OhElle Deer", src: "/pacinplay-art/93417_0b763da1.jpg", grade: "EASY", difficulty: "easy" },
+  { id: 4, name: "CN Tower", src: "/pacinplay-art/93420_5b722e03.jpg", grade: "MED", difficulty: "medium" },
+  { id: 5, name: "Union Station", src: "/pacinplay-art/93421_40794e8d.jpg", grade: "MED", difficulty: "medium" },
+  { id: 6, name: "Kensington Market", src: "/pacinplay-art/93422_0c0c94d3.jpg", grade: "MED", difficulty: "medium" },
+  { id: 7, name: "Bunny Spirit", src: "/pacinplay-art/93423_2ed99913.jpg", grade: "HARD", difficulty: "hard" },
+  { id: 8, name: "6ix Skyline", src: "/pacinplay-art/93424_9b67fdad.jpg", grade: "HARD", difficulty: "hard" },
+  { id: 9, name: "GTA Board", src: "/pacinplay-art/93425_0a4a2286.jpg", grade: "HARD", difficulty: "hard" },
 ];
 export function getAssemblyDimensions(difficulty: AssemblyDifficulty): { columns: number; rows: number } { return difficulty === "hard" ? { columns: 6, rows: 6 } : difficulty === "medium" ? { columns: 6, rows: 3 } : { columns: 3, rows: 3 }; }
 export function getAssemblyReward(difficulty: AssemblyDifficulty): number { return difficulty === "hard" ? 200 : difficulty === "medium" ? 100 : 50; }

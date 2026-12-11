@@ -31,8 +31,8 @@ export const PacinPulseSignatures = SIGNATURE_PULSES;
 export const PACIN_PULSE_PHOTOBIOMODULATION = {
   wavelength: "670 nm",
   title: "Deep Red Light · Mitochondrial Stimulation",
-  still: "/manus-storage/102588_4c4ea7ba.jpg",
-  explainer: "/manus-storage/102592_02c69495.jpg",
+  still: "/pacinplay-art/102588_4c4ea7ba.jpg",
+  explainer: "/pacinplay-art/102592_02c69495.jpg",
   videos: [
     { id: "sphere", label: "Glowing Red Sphere", src: "/manus-storage/102585_d80726d9.mp4" },
     { id: "pulse", label: "Deep Red Breathing Pulse", src: "/manus-storage/102584_6489f77b.mp4" },

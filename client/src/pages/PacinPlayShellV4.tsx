@@ -249,7 +249,7 @@ function FavoritesBar({
   );
 }
 
-const DASHBOARD_PACIN_DOODLE_LOGO = "/manus-storage/109602_caa0c419_fdf9a1cf.webp";
+const DASHBOARD_PACIN_DOODLE_LOGO = "/pacinplay-art/109602_caa0c419_fdf9a1cf.webp";
 type DashboardPreviewCopy = {
   whatItIs: string;
   howToPlay: string[];

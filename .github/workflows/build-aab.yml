@@ -75,12 +75,41 @@ jobs:
       - name: Build web assets
         run: pnpm build
 
+      - name: Verify artwork is bundled
+        run: pnpm verify:bundled-art
+
       - name: Sync Capacitor Android project
         run: npx cap sync android
 
       - name: Build signed release AAB
         working-directory: android
         run: ./gradlew bundleRelease --no-daemon
+
+      - name: Verify artwork inside signed AAB
+        run: |
+          set -euo pipefail
+          AAB=android/app/build/outputs/bundle/release/app-release.aab
+          test -s "$AAB"
+          unzip -Z1 "$AAB" > /tmp/aab-entries.txt
+          expected=0
+          while IFS= read -r asset; do
+            expected=$((expected + 1))
+            entry="base/assets/public/$asset"
+            grep -Fqx "$entry" /tmp/aab-entries.txt || {
+              echo "::error::Missing artwork from AAB: $entry"
+              exit 1
+            }
+          done < <(find client/public/pacinplay-art -type f -printf '%P\n' | sort)
+          actual=$(grep -c '^base/assets/public/pacinplay-art/' /tmp/aab-entries.txt || true)
+          test "$actual" -eq "$expected" || {
+            echo "::error::AAB artwork count mismatch: expected $expected, found $actual"
+            exit 1
+          }
+          if unzip -p "$AAB" 'base/assets/public/assets/*' 2>/dev/null | grep -Eiq '/manus-storage/[^"[:space:]]+\.(png|jpe?g|webp|gif|avif)([?#"[:space:]]|$)|https?://[^"[:space:]]+\.(png|jpe?g|webp|gif|avif)([?#"[:space:]]|$)'; then
+            echo '::error::Packaged web assets contain an unresolved external or legacy image reference'
+            exit 1
+          fi
+          echo "AAB artwork audit passed: $actual artwork files present under base/assets/public/pacinplay-art/"
 
       - name: Verify signed AAB certificate
         env:

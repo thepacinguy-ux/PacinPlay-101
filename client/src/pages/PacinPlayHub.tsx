@@ -132,7 +132,7 @@ const legacySectors: Sector[] = [
     { number: 28, name: "PacinFlow", route: "/flow", note: "Fixed v4.2 breath lab · three rings · modulated pace", icon: HeartPulse, image: PACINFLOW_LOGO },
     { name: "PacinGari", route: "/gari", note: "RyGan world clock wall · city time awareness", icon: Clock3, image: PACINGARI_LOGO },
     { name: "PacinPeople", route: "/people", note: "Avatar matrix · calm identity creator", icon: Users, image: PACINPEOPLE_LOGO },
-    { name: "PacinDoll", route: "/doll", note: "Wireframe workstation · appendages, split colors, and 3D build", icon: Users, image: "/manus-storage/107231_dc86f6bc.jpg" },
+    { name: "PacinDoll", route: "/doll", note: "Wireframe workstation · appendages, split colors, and 3D build", icon: Users, image: "/pacinplay-art/107231_dc86f6bc.jpg" },
     { name: "PacinChain", route: "/chain", note: "Maker laboratory · keychains, templates, rings, effects, and JPEG export", icon: Sparkles, image: PACINCHAIN_LOGO },
     { number: 29, name: "PacinPulse", route: "/pulse", note: "Cognitive resonance pause", icon: HeartPulse, image: PACINPULSE_LOGO },
     { number: 30, name: "PacinMemo", route: "/memo", note: "Private notebook vault on device", icon: Brain, image: PACINMEMO_LOGO },

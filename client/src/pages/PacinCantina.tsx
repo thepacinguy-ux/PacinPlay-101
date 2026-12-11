@@ -22,7 +22,7 @@ export const DECK_MATRICES: Record<DeckRegion, { name: string; suits: SuitConfig
   milanese: { name: "Milanesi (French Suits)", suits: [{ id: "Cuori", symbol: "❤️" }, { id: "Quadri", symbol: "♦️" }, { id: "Fiori", symbol: "♣️" }, { id: "Picche", symbol: "♠️" }] },
 };
 
-export const NAPOLETANE_SHEET_ASSET = "/manus-storage/109628_2268ab91.jpg";
+export const NAPOLETANE_SHEET_ASSET = "/pacinplay-art/109628_2268ab91.jpg";
 export const NAPOLETANE_SUIT_ORDER = ["Denari", "Coppe", "Bastoni", "Spade"] as const;
 
 export const BRISCOLA_VALUES: Record<Rank, number> = { 1: 11, 2: 0, 3: 10, 4: 0, 5: 0, 6: 0, 7: 0, 8: 2, 9: 3, 10: 4 };

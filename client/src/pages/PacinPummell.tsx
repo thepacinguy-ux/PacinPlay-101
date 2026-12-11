@@ -4,7 +4,7 @@ import { Link } from "wouter";
 import { useHaptics } from "@/contexts/HapticsContext";
 
 const ALT_TEXT = "PacinPlay";
-const PACINPUMMELL_LOGO = "/manus-storage/106384_2ff6efed.jpg";
+const PACINPUMMELL_LOGO = "/pacinplay-art/106384_2ff6efed.jpg";
 const PIN_KEY = "pacindrop_pummell_pin";
 type View = "locked" | "dashboard" | "combat";
 type Target = { id: number; x: number; y: number; radius: number; maxHp: number; hp: number; color: string; alive: boolean; vx: number; vy: number };

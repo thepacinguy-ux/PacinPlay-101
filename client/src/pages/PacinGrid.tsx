@@ -6,7 +6,7 @@ import { sounds } from "@/lib/sounds";
 import { evaluatePacinGrid, PacinGridAI, type GridMark } from "@shared/miniGames";
 import { triggerHapticFeedback, playEcosystemSound } from "@shared/leaderboardAndFeedback";
 
-const LOGO = "/manus-storage/pacingrid-logo_c9c95b98.jpg";
+const LOGO = "/pacinplay-art/pacingrid-logo_c9c95b98.jpg";
 type Mark = GridMark;
 
 export const PACINGRID_OPPONENTS = [
