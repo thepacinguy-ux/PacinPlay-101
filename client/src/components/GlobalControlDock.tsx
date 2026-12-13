@@ -23,6 +23,7 @@ function readPosition(): DockPosition | null { try { const stored = window.local
 function clampPosition(position: DockPosition): DockPosition { const maxLeft = Math.max(EDGE, window.innerWidth - FAB_SIZE - EDGE); const maxTop = Math.max(EDGE, window.innerHeight - FAB_SIZE - EDGE); return { left: Math.min(maxLeft, Math.max(EDGE, position.left)), top: Math.min(maxTop, Math.max(EDGE, position.top)) }; }
 function emitShellNavigation(target: "home" | "library" | "search" | "settings" | "classics") { window.dispatchEvent(new CustomEvent("pacinplay:shell-nav", { detail: target })); }
 export const toggleGlobalMenu = () => window.dispatchEvent(new CustomEvent("pacinplay:toggle-global-menu"));
+export const closeGlobalMenu = () => window.dispatchEvent(new CustomEvent("pacinplay:close-global-menu"));
 
 export default function GlobalControlDock() {
   const [location, navigate] = useLocation();
@@ -35,10 +36,9 @@ export default function GlobalControlDock() {
   const isHome = location === "/" || location === "";
 
   useEffect(() => { setPlayingOpen((current) => current); setGoToOpen((current) => current); setDisplayOpen(false); }, [location]);
-  useEffect(() => { const toggle = () => setOpen((value) => !value); const openMenu = () => setOpen(true); window.addEventListener("pacinplay:toggle-global-menu", toggle); window.addEventListener("pacinplay:open-global-menu", openMenu); window.addEventListener("pacin:open-menu", openMenu); return () => { window.removeEventListener("pacinplay:toggle-global-menu", toggle); window.removeEventListener("pacinplay:open-global-menu", openMenu); window.removeEventListener("pacin:open-menu", openMenu); }; }, []);
+  useEffect(() => { const toggle = () => setOpen((value) => !value); const openMenu = () => setOpen(true); const closeMenuFromShell = () => setOpen(false); window.addEventListener("pacinplay:toggle-global-menu", toggle); window.addEventListener("pacinplay:open-global-menu", openMenu); window.addEventListener("pacinplay:close-global-menu", closeMenuFromShell); window.addEventListener("pacin:open-menu", openMenu); return () => { window.removeEventListener("pacinplay:toggle-global-menu", toggle); window.removeEventListener("pacinplay:open-global-menu", openMenu); window.removeEventListener("pacinplay:close-global-menu", closeMenuFromShell); window.removeEventListener("pacin:open-menu", openMenu); }; }, []);
   useEffect(() => { document.documentElement.toggleAttribute("data-pacinplay-menu-open", open); return () => document.documentElement.removeAttribute("data-pacinplay-menu-open"); }, [open]);
-  useEffect(() => { if (!open) return; const onPointerDown = (event: PointerEvent) => { if (!menuRef.current?.contains(event.target as Node)) setOpen(false); }; document.addEventListener("pointerdown", onPointerDown, true); return () => document.removeEventListener("pointerdown", onPointerDown, true); }, [open]);
-  useEffect(() => { if (!open) return; const timer = window.setTimeout(() => setOpen(false), 2000); return () => window.clearTimeout(timer); }, [open]);
+  useEffect(() => { if (!open) return; const onPopState = () => setOpen(false); window.addEventListener("popstate", onPopState); return () => window.removeEventListener("popstate", onPopState); }, [open]);
   useEffect(() => { if (!open) return; const previousBodyOverflow = document.body.style.overflow; const previousDocumentOverflow = document.documentElement.style.overflow; document.body.style.overflow = "hidden"; document.documentElement.style.overflow = "hidden"; return () => { document.body.style.overflow = previousBodyOverflow; document.documentElement.style.overflow = previousDocumentOverflow; }; }, [open]);
   useEffect(() => { if (!open || !goToOpen) return; window.requestAnimationFrame(() => goToRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" })); }, [open, goToOpen]);
   useEffect(() => { if (!open) return; const target = playingOpen ? playingRef.current : displayOpen ? displayRef.current : goToOpen ? goToRef.current : null; if (target) window.requestAnimationFrame(() => target.scrollIntoView({ behavior: "smooth", block: "nearest" })); }, [open, playingOpen, displayOpen, goToOpen]);
@@ -67,7 +67,7 @@ export default function GlobalControlDock() {
 
   if (location === "/conquest") return null;
 
-  return <><div className={`p-global-menu-backdrop${open ? " is-visible" : ""}`} aria-hidden="true" onPointerDown={closeMenu} />
+  return <><div className={`p-global-menu-backdrop${open ? " is-visible" : ""}`} aria-hidden="true" />
   <aside ref={menuRef} className={`p-global-dock${open ? " is-open" : ""}${location === "/hockey" ? " is-hockey" : ""}`} style={style} aria-label="Global PacinPlay controls">
     <span id="pGlobalFab" hidden aria-hidden="true" />
     {open && <div id="pGlobalMenu" className="p-global-menu" role="menu"><header className="p-global-menu-header"><img src={PACINPLAY_LOGO} alt="PacinPlay" /><strong>PacinPlay</strong><button type="button" className="p-global-close" onClick={closeMenu} aria-label="Close menu">✕ CLOSE</button></header><div className="p-global-menu-body"><button type="button" className="p-global-primary p-global-install" role="menuitem" data-no-haptics="true" onClick={openInstallPage}><Download size={16} aria-hidden="true" /><span>INSTALL APP</span><b>THIS DEVICE</b></button><button type="button" className="p-global-primary p-global-quit" role="menuitem" data-no-haptics="true" onClick={requestQuit}><House size={16} aria-hidden="true" /><span>Quit to Menu</span><b>HOME</b></button><button type="button" className="p-global-primary p-global-save" role="menuitem" data-no-haptics="true" onClick={() => { saveCurrent(); closeMenu(); }}><span aria-hidden="true">💾</span><span>Save</span><b>DEVICE</b></button>

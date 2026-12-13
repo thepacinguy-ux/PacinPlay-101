@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { toggleGlobalMenu } from "@/components/GlobalControlDock";
+import { closeGlobalMenu, toggleGlobalMenu } from "@/components/GlobalControlDock";
 
 function dispatchShellTarget(target: "dashboard" | "search") { window.dispatchEvent(new CustomEvent("pacinplay:shell-nav", { detail: target })); }
 
@@ -7,7 +7,7 @@ export default function OperatorToolbar() {
   const [hidden, setHidden] = useState(false);
   const longPress = useRef<number | null>(null);
   useEffect(() => () => { if (longPress.current !== null) window.clearTimeout(longPress.current); }, []);
-  const goBack = () => { if (window.history.length > 1) window.history.back(); else dispatchShellTarget("dashboard"); };
+  const goBack = () => { closeGlobalMenu(); if (window.history.length > 1) window.history.back(); else dispatchShellTarget("dashboard"); };
   const goForward = () => { if (window.history.length > 1) window.history.forward(); else dispatchShellTarget("search"); };
   const clearLongPress = () => { if (longPress.current !== null) window.clearTimeout(longPress.current); longPress.current = null; };
   const hideToolbar = () => { clearLongPress(); setHidden(true); };
