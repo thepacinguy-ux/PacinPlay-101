@@ -1,0 +1,2041 @@
+{
+  "appName": "PacinPlay",
+  "storeName": "PacinArk",
+  "catalogVersion": "v12.6-repository-mapped-inactive-candidate",
+  "storeLive": false,
+  "launchGate": {
+    "rule": "30 days in test OR 100 installers, whichever comes first, AND build stable on both paths, AND owner approval, AND new release",
+    "launchGateMet": false,
+    "stabilityRequiredForBothPaths": true
+  },
+  "sourceOfTruth": {
+    "ids": "repository",
+    "names": "repository",
+    "routes": "repository",
+    "pricing": "v12.4",
+    "bundles": "v12.4-intent-re-derived",
+    "entitlements": "v12.4"
+  },
+  "freeModules": [
+    "pacin-pop",
+    "pacin-chess",
+    "pacin-grid",
+    "pacin-leap",
+    "pacin-point",
+    "pacin-gleich",
+    "pacin-doodle",
+    "pacin-solitaire",
+    "pacin-patch",
+    "pacin-rally",
+    "pacin-roots",
+    "pacin-track"
+  ],
+  "paidModuleCount": 58,
+  "totalModuleCount": 70,
+  "canonicalCountNote": "Repository 69 + PacinPartyHub new = 70 canonical candidate records. Do not hide the extra record.",
+  "categoryCounts": {
+    "Arcade": 17,
+    "Boardroom": 9,
+    "Mind and Puzzle": 7,
+    "Card Table": 10,
+    "Life and Wellness": 13,
+    "Workshop": 14
+  },
+  "modules": [
+    {
+      "id": "pacin-drop",
+      "name": "PacinDrop",
+      "category": "Arcade",
+      "bundles": [
+        "pacin_vanguard"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Arcade"
+      ],
+      "subtitle": "Drop Arcade",
+      "description": "Drop arcade game. Drop pieces, stack them, and clear lines.",
+      "canonicalId": "pacin-drop",
+      "canonicalName": "PacinDrop",
+      "v124Aliases": [],
+      "mappingStatus": "repository-only-no-v124-alias",
+      "isFree": false,
+      "bundlesFinal": [
+        "pacin_vanguard"
+      ]
+    },
+    {
+      "id": "pacin-hockey",
+      "name": "PacinHockey",
+      "category": "Arcade",
+      "bundles": [
+        "pacin_sports"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Arcade"
+      ],
+      "subtitle": "Table Hockey",
+      "description": "Table hockey game. Score goals and beat your opponent.",
+      "canonicalId": "pacin-hockey",
+      "canonicalName": "PacinHockey",
+      "v124Aliases": [],
+      "mappingStatus": "repository-only-no-v124-alias",
+      "isFree": false,
+      "bundlesFinal": [
+        "pacin_sports"
+      ]
+    },
+    {
+      "id": "pacin-path",
+      "name": "PacinPath",
+      "category": "Arcade",
+      "bundles": [
+        "pacin_vanguard"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Arcade"
+      ],
+      "subtitle": "Maze Chase Arcade",
+      "description": "Navigate mazes, collect dots, and avoid being caught. Classic maze chase arcade play in quick rounds.",
+      "canonicalId": "pacin-path",
+      "canonicalName": "PacinPath",
+      "v124Aliases": [],
+      "mappingStatus": "repository-only-no-v124-alias",
+      "isFree": false,
+      "bundlesFinal": [
+        "pacin_vanguard"
+      ]
+    },
+    {
+      "id": "pacin-pong",
+      "name": "PacinPong",
+      "category": "Arcade",
+      "bundles": [
+        "pacin_sports"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Arcade"
+      ],
+      "subtitle": "Pong Arcade",
+      "description": "Classic pong arcade. Bounce the ball back and score.",
+      "canonicalId": "pacin-pong",
+      "canonicalName": "PacinPong",
+      "v124Aliases": [],
+      "mappingStatus": "repository-only-no-v124-alias",
+      "isFree": false,
+      "bundlesFinal": [
+        "pacin_sports"
+      ]
+    },
+    {
+      "id": "pacin-riposte",
+      "name": "PacinRiposte",
+      "category": "Arcade",
+      "bundles": [
+        "pacin_vanguard"
+      ],
+      "is_free_10": true,
+      "is_cross_listed": false,
+      "display_in": [
+        "Arcade"
+      ],
+      "subtitle": "Fencing Duel",
+      "description": "Fencing duel game. Time your moves, parry, and score.",
+      "canonicalId": "pacin-riposte",
+      "canonicalName": "PacinRiposte",
+      "v124Aliases": [],
+      "mappingStatus": "repository-only-no-v124-alias",
+      "isFree": false,
+      "bundlesFinal": [
+        "pacin_vanguard"
+      ]
+    },
+    {
+      "id": "pacin-portal",
+      "name": "PacinPortal",
+      "category": "Arcade",
+      "bundles": [
+        "pacin_arcade"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Arcade"
+      ],
+      "subtitle": "3-Game Arcade Hub",
+      "description": "A 3-game hub in one module: 1) PacinVader \u2014 Space shooter arcade, 2) PacinPrince \u2014 Jump through a prince\u2019s journey, 3) PacinCar.2 \u2014 A different driving experience from the main PacinCar game. Pick a game and jump in.",
+      "canonicalId": "pacin-portal",
+      "canonicalName": "PacinPortal",
+      "v124Aliases": [],
+      "mappingStatus": "repository-only-no-v124-alias",
+      "isFree": false,
+      "bundlesFinal": [
+        "pacin_arcade"
+      ]
+    },
+    {
+      "id": "pacin-pop",
+      "name": "PacinPop",
+      "category": "Arcade",
+      "bundles": [
+        "pacin_kids"
+      ],
+      "is_free_10": true,
+      "is_cross_listed": false,
+      "display_in": [
+        "Arcade"
+      ],
+      "subtitle": "Pop Arcade",
+      "description": "Pop arcade game. Tap, pop, and clear targets in quick rounds.",
+      "canonicalId": "pacin-pop",
+      "canonicalName": "PacinPop",
+      "v124Aliases": [
+        "pop"
+      ],
+      "mappingStatus": "mapped",
+      "isFree": true,
+      "bundlesFinal": [
+        "pacin_kids"
+      ]
+    },
+    {
+      "id": "pacin-bounce",
+      "name": "PacinBounce",
+      "category": "Arcade",
+      "bundles": [
+        "pacin_vanguard"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Arcade"
+      ],
+      "subtitle": "Bounce Arcade",
+      "description": "Bounce arcade game. Keep the ball moving, hit targets, and stay in play.",
+      "canonicalId": "pacin-bounce",
+      "canonicalName": "PacinBounce",
+      "v124Aliases": [],
+      "mappingStatus": "repository-only-no-v124-alias",
+      "isFree": false,
+      "bundlesFinal": [
+        "pacin_vanguard"
+      ]
+    },
+    {
+      "id": "pacin-drone",
+      "name": "PacinDRONE",
+      "category": "Arcade",
+      "bundles": [
+        "pacin_vanguard"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Arcade"
+      ],
+      "subtitle": "Drone Flight",
+      "description": "Virtual drone flight. Fly, steer, and explore flight challenges.",
+      "canonicalId": "pacin-drone",
+      "canonicalName": "PacinDRONE",
+      "v124Aliases": [],
+      "mappingStatus": "repository-only-no-v124-alias",
+      "isFree": false,
+      "bundlesFinal": [
+        "pacin_vanguard"
+      ]
+    },
+    {
+      "id": "pacin-truck",
+      "name": "PacinTRUCK",
+      "category": "Arcade",
+      "bundles": [
+        "pacin_arcade"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Arcade"
+      ],
+      "subtitle": "Truck Driving",
+      "description": "Virtual truck driving. Drive routes, park, and complete deliveries.",
+      "canonicalId": "pacin-truck",
+      "canonicalName": "PacinTRUCK",
+      "v124Aliases": [],
+      "mappingStatus": "repository-only-no-v124-alias",
+      "isFree": false,
+      "bundlesFinal": [
+        "pacin_arcade"
+      ]
+    },
+    {
+      "id": "pacin-rc",
+      "name": "PacinRC",
+      "category": "Arcade",
+      "bundles": [
+        "pacin_vanguard"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Arcade"
+      ],
+      "subtitle": "RC Car Driving",
+      "description": "RC car driving game. Steer your RC car through courses.",
+      "canonicalId": "pacin-rc",
+      "canonicalName": "PacinRC",
+      "v124Aliases": [],
+      "mappingStatus": "repository-only-no-v124-alias",
+      "isFree": false,
+      "bundlesFinal": [
+        "pacin_vanguard"
+      ]
+    },
+    {
+      "id": "pacin-hopper",
+      "name": "PacinHopper",
+      "category": "Arcade",
+      "bundles": [
+        "pacin_kids"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Arcade"
+      ],
+      "subtitle": "Frogger-Style Hopper",
+      "description": "Classic hop-across arcade. Hop through traffic and across the river, time your jumps, and get to the other side without getting caught.",
+      "canonicalId": "pacin-hopper",
+      "canonicalName": "PacinHopper",
+      "v124Aliases": [
+        "hopper"
+      ],
+      "mappingStatus": "mapped",
+      "isFree": false,
+      "bundlesFinal": [
+        "pacin_kids"
+      ]
+    },
+    {
+      "id": "pacin-chef",
+      "name": "PacinChef",
+      "category": "Arcade",
+      "bundles": [
+        "pacin_kids"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Arcade"
+      ],
+      "subtitle": "Cooking Game",
+      "description": "Virtual cooking game. Follow recipes, prepare dishes, and serve orders.",
+      "canonicalId": "pacin-chef",
+      "canonicalName": "PacinChef",
+      "v124Aliases": [
+        "chef"
+      ],
+      "mappingStatus": "mapped",
+      "isFree": false,
+      "bundlesFinal": [
+        "pacin_kids"
+      ]
+    },
+    {
+      "id": "pacin-foot",
+      "name": "PacinFoot",
+      "category": "Arcade",
+      "bundles": [
+        "pacin_sports"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Arcade"
+      ],
+      "subtitle": "Timed Soccer Kick",
+      "description": "Like PacinSlam, but with your foot. Time your kick to get the ball in the net. Soccer timing game.",
+      "canonicalId": "pacin-foot",
+      "canonicalName": "PacinFoot",
+      "v124Aliases": [],
+      "mappingStatus": "repository-only-no-v124-alias",
+      "isFree": false,
+      "bundlesFinal": [
+        "pacin_sports"
+      ]
+    },
+    {
+      "id": "pacin-slam",
+      "name": "PacinSlam",
+      "category": "Arcade",
+      "bundles": [
+        "pacin_sports"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Arcade"
+      ],
+      "subtitle": "Timed Basketball Throw",
+      "description": "Time your throw perfectly to get the ball in the net. Watch the animated throw, judge the timing, and score.",
+      "canonicalId": "pacin-slam",
+      "canonicalName": "PacinSlam",
+      "v124Aliases": [
+        "slam"
+      ],
+      "mappingStatus": "mapped",
+      "isFree": false,
+      "bundlesFinal": [
+        "pacin_sports"
+      ]
+    },
+    {
+      "id": "pacin-putt",
+      "name": "PacinPutt",
+      "category": "Arcade",
+      "bundles": [
+        "pacin_sports"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Arcade"
+      ],
+      "subtitle": "Mini Golf",
+      "description": "Mini golf game. Aim, putt, and clear the course in fewest strokes.",
+      "canonicalId": "pacin-putt",
+      "canonicalName": "PacinPutt",
+      "v124Aliases": [],
+      "mappingStatus": "repository-only-no-v124-alias",
+      "isFree": false,
+      "bundlesFinal": [
+        "pacin_sports"
+      ]
+    },
+    {
+      "id": "pacin-orbit",
+      "name": "PacinOrbit",
+      "category": "Arcade",
+      "bundles": [
+        "pacin_arcade"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Arcade"
+      ],
+      "subtitle": "2D Space Flight",
+      "description": "Fly a 2D space ship through space levels. Steer, avoid obstacles, collect items, and complete the flight.",
+      "canonicalId": "pacin-orbit",
+      "canonicalName": "PacinOrbit",
+      "v124Aliases": [
+        "orbit"
+      ],
+      "mappingStatus": "mapped",
+      "isFree": false,
+      "bundlesFinal": [
+        "pacin_arcade"
+      ]
+    },
+    {
+      "id": "pacin-chess",
+      "name": "PacinChess",
+      "category": "Boardroom",
+      "bundles": [
+        "pacin_arcade"
+      ],
+      "is_free_10": true,
+      "is_cross_listed": false,
+      "display_in": [
+        "Boardroom"
+      ],
+      "subtitle": "Chess",
+      "description": "Classic chess. Play against a Virtual Opponent or pass-and-play on one device.",
+      "canonicalId": "pacin-chess",
+      "canonicalName": "PacinChess",
+      "v124Aliases": [
+        "chess"
+      ],
+      "mappingStatus": "mapped",
+      "isFree": true,
+      "bundlesFinal": [
+        "pacin_arcade"
+      ]
+    },
+    {
+      "id": "pacin-conquest",
+      "name": "PacinConquest",
+      "category": "Boardroom",
+      "bundles": [
+        "pacin_learn"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Boardroom"
+      ],
+      "subtitle": "Territory Board Game",
+      "description": "Claim territories, plan your moves, and out-strategize your opponent on a strategy board. Play against a Virtual Opponent or pass-and-play.",
+      "canonicalId": "pacin-conquest",
+      "canonicalName": "PacinConquest",
+      "v124Aliases": [
+        "vanguard"
+      ],
+      "mappingStatus": "mapped",
+      "isFree": false,
+      "bundlesFinal": [
+        "pacin_learn"
+      ]
+    },
+    {
+      "id": "pacin-grid",
+      "name": "PacinGrid",
+      "category": "Boardroom",
+      "bundles": [
+        "pacin_learn"
+      ],
+      "is_free_10": true,
+      "is_cross_listed": false,
+      "display_in": [
+        "Boardroom"
+      ],
+      "subtitle": "Tic Tac Toe",
+      "description": "Tic Tac Toe",
+      "canonicalId": "pacin-grid",
+      "canonicalName": "PacinGrid",
+      "v124Aliases": [
+        "grid"
+      ],
+      "mappingStatus": "mapped",
+      "isFree": true,
+      "bundlesFinal": [
+        "pacin_learn"
+      ]
+    },
+    {
+      "id": "pacin-grounds",
+      "name": "PacinGrounds",
+      "category": "Boardroom",
+      "bundles": [
+        "pacin_prime"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Boardroom"
+      ],
+      "subtitle": "Toronto / GTA courier routes",
+      "description": "Run courier routes through Toronto neighbourhoods. Buy, move, and trade goods, manage your route, and grow your courier run. Family-friendly trading game.",
+      "canonicalId": "pacin-grounds",
+      "canonicalName": "PacinGrounds",
+      "v124Aliases": [],
+      "mappingStatus": "repository-only-no-v124-alias",
+      "isFree": false,
+      "bundlesFinal": [
+        "pacin_prime"
+      ]
+    },
+    {
+      "id": "pacin-leap",
+      "name": "PacinLeap",
+      "category": "Boardroom",
+      "bundles": [
+        "pacin_learn"
+      ],
+      "is_free_10": true,
+      "is_cross_listed": false,
+      "display_in": [
+        "Boardroom"
+      ],
+      "subtitle": "Leap Arcade",
+      "description": "Leap arcade game. Jump, time your leaps, and clear obstacles.",
+      "canonicalId": "pacin-leap",
+      "canonicalName": "PacinLeap",
+      "v124Aliases": [
+        "leap"
+      ],
+      "mappingStatus": "mapped",
+      "isFree": true,
+      "bundlesFinal": [
+        "pacin_learn"
+      ]
+    },
+    {
+      "id": "pacin-perimeter",
+      "name": "PacinPerimeter",
+      "category": "Boardroom",
+      "bundles": [
+        "pacin_arcade"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Boardroom"
+      ],
+      "subtitle": "Fleet Hunt Board Game",
+      "description": "Hunt the hidden fleet on a perimeter board. Use deduction and search strategy to find every ship.",
+      "canonicalId": "pacin-perimeter",
+      "canonicalName": "PacinPerimeter",
+      "v124Aliases": [],
+      "mappingStatus": "repository-only-no-v124-alias",
+      "isFree": false,
+      "bundlesFinal": [
+        "pacin_arcade"
+      ]
+    },
+    {
+      "id": "pacin-point",
+      "name": "PacinPoint",
+      "category": "Boardroom",
+      "bundles": [
+        "pacin_arcade"
+      ],
+      "is_free_10": true,
+      "is_cross_listed": false,
+      "display_in": [
+        "Boardroom"
+      ],
+      "subtitle": "4 in a Row",
+      "description": "4 in a Row",
+      "canonicalId": "pacin-point",
+      "canonicalName": "PacinPoint",
+      "v124Aliases": [
+        "point"
+      ],
+      "mappingStatus": "mapped",
+      "isFree": true,
+      "bundlesFinal": [
+        "pacin_arcade"
+      ]
+    },
+    {
+      "id": "pacin-poly",
+      "name": "PacinPoly",
+      "category": "Boardroom",
+      "bundles": [
+        "pacin_arcade"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Boardroom"
+      ],
+      "subtitle": "Toronto Property Trading",
+      "description": "Buy, trade, and build properties across a Toronto-style board. Collect properties, manage money, and grow your portfolio. 40-space board.",
+      "canonicalId": "pacin-poly",
+      "canonicalName": "PacinPoly",
+      "v124Aliases": [],
+      "mappingStatus": "repository-only-no-v124-alias",
+      "isFree": false,
+      "bundlesFinal": [
+        "pacin_arcade"
+      ]
+    },
+    {
+      "id": "pacin-auction",
+      "name": "PacinAUCTION",
+      "category": "Boardroom",
+      "bundles": [
+        "pacin_prime"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Boardroom"
+      ],
+      "subtitle": "Simulated Auction Flipping",
+      "description": "Bid on virtual items in a simulated auction, then flip them for a profit. Bidding uses Vault Chips only. No real money. No prizes. No cash-out.",
+      "canonicalId": "pacin-auction",
+      "canonicalName": "PacinAUCTION",
+      "v124Aliases": [],
+      "mappingStatus": "repository-only-no-v124-alias",
+      "isFree": false,
+      "bundlesFinal": [
+        "pacin_prime"
+      ]
+    },
+    {
+      "id": "pacin-3",
+      "name": "Pacin3",
+      "category": "Mind and Puzzle",
+      "bundles": [
+        "pacin_kids"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Mind and Puzzle"
+      ],
+      "subtitle": "Match-3 Candy Puzzle",
+      "description": "Match 3 candies to clear the board. Swap, match, and clear lines in quick, colourful puzzle rounds.",
+      "canonicalId": "pacin-3",
+      "canonicalName": "Pacin3",
+      "v124Aliases": [
+        "pacin3"
+      ],
+      "mappingStatus": "mapped",
+      "isFree": false,
+      "bundlesFinal": [
+        "pacin_kids"
+      ]
+    },
+    {
+      "id": "pacin-words",
+      "name": "PacinWords",
+      "category": "Mind and Puzzle",
+      "bundles": [
+        "pacin_learn"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Mind and Puzzle"
+      ],
+      "subtitle": "Word Puzzles",
+      "description": "Word puzzles and word games. Build words, solve clues, and clear rounds.",
+      "canonicalId": "pacin-words",
+      "canonicalName": "PacinWords",
+      "v124Aliases": [],
+      "mappingStatus": "repository-only-no-v124-alias",
+      "isFree": false,
+      "bundlesFinal": [
+        "pacin_learn"
+      ]
+    },
+    {
+      "id": "pacin-gleich",
+      "name": "PacinGleich",
+      "category": "Mind and Puzzle",
+      "bundles": [
+        "pacin_family"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Mind and Puzzle"
+      ],
+      "subtitle": "Memory Match Cards",
+      "description": "Classic memory card game. Flip one card at a time, remember where they are, and match the pairs.",
+      "canonicalId": "pacin-gleich",
+      "canonicalName": "PacinGleich",
+      "v124Aliases": [
+        "gleich"
+      ],
+      "mappingStatus": "mapped",
+      "isFree": true,
+      "bundlesFinal": [
+        "pacin_family"
+      ]
+    },
+    {
+      "id": "pacin-graph",
+      "name": "PacinGraph",
+      "category": "Mind and Puzzle",
+      "bundles": [
+        "pacin_learn"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Mind and Puzzle"
+      ],
+      "subtitle": "Sudoku Puzzle",
+      "description": "Classic Sudoku number puzzles. Fill the grid, use logic, and finish the puzzle with no repeats.",
+      "canonicalId": "pacin-graph",
+      "canonicalName": "PacinGraph",
+      "v124Aliases": [],
+      "mappingStatus": "repository-only-no-v124-alias",
+      "isFree": false,
+      "bundlesFinal": [
+        "pacin_learn"
+      ]
+    },
+    {
+      "id": "pacin-drum",
+      "name": "PacinDrum",
+      "category": "Mind and Puzzle",
+      "bundles": [
+        "pacin_learn"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Mind and Puzzle"
+      ],
+      "subtitle": "Drum Pad",
+      "description": "Virtual drum pad. Tap rhythms, play beats, and make music.",
+      "canonicalId": "pacin-drum",
+      "canonicalName": "PacinDrum",
+      "v124Aliases": [],
+      "mappingStatus": "repository-only-no-v124-alias",
+      "isFree": false,
+      "bundlesFinal": [
+        "pacin_learn"
+      ]
+    },
+    {
+      "id": "pacin-sort",
+      "name": "PacinSort",
+      "category": "Mind and Puzzle",
+      "bundles": [
+        "pacin_learn"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Mind and Puzzle"
+      ],
+      "subtitle": "Sorting Puzzles",
+      "description": "Sorting puzzles. Sort items into the right groups and clear the board.",
+      "canonicalId": "pacin-sort",
+      "canonicalName": "PacinSort",
+      "v124Aliases": [],
+      "mappingStatus": "repository-only-no-v124-alias",
+      "isFree": false,
+      "bundlesFinal": [
+        "pacin_learn"
+      ]
+    },
+    {
+      "id": "pacin-doodle",
+      "name": "PacinDoodle",
+      "category": "Mind and Puzzle",
+      "bundles": [
+        "pacin_learn",
+        "pacin_create"
+      ],
+      "is_free_10": true,
+      "is_cross_listed": true,
+      "display_in": [
+        "Mind and Puzzle",
+        "Workshop"
+      ],
+      "subtitle": "Doodle Pad",
+      "description": "Doodle pad. Draw, sketch, and save your doodles.",
+      "canonicalId": "pacin-doodle",
+      "canonicalName": "PacinDoodle",
+      "v124Aliases": [
+        "doodle"
+      ],
+      "mappingStatus": "mapped",
+      "isFree": true,
+      "bundlesFinal": [
+        "pacin_learn",
+        "pacin_create"
+      ]
+    },
+    {
+      "id": "pacin-poker",
+      "name": "PacinPoker",
+      "category": "Card Table",
+      "bundles": [
+        "pacin_prime"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Card Table"
+      ],
+      "subtitle": "Poker",
+      "description": "Classic poker card game. Play hands against Virtual Opponents with Vault Chips only. No real money. No prizes. No cash-out.",
+      "canonicalId": "pacin-poker",
+      "canonicalName": "PacinPoker",
+      "v124Aliases": [],
+      "mappingStatus": "repository-only-no-v124-alias",
+      "isFree": false,
+      "bundlesFinal": [
+        "pacin_prime"
+      ]
+    },
+    {
+      "id": "pacin-dojo",
+      "name": "PacinDojo",
+      "category": "Card Table",
+      "bundles": [
+        "pacin_learn"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Card Table"
+      ],
+      "subtitle": "Training Drills",
+      "description": "Short training drills for other Pacin modules. Practice timing, memory, and controls in quick focused sessions.",
+      "canonicalId": "pacin-dojo",
+      "canonicalName": "PacinDojo",
+      "v124Aliases": [],
+      "mappingStatus": "repository-only-no-v124-alias",
+      "isFree": false,
+      "bundlesFinal": [
+        "pacin_learn"
+      ]
+    },
+    {
+      "id": "pacin-solitaire",
+      "name": "PacinSolitaire",
+      "category": "Card Table",
+      "bundles": [
+        "pacin_calm"
+      ],
+      "is_free_10": true,
+      "is_cross_listed": false,
+      "display_in": [
+        "Card Table"
+      ],
+      "subtitle": "Solitaire",
+      "description": "Classic solitaire card game. Clear the board in solo play.",
+      "canonicalId": "pacin-solitaire",
+      "canonicalName": "PacinSolitaire",
+      "v124Aliases": [
+        "solitaire"
+      ],
+      "mappingStatus": "mapped",
+      "isFree": true,
+      "bundlesFinal": [
+        "pacin_calm"
+      ]
+    },
+    {
+      "id": "pacin-gin",
+      "name": "PacinGin",
+      "category": "Card Table",
+      "bundles": [
+        "pacin_party"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Card Table"
+      ],
+      "subtitle": "Gin Rummy",
+      "description": "Classic Gin Rummy card game. Build sets and runs and beat your opponent.",
+      "canonicalId": "pacin-gin",
+      "canonicalName": "PacinGin",
+      "v124Aliases": [],
+      "mappingStatus": "repository-only-no-v124-alias",
+      "isFree": false,
+      "bundlesFinal": [
+        "pacin_party"
+      ]
+    },
+    {
+      "id": "pacin-spades",
+      "name": "PacinSpades",
+      "category": "Card Table",
+      "bundles": [
+        "pacin_party"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Card Table"
+      ],
+      "subtitle": "Spades",
+      "description": "Classic Spades card game. Bid, play tricks, and win the round.",
+      "canonicalId": "pacin-spades",
+      "canonicalName": "PacinSpades",
+      "v124Aliases": [],
+      "mappingStatus": "repository-only-no-v124-alias",
+      "isFree": false,
+      "bundlesFinal": [
+        "pacin_party"
+      ]
+    },
+    {
+      "id": "pacin-cantina",
+      "name": "PacinCantina",
+      "category": "Card Table",
+      "bundles": [
+        "pacin_party"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Card Table"
+      ],
+      "subtitle": "Italian 40-Card Games",
+      "description": "Two Italian card games using the classic 40-card Italian deck. Play Scopa and Bricola in structured turns with Italian-style card designs.",
+      "canonicalId": "pacin-cantina",
+      "canonicalName": "PacinCantina",
+      "v124Aliases": [],
+      "mappingStatus": "repository-only-no-v124-alias",
+      "isFree": false,
+      "bundlesFinal": [
+        "pacin_party"
+      ]
+    },
+    {
+      "id": "pacin-jack",
+      "name": "PacinJack",
+      "category": "Card Table",
+      "bundles": [
+        "pacin_prime"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Card Table"
+      ],
+      "subtitle": "Blackjack-Style Cards",
+      "description": "Blackjack-style card game. Get close to 21 without going over. Vault Chips only. No real money.",
+      "canonicalId": "pacin-jack",
+      "canonicalName": "PacinJack",
+      "v124Aliases": [],
+      "mappingStatus": "repository-only-no-v124-alias",
+      "isFree": false,
+      "bundlesFinal": [
+        "pacin_prime"
+      ]
+    },
+    {
+      "id": "pacin-king",
+      "name": "PacinKing",
+      "category": "Card Table",
+      "bundles": [
+        "pacin_prime"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Card Table"
+      ],
+      "subtitle": "King\u2019s Card Game",
+      "description": "King\u2019s card game. Play cards in turn order and finish the round.",
+      "canonicalId": "pacin-king",
+      "canonicalName": "PacinKing",
+      "v124Aliases": [],
+      "mappingStatus": "repository-only-no-v124-alias",
+      "isFree": false,
+      "bundlesFinal": [
+        "pacin_prime"
+      ]
+    },
+    {
+      "id": "pacin-jong",
+      "name": "PacinJong",
+      "category": "Card Table",
+      "bundles": [
+        "pacin_party"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Card Table"
+      ],
+      "subtitle": "Mahjong Tile Game",
+      "description": "A virtual Mahjong game. Match tiles, clear layouts, and play Mahjong-style table games.",
+      "canonicalId": "pacin-jong",
+      "canonicalName": "PacinJong",
+      "v124Aliases": [],
+      "mappingStatus": "repository-only-no-v124-alias",
+      "isFree": false,
+      "bundlesFinal": [
+        "pacin_party"
+      ]
+    },
+    {
+      "id": "pacin-patch",
+      "name": "PacinPatch",
+      "category": "Life and Wellness",
+      "bundles": [
+        "pacin_calm"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Life and Wellness"
+      ],
+      "subtitle": "Patchwork Puzzles",
+      "description": "Patchwork puzzles. Place patches and fill the board.",
+      "canonicalId": "pacin-patch",
+      "canonicalName": "PacinPatch",
+      "v124Aliases": [
+        "patch"
+      ],
+      "mappingStatus": "mapped",
+      "isFree": true,
+      "bundlesFinal": [
+        "pacin_calm"
+      ]
+    },
+    {
+      "id": "pacin-pets",
+      "name": "PacinPets",
+      "category": "Life and Wellness",
+      "bundles": [
+        "pacin_kids"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Life and Wellness"
+      ],
+      "subtitle": "Virtual Pets",
+      "description": "Virtual pets. Feed, play with, and care for your pet.",
+      "canonicalId": "pacin-pets",
+      "canonicalName": "PacinPets",
+      "v124Aliases": [
+        "pets"
+      ],
+      "mappingStatus": "mapped",
+      "isFree": false,
+      "bundlesFinal": [
+        "pacin_kids"
+      ]
+    },
+    {
+      "id": "pacin-rally",
+      "name": "PacinRally",
+      "category": "Life and Wellness",
+      "bundles": [
+        "pacin_party"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Life and Wellness"
+      ],
+      "subtitle": "Counting Game to 3",
+      "description": "A counting game for two people to pass time and keep minds sharp. Count to 3 together \u2014 never say 4. Take turns, stay focused, and don\u2019t break the chain.",
+      "canonicalId": "pacin-rally",
+      "canonicalName": "PacinRally",
+      "v124Aliases": [
+        "rally"
+      ],
+      "mappingStatus": "mapped",
+      "isFree": true,
+      "bundlesFinal": [
+        "pacin_party"
+      ]
+    },
+    {
+      "id": "pacin-yard",
+      "name": "PacinYard",
+      "category": "Life and Wellness",
+      "bundles": [
+        "pacin_family"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Life and Wellness"
+      ],
+      "subtitle": "Yard Keeper",
+      "description": "Yard keeper game. Tend your yard, manage tasks, and keep it tidy.",
+      "canonicalId": "pacin-yard",
+      "canonicalName": "PacinYard",
+      "v124Aliases": [],
+      "mappingStatus": "repository-only-no-v124-alias",
+      "isFree": false,
+      "bundlesFinal": [
+        "pacin_family"
+      ]
+    },
+    {
+      "id": "pacin-flow",
+      "name": "PacinFlow",
+      "category": "Life and Wellness",
+      "bundles": [
+        "pacin_calm"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Life and Wellness"
+      ],
+      "subtitle": "Flow Puzzles",
+      "description": "Flow puzzles. Connect flows and clear the board.",
+      "canonicalId": "pacin-flow",
+      "canonicalName": "PacinFlow",
+      "v124Aliases": [],
+      "mappingStatus": "repository-only-no-v124-alias",
+      "isFree": false,
+      "bundlesFinal": [
+        "pacin_calm"
+      ]
+    },
+    {
+      "id": "pacin-people",
+      "name": "PacinPeople",
+      "category": "Life and Wellness",
+      "bundles": [
+        "pacin_family"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Life and Wellness"
+      ],
+      "subtitle": "Mask Maker",
+      "description": "Make your own masks. Choose shapes, colours, and decorations, design a mask, and save it.",
+      "canonicalId": "pacin-people",
+      "canonicalName": "PacinPeople",
+      "v124Aliases": [],
+      "mappingStatus": "repository-only-no-v124-alias",
+      "isFree": false,
+      "bundlesFinal": [
+        "pacin_family"
+      ]
+    },
+    {
+      "id": "pacin-pulse",
+      "name": "PacinPulse",
+      "category": "Life and Wellness",
+      "bundles": [
+        "pacin_calm"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Life and Wellness"
+      ],
+      "subtitle": "Frequency Calm Sounds",
+      "description": "A multi-frequency audio tool for quiet time. Choose calm sound sessions and listen at your own pace. Relaxation tool. Not a medical treatment.",
+      "canonicalId": "pacin-pulse",
+      "canonicalName": "PacinPulse",
+      "v124Aliases": [],
+      "mappingStatus": "repository-only-no-v124-alias",
+      "isFree": false,
+      "bundlesFinal": [
+        "pacin_calm"
+      ]
+    },
+    {
+      "id": "pacin-breathe",
+      "name": "PacinBreathe",
+      "category": "Life and Wellness",
+      "bundles": [
+        "pacin_calm"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Life and Wellness"
+      ],
+      "subtitle": "Breathing Guide",
+      "description": "Guided breathing sessions for calm and focus. Relaxation tool. Not a medical treatment.",
+      "canonicalId": "pacin-breathe",
+      "canonicalName": "PacinBreathe",
+      "v124Aliases": [],
+      "mappingStatus": "repository-only-no-v124-alias",
+      "isFree": false,
+      "bundlesFinal": [
+        "pacin_calm"
+      ]
+    },
+    {
+      "id": "pacin-garden",
+      "name": "PacinGarden",
+      "category": "Life and Wellness",
+      "bundles": [
+        "pacin_family"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Life and Wellness"
+      ],
+      "subtitle": "Virtual Garden Keeper",
+      "description": "Keep a virtual garden on your virtual property. Plant, tend, and grow your garden through the seasons.",
+      "canonicalId": "pacin-garden",
+      "canonicalName": "PacinGarden",
+      "v124Aliases": [],
+      "mappingStatus": "repository-only-no-v124-alias",
+      "isFree": false,
+      "bundlesFinal": [
+        "pacin_family"
+      ]
+    },
+    {
+      "id": "pacin-fit",
+      "name": "PacinFIT",
+      "category": "Life and Wellness",
+      "bundles": [
+        "pacin_party"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Life and Wellness"
+      ],
+      "subtitle": "Fitness Visual Guide",
+      "description": "A personal fitness visual guide. Follow calisthenics workouts and stretches shown with visual cues and videos. Move at your own pace. Not medical advice.",
+      "canonicalId": "pacin-fit",
+      "canonicalName": "PacinFIT",
+      "v124Aliases": [],
+      "mappingStatus": "repository-only-no-v124-alias",
+      "isFree": false,
+      "bundlesFinal": [
+        "pacin_party"
+      ]
+    },
+    {
+      "id": "pacin-peace",
+      "name": "PacinPeace",
+      "category": "Life and Wellness",
+      "bundles": [
+        "pacin_family"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Life and Wellness"
+      ],
+      "subtitle": "Calm Sessions",
+      "description": "Calm sessions for quiet time. Relaxation tool. Not a medical treatment.",
+      "canonicalId": "pacin-peace",
+      "canonicalName": "PacinPeace",
+      "v124Aliases": [],
+      "mappingStatus": "repository-only-no-v124-alias",
+      "isFree": false,
+      "bundlesFinal": [
+        "pacin_family"
+      ]
+    },
+    {
+      "id": "pacin-gyro",
+      "name": "PacinGyro",
+      "category": "Life and Wellness",
+      "bundles": [
+        "pacin_calm"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Life and Wellness"
+      ],
+      "subtitle": "Handheld Balance Game",
+      "description": "A balance game using your device\u2019s onboard gyro. Hold the device in your hand, keep it steady, and follow the balance challenges. Move at your own pace.",
+      "canonicalId": "pacin-gyro",
+      "canonicalName": "PacinGyro",
+      "v124Aliases": [],
+      "mappingStatus": "repository-only-no-v124-alias",
+      "isFree": false,
+      "bundlesFinal": [
+        "pacin_calm"
+      ]
+    },
+    {
+      "id": "pacin-roots",
+      "name": "PacinRoots",
+      "category": "Life and Wellness",
+      "bundles": [
+        "pacin_family"
+      ],
+      "is_free_10": true,
+      "is_cross_listed": false,
+      "display_in": [
+        "Life and Wellness"
+      ],
+      "subtitle": "Roots Puzzles",
+      "description": "Roots puzzles. Connect roots and grow patterns.",
+      "canonicalId": "pacin-roots",
+      "canonicalName": "PacinRoots",
+      "v124Aliases": [
+        "roots"
+      ],
+      "mappingStatus": "mapped",
+      "isFree": true,
+      "bundlesFinal": [
+        "pacin_family"
+      ]
+    },
+    {
+      "id": "pacin-track",
+      "name": "PacinTrack",
+      "category": "Workshop",
+      "bundles": [
+        "pacin_create"
+      ],
+      "is_free_10": true,
+      "is_cross_listed": false,
+      "display_in": [
+        "Workshop"
+      ],
+      "subtitle": "Track Puzzles",
+      "description": "Track puzzles. Build tracks and guide pieces to the goal.",
+      "canonicalId": "pacin-track",
+      "canonicalName": "PacinTrack",
+      "v124Aliases": [
+        "track"
+      ],
+      "mappingStatus": "mapped",
+      "isFree": true,
+      "bundlesFinal": [
+        "pacin_create"
+      ]
+    },
+    {
+      "id": "pacin-wave",
+      "name": "PacinWave",
+      "category": "Workshop",
+      "bundles": [
+        "pacin_create"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Workshop"
+      ],
+      "subtitle": "Wave Arcade",
+      "description": "Wave arcade game. Ride waves, dodge, and score.",
+      "canonicalId": "pacin-wave",
+      "canonicalName": "PacinWave",
+      "v124Aliases": [
+        "wave"
+      ],
+      "mappingStatus": "mapped",
+      "isFree": false,
+      "bundlesFinal": [
+        "pacin_create"
+      ]
+    },
+    {
+      "id": "pacin-processor",
+      "name": "PacinProcessor",
+      "category": "Workshop",
+      "bundles": [
+        "pacin_create"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Workshop"
+      ],
+      "subtitle": "Processor Puzzles",
+      "description": "Processor puzzles. Manage processes and clear tasks.",
+      "canonicalId": "pacin-processor",
+      "canonicalName": "PacinProcessor",
+      "v124Aliases": [
+        "processor"
+      ],
+      "mappingStatus": "mapped",
+      "isFree": false,
+      "bundlesFinal": [
+        "pacin_create"
+      ]
+    },
+    {
+      "id": "pacin-vault",
+      "name": "PacinVault",
+      "category": "Workshop",
+      "bundles": [
+        "pacin_create"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Workshop"
+      ],
+      "subtitle": "Vault Chips Wallet",
+      "description": "Your Vault Chips wallet. View your balance and chip history. Vault Chips only. No real money. No prizes. No cash-out.",
+      "canonicalId": "pacin-vault",
+      "canonicalName": "PacinVault",
+      "v124Aliases": [
+        "vault"
+      ],
+      "mappingStatus": "mapped",
+      "isFree": false,
+      "bundlesFinal": [
+        "pacin_create"
+      ]
+    },
+    {
+      "id": "pacin-log",
+      "name": "PacinLog",
+      "category": "Workshop",
+      "bundles": [
+        "pacin_create"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Workshop"
+      ],
+      "subtitle": "Activity Log",
+      "description": "Your activity log. View your play history and progress.",
+      "canonicalId": "pacin-log",
+      "canonicalName": "PacinLog",
+      "v124Aliases": [
+        "log"
+      ],
+      "mappingStatus": "mapped",
+      "isFree": false,
+      "bundlesFinal": [
+        "pacin_create"
+      ]
+    },
+    {
+      "id": "pacin-chain",
+      "name": "PacinChain",
+      "category": "Workshop",
+      "bundles": [
+        "pacin_create"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Workshop"
+      ],
+      "subtitle": "Virtual Keychain Design",
+      "description": "Design your own virtual keychains. Choose shapes, colours, and layouts, and save your designs.",
+      "canonicalId": "pacin-chain",
+      "canonicalName": "PacinChain",
+      "v124Aliases": [
+        "chain"
+      ],
+      "mappingStatus": "mapped",
+      "isFree": false,
+      "bundlesFinal": [
+        "pacin_create"
+      ]
+    },
+    {
+      "id": "pacin-gari",
+      "name": "PacinGari",
+      "category": "Workshop",
+      "bundles": [
+        "pacin_create"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Workshop"
+      ],
+      "subtitle": "World Clock Wall",
+      "description": "Track times in different locations on one screen. Add cities, see all times at once, and check time zones at a glance.",
+      "canonicalId": "pacin-gari",
+      "canonicalName": "PacinGari",
+      "v124Aliases": [
+        "gari"
+      ],
+      "mappingStatus": "mapped",
+      "isFree": false,
+      "bundlesFinal": [
+        "pacin_create"
+      ]
+    },
+    {
+      "id": "pacin-memo",
+      "name": "PacinMemo",
+      "category": "Workshop",
+      "bundles": [
+        "pacin_create"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Workshop"
+      ],
+      "subtitle": "Memo Notes",
+      "description": "Memo notes. Write and save quick notes.",
+      "canonicalId": "pacin-memo",
+      "canonicalName": "PacinMemo",
+      "v124Aliases": [
+        "memo"
+      ],
+      "mappingStatus": "mapped",
+      "isFree": false,
+      "bundlesFinal": [
+        "pacin_create"
+      ]
+    },
+    {
+      "id": "pacin-scribe",
+      "name": "PacinScribe",
+      "category": "Workshop",
+      "bundles": [
+        "pacin_create"
+      ],
+      "is_free_10": true,
+      "is_cross_listed": false,
+      "display_in": [
+        "Workshop"
+      ],
+      "subtitle": "Writing Practice",
+      "description": "Writing Practice",
+      "canonicalId": "pacin-scribe",
+      "canonicalName": "PacinScribe",
+      "v124Aliases": [
+        "scribe"
+      ],
+      "mappingStatus": "mapped",
+      "isFree": false,
+      "bundlesFinal": [
+        "pacin_create"
+      ]
+    },
+    {
+      "id": "pacin-gear",
+      "name": "PacinGear",
+      "category": "Workshop",
+      "bundles": [
+        "pacin_create"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Workshop"
+      ],
+      "subtitle": "Settings & Gear",
+      "description": "Settings and gear. Manage your app settings and preferences.",
+      "canonicalId": "pacin-gear",
+      "canonicalName": "PacinGear",
+      "v124Aliases": [
+        "gear"
+      ],
+      "mappingStatus": "mapped",
+      "isFree": false,
+      "bundlesFinal": [
+        "pacin_create"
+      ]
+    },
+    {
+      "id": "pacin-doll",
+      "name": "PacinDoll",
+      "category": "Workshop",
+      "bundles": [
+        "pacin_create"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Workshop"
+      ],
+      "subtitle": "Doll Maker",
+      "description": "Make your own doll. Choose features, outfits, and styles, design a doll, and save your character.",
+      "canonicalId": "pacin-doll",
+      "canonicalName": "PacinDoll",
+      "v124Aliases": [
+        "doll"
+      ],
+      "mappingStatus": "mapped",
+      "isFree": false,
+      "bundlesFinal": [
+        "pacin_create"
+      ]
+    },
+    {
+      "id": "pacin-car",
+      "name": "PacinCar",
+      "category": "Workshop",
+      "bundles": [
+        "pacin_create"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Workshop"
+      ],
+      "subtitle": "Garage & Driving",
+      "description": "Garage and top-down driving workspace with districts, landmarks, and persistent unlocks.",
+      "canonicalId": "pacin-car",
+      "canonicalName": "PacinCar",
+      "v124Aliases": [
+        "car"
+      ],
+      "mappingStatus": "mapped",
+      "isFree": false,
+      "bundlesFinal": [
+        "pacin_create"
+      ]
+    },
+    {
+      "id": "pacin-tune",
+      "name": "PacinTune",
+      "category": "Workshop",
+      "bundles": [
+        "pacin_create"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Workshop"
+      ],
+      "subtitle": "Grown Folks Violin Tuner",
+      "description": "Tune violin strings one at a time with live pitch guidance, a real waveform, safety reminders, reference tones, and local tuning history.",
+      "canonicalId": "pacin-tune",
+      "canonicalName": "PacinTune",
+      "v124Aliases": [
+        "tune"
+      ],
+      "mappingStatus": "mapped",
+      "isFree": false,
+      "bundlesFinal": [
+        "pacin_create"
+      ]
+    },
+    {
+      "id": "pacin-party",
+      "name": "PacinParty",
+      "category": "Workshop",
+      "bundles": [
+        "pacin_create"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Workshop"
+      ],
+      "subtitle": "Pass-and-Play Party Hub",
+      "description": "Play together on one device with teams, timers, five party modes, operator-supplied prompt decks, and persistent no-repeat play.",
+      "canonicalId": "pacin-party",
+      "canonicalName": "PacinParty",
+      "v124Aliases": [],
+      "mappingStatus": "repository-only-no-v124-alias",
+      "isFree": false,
+      "bundlesFinal": [
+        "pacin_create"
+      ]
+    },
+    {
+      "id": "PacinPartyHub",
+      "name": "PacinPartyHub",
+      "category": "Card Table",
+      "bundles": [
+        "pacin_create"
+      ],
+      "isFree": false,
+      "canonicalId": "PacinPartyHub",
+      "canonicalName": "PacinPartyHub",
+      "v124Aliases": [
+        "pacinpartyhub"
+      ],
+      "mappingStatus": "new-route-pending",
+      "bundlesFinal": [
+        "pacin_create"
+      ]
+    }
+  ],
+  "bundles": [
+    {
+      "id": "pacin_kids",
+      "name": "PacinKids",
+      "priceUSD": 0,
+      "paidNames": [
+        "pacin-hopper",
+        "pacin-chef",
+        "pacin-3",
+        "pacin-pets"
+      ],
+      "freeNames": [
+        "pacin-pop"
+      ],
+      "paidCount": 4,
+      "freeCount": 1,
+      "v124ExpectedPaidCount": 4,
+      "v124ExpectedFreeCount": 1,
+      "unmappedAliases": [],
+      "status": "inactive-candidate"
+    },
+    {
+      "id": "pacin_vanguard",
+      "name": "PacinVanguard",
+      "priceUSD": 4.99,
+      "paidNames": [
+        "pacin-conquest",
+        "pacin-orbit"
+      ],
+      "freeNames": [],
+      "paidCount": 2,
+      "freeCount": 0,
+      "v124ExpectedPaidCount": 6,
+      "v124ExpectedFreeCount": 0,
+      "unmappedAliases": [
+        "blitz",
+        "shield",
+        "cipher",
+        "surge"
+      ],
+      "status": "inactive-candidate"
+    },
+    {
+      "id": "pacin_party",
+      "name": "PacinParty",
+      "priceUSD": 6.99,
+      "paidNames": [],
+      "freeNames": [],
+      "paidCount": 0,
+      "freeCount": 0,
+      "v124ExpectedPaidCount": 5,
+      "v124ExpectedFreeCount": 0,
+      "unmappedAliases": [
+        "toast",
+        "spark",
+        "jester",
+        "groove",
+        "confetti"
+      ],
+      "status": "inactive-candidate"
+    },
+    {
+      "id": "pacin_sports",
+      "name": "PacinSports",
+      "priceUSD": 6.99,
+      "paidNames": [
+        "pacin-slam"
+      ],
+      "freeNames": [
+        "pacin-rally"
+      ],
+      "paidCount": 1,
+      "freeCount": 1,
+      "v124ExpectedPaidCount": 5,
+      "v124ExpectedFreeCount": 1,
+      "unmappedAliases": [
+        "sprint",
+        "goal",
+        "ace",
+        "derby"
+      ],
+      "status": "inactive-candidate"
+    },
+    {
+      "id": "pacin_create",
+      "name": "PacinCreate",
+      "priceUSD": 9.99,
+      "paidNames": [
+        "PacinPartyHub",
+        "pacin-wave",
+        "pacin-processor",
+        "pacin-vault",
+        "pacin-log",
+        "pacin-chain",
+        "pacin-gari",
+        "pacin-memo",
+        "pacin-scribe",
+        "pacin-gear",
+        "pacin-doll",
+        "pacin-car",
+        "pacin-tune"
+      ],
+      "freeNames": [
+        "pacin-doodle",
+        "pacin-track"
+      ],
+      "paidCount": 13,
+      "freeCount": 2,
+      "v124ExpectedPaidCount": 14,
+      "v124ExpectedFreeCount": 2,
+      "unmappedAliases": [
+        "craft"
+      ],
+      "status": "inactive-candidate"
+    },
+    {
+      "id": "pacin_arcade",
+      "name": "PacinArcade",
+      "priceUSD": 8.99,
+      "paidNames": [],
+      "freeNames": [
+        "pacin-chess",
+        "pacin-point"
+      ],
+      "paidCount": 0,
+      "freeCount": 2,
+      "v124ExpectedPaidCount": 5,
+      "v124ExpectedFreeCount": 2,
+      "unmappedAliases": [
+        "turbo",
+        "nova",
+        "comet",
+        "vortex",
+        "pixel"
+      ],
+      "status": "inactive-candidate"
+    },
+    {
+      "id": "pacin_learn",
+      "name": "PacinLearn",
+      "priceUSD": 7.99,
+      "paidNames": [
+        "pacin-memo"
+      ],
+      "freeNames": [
+        "pacin-grid",
+        "pacin-leap",
+        "pacin-gleich",
+        "pacin-doodle"
+      ],
+      "paidCount": 1,
+      "freeCount": 4,
+      "v124ExpectedPaidCount": 4,
+      "v124ExpectedFreeCount": 4,
+      "unmappedAliases": [
+        "enigma",
+        "riddle",
+        "maze"
+      ],
+      "status": "inactive-candidate"
+    },
+    {
+      "id": "pacin_calm",
+      "name": "PacinCalm",
+      "priceUSD": 7.99,
+      "paidNames": [],
+      "freeNames": [
+        "pacin-solitaire",
+        "pacin-patch"
+      ],
+      "paidCount": 0,
+      "freeCount": 2,
+      "v124ExpectedPaidCount": 5,
+      "v124ExpectedFreeCount": 2,
+      "unmappedAliases": [
+        "breeze",
+        "harbor",
+        "meadow",
+        "ember",
+        "lullaby"
+      ],
+      "status": "inactive-candidate"
+    },
+    {
+      "id": "pacin_family",
+      "name": "PacinFamily",
+      "priceUSD": 7.99,
+      "paidNames": [],
+      "freeNames": [
+        "pacin-roots"
+      ],
+      "paidCount": 0,
+      "freeCount": 1,
+      "v124ExpectedPaidCount": 4,
+      "v124ExpectedFreeCount": 1,
+      "unmappedAliases": [
+        "picnic",
+        "story",
+        "puzzlebox",
+        "harvest"
+      ],
+      "status": "inactive-candidate"
+    },
+    {
+      "id": "pacin_prime",
+      "name": "PacinPrime",
+      "priceUSD": 7.99,
+      "paidNames": [],
+      "freeNames": [],
+      "paidCount": 0,
+      "freeCount": 0,
+      "v124ExpectedPaidCount": 6,
+      "v124ExpectedFreeCount": 0,
+      "unmappedAliases": [
+        "sovereign",
+        "oracle",
+        "titan",
+        "eclipse",
+        "zenith",
+        "monarch"
+      ],
+      "status": "inactive-candidate"
+    }
+  ],
+  "pricing": {
+    "categorySumUSD": 59.94,
+    "bundleSumUSD": 69.91,
+    "individualPaidModulePriceUSD": 1.99,
+    "individualSumUSD": 115.42,
+    "completeUSD": 39.99,
+    "savings": {
+      "vsCategories": "$19.95",
+      "vsBundles": "$29.92",
+      "vsIndividual": "$75.43"
+    },
+    "priceAdvisory": "Proposed prices may change. Final prices appear in Google Play when the store goes live."
+  },
+  "complete": {
+    "id": "pacinark_complete",
+    "name": "PacinArk Complete Forever",
+    "priceUSD": 39.99,
+    "entitlement": "Complete Forever is a special permanent entitlement to all PacinPlay modules through the 100-module cap, including future additions at no extra charge. Anyone who purchases Complete Forever before the 100-module cap is reached receives all modules in PacinPlay up to 100, as they are released, permanently, at no extra charge. Complete Forever does NOT include ad removal, extra profiles, or Educator materials. Those are Pass benefits only.",
+    "paidModules": 58,
+    "savings": {
+      "vsCategories": "$19.95",
+      "vsBundles": "$29.92",
+      "vsIndividual": "$75.43"
+    }
+  },
+  "choicePack": {
+    "id": "pacinark_12plus8",
+    "name": "Operator Choice Pack - 12 + 8",
+    "priceUSD": 11.99,
+    "savingsVsIndividual": "$3.93"
+  },
+  "subscriptions": [
+    {
+      "id": "plus_monthly",
+      "name": "PacinArk Plus - Ad-Supported",
+      "priceUSD": 2.99,
+      "billing": "monthly"
+    },
+    {
+      "id": "pass_solo_monthly",
+      "name": "PacinArk Pass - Solo Monthly",
+      "priceUSD": 7.99,
+      "billing": "monthly"
+    },
+    {
+      "id": "pass_solo_yearly",
+      "name": "PacinArk Pass - Solo Yearly",
+      "priceUSD": 59.99,
+      "billing": "yearly",
+      "savingsVsMonthly": "$35.89"
+    },
+    {
+      "id": "pass_family_monthly",
+      "name": "PacinArk Pass - Family Monthly",
+      "priceUSD": 11.99,
+      "billing": "monthly",
+      "profiles": 5
+    },
+    {
+      "id": "pass_family_yearly",
+      "name": "PacinArk Pass - Family Yearly",
+      "priceUSD": 89.99,
+      "billing": "yearly",
+      "savingsVsMonthly": "$53.89",
+      "profiles": 5
+    },
+    {
+      "id": "pass_educator_yearly",
+      "name": "PacinArk Pass - Educator Yearly",
+      "priceUSD": 149,
+      "billing": "yearly"
+    }
+  ],
+  "mappingStatus": "INACTIVE_CANDIDATE_NOT_CONNECTED_TO_STORE",
+  "lockedAAB": {
+    "version": "v7",
+    "sha256": "18a3fabaad77dd9d8e8d6bba485cce0fba5346d3c374fd8c91e7f78921de2ed1",
+    "touched": false
+  },
+  "subscriptionCopy": "Subscription prices may change. See Google Play for current price and terms. You can cancel anytime in Google Play > Subscriptions. Access continues until end of current paid period, as shown in Google Play. After that, access returns to the 12 free modules plus all permanently unlocked modules, including any claimed PacinKids bundle.",
+  "qaStatus": "INACTIVE_CANDIDATE_ONLY_NOT_IMPORTED_NOT_PUBLISHED",
+  "bundleReverification": {
+    "bundleSumUSD": 69.91,
+    "calculation": "0 + 4.99 + 6.99 + 6.99 + 9.99 + 8.99 + 7.99 + 7.99 + 7.99 + 7.99 = 69.91",
+    "status": "verified",
+    "pacinPartyHubBundle": "pacin_create only",
+    "pacinPartyContainsPacinPartyHub": false
+  },
+  "categoryReverification": {
+    "categorySumUSD": 59.94,
+    "calculation": "9.99 + 7.99 + 6.99 + 9.99 + 11.99 + 12.99 = 59.94",
+    "status": "verified",
+    "counts": {
+      "Arcade": 17,
+      "Boardroom": 9,
+      "Mind and Puzzle": 7,
+      "Card Table": 10,
+      "Life and Wellness": 13,
+      "Workshop": 14
+    }
+  }
+}

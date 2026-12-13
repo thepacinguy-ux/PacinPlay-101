@@ -122,6 +122,7 @@ import BottomMarquee from "./components/BottomMarquee";
 import PacinPlayShellV4 from "./pages/PacinPlayShellV4";
 import ModuleGuide from "./pages/ModuleGuide";
 const PacinStore = lazy(() => retryDynamicImport(() => import("./pages/PacinStore")));
+const PacinArkV12_6Candidate = lazy(() => retryDynamicImport(() => import("./components/PacinArkV12_6Candidate")));
 const PacinCatalogReview = lazy(() => retryDynamicImport(() => import("./pages/PacinCatalogReview")));
 const PacinRevampLab = lazy(() => retryDynamicImport(() => import("./pages/PacinRevampLab")));
 import PWAInstallManager from "./components/PWAInstallManager";
@@ -232,6 +233,7 @@ function Router() {
         <Route path={"/"} component={RootHome} />
         <Route path={"/dashboard"} component={RootHome} />
         <Route path={"/store"} component={PacinStore} />
+        <Route path={"/pacinark-v12-6-test"} component={PacinArkV12_6Candidate} />
         <Route path={"/module-guide"} component={ModuleGuide} />
         <Route path={"/catalog-review"} component={PacinCatalogReview} />
         <Route path={"/revamp-lab"} component={PacinRevampLab} />
