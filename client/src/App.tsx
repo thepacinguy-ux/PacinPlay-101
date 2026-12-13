@@ -3,7 +3,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import NotFound from "@/pages/NotFound";
 import { Route, Switch, useLocation } from "wouter";
-import ErrorBoundary from "./components/ErrorBoundary";
+import ErrorBoundary, { ModuleErrorBoundary } from "./components/ErrorBoundary";
 import { initApp } from "./lib/purchaseCheck";
 import { retryDynamicImport, recoverFromChunkError, isDynamicImportError } from "./lib/retryDynamicImport";
 import { ThemeProvider } from "./contexts/ThemeContext";
@@ -229,8 +229,9 @@ function Router() {
       <OperatorToolbar />
       <GlobalControlDock />
       <PWAInstallManager />
-      <Suspense fallback={<div className="route-loading" role="status">Opening module…</div>}>
-        <Switch>
+      <ModuleErrorBoundary>
+        <Suspense fallback={<div className="route-loading" role="status">Opening module…</div>}>
+          <Switch>
         <Route path={"/"} component={RootHome} />
         <Route path={"/dashboard"} component={RootHome} />
         <Route path={"/store"} component={PacinArkV12_6Candidate} />
@@ -355,8 +356,9 @@ function Router() {
         <Route path={"/404"} component={NotFound} />
         {/* Final fallback route */}
         <Route component={NotFound} />
-        </Switch>
-      </Suspense>
+          </Switch>
+        </Suspense>
+      </ModuleErrorBoundary>
       {guideModule && <OperatorGuide moduleId={guideModule} />}
       <BottomMarquee />
     </>

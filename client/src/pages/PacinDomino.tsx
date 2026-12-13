@@ -40,9 +40,9 @@ export default function PacinDomino() {
 
   useEffect(() => () => { if (buildTimer.current) window.clearInterval(buildTimer.current); if (toppleTimer.current) window.clearInterval(toppleTimer.current); }, []);
   const toggle = (panel: Panel) => setOpen((current) => current === panel ? null : panel);
-  const pointFromEvent = (event: ReactPointerEvent<SVGSVGElement>): Point => { const rect = event.currentTarget.getBoundingClientRect(); return { x: Math.max(2, Math.min(98, ((event.clientX - rect.left) / rect.width) * 100)), y: Math.max(2, Math.min(98, ((event.clientY - rect.top) / rect.height) * 100)) }; };
-  const onPointerDown = (event: ReactPointerEvent<SVGSVGElement>) => { if (building || complete) return; event.currentTarget.setPointerCapture(event.pointerId); setDrawing(true); setDraft([pointFromEvent(event)]); };
-  const onPointerMove = (event: ReactPointerEvent<SVGSVGElement>) => { if (!drawing || building) return; setDraft((current) => [...current, pointFromEvent(event)]); };
+  const pointFromEvent = (event: ReactPointerEvent<SVGSVGElement>): Point | null => { const element = event.currentTarget; if (!element) return null; const rect = element.getBoundingClientRect(); if (!rect.width || !rect.height) return null; return { x: Math.max(2, Math.min(98, ((event.clientX - rect.left) / rect.width) * 100)), y: Math.max(2, Math.min(98, ((event.clientY - rect.top) / rect.height) * 100)) }; };
+  const onPointerDown = (event: ReactPointerEvent<SVGSVGElement>) => { if (building || complete) return; const point = pointFromEvent(event); if (!point) return; event.currentTarget.setPointerCapture(event.pointerId); setDrawing(true); setDraft([point]); };
+  const onPointerMove = (event: ReactPointerEvent<SVGSVGElement>) => { if (!drawing || building) return; const point = pointFromEvent(event); if (!point) return; setDraft((current) => [...current, point]); };
   const stopDrawing = () => setDrawing(false);
   const clearDraft = () => { setDraft([]); setDominoes([]); setFallen([]); setComplete(false); setBuilding(false); setPaused(false); setMessage("Draft cleared. Draw a new path."); };
   const usePoints = (points: Point[], label: string) => { clearDraft(); setDraft(points); setExample(label); setMessage(`${label} loaded as a draft. Tap Build when ready.`); setOpen("draw"); };

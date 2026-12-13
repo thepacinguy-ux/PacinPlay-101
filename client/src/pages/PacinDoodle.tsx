@@ -30,8 +30,10 @@ const storageGet = (key: string, fallback: string) => typeof window === "undefin
 const defaultPanels: PanelState = { tools: false, colours: false, menu: false, pinnedTools: false, pinnedColours: false, fullDraw: false, status: true };
 const DOODLE_SAVES_KEY = "pacin_saves";
 
-export function pointInDoodleViewBox(event: React.PointerEvent<SVGSVGElement>, svg: SVGSVGElement) {
+export function pointInDoodleViewBox(event: React.PointerEvent<SVGSVGElement>, svg: SVGSVGElement | null) {
+  if (!svg) return null;
   const rect = svg.getBoundingClientRect();
+  if (!rect.width || !rect.height) return null;
   const viewBox = svg.viewBox.baseVal;
   const width = viewBox.width || 800;
   const height = viewBox.height || 520;
@@ -115,9 +117,9 @@ export default function PacinDoodle() {
   const setBrush = (type: BrushType) => { setBrushType(type); persist(brushWidths, type); setTool("brush"); };
   const chooseColour = (value: string, asBackground = false) => { if (asBackground) { setBackground(value); localStorage.setItem("pacinPlay_doodle_background", value); } else { setColor(value); localStorage.setItem("pacinPlay_doodle_foreground", value); const next = [value, ...recentColours.filter(entry => entry !== value)].slice(0, 12); setRecentColours(next); writeColourList("pacinPlay_doodle_recent", next); } };
   const selectTool = (next: DoodleTool) => { setTool(next); setPanels(value => ({ ...value, tools: false })); if (next === "resize") setResizeOpen(true); };
-  const point = (event: React.PointerEvent<SVGSVGElement>) => { const raw = pointInDoodleViewBox(event, svgRef.current!); const alignedX = (raw.x - 400) * (alignment.scale / 100) + 400 + alignment.ox; const alignedY = (raw.y - 260) * (alignment.scale / 100) + 260 + alignment.oy; return { x: Math.max(0, Math.min(800, alignedX)), y: Math.max(0, Math.min(520, alignedY)) }; };
+  const point = (event: React.PointerEvent<SVGSVGElement>) => { const raw = pointInDoodleViewBox(event, svgRef.current); if (!raw) return null; const alignedX = (raw.x - 400) * (alignment.scale / 100) + 400 + alignment.ox; const alignedY = (raw.y - 260) * (alignment.scale / 100) + 260 + alignment.oy; return { x: Math.max(0, Math.min(800, alignedX)), y: Math.max(0, Math.min(520, alignedY)) }; };
   const commitStroke = (stroke: DoodleStroke) => { pushHistory(); setPaths(value => [...value, stroke].slice(-1000)); setRedoPaths([]); const next = [color, ...recentColours.filter(entry => entry !== color)].slice(0, 12); setRecentColours(next); writeColourList("pacinPlay_doodle_recent", next); };
-  const begin = (event: React.PointerEvent<SVGSVGElement>) => { if (!svgRef.current || view.locked) return; svgRef.current.setPointerCapture(event.pointerId); const p = point(event); setCursor({ x: Math.round(p.x), y: Math.round(p.y) });
+  const begin = (event: React.PointerEvent<SVGSVGElement>) => { if (!svgRef.current || view.locked) return; svgRef.current.setPointerCapture(event.pointerId); const p = point(event); if (!p) return; setCursor({ x: Math.round(p.x), y: Math.round(p.y) });
     if (tool === "picker") { pickCanvasColour(p); return; }
     if (tool === "magnifier") { zoomBy(.25); return; }
     if (tool === "textBox") { setTextDraft(p); setTextValue(""); return; }
@@ -126,8 +128,8 @@ export default function PacinDoodle() {
     if (tool === "fill") { floodFill(p); return; }
     setDrawing(true); setCurrent(`M${p.x.toFixed(1)} ${p.y.toFixed(1)}`); vibrate("tap");
   };
-  const move = (event: React.PointerEvent<SVGSVGElement>) => { const p = point(event); setCursor({ x: Math.round(p.x), y: Math.round(p.y) }); if (!drawing) return; if (shapeStart && ["line", "rect", "circle", "arrow", "star", "triangle"].includes(tool)) { setCurrent(pathForShape(tool, shapeStart, p)); return; } if (selection && (tool === "select" || tool === "crop")) { setSelection(value => value ? { ...value, b: p } : value); return; } setCurrent(value => `${value} L${p.x.toFixed(1)} ${p.y.toFixed(1)}`); };
-  const end = (event: React.PointerEvent<SVGSVGElement>) => { if (svgRef.current?.hasPointerCapture(event.pointerId)) svgRef.current.releasePointerCapture(event.pointerId); if (!drawing) return; const p = point(event);
+  const move = (event: React.PointerEvent<SVGSVGElement>) => { const p = point(event); if (!p) return; setCursor({ x: Math.round(p.x), y: Math.round(p.y) }); if (!drawing) return; if (shapeStart && ["line", "rect", "circle", "arrow", "star", "triangle"].includes(tool)) { setCurrent(pathForShape(tool, shapeStart, p)); return; } if (selection && (tool === "select" || tool === "crop")) { setSelection(value => value ? { ...value, b: p } : value); return; } setCurrent(value => `${value} L${p.x.toFixed(1)} ${p.y.toFixed(1)}`); };
+  const end = (event: React.PointerEvent<SVGSVGElement>) => { if (svgRef.current?.hasPointerCapture(event.pointerId)) svgRef.current.releasePointerCapture(event.pointerId); if (!drawing) return; const p = point(event); if (!p) { setDrawing(false); return; }
     if (shapeStart && ["line", "rect", "circle", "arrow", "star", "triangle"].includes(tool)) { const d = pathForShape(tool, shapeStart, p); commitStroke({ d, color, width, brushType, opacity, kind: "shape" }); }
     else if (selection && (tool === "select" || tool === "crop")) { if (tool === "crop") notify("Crop selection ready — use Crop again to apply"); }
     else if (current) commitStroke({ d: current, color: tool === "eraser" ? background : color, width, brushType, opacity: tool === "eraser" ? 1 : opacity });

@@ -5,6 +5,29 @@ import { isDynamicImportError, recoverFromChunkError } from "@/lib/retryDynamicI
 interface Props { children: ReactNode; }
 interface State { hasError: boolean; error: Error | null; }
 
+export class ModuleErrorBoundary extends Component<Props, State> {
+  constructor(props: Props) { super(props); this.state = { hasError: false, error: null }; }
+  static getDerivedStateFromError(error: Error): State { return { hasError: true, error }; }
+  goBack = () => {
+    if (window.history.length > 1) window.history.back();
+    else window.location.assign("/");
+  };
+  render() {
+    if (!this.state.hasError) return this.props.children;
+    return (
+      <main className="flex min-h-[50vh] items-center justify-center bg-background p-6" role="alert">
+        <section className="w-full max-w-lg rounded-2xl border border-destructive/30 bg-card p-6 text-center shadow-lg">
+          <AlertTriangle className="mx-auto mb-3 text-destructive" size={36} />
+          <h2 className="mb-2 text-xl font-semibold">This module could not open</h2>
+          <p className="mb-5 text-sm text-muted-foreground">The rest of PacinPlay is still available. Go back and try another module.</p>
+          <button type="button" onClick={this.goBack} className="rounded-lg bg-primary px-5 py-3 font-semibold text-primary-foreground">Back</button>
+          {this.state.error && <p className="mt-4 break-words text-xs text-muted-foreground">{this.state.error.message}</p>}
+        </section>
+      </main>
+    );
+  }
+}
+
 class ErrorBoundary extends Component<Props, State> {
   constructor(props: Props) {
     super(props);
