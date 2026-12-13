@@ -30,9 +30,9 @@
     "pacin-roots",
     "pacin-track"
   ],
-  "paidModuleCount": 58,
-  "totalModuleCount": 70,
-  "canonicalCountNote": "Repository 69 + PacinPartyHub new = 70 canonical candidate records. Do not hide the extra record.",
+  "paidModuleCount": 59,
+  "totalModuleCount": 71,
+  "canonicalCountNote": "Repository 69 + PacinPartyHub + PacinDomino = 71 canonical candidate records. Do not hide the extra records.",
   "categoryCounts": {
     "Arcade": 17,
     "Boardroom": 9,
@@ -1710,6 +1710,29 @@
       "mappingStatus": "new-route-pending",
       "bundlesFinal": [
         "pacin_create"
+      ]
+    },
+    {
+      "id": "pacin-domino",
+      "name": "PacinDomino",
+      "category": "Boardroom",
+      "bundles": [
+        "pacin_vanguard"
+      ],
+      "is_free_10": false,
+      "is_cross_listed": false,
+      "display_in": [
+        "Boardroom"
+      ],
+      "subtitle": "Domino Builder",
+      "description": "Draw a freehand domino path, let PacinBot build it, and manually topple the finished chain with replay cameras.",
+      "canonicalId": "pacin-domino",
+      "canonicalName": "PacinDomino",
+      "v124Aliases": [],
+      "mappingStatus": "repository-only-no-v124-alias",
+      "isFree": false,
+      "bundlesFinal": [
+        "pacin_vanguard"
       ]
     }
   ],

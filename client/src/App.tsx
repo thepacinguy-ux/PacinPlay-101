@@ -62,6 +62,7 @@ const PacinCar = lazy(() => retryDynamicImport(() => import("./pages/PacinCar"))
 const PacinScribe = lazy(() => retryDynamicImport(() => import("./pages/PacinScribe")));
 const PacinTune = lazy(() => retryDynamicImport(() => import("./pages/PacinTune")));
 const PacinParty = lazy(() => retryDynamicImport(() => import("./pages/PacinParty")));
+const PacinDomino = lazy(() => retryDynamicImport(() => import("./pages/PacinDomino")));
 const StylusPointerReset = lazy(() => retryDynamicImport(() => import("./pages/StylusPointerReset")));
 const PacinAuction = lazy(() => retryDynamicImport(() => import("./pages/PacinAuction")));
 const PacinDrone = lazy(() => retryDynamicImport(() => import("./pages/PacinDrone")));
@@ -198,6 +199,7 @@ const GUIDE_BY_ROUTE: Record<string, string> = {
   trivia: "PacinTrivia",
   jong: "PacinJong",
   orbit: "PacinOrbit",
+  domino: "PacinDomino",
 };
 
 function RootHome() {
@@ -295,6 +297,8 @@ function Router() {
         <Route path={"/scribe"} component={PacinScribe} />
         <Route path={"/tune"} component={PacinTune} />
         <Route path={"/party"} component={PacinParty} />
+        <Route path={"/domino"} component={PacinDomino} />
+        <Route path={"/pacin-domino"} component={PacinDomino} />
         <Route path={"/stylus-reset"} component={StylusPointerReset} />
         <Route path={"/auction"} component={PacinAuction} />
         <Route path={"/drone"} component={PacinDrone} />

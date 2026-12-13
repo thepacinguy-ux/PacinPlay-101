@@ -1,6 +1,8 @@
 import { PACIN3_LOGO, PACINAUCTION_LOGO, PACINBREATHE_LOGO, PACINBOUNCE_LOGO, PACINCANTINA_LOGO, PACINCAR_LOGO, PACINCHAIN_LOGO, PACINCHEF_LOGO, PACINCONQUEST_LOGO, PACINDOODLE_LOGO, PACINDRONE_LOGO, PACINDROP_LOGO, PACINDRUM_LOGO, PACINFIT_LOGO, PACINFOOT_LOGO, PACINFLOW_LOGO, PACINPLAY_LOGO, PACINPARTY_LOGO, PACINGARDEN_LOGO, PACINGARI_LOGO, PACINGEAR_LOGO, PACINGLEICH_LOGO, PACINGRAPH_LOGO, PACINGRID_LOGO, PACINGY_LOGO, PACIN_GROUNDS_ARBITRAGE_LOGO, PACINHOCKEY_LOGO, PACINHOPPER_LOGO, PACINJACK_LOGO, PACINJONG_LOGO, PACINKING_LOGO, PACINLEAP_LOGO, PACINLOG_LOGO, PACINMEMO_LOGO, PACINORBIT_LOGO, PACINPATH_LOGO, PACINPATCH_LOGO, PACINPEACE_LOGO, PACINPEOPLE_LOGO, PACINPERIMETER_LOGO, PACINPETS_LOGO, PACINPOKER_LOGO, PACINPOP_LOGO, PACINPORTAL_LOGO, PACINPROCESSOR_LOGO, PACINPULSE_LOGO, PACINRC_LOGO, PACIN_RALLY_ICON, PACIN_RIPOSTE_LOGO, PACINROOTS_LOGO, PACINSESSION_LOGO, PACINTRIVIA_LOGO, PACINSCRIBE_LOGO, PACINSLAM_LOGO, PACINSOLITAIRE_LOGO, PACINSORT_LOGO, PACINSPADES_LOGO, PACINSTACK_LOGO, PACINTRACK_LOGO, PACINTRUCK_LOGO, PACINVAULT_LOGO, PACINWAVE_LOGO, PACINWORDS_LOGO, PACINPUTT_LOGO, PACINGIN_LOGO, PACINYARD_LOGO, PACIN_CHESS_ICON, PACIN_POINT_ICON, PACIN_POLY_ICON, PACINPONG_LOGO, PACINTUNE_LOGO } from "@/const";
 import { PACIN_MODULE_COPY } from "@/data/pacinModuleCopy";
 
+const PACIN_DOMINO_COVER = "/pacinplay-art/pacin-domino-cover.jpg";
+
 export type ShellCategoryId = "arcade" | "boardroom" | "mind-puzzle" | "card-table" | "life-wellness" | "workshop-create";
 export type ShellStatus = "active" | "coming-soon" | "hidden";
 export type ShellModule = { id: string; name: string; subtitle: string; description: string; primaryCategory: ShellCategoryId; categoryPlacements: ShellCategoryId[]; tags: string[]; launchTarget: string; route: string; status: ShellStatus; parentModuleId: string | null; icon: string; image?: string };
@@ -25,6 +27,7 @@ const logos: Record<string, string> = {
   "pacin-kub": "/pacinplay-art/109640_3b861bbc_1b1a3e53.webp",
   "pacin-poker": PACINPOKER_LOGO, "pacin-dojo": PACIN3_LOGO, "pacin-solitaire": PACINSOLITAIRE_LOGO, "pacin-gin": PACINGIN_LOGO, "pacin-spades": PACINSPADES_LOGO, "pacin-cantina": PACINCANTINA_LOGO, "pacin-jack": PACINJACK_LOGO, "pacin-king": PACINKING_LOGO, "pacin-jong": PACINJONG_LOGO,
   "pacin-patch": PACINPATCH_LOGO, "pacin-pets": PACINPETS_LOGO, "pacin-rally": PACIN_RALLY_ICON, "pacin-yard": PACINYARD_LOGO, "pacin-flow": PACINFLOW_LOGO, "pacin-people": PACINPEOPLE_LOGO, "pacin-pulse": PACINPULSE_LOGO, "pacin-breathe": PACINBREATHE_LOGO, "pacin-garden": PACINGARDEN_LOGO, "pacin-fit": PACINFIT_LOGO, "pacin-peace": PACINPEACE_LOGO, "pacin-gyro": PACINGY_LOGO, "pacin-roots": PACINROOTS_LOGO,
+  "pacin-domino": PACIN_DOMINO_COVER,
   "pacin-track": PACINTRACK_LOGO, "pacin-wave": PACINWAVE_LOGO, "pacin-processor": PACINPROCESSOR_LOGO, "pacin-vault": PACINVAULT_LOGO, "pacin-log": PACINLOG_LOGO, "pacin-chain": PACINCHAIN_LOGO, "pacin-gari": PACINGARI_LOGO, "pacin-memo": PACINMEMO_LOGO, "pacin-scribe": PACINSCRIBE_LOGO, "pacin-gear": PACINGEAR_LOGO, "pacin-doll": PACINPEOPLE_LOGO, "pacin-car": PACINCAR_LOGO, "pacin-session": PACINSESSION_LOGO, "pacin-trivia": PACINTRIVIA_LOGO, "pacin-production": "/pacinplay-art/110698_43446f43_cbaaebd3.webp", "pacin-tune": PACINTUNE_LOGO, "pacin-party": PACINPARTY_LOGO,
 };
 const desc = (name: string, text: string) => `${name}: ${text}`;
@@ -51,6 +54,7 @@ export const PACIN_SHELL_MODULES: ShellModule[] = [
   row("pacin-orbit", "PacinOrbit", "arcade", "/orbit", "◌", "arcade,orbit,levels", "guide an orbiting path through levels."),
   // Boardroom 9.
   row("pacin-chess", "PacinChess", "boardroom", "/chess", "♟", "boardroom,chess,strategy", "play chess with a Virtual Opponent or pass-and-play."),
+  row("pacin-domino", "PacinDomino", "boardroom", "/domino", "🁢", "boardroom,dominoes,design,simulation", "draw a chain, build it with PacinBot, then choose when to topple it."),
   row("pacin-conquest", "PacinConquest", "boardroom", "/conquest", "♜", "boardroom,strategy,world", "plan territory and strategic captures."),
   row("pacin-grid", "PacinGrid", "boardroom", "/pacingrid", "▦", "boardroom,grid,puzzles", "solve three-in-a-row grid positions."),
   row("pacin-grounds", "PacinGrounds", "boardroom", "/grounds", "⌂", "boardroom,market,property", "Run courier routes through Toronto / GTA neighbourhoods. Buy low, move goods, sell high, manage cash, inventory, and risk, and grow your run. Family-friendly trading game. Fictional goods only. No real money, no prizes, no cash-out."),

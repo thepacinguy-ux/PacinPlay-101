@@ -12,15 +12,16 @@ import {
 } from "@/lib/pacin_v12_6_candidate";
 
 describe("PacinArk v12.6 inactive candidate", () => {
-  it("uses the recalculated 70/12/58 counts and repository IDs", () => {
-    expect(MODULE_COUNT).toBe(70);
-    expect(PAID_MODULE_COUNT).toBe(58);
-    expect(catalog.totalModuleCount).toBe(70);
-    expect(catalog.paidModuleCount).toBe(58);
+  it("uses the recalculated 71/12/59 counts and repository IDs", () => {
+    expect(MODULE_COUNT).toBe(71);
+    expect(PAID_MODULE_COUNT).toBe(59);
+    expect(catalog.totalModuleCount).toBe(71);
+    expect(catalog.paidModuleCount).toBe(59);
     expect(FREE_12).toHaveLength(12);
     expect(FREE_12).toEqual(expect.arrayContaining(["pacin-pop", "pacin-chess", "pacin-grid", "pacin-track"]));
-    expect(catalog.modules).toHaveLength(70);
+    expect(catalog.modules).toHaveLength(71);
     expect(catalog.modules.every((module) => !["pop", "chess", "grid", "vanguard", "blitz"].includes(module.id))).toBe(true);
+    expect(catalog.modules.find((module) => module.id === "pacin-domino")).toMatchObject({ name: "PacinDomino", category: "Boardroom", isFree: false });
   });
 
   it("keeps category and bundle recalculations explicit", () => {

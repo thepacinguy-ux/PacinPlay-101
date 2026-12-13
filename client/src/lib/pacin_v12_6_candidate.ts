@@ -3,8 +3,8 @@ import catalog from "@/data/pacin_catalog_v12_6.json";
 export const STORE_LIVE = false;
 export const LAUNCH_GATE_MET = false;
 export const STABLE = false;
-export const MODULE_COUNT = 70;
-export const PAID_MODULE_COUNT = 58;
+export const MODULE_COUNT = 71;
+export const PAID_MODULE_COUNT = 59;
 export const FREE_12 = catalog.freeModules;
 
 export type CandidateEntitlements = {
