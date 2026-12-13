@@ -1,3 +1,4 @@
+import { getBoundingClientRectSafe } from "@/lib/domMeasure";
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { ArrowLeft, ChevronDown, ChevronLeft, ChevronRight, CircleDot, RotateCcw, Sparkles, Volume2, VolumeX, Zap } from "lucide-react";
 import { Link } from "wouter";
@@ -268,7 +269,7 @@ export default function PacinDrop() {
     const context = canvas.getContext("2d");
     if (!context) return;
     const resize = () => {
-      const rect = canvas.parentElement?.getBoundingClientRect() ?? canvas.getBoundingClientRect();
+      const rect = getBoundingClientRectSafe(canvas.parentElement) ?? getBoundingClientRectSafe(canvas);
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const containerWidth = Math.max(300, Math.floor(rect.width));
       const containerHeight = Math.max(440, Math.floor(rect.height));
@@ -397,7 +398,7 @@ export default function PacinDrop() {
 
   const pointerAction = (event: ReactPointerEvent<HTMLCanvasElement>) => {
     if (mode !== "pacipop" || !running) return;
-    const rect = event.currentTarget.getBoundingClientRect();
+    const rect = getBoundingClientRectSafe(event.currentTarget);
     const x = event.clientX - rect.left;
     const column = Math.floor((x / rect.width) * 10);
     const current = popRef.current;

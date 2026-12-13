@@ -1,3 +1,4 @@
+import { getBoundingClientRectSafe } from "@/lib/domMeasure";
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { Link } from "wouter";
 import { ArrowLeft, CircleDot, RotateCcw, Volume2, VolumeX, Zap } from "lucide-react";
@@ -98,7 +99,7 @@ export default function PacinPong() {
     const context = canvas.getContext("2d");
     if (!context) return;
     const resize = () => {
-      const rect = canvas.getBoundingClientRect();
+      const rect = getBoundingClientRectSafe(canvas);
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.max(280, Math.floor(rect.width * dpr));
       canvas.height = Math.max(520, Math.floor(rect.height * dpr));
@@ -113,7 +114,7 @@ export default function PacinPong() {
     observer.observe(canvas);
     let animationFrame = 0;
     const render = () => {
-      const rect = canvas.getBoundingClientRect();
+      const rect = getBoundingClientRectSafe(canvas);
       const state = stateRef.current;
       if (operatorMode === "squash" && videoWall) {
         const wallWidth = rect.width * 0.88;
@@ -251,7 +252,7 @@ export default function PacinPong() {
     const canvas = canvasRef.current;
     const state = stateRef.current;
     if (!canvas || !state || winner) return;
-    const rect = canvas.getBoundingClientRect();
+    const rect = getBoundingClientRectSafe(canvas);
     const x = event.clientX - rect.left;
     const y = event.clientY - rect.top;
     const player = pointerIds.current.get(event.pointerId) ?? (y < rect.height / 2 ? "top" : "bottom");
@@ -284,7 +285,7 @@ export default function PacinPong() {
       </section>
       <section className="pong-scoreboard"><div><span>{mode === "ai" ? selectedOpponent.name : `${topToken} ${topName || "Operator 2"}`}</span><b>{scores.top}</b></div><div className="pong-score-divider">FIRST TO {SCORE_LIMIT}</div><div><b>{scores.bottom}</b><span>{bottomName || "Operator 1"} {bottomToken}</span></div></section>
       <section className="pong-operator-panel"><button type="button" className="pong-operator-toggle" onClick={() => setOperatorOpen((open) => !open)}><span>OPERATOR · {operatorMode === "squash" ? "SQUASH VIDEO WALL" : "MATCH SETTINGS"}</span><span>{operatorOpen ? "−" : "+"}</span></button>{operatorOpen && <div className="pong-operator-grid"><label>Mode<select value={operatorMode} onChange={(event) => { const next = event.target.value as OperatorMode; setOperatorMode(next); setSquash(next === "squash"); }}><option value="versus">Versus · Duel</option><option value="squash">Squash · PacinFIT Video Wall</option></select></label><label>Video pack<select value={videoPack} onChange={(event) => setVideoPack(event.target.value as VideoPack)}><option value="stretch">Stretch · Cool Down</option><option value="strength">Strength · Workout</option><option value="warm">Warm Up</option><option value="mix">Mix · All 22</option></select></label><label>Video targets<select value={targetCount} onChange={(event) => setTargetCount(Number(event.target.value))}><option value={3}>3 videos</option><option value={5}>5 videos</option><option value={7}>7 videos</option></select></label><label>Video wall<select value={videoWall ? "on" : "off"} onChange={(event) => setVideoWall(event.target.value === "on")}><option value="on">On · looping clips</option><option value="off">Off · target zones</option></select></label><label>Ball speed<select value={ballSpeed} onChange={(event) => setBallSpeed(event.target.value as BallSpeed)}><option value="slow">Slow · Learn</option><option value="med">Med · Train</option><option value="fast">Fast · Pro</option><option value="ramp">Ramp · Accel</option></select></label><label>Wall bounce<select value={wallBounce} onChange={(event) => setWallBounce(event.target.value as WallBounce)}><option value="real">Real · Angle</option><option value="sticky">Sticky · Control</option></select></label><label>Rally goal<input type="number" min={3} max={50} value={rallyGoal} onChange={(event) => setRallyGoal(Math.max(3, Math.min(50, Number(event.target.value) || 3)))} /></label><label>Paddle size<select value={paddleSize} onChange={(event) => setPaddleSize(event.target.value as PaddleSize)}><option value="large">Large</option><option value="med">Medium</option><option value="small">Small · Pro</option></select></label></div>}</section>
-      <section className="pong-stage-wrap"><div className="pong-stage-label"><span>PORTRAIT ARENA / {squash ? (videoWall ? "SQUASH VIDEO WALL" : "SQUASH TRAINING") : mode === "ai" ? "VIRTUAL OPPONENT PRACTICE" : "MULTI-TOUCH"}</span><small>{winner ? "MATCH COMPLETE" : squash ? `${videoPack.toUpperCase()} PACK · ${targetCount} TARGETS` : mode === "ai" ? `${selectedOpponent.name.toUpperCase()} / LEVEL ${difficulty}` : "NET: LOCAL"}</small></div><button type="button" className={squash ? "pong-squash-toggle is-selected" : "pong-squash-toggle"} onClick={() => { const next = !squash; setSquash(next); setOperatorMode(next ? "squash" : "versus"); }}>{squash ? "SQUASH ON · VIDEO WALL" : "ENABLE SQUASH WALLS"}</button><canvas ref={canvasRef} className="pong-canvas" onPointerDown={(event) => { const rect = event.currentTarget.getBoundingClientRect(); const isTop = event.clientY - rect.top < rect.height / 2; if (configRef.current.mode === "ai" && isTop) return; pointerIds.current.set(event.pointerId, isTop ? "top" : "bottom"); event.currentTarget.setPointerCapture(event.pointerId); moveFromPointer(event); }} onPointerMove={moveFromPointer} onPointerUp={(event) => pointerIds.current.delete(event.pointerId)} onPointerCancel={(event) => pointerIds.current.delete(event.pointerId)} aria-label="PacinPong local two-player touch arena" />{videoWall && <div className="pong-video-bank" aria-hidden="true">{activeVideoItems.map((item) => <video key={item.name} ref={(node) => { videoRefs.current[item.name] = node; }} src={item.src} muted loop playsInline autoPlay preload="auto" onCanPlay={(event) => { event.currentTarget.play().catch(() => undefined); }} />)}</div>}</section>
+      <section className="pong-stage-wrap"><div className="pong-stage-label"><span>PORTRAIT ARENA / {squash ? (videoWall ? "SQUASH VIDEO WALL" : "SQUASH TRAINING") : mode === "ai" ? "VIRTUAL OPPONENT PRACTICE" : "MULTI-TOUCH"}</span><small>{winner ? "MATCH COMPLETE" : squash ? `${videoPack.toUpperCase()} PACK · ${targetCount} TARGETS` : mode === "ai" ? `${selectedOpponent.name.toUpperCase()} / LEVEL ${difficulty}` : "NET: LOCAL"}</small></div><button type="button" className={squash ? "pong-squash-toggle is-selected" : "pong-squash-toggle"} onClick={() => { const next = !squash; setSquash(next); setOperatorMode(next ? "squash" : "versus"); }}>{squash ? "SQUASH ON · VIDEO WALL" : "ENABLE SQUASH WALLS"}</button><canvas ref={canvasRef} className="pong-canvas" onPointerDown={(event) => { const rect = getBoundingClientRectSafe(event.currentTarget); const isTop = event.clientY - rect.top < rect.height / 2; if (configRef.current.mode === "ai" && isTop) return; pointerIds.current.set(event.pointerId, isTop ? "top" : "bottom"); event.currentTarget.setPointerCapture(event.pointerId); moveFromPointer(event); }} onPointerMove={moveFromPointer} onPointerUp={(event) => pointerIds.current.delete(event.pointerId)} onPointerCancel={(event) => pointerIds.current.delete(event.pointerId)} aria-label="PacinPong local two-player touch arena" />{videoWall && <div className="pong-video-bank" aria-hidden="true">{activeVideoItems.map((item) => <video key={item.name} ref={(node) => { videoRefs.current[item.name] = node; }} src={item.src} muted loop playsInline autoPlay preload="auto" onCanPlay={(event) => { event.currentTarget.play().catch(() => undefined); }} />)}</div>}</section>
       <div className={winner ? "pong-status winner" : "pong-status"}><CircleDot size={16} /> {status}</div>
       <div className="pong-actions"><button type="button" onClick={resetGame}><RotateCcw size={16} /> Reset match</button><span>{mode === "ai" ? `Drag the lower shield. ${selectedOpponent.name} controls the upper line.` : "Drag top and bottom shields independently."}</span></div>
     </main>

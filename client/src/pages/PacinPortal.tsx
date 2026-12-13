@@ -1,3 +1,4 @@
+import { getBoundingClientRectSafe } from "@/lib/domMeasure";
 import { useCallback, useEffect, useMemo, useRef, useState, type ButtonHTMLAttributes, type PointerEvent, type ReactNode } from "react";
 import { ArrowLeft, Crown, Gamepad2, Lock, Save, ShieldCheck } from "lucide-react";
 import { useLocation } from "wouter";
@@ -88,7 +89,7 @@ function useChipAudio() {
 function VirtualJoystick({ onMove, onEnd }: { onMove: (x: number, y: number) => void; onEnd?: () => void }) {
   const baseRef = useRef<HTMLDivElement>(null);
   const [position, setPosition] = useState({ x: 0, y: 0 });
-  const update = (event: PointerEvent<HTMLDivElement>) => { const base = baseRef.current; if (!base) return; const rect = base.getBoundingClientRect(); let dx = event.clientX - (rect.left + rect.width / 2); let dy = event.clientY - (rect.top + rect.height / 2); const max = 40; const distance = Math.hypot(dx, dy); if (distance > max) { dx = (dx / distance) * max; dy = (dy / distance) * max; } setPosition({ x: dx, y: dy }); onMove(dx / max, dy / max); };
+  const update = (event: PointerEvent<HTMLDivElement>) => { const base = baseRef.current; if (!base) return; const rect = getBoundingClientRectSafe(base); let dx = event.clientX - (rect.left + rect.width / 2); let dy = event.clientY - (rect.top + rect.height / 2); const max = 40; const distance = Math.hypot(dx, dy); if (distance > max) { dx = (dx / distance) * max; dy = (dy / distance) * max; } setPosition({ x: dx, y: dy }); onMove(dx / max, dy / max); };
   const reset = () => { setPosition({ x: 0, y: 0 }); onMove(0, 0); onEnd?.(); };
   return <div ref={baseRef} className="relative h-[100px] w-[100px] touch-none select-none rounded-full border-2 border-orange-400/30 bg-black/40" onPointerDown={(event) => { event.currentTarget.setPointerCapture(event.pointerId); update(event); }} onPointerMove={(event) => { if (event.currentTarget.hasPointerCapture(event.pointerId)) update(event); }} onPointerUp={reset} onPointerCancel={reset}><div className="absolute left-1/2 top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/10" /><div className="absolute left-1/2 top-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-orange-400 text-[10px] font-black text-black shadow-[0_0_15px_rgba(245,158,11,.6)]" style={{ transform: `translate(calc(-50% + ${position.x}px), calc(-50% + ${position.y}px))` }}>◉</div></div>;
 }

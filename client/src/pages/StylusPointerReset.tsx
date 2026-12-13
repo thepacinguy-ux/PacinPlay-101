@@ -1,3 +1,4 @@
+import { getBoundingClientRectSafe } from "@/lib/domMeasure";
 import { useMemo, useState } from "react";
 import { ArrowLeft, Crosshair, RotateCcw } from "lucide-react";
 import { useLocation } from "wouter";
@@ -27,7 +28,7 @@ export default function StylusPointerReset() {
   const tapTarget = (event: React.PointerEvent<HTMLButtonElement>) => {
     const stage = event.currentTarget.parentElement;
     if (!stage) return;
-    const rect = stage.getBoundingClientRect();
+    const rect = getBoundingClientRectSafe(stage);
     const expectedX = rect.left + rect.width * target.x / 100;
     const expectedY = rect.top + rect.height * target.y / 100;
     const next = [...samples, { dx: expectedX - event.clientX, dy: expectedY - event.clientY }];

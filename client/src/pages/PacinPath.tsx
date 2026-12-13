@@ -1,3 +1,4 @@
+import { getBoundingClientRectSafe } from "@/lib/domMeasure";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, CircleDot, Keyboard, RotateCcw, ShieldAlert, Smartphone, Zap } from "lucide-react";
 import { Link } from "wouter";
@@ -55,7 +56,7 @@ export default function PacinPath() {
     return () => { window.removeEventListener("keydown", keyHandler); window.clearInterval(timer); };
   }, []);
 
-  useEffect(() => { const canvas = canvasRef.current; if (!canvas) return; const context = canvas.getContext("2d"); if (!context) return; const draw = () => { const rect = canvas.getBoundingClientRect(); const dpr = Math.min(window.devicePixelRatio || 1, 2); canvas.width = Math.max(304, Math.floor(rect.width * dpr)); canvas.height = Math.max(304, Math.floor(rect.height * dpr)); context.setTransform(dpr, 0, 0, dpr, 0, 0); drawPacinPath(context, state, rect.width, rect.height); }; draw(); const observer = new ResizeObserver(draw); observer.observe(canvas); return () => observer.disconnect(); }, [state]);
+  useEffect(() => { const canvas = canvasRef.current; if (!canvas) return; const context = canvas.getContext("2d"); if (!context) return; const draw = () => { const rect = getBoundingClientRectSafe(canvas); const dpr = Math.min(window.devicePixelRatio || 1, 2); canvas.width = Math.max(304, Math.floor(rect.width * dpr)); canvas.height = Math.max(304, Math.floor(rect.height * dpr)); context.setTransform(dpr, 0, 0, dpr, 0, 0); drawPacinPath(context, state, rect.width, rect.height); }; draw(); const observer = new ResizeObserver(draw); observer.observe(canvas); return () => observer.disconnect(); }, [state]);
 
   const handleTouchStart = (event: React.TouchEvent<HTMLCanvasElement>) => { const touch = event.changedTouches[0]; touchStart.current = { x: touch.clientX, y: touch.clientY }; };
   const handleTouchEnd = (event: React.TouchEvent<HTMLCanvasElement>) => { const touch = event.changedTouches[0]; const dx = touch.clientX - touchStart.current.x; const dy = touch.clientY - touchStart.current.y; if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) return; steer(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? DIRECTIONS.right : DIRECTIONS.left) : (dy > 0 ? DIRECTIONS.down : DIRECTIONS.up)); };

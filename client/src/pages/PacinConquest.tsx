@@ -1,3 +1,4 @@
+import { getBoundingClientRectSafe } from "@/lib/domMeasure";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Dice6, RotateCcw, Volume2, VolumeX } from "lucide-react";
 import { useLocation } from "wouter";
@@ -146,7 +147,7 @@ export default function PacinConquest() {
   };
 
   const clampMapPan = (pan: { x: number; y: number }, zoom = mapZoom) => {
-    const rect = mapRef.current?.getBoundingClientRect();
+    const rect = getBoundingClientRectSafe(mapRef.current);
     if (!rect || zoom <= 1) return { x: 0, y: 0 };
     const maxX = Math.max(0, (rect.width * zoom - rect.width) / 2);
     const maxY = Math.max(0, (rect.width * zoom - rect.height) / 2);

@@ -5,7 +5,7 @@ const projectRoot = path.resolve(import.meta.dirname, "..");
 const buildRoot = path.join(projectRoot, "dist", "public");
 const sourceHtmlPath = path.join(buildRoot, "index.html");
 const outputPath = path.join("/home/ubuntu", "PacinPlay-Ecosystem-Hub-index.html");
-const assetOrigin = process.env.PACIN_ASSET_ORIGIN || "https://turnchess-4hwcv8a4.manus.space";
+const assetOrigin = process.env.PACIN_ASSET_ORIGIN || "https://pacinplay.manus.space";
 const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const mimeFor = (url) => {
   const extension = url.split("?")[0].split(".").pop()?.toLowerCase();
@@ -14,7 +14,7 @@ const mimeFor = (url) => {
 
 if (!fs.existsSync(sourceHtmlPath)) throw new Error(`Hub production output is missing: ${sourceHtmlPath}`);
 let html = fs.readFileSync(sourceHtmlPath, "utf8");
-const compiledAssets = [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].map((match) => match[1]);
+const compiledAssets = [...html.matchAll(/(?:src|href)="(\/assets\/[^\"]+)"/g)].map((match) => match[1]);
 for (const assetUrl of compiledAssets) {
   const assetPath = path.join(buildRoot, assetUrl.replace(/^\//, ""));
   if (!fs.existsSync(assetPath)) throw new Error(`Compiled asset is missing: ${assetPath}`);

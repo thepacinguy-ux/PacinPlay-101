@@ -1,3 +1,4 @@
+import { getBoundingClientRectSafe } from "@/lib/domMeasure";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, LockKeyhole, LogOut, RotateCcw, Unlock, Volume2, VolumeX, Zap } from "lucide-react";
 import { Link } from "wouter";
@@ -69,12 +70,12 @@ export default function PacinPummell() {
     const canvas = canvasRef.current; if (!canvas) return;
     const context = canvas.getContext("2d"); if (!context) return;
     let width = 0; let height = 0; let targets: Target[] = []; let projectiles: Projectile[] = []; let particles: Particle[] = []; let cannon = { x: 0, y: 0 }; let currentWave = wave;
-    const resize = () => { const rect = canvas.getBoundingClientRect(); const dpr = Math.min(window.devicePixelRatio || 1, 2); width = Math.max(300, rect.width); height = Math.max(400, rect.height); canvas.width = width * dpr; canvas.height = height * dpr; context.setTransform(dpr, 0, 0, dpr, 0, 0); cannon = { x: width / 2, y: height - 44 }; if (!targets.length) targets = seedTargets(width, height, currentWave); };
+    const resize = () => { const rect = getBoundingClientRectSafe(canvas); const dpr = Math.min(window.devicePixelRatio || 1, 2); width = Math.max(300, rect.width); height = Math.max(400, rect.height); canvas.width = width * dpr; canvas.height = height * dpr; context.setTransform(dpr, 0, 0, dpr, 0, 0); cannon = { x: width / 2, y: height - 44 }; if (!targets.length) targets = seedTargets(width, height, currentWave); };
     resize(); window.addEventListener("resize", resize);
     const debris = (x: number, y: number, color: string) => { for (let index = 0; index < 18; index += 1) { const angle = Math.random() * Math.PI * 2; const speed = Math.random() * 5 + 1; particles.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, color, life: 1 }); } };
     const fire = (event: PointerEvent) => {
       if (!ammoRef.current || targets.every((target) => !target.alive)) return;
-      const rect = canvas.getBoundingClientRect(); const tx = event.clientX - rect.left; const ty = event.clientY - rect.top; const dx = tx - cannon.x; const dy = ty - cannon.y; const distance = Math.hypot(dx, dy) || 1;
+      const rect = getBoundingClientRectSafe(canvas); const tx = event.clientX - rect.left; const ty = event.clientY - rect.top; const dx = tx - cannon.x; const dy = ty - cannon.y; const distance = Math.hypot(dx, dy) || 1;
       projectiles.push({ x: cannon.x, y: cannon.y, vx: (dx / distance) * 14, vy: (dy / distance) * 14, radius: 7 }); ammoRef.current -= 1; setAmmo(ammoRef.current); playTone(440, 0.15); pulse("lightTap");
     };
     canvas.addEventListener("pointerdown", fire); canvas.style.touchAction = "none";

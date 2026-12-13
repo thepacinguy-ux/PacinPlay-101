@@ -5,7 +5,7 @@ const projectRoot = path.resolve(import.meta.dirname, "..");
 const buildRoot = path.join(projectRoot, "dist", "offline-build");
 const sourceHtmlPath = path.join(buildRoot, "offline.html");
 const outputPath = path.join("/home/ubuntu", "PacinPlay-Standalone.html");
-const assetOrigin = process.env.PACIN_ASSET_ORIGIN || "https://turnchess-4hwcv8a4.manus.space";
+const assetOrigin = process.env.PACIN_ASSET_ORIGIN || "https://pacinplay.manus.space";
 const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const mimeFor = (url) => {
   const extension = url.split("?")[0].split(".").pop()?.toLowerCase();

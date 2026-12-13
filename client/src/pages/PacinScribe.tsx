@@ -1,3 +1,4 @@
+import { getBoundingClientRectSafe } from "@/lib/domMeasure";
 // PacinScribe.tsx — Play === Model, Guaranteed. + Check + Tips
 // Print uses the existing print strokes; Cursive uses the locally embedded Playwrite font.
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
@@ -700,7 +701,7 @@ export default function PacinScribe() {
   const drawTrace = (e: React.PointerEvent) => {
     const c = canvasRef.current;
     if (!c) return;
-    const rect = c.getBoundingClientRect();
+    const rect = getBoundingClientRectSafe(c);
     const rawX = (e.clientX - rect.left) * (c.width / rect.width);
     const rawY = (e.clientY - rect.top) * (c.height / rect.height);
     const calibrated = applyStylusCalibration(rawX, rawY, c.width, c.height);

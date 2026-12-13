@@ -1,3 +1,4 @@
+import { getBoundingClientRectSafe } from "@/lib/domMeasure";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useHaptics } from "@/contexts/HapticsContext";
 
@@ -52,7 +53,7 @@ function Stick({ label, onChange }: { label: string; onChange: (value: { x: numb
   const pointer = useRef<number | null>(null);
   const update = (event: React.PointerEvent<HTMLDivElement>) => {
     const node = ref.current; if (!node) return;
-    const rect = node.getBoundingClientRect();
+    const rect = getBoundingClientRectSafe(node);
     const max = rect.width * .36;
     const x = Math.max(-1, Math.min(1, (event.clientX - (rect.left + rect.width / 2)) / (rect.width / 2)));
     const y = Math.max(-1, Math.min(1, (event.clientY - (rect.top + rect.height / 2)) / (rect.height / 2)));
@@ -109,14 +110,14 @@ export default function PacinDrone() {
     const canvas = canvasRef.current; if (!canvas) return;
     const ctx = canvas.getContext("2d"); if (!ctx) return;
     let raf = 0; let last = performance.now();
-    const resize = () => { const dpr = Math.min(window.devicePixelRatio || 1, 2); const rect = canvas.getBoundingClientRect(); canvas.width = Math.max(280, rect.width * dpr); canvas.height = Math.max(420, rect.height * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+    const resize = () => { const dpr = Math.min(window.devicePixelRatio || 1, 2); const rect = getBoundingClientRectSafe(canvas); canvas.width = Math.max(280, rect.width * dpr); canvas.height = Math.max(420, rect.height * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
     resize(); window.addEventListener("resize", resize);
     const keys = new Set<string>();
     const keyDown = (event: KeyboardEvent) => { keys.add(event.key.toLowerCase()); if (event.key === " ") { event.preventDefault(); stateRef.current.flying ? land() : takeoff(); } };
     const keyUp = (event: KeyboardEvent) => keys.delete(event.key.toLowerCase());
     window.addEventListener("keydown", keyDown); window.addEventListener("keyup", keyUp);
     const loop = (now: number) => {
-      const dt = Math.min((now - last) / 1000, .05); last = now; const state = stateRef.current; const rect = canvas.getBoundingClientRect(); const w = rect.width; const h = rect.height;
+      const dt = Math.min((now - last) / 1000, .05); last = now; const state = stateRef.current; const rect = getBoundingClientRectSafe(canvas); const w = rect.width; const h = rect.height;
       const left = state.left; const right = state.right;
       let moveX = right.x + (keys.has("a") ? -1 : 0) + (keys.has("d") ? 1 : 0);
       let moveZ = right.y + (keys.has("w") ? -1 : 0) + (keys.has("s") ? 1 : 0);

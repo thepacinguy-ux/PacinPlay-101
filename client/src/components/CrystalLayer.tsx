@@ -1,3 +1,4 @@
+import { getBoundingClientRectSafe } from "@/lib/domMeasure";
 import { useState, type PointerEvent } from "react";
 
 export type Crystal = { id: string; x: number; y: number; color?: string };
@@ -7,7 +8,7 @@ export default function CrystalLayer({ crystals, onMove }: { crystals: Crystal[]
   const [dragging, setDragging] = useState<string | null>(null);
   const move = (event: PointerEvent<HTMLDivElement>, crystal: Crystal) => {
     if (dragging !== crystal.id) return;
-    const rect = event.currentTarget.parentElement?.getBoundingClientRect();
+    const rect = getBoundingClientRectSafe(event.currentTarget.parentElement);
     if (!rect) return;
     onMove?.(crystal.id, Math.max(0, Math.min(100, ((event.clientX - rect.left) / rect.width) * 100)), Math.max(0, Math.min(100, ((event.clientY - rect.top) / rect.height) * 100)));
   };

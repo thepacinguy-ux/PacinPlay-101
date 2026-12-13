@@ -1,3 +1,4 @@
+import { getBoundingClientRectSafe } from "@/lib/domMeasure";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PACIN_PARTY_COUNTS, PACIN_PARTY_PROMPTS, type PacinPartyMode, type PartyPrompt } from "@/data/pacinPartyPrompts";
 
@@ -69,8 +70,8 @@ export default function PacinParty() {
   const availableCount = selected ? PACIN_PARTY_COUNTS[selected] : 0;
   const filtered = useMemo(() => !selected ? [] : PACIN_PARTY_PROMPTS[selected].filter((p) => settings.difficulty === "all" || p.difficulty.toLowerCase() === settings.difficulty), [selected, settings.difficulty]);
 
-  const startDrawing = (event: React.PointerEvent<HTMLCanvasElement>) => { const c = canvasRef.current; if (!c) return; c.setPointerCapture(event.pointerId); drawing.current = true; const r = c.getBoundingClientRect(); const ctx = c.getContext("2d"); if (!ctx) return; ctx.strokeStyle = canvasColor; ctx.lineWidth = brush; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo((event.clientX-r.left)*c.width/r.width, (event.clientY-r.top)*c.height/r.height); };
-  const draw = (event: React.PointerEvent<HTMLCanvasElement>) => { if (!drawing.current) return; const c = canvasRef.current; if (!c) return; const r = c.getBoundingClientRect(); const ctx = c.getContext("2d"); if (!ctx) return; ctx.lineTo((event.clientX-r.left)*c.width/r.width, (event.clientY-r.top)*c.height/r.height); ctx.stroke(); };
+  const startDrawing = (event: React.PointerEvent<HTMLCanvasElement>) => { const c = canvasRef.current; if (!c) return; c.setPointerCapture(event.pointerId); drawing.current = true; const r = getBoundingClientRectSafe(c); const ctx = c.getContext("2d"); if (!ctx) return; ctx.strokeStyle = canvasColor; ctx.lineWidth = brush; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo((event.clientX-r.left)*c.width/r.width, (event.clientY-r.top)*c.height/r.height); };
+  const draw = (event: React.PointerEvent<HTMLCanvasElement>) => { if (!drawing.current) return; const c = canvasRef.current; if (!c) return; const r = getBoundingClientRectSafe(c); const ctx = c.getContext("2d"); if (!ctx) return; ctx.lineTo((event.clientX-r.left)*c.width/r.width, (event.clientY-r.top)*c.height/r.height); ctx.stroke(); };
   const stopDrawing = () => { drawing.current = false; };
 
   return <main className="pacin-party-page">

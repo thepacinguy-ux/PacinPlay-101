@@ -1,3 +1,4 @@
+import { getBoundingClientRectSafe } from "@/lib/domMeasure";
 import { useEffect, useRef, useState } from "react";
 
 export type JoystickVector = { x: number; y: number };
@@ -31,7 +32,7 @@ export default function DynamicJoystick({ enabled = true, onVectorChange, onComm
   useEffect(() => {
     const track = (event: PointerEvent) => {
       if (pointerIdRef.current !== event.pointerId || !zoneRef.current) return;
-      const rect = zoneRef.current.getBoundingClientRect();
+      const rect = getBoundingClientRectSafe(zoneRef.current);
       let dx = event.clientX - rect.left - originRef.current.x;
       let dy = event.clientY - rect.top - originRef.current.y;
       const distance = Math.hypot(dx, dy);
@@ -51,7 +52,7 @@ export default function DynamicJoystick({ enabled = true, onVectorChange, onComm
 
   const engage = (event: React.PointerEvent<HTMLDivElement>) => {
     if (!enabled || pointerIdRef.current !== null) return;
-    const rect = event.currentTarget.getBoundingClientRect();
+    const rect = getBoundingClientRectSafe(event.currentTarget);
     const nextOrigin = { x: event.clientX - rect.left, y: event.clientY - rect.top };
     pointerIdRef.current = event.pointerId;
     originRef.current = nextOrigin;

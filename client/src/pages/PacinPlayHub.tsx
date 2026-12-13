@@ -1,3 +1,4 @@
+import { getBoundingClientRectSafe } from "@/lib/domMeasure";
 import { Link, useLocation } from "wouter";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -286,7 +287,7 @@ export default function PacinPlayHub() {
       if (!drag) return;
       if (drag.moved && homeLayout.mode === "grid") {
         const cards = Array.from(document.querySelectorAll<HTMLElement>("[data-sector-card]"));
-        const target = cards.find((card) => { const box = card.getBoundingClientRect(); return event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom && card.dataset.sector !== drag.id; });
+        const target = cards.find((card) => { const box = getBoundingClientRectSafe(card); return event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom && card.dataset.sector !== drag.id; });
         if (target?.dataset.sector && DEFAULT_HOME_LAYOUT.order.includes(target.dataset.sector as SectorId)) {
           const nextOrder = [...homeLayout.order];
           const from = nextOrder.indexOf(drag.id); const to = nextOrder.indexOf(target.dataset.sector as SectorId);

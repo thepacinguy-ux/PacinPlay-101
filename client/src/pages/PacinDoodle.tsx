@@ -1,3 +1,4 @@
+import { getBoundingClientRectSafe } from "@/lib/domMeasure";
 import React, { useEffect, useRef, useState } from "react";
 import { pacinConfirm } from "@/components/PacinModal";
 import { useHaptics } from "@/contexts/HapticsContext";
@@ -32,7 +33,7 @@ const DOODLE_SAVES_KEY = "pacin_saves";
 
 export function pointInDoodleViewBox(event: React.PointerEvent<SVGSVGElement>, svg: SVGSVGElement | null) {
   if (!svg) return null;
-  const rect = svg.getBoundingClientRect();
+  const rect = getBoundingClientRectSafe(svg);
   if (!rect.width || !rect.height) return null;
   const viewBox = svg.viewBox.baseVal;
   const width = viewBox.width || 800;

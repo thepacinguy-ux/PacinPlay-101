@@ -1,3 +1,4 @@
+import { getBoundingClientRectSafe } from "@/lib/domMeasure";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ExternalLink, Lightbulb, RotateCcw, Trophy } from "lucide-react";
 import { useLocation } from "wouter";
@@ -238,7 +239,7 @@ function PerimeterMiniGame() {
   const toggleCell = (event: React.MouseEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const bounds = canvas.getBoundingClientRect();
+    const bounds = getBoundingClientRectSafe(canvas);
     const column = Math.floor(((event.clientX - bounds.left) / bounds.width) * columns);
     const row = Math.floor(((event.clientY - bounds.top) / bounds.height) * rows);
     if (row < 0 || row >= rows || column < 0 || column >= columns) return;

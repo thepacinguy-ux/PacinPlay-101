@@ -1,3 +1,4 @@
+import { getBoundingClientRectSafe } from "@/lib/domMeasure";
 import React, { useEffect, useRef, useState } from "react";
 import { useHaptics } from "@/contexts/HapticsContext";
 
@@ -60,14 +61,14 @@ export default function PacinTruck() {
     let x = 0.5;
     let speed = 0;
     let animation = 0;
-    const resize = () => { const rect = canvas.getBoundingClientRect(); canvas.width = Math.max(280, rect.width * devicePixelRatio); canvas.height = Math.max(420, rect.height * devicePixelRatio); ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0); };
+    const resize = () => { const rect = getBoundingClientRectSafe(canvas); canvas.width = Math.max(280, rect.width * devicePixelRatio); canvas.height = Math.max(420, rect.height * devicePixelRatio); ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0); };
     resize(); window.addEventListener("resize", resize);
     const onKey = (event: KeyboardEvent) => { const key = event.key.toLowerCase(); if (key === "arrowleft" || key === "a") inputRef.current.steer = -1; if (key === "arrowright" || key === "d") inputRef.current.steer = 1; if (key === " ") inputRef.current.gas = true; if (key === "shift") inputRef.current.turbo = true; if (key === "b") inputRef.current.brake = true; };
     const onUp = (event: KeyboardEvent) => { const key = event.key.toLowerCase(); if (["arrowleft", "a", "arrowright", "d"].includes(key)) inputRef.current.steer = 0; if (key === " ") inputRef.current.gas = false; if (key === "shift") inputRef.current.turbo = false; if (key === "b") inputRef.current.brake = false; };
     window.addEventListener("keydown", onKey); window.addEventListener("keyup", onUp);
     const loop = () => {
       const input = inputRef.current;
-      const rect = canvas.getBoundingClientRect();
+      const rect = getBoundingClientRectSafe(canvas);
       const w = rect.width, h = rect.height;
       speed += input.gas ? (input.turbo ? 0.08 : 0.045) : -0.025;
       if (input.brake) speed -= 0.09;
@@ -98,7 +99,7 @@ export default function PacinTruck() {
       joystickPointer.current = event.pointerId;
       joystick.setPointerCapture(event.pointerId);
     }
-    const rect = joystick.getBoundingClientRect();
+    const rect = getBoundingClientRectSafe(joystick);
     let dx = event.clientX - (rect.left + rect.width / 2);
     let dy = event.clientY - (rect.top + rect.height / 2);
     const radius = Math.min(32, rect.width * 0.36);

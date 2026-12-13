@@ -1,3 +1,4 @@
+import { getBoundingClientRectSafe } from "@/lib/domMeasure";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Gauge, Settings2, Trophy, Wrench } from "lucide-react";
 import { useLocation } from "wouter";
@@ -57,7 +58,7 @@ export default function PacinRC() {
     const resize = () => { canvas.width = Math.max(320, window.innerWidth); canvas.height = Math.max(420, window.innerHeight); };
     resize(); window.addEventListener("resize", resize);
     const handleJoystick = (event: PointerEvent) => {
-      const rect = joystick.getBoundingClientRect(); const dx = event.clientX - (rect.left + rect.width / 2); const limit = rect.width * .32; const clamped = Math.max(-limit, Math.min(limit, dx));
+      const rect = getBoundingClientRectSafe(joystick); const dx = event.clientX - (rect.left + rect.width / 2); const limit = rect.width * .32; const clamped = Math.max(-limit, Math.min(limit, dx));
       inputRef.current.steer = clamped / limit; joystick.style.setProperty("--joy-x", `${clamped}px`); vibrate("tap");
     };
     const releaseJoystick = () => { inputRef.current.steer = 0; joystick.style.setProperty("--joy-x", "0px"); };

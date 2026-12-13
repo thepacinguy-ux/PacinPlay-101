@@ -1,3 +1,4 @@
+import { getBoundingClientRectSafe } from "@/lib/domMeasure";
 import { useEffect, useRef, useState, type TouchEvent } from "react";
 import { ArrowLeft, CircleDot, Focus, Play, RotateCcw, Square, Volume2, VolumeX, Wind } from "lucide-react";
 import { Link } from "wouter";
@@ -141,7 +142,7 @@ export default function PacinPatch() {
   const handleTouchEnd = (event: TouchEvent<HTMLDivElement>) => {
     const touch = event.changedTouches[0];
     if (Math.hypot(touch.clientX - touchStart.current.x, touch.clientY - touchStart.current.y) > 24) return;
-    const target = event.currentTarget.getBoundingClientRect();
+    const target = getBoundingClientRectSafe(event.currentTarget);
     const x = touch.clientX - target.left;
     const y = touch.clientY - target.top;
     const id: PacinPatchQuadrantId = y < target.height / 2 ? (x < target.width / 2 ? 1 : 2) : (x < target.width / 2 ? 3 : 4);

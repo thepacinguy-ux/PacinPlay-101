@@ -1,3 +1,4 @@
+import { getBoundingClientRectSafe } from "@/lib/domMeasure";
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import { Circle, Download, Move, Palette, RotateCcw, Share2, Sparkles, Trash2, Type, Undo2 } from "lucide-react";
 import PacingOsHeader from "@/components/PacingOsHeader";
@@ -104,7 +105,7 @@ export default function PacinChain() {
       const drag = dragRef.current;
       const bed = bedRef.current;
       if (!drag || !bed) return;
-      const bounds = bed.getBoundingClientRect();
+      const bounds = getBoundingClientRectSafe(bed);
       const x = Math.max(5, Math.min(95, drag.originX + ((event.clientX - drag.startX) / bounds.width) * 100));
       const y = Math.max(8, Math.min(92, drag.originY + ((event.clientY - drag.startY) / bounds.height) * 100));
       setPlaced((items) => items.map((item) => item.id === drag.id ? { ...item, x, y } : item));

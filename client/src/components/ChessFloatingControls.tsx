@@ -1,3 +1,4 @@
+import { getBoundingClientRectSafe } from "@/lib/domMeasure";
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { GripVertical, PanelTopClose, PanelTopOpen } from "lucide-react";
 import { BOARD_THEMES, PIECE_STYLES, type BoardThemeId, type PieceStyleId } from "../../../shared/pieceStyles";
@@ -82,7 +83,7 @@ export default function ChessFloatingControls({ pieceStyle, boardTheme, onPieceS
     if (!element) return;
     event.preventDefault();
     event.currentTarget.setPointerCapture?.(event.pointerId);
-    const rect = element.getBoundingClientRect();
+    const rect = getBoundingClientRectSafe(element);
     dragRef.current[panel] = { pointerId: event.pointerId, offsetX: event.clientX - rect.left, offsetY: event.clientY - rect.top };
   };
 

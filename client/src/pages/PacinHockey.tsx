@@ -1,3 +1,4 @@
+import { getBoundingClientRectSafe } from "@/lib/domMeasure";
 import { useEffect, useRef, useState, type TouchEvent, type MouseEvent, type CSSProperties } from "react";
 import { ArrowLeft, RotateCcw, Volume2, VolumeX } from "lucide-react";
 import { useLocation } from "wouter";
@@ -64,7 +65,7 @@ export default function PacinHockey() {
     const timer = window.setInterval(() => {
       const current = gameRef.current;
       if (!current.running || current.winner) return;
-      const rink = rinkRef.current?.getBoundingClientRect();
+      const rink = getBoundingClientRectSafe(rinkRef.current);
       if (!rink) return;
       const next: HockeyState = { ...current, puck: { ...current.puck }, player: { ...current.player }, opponent: { ...current.opponent }, score: { ...current.score }, trail: [...current.trail] };
       next.elapsed += 16;
@@ -136,7 +137,7 @@ export default function PacinHockey() {
 
   const serve = () => { if (gameRef.current.winner) return; const angle = Math.random() * .35 - .175; const next = { ...gameRef.current, puck: { x: 50, y: 50, dx: Math.sin(angle) * 4, dy: (Math.random() > .5 ? -1 : 1) * Math.cos(angle) * 4, speed: 4 }, running: true, message: "Playing", elapsed: 0, trail: [] }; gameRef.current = next; setGame(next); };
   const reset = () => { if (goalTimerRef.current !== null) window.clearTimeout(goalTimerRef.current); goalTimerRef.current = null; const next = freshState(); gameRef.current = next; setGame(next); };
-  const movePlayer = (clientX: number, clientY: number, rink: HTMLDivElement) => { const rect = rink.getBoundingClientRect(); const next = { ...gameRef.current, player: { x: clamp(((clientX - rect.left) / rect.width) * 100, 8, 92), y: clamp(((clientY - rect.top) / rect.height) * 100, 58, 88) } }; gameRef.current = next; setGame(next); };
+  const movePlayer = (clientX: number, clientY: number, rink: HTMLDivElement) => { const rect = getBoundingClientRectSafe(rink); const next = { ...gameRef.current, player: { x: clamp(((clientX - rect.left) / rect.width) * 100, 8, 92), y: clamp(((clientY - rect.top) / rect.height) * 100, 58, 88) } }; gameRef.current = next; setGame(next); };
   const handleTouchStart = (event: TouchEvent<HTMLDivElement>) => { event.preventDefault(); draggingRef.current = true; const touch = event.touches[0]; if (touch) movePlayer(touch.clientX, touch.clientY, event.currentTarget); };
   const handleTouchMove = (event: TouchEvent<HTMLDivElement>) => { event.preventDefault(); const touch = event.touches[0]; if (touch) movePlayer(touch.clientX, touch.clientY, event.currentTarget); };
   const handleMouseDown = (event: MouseEvent<HTMLDivElement>) => { draggingRef.current = true; movePlayer(event.clientX, event.clientY, event.currentTarget); };
