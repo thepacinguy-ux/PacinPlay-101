@@ -5997,3 +5997,17 @@ html, body { max-width: 100%; overflow-x: hidden; }
   .domino-action-row button { min-width: 0; padding-inline: 7px; }
   .domino-perspective-note { right: 16px; bottom: 16px; max-width: calc(100% - 32px); font-size: .55rem; }
 }
+
+/* PacinDomino V12.3 owner audio controls. */
+.domino-sound-bar { max-width: 1240px; margin: 0 auto 10px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 9px 11px; border: 1px solid #39558f; border-radius: 12px; background: #0e1d42; color: #c8d5ee; }
+.domino-sound-toggle { min-height: 40px; padding: 8px 13px; border: 1px solid #7081a8; border-radius: 9px; background: #17264a; color: #eef4ff; font-weight: 900; cursor: pointer; }
+.domino-sound-toggle.is-on { border-color: #57dfc8; background: #103f46; color: #b9fff1; }
+.domino-sound-bar label { font-size: .68rem; font-weight: 900; letter-spacing: .08em; }
+.domino-sound-bar label strong { color: #ffd47a; }
+.domino-sound-bar input[type="range"] { width: min(190px, 35vw); accent-color: #ff9418; }
+.domino-sound-hint { min-width: 190px; flex: 1; color: #91a6ca; font-size: .68rem; }
+@media (max-width: 560px) {
+  .domino-sound-bar { gap: 8px; }
+  .domino-sound-bar input[type="range"] { flex: 1 1 120px; width: auto; min-width: 120px; }
+  .domino-sound-hint { flex-basis: 100%; min-width: 0; }
+}
